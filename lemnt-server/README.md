@@ -24,6 +24,7 @@ TokenService/JwtUtils 与 Redis，两端统一使用 LOGIN_TOKEN_KEY + userKey�
 lemnt-server
 ├── lemnt-gateway         网关模块 [8080]
 ├── lemnt-auth            认证中心 [9200]
+│   ├── lemnt-auth-client           跨服务契约（MemberSessionClient）
 │   ├── lemnt-auth-adapter          Web Controller 层
 │   ├── lemnt-auth-application      应用层
 │   ├── lemnt-auth-domain           领域层
@@ -36,6 +37,21 @@ lemnt-server
 │   ├── lemnt-system-domain        领域层
 │   ├── lemnt-system-infrastructure 基础设施层
 │   └── lemnt-system-start         启动引导
+├── lemnt-member          会员中心 [9110]
+│   ├── lemnt-member-client        Dubbo 接口定义
+│   └── adapter / application / domain / infrastructure / start
+├── lemnt-product         商品与库存 [9140]
+│   ├── lemnt-product-client       Dubbo 接口定义
+│   └── adapter / application / domain / infrastructure / start
+├── lemnt-promotion       营销与购物车 [9150]
+│   ├── lemnt-promotion-client     Dubbo 接口定义
+│   └── adapter / application / domain / infrastructure / start
+├── lemnt-order           交易与履约 [9160]
+│   ├── lemnt-order-client         Dubbo 接口定义
+│   └── adapter / application / domain / infrastructure / start
+├── lemnt-pay             支付与钱包 [9170]
+│   ├── lemnt-pay-client           Dubbo 接口定义
+│   └── adapter / application / domain / infrastructure / start
 ├── lemnt-open            开放平台 [9300]
 │   ├── lemnt-open-adapter         Web Controller 层
 │   ├── lemnt-open-application     应用层
@@ -43,7 +59,8 @@ lemnt-server
 │   ├── lemnt-open-infrastructure  基础设施层
 │   └── lemnt-open-start           启动引导
 └── lemnt-third-sdk       第三方 SDK
-    └── demo-sdk           HTTP 调用示例
+    ├── demo-sdk           HTTP 调用示例
+    └── wechatpay-sdk      微信支付 SDK
 ```
 
 ### 模块说明
@@ -53,6 +70,11 @@ lemnt-server
 | lemnt-gateway   | 8080 | 网关层，统一鉴权、限流、路由转发        |
 | lemnt-auth      | 9200 | 认证中心，登录/注册/Token 管理          |
 | lemnt-system    | 9100 | 系统管理，用户/角色/菜单/字典/配置/审计 |
+| lemnt-member    | 9110 | 会员、积分与账户（`MEMBER_PORT` 可覆盖）   |
+| lemnt-product   | 9140 | 商品、库存与评价                             |
+| lemnt-promotion | 9150 | 活动、优惠券与购物车（`PROMOTION_PORT` 可覆盖） |
+| lemnt-order     | 9160 | 结算、订单、售后、履约与分佣（`ORDER_PORT` 可覆盖） |
+| lemnt-pay       | 9170 | 支付、退款、钱包与充值（`PAY_PORT` 可覆盖）      |
 | lemnt-open      | 9300 | 开放平台，对外 API                      |
 | lemnt-third-sdk | —    | 第三方 SDK 调用示例                     |
 

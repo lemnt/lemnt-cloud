@@ -178,7 +178,7 @@ java -jar lemnt-server/lemnt-open/lemnt-open-start/target/lemnt-open-start.jar
 | lemnt-auth | 9200 |
 | lemnt-open | 9300 |
 
-检查服务日志及 Nacos 注册状态，确认服务处于同一命名空间。其他动态路由配置仍位于 Nacos，配置包使用 `/auth/**`、`/system/**`、`/open/**` 前缀转发请求。商城/交易的313个端点由[内置路由源](docs/config/commerce-gateway-routes.yaml)按方法和路径转发到四个新服务，不再配置旧服务粗路由；部署前核对[路由源与切流要求](docs/module-split-cutover.md)，不要在Nacos重复导入同一清单。
+检查服务日志及 Nacos 注册状态，确认服务处于同一命名空间。其他动态路由配置仍位于 Nacos，配置包使用 `/auth/**`、`/system/**`、`/open/**` 前缀转发请求。商城/交易的313个端点由[内置路由源](lemnt-server/lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml)按方法和路径转发到四个新服务，不再配置旧服务粗路由；部署前核对[路由源与切流要求](docs/module-split-cutover.md)，不要在Nacos重复导入同一清单。
 
 ## 前端运行与部署
 

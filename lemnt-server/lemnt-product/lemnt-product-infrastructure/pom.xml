@@ -39,16 +39,6 @@
             <artifactId>lombok</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-order-client</artifactId>
         </dependency>
@@ -65,19 +55,4 @@
             <artifactId>lemnt-common-dubbo</artifactId>
         </dependency>
     </dependencies>
-    <build>
-        <testResources>
-            <testResource>
-                <directory>../sql</directory>
-                <targetPath>sql</targetPath>
-            </testResource>
-            <testResource>
-                <directory>../../sql</directory>
-                <targetPath>sql</targetPath>
-                <includes>
-                    <include>V20261025__mall_catalog_menu.sql</include>
-                </includes>
-            </testResource>
-        </testResources>
-    </build>
 </project>

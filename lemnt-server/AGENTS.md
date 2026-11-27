@@ -2,6 +2,8 @@
 
 通用微服务框架后端项目。基于 Spring Cloud 微服务架构，使用 CQRS+DDD 六层分包模式。
 
+> 本文件是后端规范的 **唯一来源**。仓库根 `CLAUDE.md` 以导入方式引用本文件，不复制任何条款；规范变更只改这里。
+
 ---
 
 ## 模块结构
@@ -10,6 +12,7 @@
 lemnt-server
 ├── lemnt-gateway         网关模块 [8080]
 ├── lemnt-auth            认证中心 [9200]
+│   ├── lemnt-auth-client           跨服务契约（MemberSessionClient，包名 com.lemnt.auth.api）
 │   ├── lemnt-auth-adapter / application / domain / infrastructure / start
 ├── lemnt-system          系统管理 [9100]
 │   ├── lemnt-system-client         Dubbo 接口定义（DTO/Bo，包名仍为 com.lemnt.system.api）
@@ -31,12 +34,18 @@ lemnt-server
 ├── lemnt-open            开放平台 [9300]
 │   └── ...（无 client 模块）
 └── lemnt-third-sdk       第三方 SDK
-    └── demo-sdk           HTTP 调用示例
+    ├── demo-sdk           HTTP 调用示例
+    └── wechatpay-sdk      微信支付 SDK
 ```
 
 旧mall/trade源码与模块已删除；新业务只依赖所属领域与其他上下文Client。源码配置与切流边界见[配置与切流准备](../docs/module-split-cutover.md)。
 
-**注意：** 接口定义模块统一命名为 `xxx-client`，不是 `xxx-api`。lemnt-auth 与 lemnt-open 当前没有 client 模块。
+member/promotion/order/pay 的端口支持 `MEMBER_PORT`、`PROMOTION_PORT`、`ORDER_PORT`、`PAY_PORT` 环境变量覆盖，
+默认值即上述端口；gateway、auth、system、product、open 为固定端口。
+
+**注意：** 接口定义模块统一命名为 `xxx-client`，不是 `xxx-api`。client 模块 **按需创建**——服务确实对外提供跨服务
+RPC 契约时才建，无外部消费者的服务不建（当前仅 `lemnt-open` 没有 client）。`lemnt-auth`、`lemnt-system` 与五个
+商城模块均有 client 模块。
 
 **Dubbo 服务实现位置：** `@DubboService` 实现类放在 **application 层** 的 `application/dubbo/` 包下，不在 infrastructure
 层。
@@ -293,6 +302,9 @@ Java类型统一使用显式import和短名，包括`Map<Long, Integer>`、`impl
 - 查询执行器是 **`QueryExe`**，不是 `QryExe`（查询对象才是 `Qry`）
 - HTTP 响应是 **`Res`**，不是 `Resp`
 - 应用层输出对象统一使用 **`DTO`**；`lemnt-open` 的 `IndexVo` 是存量命名，新代码不新增 `Vo`
+- 跨服务 Dubbo 接口按 **能力命名**，用 `{能力}Client`（如 `TradeOrderClient`、`MemberSessionClient`），包名
+  `com.lemnt.{module}.client`；仅 `lemnt-system` 保留存量 `Remote{聚合}Service` + `com.lemnt.system.api`，
+  `lemnt-auth` 为 `*Client` + `com.lemnt.auth.api`， **新增接口不再采用 `Remote*Service`**
 - 新增 Req/Res/Cmd/Qry 等纯数据载体优先使用 `record`；DTO、Entity、DO 是否使用普通类由可变性和映射需求决定
 
 ---
@@ -364,10 +376,15 @@ public class Config implements Serializable {
 ### Java 包
 
 ```
+com.lemnt.{module}.client                  // 跨服务 Dubbo 接口（{能力}Client）；system/auth 存量为 api 包
+com.lemnt.{module}.client.bo               // Dubbo 入参 Bo
+com.lemnt.{module}.client.dto              // Dubbo 出参 DTO
+com.lemnt.{module}.client.event            // 跨上下文事件契约
 com.lemnt.{module}.application.{domain}.cmd       // 命令对象
 com.lemnt.{module}.application.{domain}.qry       // 查询对象
 com.lemnt.{module}.application.{domain}.executor  // 执行器
 com.lemnt.{module}.application.{domain}.service   // 查询结果编排等应用服务
+com.lemnt.{module}.application.dubbo       // @DubboService 实现（不按 domain 分包）
 com.lemnt.{module}.adapter.web.{domain}            // Controller
 com.lemnt.{module}.adapter.web.{domain}.req        // HTTP 请求对象
 com.lemnt.{module}.adapter.web.{domain}.res        // HTTP 响应对象
@@ -433,14 +450,15 @@ Controller 当前直接放在 `adapter.web.{domain}` 包下，不额外创建 `c
 
 | 模块                 | 依赖                         | 说明                                                                  |
 |----------------------|------------------------------|-----------------------------------------------------------------------|
-| `xxx-client`         | 无内部依赖                   | `Remote*Service` Dubbo 接口、DTO、Bo（包名 `com.lemnt.{module}.api`） |
+| `xxx-client`         | 无内部依赖                   | `{能力}Client` Dubbo 接口、DTO、Bo（包名 `com.lemnt.{module}.client`，system/auth 存量为 `.api`） |
 | `xxx-domain`         | `client`                     | Entity、Gateway 接口                                                  |
 | `xxx-infrastructure` | `domain`                     | GatewayImpl、DO、Mapper                                               |
 | `xxx-application`    | `domain`                     | Cmd/Qry、Executor、`@DubboService` 实现                               |
 | `xxx-adapter`        | `application`                | Controller、Req/Res                                                   |
 | `xxx-start`          | `adapter` + `infrastructure` | Spring Boot 启动类                                                    |
 
-**注意：** 接口定义模块叫 `xxx-client`，不是 `xxx-api`。lemnt-auth 与 lemnt-open 目前没有 client 模块。
+**注意：** 接口定义模块叫 `xxx-client`，不是 `xxx-api`。client 模块按需创建，服务无跨服务 RPC 契约时不建（如
+`lemnt-open`）。消费方 `@DubboReference` 注入点只在 **infrastructure 层的 GatewayImpl**，application 层不感知 RPC。
 
 ### POM 书写规范
 
@@ -576,22 +594,90 @@ Bean。 **密钥缺失或不足 64 字节时应用启动直接失败**（HS512 �
 - 数据权限拦截器必须位于分页拦截器之前，确保查询记录与分页总数使用同一范围；XML 不再拼接 `${dataScope}` SQL 片段
 - SQL 集成测试使用生产 Mapper/XML、实际拦截器链和 H2 MySQL 模式；`FIND_IN_SET` 由测试别名模拟，仍需在目标 MySQL 验证方言行为
 
+### 运行配置与网关路由
+
+各服务 `-start`（网关为 `lemnt-gateway/src/main/resources`）的 `application.yaml` 只保留端口、Nacos 接入、
+Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.import` 从 Nacos 下发：9 个服务都 import
+`lemnt-common.yaml`，五个商城服务额外 import `commerce-mq.yaml` 与各自的 `lemnt-{服务}.yaml`。
+
+配置模板在 [docs/config](../docs/config)，**但它不是全集**：
+
+- 有模板：`lemnt-{order,pay,product,promotion}.yaml`、`commerce-mq.yaml`，**纯运维交付物**，人工导入 Nacos；
+  自 2026-11 起不再被任何 pom 引用。
+- **无模板**：`lemnt-common.yaml`、`lemnt-{auth,system,member,open,gateway}.yaml` 只存在于 Nacos；导出包
+  `sql/nacos/nacos_config_export.zip`（2026-10-24）不含商城配置。
+- 网关路由源 **不在 docs 下**：`commerce-gateway-routes.yaml` 位于
+  `lemnt-gateway/src/main/resources/`（2026-11 从 `docs/config/` 移入，此前 pom 跨目录读取 `../../docs/config`）。
+  `ServiceRouteConfiguration` 以 `ClassPathResource("commerce-gateway-routes.yaml")` 从 classpath 根加载，缺失或
+  格式错误时启动抛 `IllegalStateException("商城交易端点路由配置缺失")`。它是运行时输入，**修改等同于改代码**；
+  gateway pom 显式把它排除出 `filtering`，保证打包字节与源文件一致。
+- 端点清单 `gateway-endpoint-contract.json` 位于 `lemnt-gateway/src/test/resources/contracts/`，源码副本只有网关
+  一份。它不再被测试读取（JUnit 已移除），保留作 **生成接口链路脚本时的端点输入**，比从路由 yaml 反解方便。
+- **所有 pom 的构建输入都限定在本模块内**：已 grep 确认，无任何 `<directory>` 指向 `..`，不再引用
+  `docs/config` 或 `work-items/`。`work-items/` 是过程档案与验收证据目录，会被批次覆盖或清理，禁止作为构建输入。
+- `docs/config` 剩余的 `mall-gateway-route.yaml`、`member-gateway-route.yaml`、`trade-gateway-route.yaml`、
+  `trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 代码引用（已 grep 确认），不是构建输入，改动不影响运行。
+- `docs/config` 剩余的 `mall-gateway-route.yaml`、`member-gateway-route.yaml`、`trade-gateway-route.yaml`、
+  `trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 代码引用（已 grep 确认），不是构建输入，改动不影响运行。
+
 ### 数据库脚本（sql 目录）
 
-| 文件               | 内容                                                            |
-|--------------------|-----------------------------------------------------------------|
-| `lemnt_system.sql` | 系统库表结构（`sys_*`）与初始化数据，**建表使用 DROP + CREATE** |
+| 文件                | 内容                                                            |
+|---------------------|-----------------------------------------------------------------|
+| `lemnt_system.sql`  | 系统库表结构（`sys_*`）与初始化数据，**建表使用 DROP + CREATE** |
+| `V{日期}__*.sql`    | 菜单、权限等历史升级记录，**仅存档，不作为初始化或升级旧库的入口** |
+| `upgrade/*.sql`     | 一次性数据迁移脚本                                              |
+| `nacos/`            | Nacos 配置导出包（`nacos_config_export.zip`），当前不含商城服务路由，落后于代码 |
 
 member、product、promotion、order、pay各使用所属服务`sql/lemnt_{服务}.sql`，只含最终CREATE
 TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始化脚本已删除，`lemnt-server/sql`下带日期的V脚本仅作历史升级记录保留。system的现有脚本不调整。详见[配置与切流准备](../docs/module-split-cutover.md)。
 
-### 单元测试
+### 测试约定
 
-测试放在各模块的 `src/test/java`，需在 pom 中声明 `spring-boot-starter-test`（test scope）。约定：
+**仓库不保留 JUnit 测试类。** 验证方式是接口链路测试：本地启动网关与各服务，**由 AI 编码助手在验证当次生成**脚本
+或 curl 命令直接调用对外接口，断言响应、落库结果与跨服务链路行为。脚本跑完即弃、**不写入仓库**；
+`src/test/java` 下不新增测试类，也不要求开发者手写用例。
 
-- 数据权限：断言生成的条件表达式内容
-- JWT：断言签名校验、篡改拒绝、密钥隔离
-- 配置类：用 `ApplicationContextRunner` 验证启动期的失败/成功
+- 2026-11-27 已删除全部 248 个 JUnit 测试类（`lemnt-server` 247 + `lemnt-common` 1），历史内容仍可从 git 恢复。
+- 临时脚本写到仓库之外（如 `/tmp`）或忽略目录，不要提交进 `scripts/`——该目录只放架构门禁与格式化工具。
+- 起服务的前置条件：本机 Nacos 3.2.1、MySQL、Redis 可用；`SECURITY_TOKEN_SECRET`（不少于 64 字节，auth 与
+  lemnt-gateway 必须同一把）和数据库连接信息通过环境变量注入。**执行建库或 DDL 需要用户明确授权。**
+- 链路用例至少覆盖：正常流程、参数校验失败、鉴权与越权、幂等重放、并发、超时；金额与积分按单位契约断言。
+- 端点清单来源：`lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml`（313 个方法/路径）与
+  `lemnt-gateway/src/test/resources/contracts/gateway-endpoint-contract.json`。
+- 架构、POM 分层与 Java 格式仍由 `scripts/check_architecture.py`、`check_module_split.py`、`format_java.py` 校验，
+  与测试策略无关，照常执行。
+
+---
+
+## 构建与规范门禁
+
+仓库根目录没有 `pom.xml`，构建按三段顺序在根目录执行（详见 [README](../README.md)）：
+
+```bash
+mvn -f lemnt-dependencies/pom.xml clean install -DskipTests
+mvn -f lemnt-common/pom.xml clean install -DskipTests
+mvn -f lemnt-server/pom.xml clean package -DskipTests
+```
+
+分层与持久化规则由脚本机器校验，**改动后端代码后必须跑，不是建议项**：
+
+```bash
+python3 scripts/check_architecture.py      # 分层依赖、HTTP 模型、Mapper 职责、行锁缓存
+python3 scripts/check_module_split.py      # 商城四模块表归属（product/promotion/order/pay）
+python3 scripts/test_architecture.py       # 门禁脚本自身的回归
+```
+
+`check_module_split.py` 当前只覆盖 product/promotion/order/pay，member 的表不在该门禁内，改 member 表结构需人工核对。
+
+Java 格式为固定版本 AOSP 四空格，默认只检查、写回需显式传 `--write`：
+
+```bash
+python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
+```
+
+前端各自独立构建，不参与 Maven 聚合：`lemnt-ui` 用 `yarn typecheck`／`yarn lint`／`yarn format:check`／
+`yarn test`（vitest）；`lemnt-miniapp` 只有 `yarn test`（`node --test tests/*.test.cjs`），无 lint 与类型检查。
 
 ---
 

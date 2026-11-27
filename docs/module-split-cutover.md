@@ -19,7 +19,7 @@ product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml
 
 ## 网关端点路由源
 
-`docs/config/commerce-gateway-routes.yaml`是唯一内置业务路由源，Maven原样打包到网关，由`ServiceRouteConfiguration`使用Spring Gateway标准RouteDefinition解析。原313个显式端点分为product58、promotion122、order86、pay47个；按方法/服务组织为16个业务路由组，另有4个OPTIONS组。GET路由同时支持原隐式HEAD。浏览器CORS预检仍由既有CorsWebFilter在路由前处理。
+`lemnt-server/lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml`是唯一内置业务路由源（原置于`docs/config`，经网关pom跨目录打包；2026-11移入网关模块，构建不再读取模块外目录），随网关jar原样打包，由`ServiceRouteConfiguration`使用Spring Gateway标准RouteDefinition解析。原313个显式端点分为product58、promotion122、order86、pay47个；按方法/服务组织为16个业务路由组，另有4个OPTIONS组。GET路由同时支持原隐式HEAD。浏览器CORS预检仍由既有CorsWebFilter在路由前处理。
 
 `/mall`和`/trade`路径、请求方法、原查询编码保持；路由不StripPrefix或改写请求体。内置路由保留原DSL过滤器语义，不继承动态路由配置的默认改写过滤器；网关全局鉴权、跟踪、XSS等过滤器仍照常执行。member/auth/system既有路径、优先级和StripPrefix保持，open等其他动态配置不替换。原权限由目标Controller保留，并通过四个新服务的真实Controller映射核对。
 
