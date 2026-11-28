@@ -21,8 +21,7 @@ final class WechatPrepaySupport {
                 .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
-    private WechatPrepaySupport() {
-    }
+    private WechatPrepaySupport() {}
 
     static void requireText(String value, int maxLength, String name) {
         if (value == null || value.isBlank()) {
@@ -40,7 +39,8 @@ final class WechatPrepaySupport {
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException(name + "必须大于0");
         }
-        if (amount.scale() > MAX_FEN_DIGITS && amount.stripTrailingZeros().scale() > MAX_FEN_DIGITS) {
+        if (amount.scale() > MAX_FEN_DIGITS
+                && amount.stripTrailingZeros().scale() > MAX_FEN_DIGITS) {
             throw new IllegalArgumentException(name + "最多两位小数");
         }
     }
@@ -52,8 +52,8 @@ final class WechatPrepaySupport {
         requireAmount(amount, name);
         try {
             return amount.setScale(MAX_FEN_DIGITS, RoundingMode.UNNECESSARY)
-                .movePointRight(MAX_FEN_DIGITS)
-                .intValueExact();
+                    .movePointRight(MAX_FEN_DIGITS)
+                    .intValueExact();
         } catch (ArithmeticException exception) {
             throw new IllegalArgumentException(name + "超出微信支付允许范围");
         }
@@ -66,8 +66,8 @@ final class WechatPrepaySupport {
         requireAmount(amount, name);
         try {
             return amount.setScale(MAX_FEN_DIGITS, RoundingMode.UNNECESSARY)
-                .movePointRight(MAX_FEN_DIGITS)
-                .longValueExact();
+                    .movePointRight(MAX_FEN_DIGITS)
+                    .longValueExact();
         } catch (ArithmeticException exception) {
             throw new IllegalArgumentException(name + "超出微信支付允许范围");
         }
@@ -86,7 +86,7 @@ final class WechatPrepaySupport {
     static String description(String orderNo) {
         String value = "订单" + orderNo;
         return value.length() <= MAX_DESCRIPTION_LENGTH
-            ? value
-            : value.substring(0, MAX_DESCRIPTION_LENGTH);
+                ? value
+                : value.substring(0, MAX_DESCRIPTION_LENGTH);
     }
 }

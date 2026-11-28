@@ -11,8 +11,7 @@ import com.lemnt.product.application.product.dto.ProductSpecDTO;
  * 规格字典独立接口响应转换。
  */
 public final class ProductSpecResConverter {
-    private ProductSpecResConverter() {
-    }
+    private ProductSpecResConverter() {}
 
     /**
      * 转换新增接口响应。
@@ -33,7 +32,7 @@ public final class ProductSpecResConverter {
      */
     public static ProductSpecDetailRes detail(ProductSpecDTO value) {
         return new ProductSpecDetailRes(
-            value.id(), value.name(), value.remark(), value.createTime());
+                value.id(), value.name(), value.remark(), value.createTime());
     }
 
     /**

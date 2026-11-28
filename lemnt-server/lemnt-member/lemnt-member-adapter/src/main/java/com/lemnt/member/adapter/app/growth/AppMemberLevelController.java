@@ -31,8 +31,8 @@ public class AppMemberLevelController {
     @Operation(summary = "已启用会员等级")
     public R<List<LevelRes>> levels() {
         return R.ok(
-            memberLevelListQueryExe.execute(new LevelListQry(true)).stream()
-                .map(MemberGrowthResConverter::level)
-                .toList());
+                memberLevelListQueryExe.execute(new LevelListQry(true)).stream()
+                        .map(MemberGrowthResConverter::level)
+                        .toList());
     }
 }

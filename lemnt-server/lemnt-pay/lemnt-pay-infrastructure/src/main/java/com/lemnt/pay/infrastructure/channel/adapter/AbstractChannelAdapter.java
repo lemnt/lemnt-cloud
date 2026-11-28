@@ -20,12 +20,14 @@ public interface AbstractChannelAdapter {
     String channel();
 
     /** 查渠道支付成功结果，未支付或渠道无记录时返回空。 */
-    default VerifiedPaymentNotification paymentQuery(PaymentRecord payment, PayChannelConfig config) {
+    default VerifiedPaymentNotification paymentQuery(
+            PaymentRecord payment, PayChannelConfig config) {
         return null;
     }
 
     /** 验签并提取渠道退款结果。 */
-    default PaymentRefundResult refundCallback(PayChannelConfig config, PaymentChannelNotification notification) {
+    default PaymentRefundResult refundCallback(
+            PayChannelConfig config, PaymentChannelNotification notification) {
         throw new UnsupportedOperationException("渠道不支持退款回调");
     }
 
@@ -42,7 +44,7 @@ public interface AbstractChannelAdapter {
      * 验签并解密支付回调；验签失败必须抛错，不得返回已核验对象。
      */
     VerifiedPaymentNotification paymentCallback(
-        PayChannelConfig config, PaymentChannelNotification notification);
+            PayChannelConfig config, PaymentChannelNotification notification);
 
     /**
      * 关闭未支付订单；只有渠道确认关闭或订单已不存在才返回 true。
@@ -53,11 +55,11 @@ public interface AbstractChannelAdapter {
      * 发起退款，以本地退款单号作为渠道幂等键。
      */
     PaymentRefundResult refund(
-        PaymentRefund refund, PaymentRecord payment, PayChannelConfig config);
+            PaymentRefund refund, PaymentRecord payment, PayChannelConfig config);
 
     /**
      * 查询原退款单，渠道尚未受理时返回 null。
      */
     PaymentRefundResult refundQuery(
-        PaymentRefund refund, PaymentRecord payment, PayChannelConfig config);
+            PaymentRefund refund, PaymentRecord payment, PayChannelConfig config);
 }

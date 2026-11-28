@@ -10,20 +10,19 @@ import com.lemnt.member.application.user.qry.TagPageQry;
  */
 public final class MemberReqConverter {
 
-    private MemberReqConverter() {
-    }
+    private MemberReqConverter() {}
 
     /**
      * 转换分组分页请求。
      */
     public static GroupPageQry toGroupPageQry(MemberCatalogQueryGroupsPageReq req) {
         return new GroupPageQry(
-            req.name(),
-            req.status(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.startTime(),
-            req.endTime());
+                req.name(),
+                req.status(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.startTime(),
+                req.endTime());
     }
 
     /**
@@ -31,10 +30,10 @@ public final class MemberReqConverter {
      */
     public static TagPageQry toTagPageQry(MemberCatalogQueryTagsPageReq req) {
         return new TagPageQry(
-            req.name(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.startTime(),
-            req.endTime());
+                req.name(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.startTime(),
+                req.endTime());
     }
 }

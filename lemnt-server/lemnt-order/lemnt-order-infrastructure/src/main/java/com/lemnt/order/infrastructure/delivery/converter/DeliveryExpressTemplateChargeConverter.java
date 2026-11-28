@@ -9,8 +9,7 @@ import com.alibaba.fastjson2.JSON;
  * 运费计费规则 与表字段转换。
  */
 public final class DeliveryExpressTemplateChargeConverter {
-    private DeliveryExpressTemplateChargeConverter() {
-    }
+    private DeliveryExpressTemplateChargeConverter() {}
 
     /**
      * 读取业务对象。
@@ -20,14 +19,14 @@ public final class DeliveryExpressTemplateChargeConverter {
             return null;
         }
         return new DeliveryExpressTemplateCharge(
-            row.getId(),
-            row.getTemplateId(),
-            JSON.parseArray(row.getAreaIds(), Integer.class),
-            row.getChargeMode(),
-            row.getStartCount(),
-            row.getStartPrice(),
-            row.getExtraCount(),
-            row.getExtraPrice());
+                row.getId(),
+                row.getTemplateId(),
+                JSON.parseArray(row.getAreaIds(), Integer.class),
+                row.getChargeMode(),
+                row.getStartCount(),
+                row.getStartPrice(),
+                row.getExtraCount(),
+                row.getExtraPrice());
     }
 
     /**

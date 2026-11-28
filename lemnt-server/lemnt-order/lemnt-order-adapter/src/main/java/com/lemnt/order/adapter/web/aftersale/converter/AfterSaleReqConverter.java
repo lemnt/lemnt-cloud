@@ -15,20 +15,19 @@ import com.lemnt.order.application.aftersale.qry.AfterSalePageQry;
  * 售后请求与应用输入转换。
  */
 public final class AfterSaleReqConverter {
-    private AfterSaleReqConverter() {
-    }
+    private AfterSaleReqConverter() {}
 
     /**
      * 转换商品售后申请。
      */
     public static AfterSaleCreateCmd create(String orderNo, AfterSaleCreateReq req) {
         return new AfterSaleCreateCmd(
-            orderNo,
-            req.requestNo(),
-            req.orderItemId(),
-            req.quantity(),
-            req.type(),
-            req.reason());
+                orderNo,
+                req.requestNo(),
+                req.orderItemId(),
+                req.quantity(),
+                req.type(),
+                req.reason());
     }
 
     /**
@@ -57,9 +56,9 @@ public final class AfterSaleReqConverter {
      */
     public static AfterSalePageQry page(AfterSalePageReq req) {
         return new AfterSalePageQry(
-            req.orderNo(),
-            req.status(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize());
+                req.orderNo(),
+                req.status(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize());
     }
 }

@@ -10,8 +10,7 @@ import java.math.BigDecimal;
  */
 @Schema(description = "App 秒杀活动商品")
 public record AppSeckillProductRes(
-    @Schema(description = "SKU 编号") Long skuId,
-    @Schema(description = "秒杀价") BigDecimal seckillPrice,
-    @Schema(description = "剩余库存") Integer stock)
-    implements Serializable {
-}
+        @Schema(description = "SKU 编号") Long skuId,
+        @Schema(description = "秒杀价") BigDecimal seckillPrice,
+        @Schema(description = "剩余库存") Integer stock)
+        implements Serializable {}

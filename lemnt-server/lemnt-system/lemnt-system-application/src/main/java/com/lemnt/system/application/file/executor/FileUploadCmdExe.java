@@ -22,8 +22,8 @@ public class FileUploadCmdExe {
      */
     public FileUploadDTO execute(FileUploadCmd cmd) {
         return new FileUploadDTO(
-            fileGateway.upload(
-                new UploadFile(
-                    cmd.content(), cmd.fileName(), cmd.contentType(), cmd.size())));
+                fileGateway.upload(
+                        new UploadFile(
+                                cmd.content(), cmd.fileName(), cmd.contentType(), cmd.size())));
     }
 }

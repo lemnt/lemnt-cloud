@@ -7,13 +7,13 @@ import java.time.LocalDateTime;
  * 分组分页查询。
  */
 public record GroupPageQry(
-    String name,
-    Integer status,
-    int pageNum,
-    int pageSize,
-    LocalDateTime startTime,
-    LocalDateTime endTime)
-    implements Serializable {
+        String name,
+        Integer status,
+        int pageNum,
+        int pageSize,
+        LocalDateTime startTime,
+        LocalDateTime endTime)
+        implements Serializable {
     /**
      * 旧查询不附加创建时间。
      */

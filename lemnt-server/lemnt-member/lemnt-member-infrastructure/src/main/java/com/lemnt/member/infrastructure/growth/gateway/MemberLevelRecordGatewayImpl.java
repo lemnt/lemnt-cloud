@@ -78,11 +78,11 @@ public class MemberLevelRecordGatewayImpl implements MemberLevelRecordGateway {
      */
     private List<LevelRecordDO> levelsRow(LevelRecordPageFilter filter) {
         return memberLevelRecordMapper
-            .selectPage(
-                new Page<>(
-                    (long) filter.offset() / filter.limit() + 1, filter.limit(), false),
-                conditions(filter).orderByDesc(LevelRecordDO::getId))
-            .getRecords();
+                .selectPage(
+                        new Page<>(
+                                (long) filter.offset() / filter.limit() + 1, filter.limit(), false),
+                        conditions(filter).orderByDesc(LevelRecordDO::getId))
+                .getRecords();
     }
 
     /**
@@ -97,9 +97,9 @@ public class MemberLevelRecordGatewayImpl implements MemberLevelRecordGateway {
      */
     private LambdaQueryWrapper<LevelRecordDO> conditions(LevelRecordPageFilter filter) {
         return Wrappers.<LevelRecordDO>lambdaQuery()
-            .eq(filter.memberId() != null, LevelRecordDO::getUserId, filter.memberId())
-            .eq(filter.levelId() != null, LevelRecordDO::getLevelId, filter.levelId())
-            .ge(filter.startTime() != null, LevelRecordDO::getCreateTime, filter.startTime())
-            .le(filter.endTime() != null, LevelRecordDO::getCreateTime, filter.endTime());
+                .eq(filter.memberId() != null, LevelRecordDO::getUserId, filter.memberId())
+                .eq(filter.levelId() != null, LevelRecordDO::getLevelId, filter.levelId())
+                .ge(filter.startTime() != null, LevelRecordDO::getCreateTime, filter.startTime())
+                .le(filter.endTime() != null, LevelRecordDO::getCreateTime, filter.endTime());
     }
 }

@@ -15,14 +15,13 @@ import java.util.Map;
 final class WechatJsapiPrepay {
     private static final String PARAM_PACKAGE = "package";
 
-    private WechatJsapiPrepay() {
-    }
+    private WechatJsapiPrepay() {}
 
     static WechatPrepayResult create(
-        JsapiServiceExtension service,
-        WechatPrepayCommand command,
-        String appId,
-        String mchId) {
+            JsapiServiceExtension service,
+            WechatPrepayCommand command,
+            String appId,
+            String mchId) {
         PrepayRequest request = new PrepayRequest();
         request.setAppid(appId);
         request.setMchid(mchId);

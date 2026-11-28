@@ -29,12 +29,12 @@ public class OrderLogGatewayImpl implements OrderLogGateway {
     @Override
     public List<OrderLog> byOrderId(Long orderId) {
         return mapper
-            .selectList(
-                Wrappers.<OrderLogDO>lambdaQuery()
-                    .eq(OrderLogDO::getOrderId, orderId)
-                    .orderByAsc(OrderLogDO::getId))
-            .stream()
-            .map(OrderLogConverter::toModel)
-            .toList();
+                .selectList(
+                        Wrappers.<OrderLogDO>lambdaQuery()
+                                .eq(OrderLogDO::getOrderId, orderId)
+                                .orderByAsc(OrderLogDO::getId))
+                .stream()
+                .map(OrderLogConverter::toModel)
+                .toList();
     }
 }

@@ -38,14 +38,14 @@ public class MemberLevelGatewayImpl implements MemberLevelGateway {
     @Override
     public List<Level> levels(String name, Integer status) {
         return memberLevelMapper
-            .selectList(
-                Wrappers.<LevelDO>lambdaQuery()
-                    .like(name != null, LevelDO::getName, name)
-                    .eq(status != null, LevelDO::getStatus, status)
-                    .orderByAsc(LevelDO::getLevel))
-            .stream()
-            .map(LevelConverter::toEntity)
-            .toList();
+                .selectList(
+                        Wrappers.<LevelDO>lambdaQuery()
+                                .like(name != null, LevelDO::getName, name)
+                                .eq(status != null, LevelDO::getStatus, status)
+                                .orderByAsc(LevelDO::getLevel))
+                .stream()
+                .map(LevelConverter::toEntity)
+                .toList();
     }
 
     /**
@@ -85,9 +85,9 @@ public class MemberLevelGatewayImpl implements MemberLevelGateway {
     public List<Level> levelsByIds(Collection<Long> ids) {
         if (ids.isEmpty()) return List.of();
         return memberLevelMapper
-            .selectList(Wrappers.<LevelDO>lambdaQuery().in(LevelDO::getId, ids))
-            .stream()
-            .map(LevelConverter::toEntity)
-            .toList();
+                .selectList(Wrappers.<LevelDO>lambdaQuery().in(LevelDO::getId, ids))
+                .stream()
+                .map(LevelConverter::toEntity)
+                .toList();
     }
 }

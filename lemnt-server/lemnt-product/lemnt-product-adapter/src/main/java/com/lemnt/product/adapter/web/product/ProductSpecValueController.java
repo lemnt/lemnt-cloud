@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -53,8 +52,6 @@ public class ProductSpecValueController {
     private final ProductSpecValueUpdateCmdExe specValueUpdateCmdExe;
     private final ProductSpecValueDeleteCmdExe specValueDeleteCmdExe;
 
-
-
     /**
      * 分页查询。
      */
@@ -64,8 +61,8 @@ public class ProductSpecValueController {
     public R<ProductSpecValuePageRes> page(@Valid @ModelAttribute ProductSpecValuePageReq req) {
         var value = specValuePageQueryExe.execute(ProductSpecValueReqConverter.page(req));
         return R.page(
-            value.getRecords().stream().map(ProductSpecValueResConverter::page).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(ProductSpecValueResConverter::page).toList(),
+                value.getTotal());
     }
 
     /**
@@ -75,13 +72,13 @@ public class ProductSpecValueController {
     @Operation(summary = "规格字典选择查询")
     @RequiresPermissions("product:spec-value:query")
     public R<List<ProductSpecValueSimpleRes>> simple(
-        @Valid @ModelAttribute ProductSpecValueSimpleReq req) {
+            @Valid @ModelAttribute ProductSpecValueSimpleReq req) {
         return R.ok(
-            specValueSimpleListQueryExe
-                .execute(ProductSpecValueReqConverter.simple(req))
-                .stream()
-                .map(ProductSpecValueResConverter::simple)
-                .toList());
+                specValueSimpleListQueryExe
+                        .execute(ProductSpecValueReqConverter.simple(req))
+                        .stream()
+                        .map(ProductSpecValueResConverter::simple)
+                        .toList());
     }
 
     /**
@@ -94,7 +91,7 @@ public class ProductSpecValueController {
         var value = specValueDetailQueryExe.execute(id);
         return value == null ? R.fail("规格字典不存在") : R.ok(ProductSpecValueResConverter.detail(value));
     }
-    
+
     /**
      * 新增字典。
      */
@@ -103,9 +100,8 @@ public class ProductSpecValueController {
     @RequiresPermissions("product:spec-value:add")
     public R<ProductSpecValueCreateRes> create(@Valid @RequestBody ProductSpecValueCreateReq req) {
         return R.ok(
-            ProductSpecValueResConverter.create(
-                specValueCreateCmdExe.execute(
-                    ProductSpecValueReqConverter.create(req))));
+                ProductSpecValueResConverter.create(
+                        specValueCreateCmdExe.execute(ProductSpecValueReqConverter.create(req))));
     }
 
     /**
@@ -115,11 +111,11 @@ public class ProductSpecValueController {
     @Operation(summary = "修改规格字典")
     @RequiresPermissions("product:spec-value:edit")
     public R<ProductSpecValueUpdateRes> update(
-        @PathVariable Long id, @Valid @RequestBody ProductSpecValueUpdateReq req) {
+            @PathVariable Long id, @Valid @RequestBody ProductSpecValueUpdateReq req) {
         return R.ok(
-            ProductSpecValueResConverter.update(
-                specValueUpdateCmdExe.execute(
-                    ProductSpecValueReqConverter.update(id, req))));
+                ProductSpecValueResConverter.update(
+                        specValueUpdateCmdExe.execute(
+                                ProductSpecValueReqConverter.update(id, req))));
     }
 
     /**

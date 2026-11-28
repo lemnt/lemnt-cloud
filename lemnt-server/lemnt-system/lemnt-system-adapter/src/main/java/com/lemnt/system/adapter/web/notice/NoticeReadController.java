@@ -34,7 +34,7 @@ public class NoticeReadController {
     @GetMapping("/read-users")
     public R<NoticeReadUserRes> readUsersList(NoticeReadUsersPageReq req) {
         PageResult<NoticeReadUserDTO> result =
-            noticeReadUserPageQueryExe.execute(NoticeReqConverter.toQry(req));
+                noticeReadUserPageQueryExe.execute(NoticeReqConverter.toQry(req));
         return R.page(NoticeReadResConverter.toResList(result.getRecords()), result.getTotal());
     }
 

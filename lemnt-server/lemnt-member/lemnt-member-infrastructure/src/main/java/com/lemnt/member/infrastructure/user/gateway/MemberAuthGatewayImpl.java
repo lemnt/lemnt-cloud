@@ -12,8 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MemberAuthGatewayImpl implements MemberAuthGateway {
 
-    @DubboReference
-    private MemberSessionClient memberSessionClient;
+    @DubboReference private MemberSessionClient memberSessionClient;
 
     /**
      * 同步完成撤销，远程失败由外层会员事务回滚。

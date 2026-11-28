@@ -32,9 +32,9 @@ public class AppSeckillOrderController {
     @Operation(summary = "秒杀活动下单")
     public R<AppPromotionOrderRes> order(@Valid @RequestBody AppPromotionOrderCreateReq req) {
         return R.ok(
-            AppPromotionOrderConverter.res(
-                orderPlace.execute(
-                    AppPromotionOrderConverter.cmd(
-                        SecurityUtils.getUserId(), "SECKILL", req))));
+                AppPromotionOrderConverter.res(
+                        orderPlace.execute(
+                                AppPromotionOrderConverter.cmd(
+                                        SecurityUtils.getUserId(), "SECKILL", req))));
     }
 }

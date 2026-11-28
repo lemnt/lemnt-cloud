@@ -14,39 +14,38 @@ import com.lemnt.member.application.growth.qry.SignRecordAllPageQry;
  */
 public final class MemberReqConverter {
 
-    private MemberReqConverter() {
-    }
+    private MemberReqConverter() {}
 
     /**
      * 转换资产流水分页请求。
      */
     public static AssetRecordAllPageQry toPageQry(
-        String assetType, MemberRecordPointRecordsReq req) {
+            String assetType, MemberRecordPointRecordsReq req) {
         return new AssetRecordAllPageQry(
-            assetType,
-            req.memberId(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.nickname(),
-            req.bizType(),
-            req.pointBizType(),
-            req.title());
+                assetType,
+                req.memberId(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.nickname(),
+                req.bizType(),
+                req.pointBizType(),
+                req.title());
     }
 
     /**
      * 转换经验流水专用筛选，不借用积分查询。
      */
     public static ExperienceRecordAllPageQry toExperiencePageQry(
-        MemberRecordExperienceRecordsReq req) {
+            MemberRecordExperienceRecordsReq req) {
         return new ExperienceRecordAllPageQry(
-            req.memberId(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.bizNo(),
-            req.experienceBizType(),
-            req.title(),
-            req.startTime(),
-            req.endTime());
+                req.memberId(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.bizNo(),
+                req.experienceBizType(),
+                req.title(),
+                req.startTime(),
+                req.endTime());
     }
 
     /**
@@ -54,12 +53,12 @@ public final class MemberReqConverter {
      */
     public static LevelRecordAllPageQry toLevelRecordPageQry(MemberRecordLevelRecordsReq req) {
         return new LevelRecordAllPageQry(
-            req.memberId(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.levelId(),
-            req.startTime(),
-            req.endTime());
+                req.memberId(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.levelId(),
+                req.startTime(),
+                req.endTime());
     }
 
     /**
@@ -67,12 +66,12 @@ public final class MemberReqConverter {
      */
     public static SignRecordAllPageQry toSignRecordPageQry(MemberRecordSigninRecordsReq req) {
         return new SignRecordAllPageQry(
-            req.memberId(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.nickname(),
-            req.day(),
-            req.startTime(),
-            req.endTime());
+                req.memberId(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.nickname(),
+                req.day(),
+                req.startTime(),
+                req.endTime());
     }
 }

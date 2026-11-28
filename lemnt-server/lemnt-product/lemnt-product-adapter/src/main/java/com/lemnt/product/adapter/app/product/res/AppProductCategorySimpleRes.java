@@ -9,9 +9,8 @@ import java.io.Serializable;
  */
 @Schema(description = "分类响应")
 public record AppProductCategorySimpleRes(
-    @Schema(description = "id") Long id,
-    @Schema(description = "parentId") Long parentId,
-    @Schema(description = "name") String name,
-    @Schema(description = "picUrl") String picUrl)
-    implements Serializable {
-}
+        @Schema(description = "id") Long id,
+        @Schema(description = "parentId") Long parentId,
+        @Schema(description = "name") String name,
+        @Schema(description = "picUrl") String picUrl)
+        implements Serializable {}

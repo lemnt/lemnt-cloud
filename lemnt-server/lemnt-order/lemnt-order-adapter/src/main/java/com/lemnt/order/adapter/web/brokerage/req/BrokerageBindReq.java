@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "管理端修改推广员请求")
 public record BrokerageBindReq(@Schema(description = "推广员编号，空表示清除") Long bindUserId)
-    implements Serializable {
-}
+        implements Serializable {}

@@ -32,7 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -67,7 +66,7 @@ public class DeliveryExpressController {
     @Operation(summary = "配送修改")
     @RequiresPermissions("trade:delivery-express:update")
     public R<Boolean> update(
-        @PathVariable Long id, @Valid @RequestBody DeliveryExpressUpdateReq req) {
+            @PathVariable Long id, @Valid @RequestBody DeliveryExpressUpdateReq req) {
         return R.ok(update.execute(DeliveryReqConverter.deliveryExpressUpdate(id, req)));
     }
 
@@ -100,10 +99,10 @@ public class DeliveryExpressController {
     public R<DeliveryExpressPageRes> page(@Valid @ModelAttribute DeliveryExpressPageReq req) {
         var result = page.execute(DeliveryReqConverter.deliveryExpressPage(req));
         return R.page(
-            result.getRecords().stream()
-                .map(DeliveryResConverter::deliveryExpressPage)
-                .toList(),
-            result.getTotal());
+                result.getRecords().stream()
+                        .map(DeliveryResConverter::deliveryExpressPage)
+                        .toList(),
+                result.getTotal());
     }
 
     /**
@@ -114,8 +113,8 @@ public class DeliveryExpressController {
     @RequiresPermissions("trade:delivery-express:query")
     public R<List<DeliveryExpressSimpleRes>> simpleList() {
         return R.ok(
-            simpleList.execute().stream()
-                .map(DeliveryResConverter::deliveryExpressSimple)
-                .toList());
+                simpleList.execute().stream()
+                        .map(DeliveryResConverter::deliveryExpressSimple)
+                        .toList());
     }
 }

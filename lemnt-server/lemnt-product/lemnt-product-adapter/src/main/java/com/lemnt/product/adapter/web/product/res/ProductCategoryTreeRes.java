@@ -10,11 +10,10 @@ import java.util.List;
  */
 @Schema(description = "后台分类树节点")
 public record ProductCategoryTreeRes(
-    @Schema(description = "分类ID") Long id,
-    @Schema(description = "分类名称") String name,
-    @Schema(description = "分类图片") String picUrl,
-    @Schema(description = "排序") Integer sort,
-    @Schema(description = "分类启用状态") String status,
-    @Schema(description = "子分类") List<ProductCategoryTreeRes> children)
-    implements Serializable {
-}
+        @Schema(description = "分类ID") Long id,
+        @Schema(description = "分类名称") String name,
+        @Schema(description = "分类图片") String picUrl,
+        @Schema(description = "排序") Integer sort,
+        @Schema(description = "分类启用状态") String status,
+        @Schema(description = "子分类") List<ProductCategoryTreeRes> children)
+        implements Serializable {}

@@ -28,8 +28,8 @@ public class MemberAddressQueryService {
         var ids = rows.stream().map(Address::areaId).distinct().toList();
         var names = memberAddressAreaGateway.names(ids);
         return rows.stream()
-            .map(row -> MemberAddressDTOConverter.toAddressDTO(row, names.get(row.areaId())))
-            .toList();
+                .map(row -> MemberAddressDTOConverter.toAddressDTO(row, names.get(row.areaId())))
+                .toList();
     }
 
     /**

@@ -12,42 +12,41 @@ import com.lemnt.member.application.address.dto.AddressDTO;
  */
 public final class MemberAddressResConverter {
 
-    private MemberAddressResConverter() {
-    }
+    private MemberAddressResConverter() {}
 
     /**
      * 地址。
      */
     public static AppMemberAddressListRes toAppMemberAddressListRes(AddressDTO v) {
         return v == null
-            ? null
-            : new AppMemberAddressListRes(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus(),
-            v.areaName());
+                ? null
+                : new AppMemberAddressListRes(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus(),
+                        v.areaName());
     }
 
     /**
      * 地址。
      */
     public static AppMemberAddressDefaultAddressRes toAppMemberAddressDefaultAddressRes(
-        AddressDTO v) {
+            AddressDTO v) {
         return v == null
-            ? null
-            : new AppMemberAddressDefaultAddressRes(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus(),
-            v.areaName());
+                ? null
+                : new AppMemberAddressDefaultAddressRes(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus(),
+                        v.areaName());
     }
 
     /**
@@ -55,16 +54,16 @@ public final class MemberAddressResConverter {
      */
     public static AppMemberAddressDetailRes toAppMemberAddressDetailRes(AddressDTO v) {
         return v == null
-            ? null
-            : new AppMemberAddressDetailRes(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus(),
-            v.areaName());
+                ? null
+                : new AppMemberAddressDetailRes(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus(),
+                        v.areaName());
     }
 
     /**
@@ -72,15 +71,15 @@ public final class MemberAddressResConverter {
      */
     public static AppMemberAddressCreateRes toAppMemberAddressCreateRes(AddressDTO v) {
         return v == null
-            ? null
-            : new AppMemberAddressCreateRes(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus());
+                ? null
+                : new AppMemberAddressCreateRes(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus());
     }
 
     /**
@@ -88,14 +87,14 @@ public final class MemberAddressResConverter {
      */
     public static AppMemberAddressUpdateRes toAppMemberAddressUpdateRes(AddressDTO v) {
         return v == null
-            ? null
-            : new AppMemberAddressUpdateRes(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus());
+                ? null
+                : new AppMemberAddressUpdateRes(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus());
     }
 }

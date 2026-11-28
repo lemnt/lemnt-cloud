@@ -5,5 +5,4 @@ import java.io.Serializable;
 /**
  * SettlementRequestDetailQry 输入契约。
  */
-public record SettlementRequestDetailQry(Long memberId, String requestNo) implements Serializable {
-}
+public record SettlementRequestDetailQry(Long memberId, String requestNo) implements Serializable {}

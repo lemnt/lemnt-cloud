@@ -30,18 +30,18 @@ public class AfterSaleLogListQueryExe {
             throw new ServiceException("售后单不存在", 400);
         }
         return logs.byAfterSaleId(value.id()).stream()
-            .map(
-                row ->
-                    new AfterSaleLogDTO(
-                        row.id(),
-                        row.userId(),
-                        row.userType(),
-                        row.afterSaleId(),
-                        row.beforeStatus(),
-                        row.afterStatus(),
-                        row.operateType(),
-                        row.content(),
-                        row.createTime()))
-            .toList();
+                .map(
+                        row ->
+                                new AfterSaleLogDTO(
+                                        row.id(),
+                                        row.userId(),
+                                        row.userType(),
+                                        row.afterSaleId(),
+                                        row.beforeStatus(),
+                                        row.afterStatus(),
+                                        row.operateType(),
+                                        row.content(),
+                                        row.createTime()))
+                .toList();
     }
 }

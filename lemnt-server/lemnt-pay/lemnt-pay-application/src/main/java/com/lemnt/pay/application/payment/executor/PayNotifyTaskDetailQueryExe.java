@@ -22,9 +22,9 @@ public class PayNotifyTaskDetailQueryExe {
         }
         var task = tasks.find(id);
         return task == null
-            ? null
-            : new PayNotifyTaskDetailDTO(
-            PayNotifyDTOConverter.task(task),
-            tasks.logs(id).stream().map(PayNotifyDTOConverter::log).toList());
+                ? null
+                : new PayNotifyTaskDetailDTO(
+                        PayNotifyDTOConverter.task(task),
+                        tasks.logs(id).stream().map(PayNotifyDTOConverter::log).toList());
     }
 }

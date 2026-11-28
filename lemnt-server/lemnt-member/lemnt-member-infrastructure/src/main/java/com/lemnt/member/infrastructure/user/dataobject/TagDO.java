@@ -23,8 +23,7 @@ import java.io.Serial;
 @TableName("member_tag")
 public class TagDO extends BaseDO {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     /**
      * 主键编号。

@@ -20,39 +20,45 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
     public InboundEventFacts.Paid paidFacts(String payload) {
         var event = parse(payload, OrderPaidEvent.class, "usePoint", "givePoint");
         return new InboundEventFacts.Paid(
-            event.orderNo(),
-            event.memberId(),
-            event.amount(),
-            event.usePoint(),
-            event.givePoint(),
-            event.giveCouponTemplateCounts(),
-            lines(event.items()));
+                event.orderNo(),
+                event.memberId(),
+                event.amount(),
+                event.usePoint(),
+                event.givePoint(),
+                event.giveCouponTemplateCounts(),
+                lines(event.items()));
     }
 
     @Override
     public InboundEventFacts.Closed closedFacts(String payload) {
         var event = parse(payload, OrderClosedEvent.class);
-        return new InboundEventFacts.Closed(event.orderNo(), event.memberId(), lines(event.items()));
+        return new InboundEventFacts.Closed(
+                event.orderNo(), event.memberId(), lines(event.items()));
     }
 
     @Override
     public InboundEventFacts.AfterSaleCompleted afterSaleFacts(String payload) {
-        var event = parse(
-            payload,
-            AfterSaleCompletedEvent.class,
-            "quantity", "returnUsePoint", "deductGivePoint", "ruleVersion", "fullyRefunded");
+        var event =
+                parse(
+                        payload,
+                        AfterSaleCompletedEvent.class,
+                        "quantity",
+                        "returnUsePoint",
+                        "deductGivePoint",
+                        "ruleVersion",
+                        "fullyRefunded");
         return new InboundEventFacts.AfterSaleCompleted(
-            event.orderNo(),
-            event.afterSaleNo(),
-            event.memberId(),
-            event.orderItemId(),
-            event.skuId(),
-            event.quantity(),
-            event.amount(),
-            event.returnUsePoint(),
-            event.deductGivePoint(),
-            event.ruleVersion(),
-            event.fullyRefunded());
+                event.orderNo(),
+                event.afterSaleNo(),
+                event.memberId(),
+                event.orderItemId(),
+                event.skuId(),
+                event.quantity(),
+                event.amount(),
+                event.returnUsePoint(),
+                event.deductGivePoint(),
+                event.ruleVersion(),
+                event.fullyRefunded());
     }
 
     private <T> T parse(String payload, Class<T> type, String... primitiveFields) {
@@ -84,9 +90,9 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
 
     private List<InboundEventFacts.StockLine> lines(List<OrderStockLineDTO> items) {
         return items == null
-            ? null
-            : items.stream()
-                .map(item -> new InboundEventFacts.StockLine(item.skuId(), item.quantity()))
-                .toList();
+                ? null
+                : items.stream()
+                        .map(item -> new InboundEventFacts.StockLine(item.skuId(), item.quantity()))
+                        .toList();
     }
 }

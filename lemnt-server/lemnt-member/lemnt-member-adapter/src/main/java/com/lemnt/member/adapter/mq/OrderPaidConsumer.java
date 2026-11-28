@@ -19,9 +19,9 @@ import lombok.RequiredArgsConstructor;
 @ConditionalOnProperty(name = "commerce.mq.enabled", havingValue = "true")
 @RequiredArgsConstructor
 @RocketMQMessageListener(
-    topic = CommerceEventTopics.ORDER_PAID,
-    consumerGroup = "lemnt-member-paid-v1",
-    maxReconsumeTimes = 16)
+        topic = CommerceEventTopics.ORDER_PAID,
+        consumerGroup = "lemnt-member-paid-v1",
+        maxReconsumeTimes = 16)
 public class OrderPaidConsumer implements RocketMQListener<String> {
     private final OrderBenefitsEventHandler handler;
 

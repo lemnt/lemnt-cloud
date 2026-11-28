@@ -25,23 +25,25 @@ public class ProductBrandPageQueryExe {
      */
     public PageResult<ProductBrandDTO> execute(ProductBrandPageQry qry) {
         if (qry == null
-            || qry.pageNum() < 1
-            || qry.pageNum() > 1000000
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100) {
+                || qry.pageNum() < 1
+                || qry.pageNum() > 1000000
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100) {
             throw new IllegalArgumentException("分页参数不合法");
         }
         String name =
-            qry.name() == null || qry.name().isBlank()
-                ? null
-                : ProductCatalogValidation.text(qry.name(), 100, "品牌名");
+                qry.name() == null || qry.name().isBlank()
+                        ? null
+                        : ProductCatalogValidation.text(qry.name(), 100, "品牌名");
         String status =
-            qry.status() == null || qry.status().isBlank()
-                ? null
-                : ProductCatalogValidation.status(qry.status());
-        var page = brandGateway.page(new ProductBrandFilter(name, status, qry.pageNum(), qry.pageSize()));
+                qry.status() == null || qry.status().isBlank()
+                        ? null
+                        : ProductCatalogValidation.status(qry.status());
+        var page =
+                brandGateway.page(
+                        new ProductBrandFilter(name, status, qry.pageNum(), qry.pageSize()));
         return PageResult.of(
-            page.getRecords().stream().map(ProductCatalogDTOConverter::brand).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(ProductCatalogDTOConverter::brand).toList(),
+                page.getTotal());
     }
 }

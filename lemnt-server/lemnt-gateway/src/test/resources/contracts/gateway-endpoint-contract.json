@@ -2,7 +2,7 @@
   {
     "method": "GET",
     "path": "/mall/app/cart",
-    "owner": "promotion",
+    "owner": "order",
     "permissions": "",
     "source": "lemnt-server/lemnt-mall/lemnt-mall-adapter/src/main/java/com/lemnt/mall/adapter/app/cart/AppCartController.java",
     "sourceLine": 40
@@ -10,7 +10,7 @@
   {
     "method": "PUT",
     "path": "/mall/app/cart/{productId}",
-    "owner": "promotion",
+    "owner": "order",
     "permissions": "",
     "source": "lemnt-server/lemnt-mall/lemnt-mall-adapter/src/main/java/com/lemnt/mall/adapter/app/cart/AppCartController.java",
     "sourceLine": 50
@@ -18,7 +18,7 @@
   {
     "method": "DELETE",
     "path": "/mall/app/cart/{productId}",
-    "owner": "promotion",
+    "owner": "order",
     "permissions": "",
     "source": "lemnt-server/lemnt-mall/lemnt-mall-adapter/src/main/java/com/lemnt/mall/adapter/app/cart/AppCartController.java",
     "sourceLine": 60

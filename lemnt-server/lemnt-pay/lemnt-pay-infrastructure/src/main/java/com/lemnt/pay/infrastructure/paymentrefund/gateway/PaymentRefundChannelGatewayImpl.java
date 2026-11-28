@@ -34,12 +34,12 @@ public class PaymentRefundChannelGatewayImpl implements PaymentRefundChannelGate
         // 渠道已受理但查询暂不可见时保留待退款，不能重新发起另一笔交易。
         if (refund.channelRefundNo() != null) {
             return new PaymentRefundResult(
-                refund.refundNo(),
-                refund.paymentNo(),
-                refund.channel(),
-                refund.amount(),
-                "WAITING",
-                refund.channelRefundNo());
+                    refund.refundNo(),
+                    refund.paymentNo(),
+                    refund.channel(),
+                    refund.amount(),
+                    "WAITING",
+                    refund.channelRefundNo());
         }
         return adapter.refund(refund, payment, config);
     }
@@ -47,11 +47,12 @@ public class PaymentRefundChannelGatewayImpl implements PaymentRefundChannelGate
     @Override
     public PaymentRefundResult query(PaymentRefund refund, PaymentRecord payment) {
         return channels.getChannel(refund.channel())
-            .refundQuery(refund, payment, config(payment.appKey(), payment.channel()));
+                .refundQuery(refund, payment, config(payment.appKey(), payment.channel()));
     }
 
     @Override
-    public PaymentRefundResult verify(String appKey, String channel, PaymentChannelNotification notification) {
+    public PaymentRefundResult verify(
+            String appKey, String channel, PaymentChannelNotification notification) {
         return channels.getChannel(channel).refundCallback(config(appKey, channel), notification);
     }
 

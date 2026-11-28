@@ -10,12 +10,11 @@ import java.time.LocalDateTime;
  */
 @Schema(description = "会员订单物流信息")
 public record AppOrderShipmentRes(
-    @Schema(description = "承运商编码") String carrierCode,
-    @Schema(description = "运单编号") String trackingNo,
-    @Schema(description = "收件人") String recipientName,
-    @Schema(description = "联系电话") String phone,
-    @Schema(description = "收货地址") String address,
-    @Schema(description = "发货时间") LocalDateTime shippedAt,
-    @Schema(description = "收货时间") LocalDateTime receivedAt)
-    implements Serializable {
-}
+        @Schema(description = "承运商编码") String carrierCode,
+        @Schema(description = "运单编号") String trackingNo,
+        @Schema(description = "收件人") String recipientName,
+        @Schema(description = "联系电话") String phone,
+        @Schema(description = "收货地址") String address,
+        @Schema(description = "发货时间") LocalDateTime shippedAt,
+        @Schema(description = "收货时间") LocalDateTime receivedAt)
+        implements Serializable {}

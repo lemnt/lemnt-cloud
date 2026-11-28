@@ -16,9 +16,9 @@ public interface PaymentRefundMapper extends BaseMapper<PaymentRefundDO> {
      * 未成功退款的结果更新，时间沿用数据库时钟，成功事实不可覆盖。
      */
     int updateResult(
-        @Param("refundNo") String refundNo,
-        @Param("status") String status,
-        @Param("channelRefundNo") String channelRefundNo);
+            @Param("refundNo") String refundNo,
+            @Param("status") String status,
+            @Param("channelRefundNo") String channelRefundNo);
 
     /**
      * 聚合成功支付退款记录。

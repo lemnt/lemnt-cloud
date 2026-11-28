@@ -27,11 +27,11 @@ public class CouponManagementPageQueryExe {
      */
     public CouponManagementPageDTO execute(CouponManagementPageQry query) {
         if (query.pageNum() < 1
-            || query.pageSize() < 1
-            || query.pageSize() > 100
-            || (query.status() != null
-            && !Set.of("AVAILABLE", "LOCKED", "USED", "EXPIRED")
-            .contains(query.status()))) {
+                || query.pageSize() < 1
+                || query.pageSize() > 100
+                || (query.status() != null
+                        && !Set.of("AVAILABLE", "LOCKED", "USED", "EXPIRED")
+                                .contains(query.status()))) {
             throw new ServiceException("持券查询参数不合法", 400);
         }
         if (query.memberId() != null) {
@@ -41,15 +41,15 @@ public class CouponManagementPageQueryExe {
             CouponRules.id(query.templateId());
         }
         var page =
-            coupons.page(
-                new CouponFilter(
-                    query.memberId(),
-                    query.templateId(),
-                    query.status(),
-                    query.pageNum(),
-                    query.pageSize()));
+                coupons.page(
+                        new CouponFilter(
+                                query.memberId(),
+                                query.templateId(),
+                                query.status(),
+                                query.pageNum(),
+                                query.pageSize()));
         return new CouponManagementPageDTO(
-            page.getRecords().stream().map(CouponDTOConverter::coupon).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(CouponDTOConverter::coupon).toList(),
+                page.getTotal());
     }
 }

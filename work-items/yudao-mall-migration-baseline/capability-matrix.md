@@ -2,56 +2,54 @@
 
 > 2026-11-06。按本地源码Controller能力族完整枚举；不是所有业务已经逐方法验收。机械清单见[evidence/capability-inventory.json](evidence/capability-inventory.json)。
 > 入口存在不代表业务等价。状态分开记录：入口盘点、语义设计、实施、自动化、本地实际验收。尚未核实不得标记已迁移完成。
+> **2026-11-27 状态列已按代码实况整体回刷**，11-06 那版一律标注的“未在本工作项实施”已不成立；依据与限制见文末[回刷记录](#2026-11-27-回刷记录)。
 
 | ID | 源上下文/能力族 | 源入口数 | 目标承接候选 | 语义核对/设计状态 | 实施及真实验收 |
 |---|---|---:|---|---|---|
-| C001 | member/address | 2 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C002 | member/auth | 1 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C003 | member/config | 1 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C004 | member/group | 1 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C005 | member/level | 5 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C006 | member/point | 2 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C007 | member/signin | 4 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C008 | member/social | 1 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C009 | member/tag | 1 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C010 | member/user | 2 | lemnt-member / auth适配 | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C011 | pay/app | 1 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C012 | pay/channel | 2 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C013 | pay/demo | 2 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C014 | pay/notify | 1 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C015 | pay/order | 2 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C016 | pay/refund | 1 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C017 | pay/transfer | 2 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C018 | pay/wallet | 8 | lemnt-pay | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C019 | product/brand | 1 | lemnt-product | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C020 | product/category | 2 | lemnt-product | 代表链已核实差异；见source-analysis F04/F05/F08 | 未在本工作项实施/未本地验收 |
-| C021 | product/comment | 2 | lemnt-product | 代表链已核实差异；见source-analysis F04/F05/F08 | 未在本工作项实施/未本地验收 |
-| C022 | product/favorite | 2 | lemnt-product | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C023 | product/history | 2 | lemnt-product | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C024 | product/property | 2 | lemnt-product | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C025 | product/spu | 2 | lemnt-product | 代表链已核实差异；见source-analysis F04/F05/F08 | 未在本工作项实施/未本地验收 |
-| C026 | promotion/activity | 1 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C027 | promotion/article | 4 | lemnt-promotion | 未发现明确同类入口；迁移缺口候选，尚不能以名称断言完全缺失 | 未在本工作项实施/未本地验收 |
-| C028 | promotion/banner | 2 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C029 | promotion/bargain | 6 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C030 | promotion/combination | 4 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C031 | promotion/coupon | 4 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C032 | promotion/discount | 1 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C033 | promotion/diy | 4 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C034 | promotion/kefu | 3 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C035 | promotion/point | 2 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C036 | promotion/reward | 2 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C037 | promotion/seckill | 4 | lemnt-promotion | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C038 | statistics/member | 1 | 既有上下文只读聚合（归属待逐项定） | 源入口已确认；当前仅见订单简要统计，逐指标核对后补迁 | 未在本工作项实施/未本地验收 |
-| C039 | statistics/pay | 1 | 既有上下文只读聚合（归属待逐项定） | 源入口已确认；当前仅见订单简要统计，逐指标核对后补迁 | 未在本工作项实施/未本地验收 |
-| C040 | statistics/product | 1 | 既有上下文只读聚合（归属待逐项定） | 源入口已确认；当前仅见订单简要统计，逐指标核对后补迁 | 未在本工作项实施/未本地验收 |
-| C041 | statistics/trade | 1 | 既有上下文只读聚合（归属待逐项定） | 源入口已确认；当前仅见订单简要统计，逐指标核对后补迁 | 未在本工作项实施/未本地验收 |
-| C042 | trade/aftersale | 3 | lemnt-order | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C043 | trade/brokerage | 6 | lemnt-order | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C044 | trade/cart | 1 | lemnt-order | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C045 | trade/config | 2 | lemnt-order | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C046 | trade/delivery | 5 | lemnt-order | 待逐方法核对；属于全量迁移范围，不移出为二开 | 未在本工作项实施/未本地验收 |
-| C047 | trade/order | 2 | lemnt-order | 下单/支付/关单/评价代表链已核对；退款等仍需逐项补齐 | 未在本工作项实施/未本地验收 |
+| C001 | member/address | 2 | lemnt-member / auth适配 | 有 member_address 表与地址 Controller/Service；未逐方法核对语义等价 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C002 | member/auth | 1 | lemnt-member / auth适配 | 会员会话在 lemnt-member，网关/交易经 MemberSessionClient 取身份；lemnt-auth-client 提供契约 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C003 | member/config | 1 | lemnt-member / auth适配 | 会员积分配置按 2026-11-27 确认**存 system 的 sys_config**（key `member.point.config`，经 RemoteConfigService 整组读写），不建 member_config 表；会员账户业务表（member_user/address/level/point 等）均在 member 库，system 库只有 sys_* 表 | 实施：已落地（配置存系统参数表属期望设计）；真实验收：未执行 || C004 | member/group | 1 | lemnt-member / auth适配 | 有 member_group 表与分组管理 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C005 | member/level | 5 | lemnt-member / auth适配 | 有 member_level / member_level_record / member_experience_record 三表与等级链路 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C006 | member/point | 2 | lemnt-member / auth适配 | 有 member_point_record 与积分配置；积分抵扣/赠送是否进入订单计价需逐链核对 | 实施：部分落地；真实验收：未执行 |
+| C007 | member/signin | 4 | lemnt-member / auth适配 | 有 member_sign_in_config / member_sign_in_record 与签到链路 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C008 | member/social | 1 | lemnt-member / auth适配 | **2026-11-27 已补齐 app 侧社交能力**：`member_social_user`（联合主键 member_id+social_type，唯一键 social_type+open_id）替换原 `member_wechat`；`AppSocialUserController` 提供 bind/unbind/get/wxa-qrcode/get-subscribe-template-list 五个端点，对齐源侧。绑定复用既有 `exchangeOpenId`，小程序码与订阅模板经 `WechatSocialGatewayImpl` 调微信接口（access_token 每次现取，会员侧无 Redis 依赖）。`wechat_mp` 因无公众号授权换取通道，bind 明确拒绝而非静默落库。源侧 system 的 `SocialUserController` 按决策不迁移 | 实施：代码已落地（编译与门禁通过）；真实验收：未执行（微信两个接口需真实小程序凭证） |
+| C009 | member/tag | 1 | lemnt-member / auth适配 | 有 member_tag / member_tag_link | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C010 | member/user | 2 | lemnt-member / auth适配 | 有 member_user 表与 MemberUserClient 跨服务契约 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C011 | pay/app | 1 | lemnt-pay | 有 pay_app 表与应用配置管理 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C012 | pay/channel | 2 | lemnt-pay | 有 pay_channel 表与 PayChannelConfig/Resolver；渠道适配器为 WechatChannelAdapter 与 SandboxChannelAdapter。**支付宝经用户 2026-11-27 明确为不迁移范围**，不视为缺口。遗留问题：PaymentChannelRes:12、PaymentPageReq:18、WalletRechargeConfirmReq:14 的 @Schema 仍写“ALIPAY、WECHAT”，对前端构成误导 | 实施：微信+沙箱已落地（支付宝按决策不做）；真实验收：未执行 |
+| C013 | pay/demo | 2 | lemnt-pay | 源侧 PayDemoOrderController / PayDemoWithdrawController 与 pay_demo_order / pay_demo_withdraw 表未迁移；本项目以 AppSandboxPaymentController 沙箱支付替代 | 实施：未迁移；真实验收：不适用 |
+| C014 | pay/notify | 1 | lemnt-pay | 有 pay_notify_task / pay_notify_log 表与 PaymentNotifyController、PayNotifyTaskController | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C015 | pay/order | 2 | lemnt-pay | 有 pay_payment / pay_payment_order 两级单；源侧 pay_order_extension 无对应表 | 实施：部分落地；真实验收：未执行 |
+| C016 | pay/refund | 1 | lemnt-pay | 有 pay_payment_refund 表与 PaymentRefundController、原路退款链路 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C017 | pay/transfer | 2 | lemnt-pay | 有 pay_wallet_transfer 表与 WalletBizType.TRANSFER（钱包层转账）；渠道侧“转账到零钱”未见适配器实现 | 实施：部分落地；真实验收：未执行 |
+| C018 | pay/wallet | 8 | lemnt-pay | 有 pay_wallet / pay_wallet_recharge / pay_wallet_transaction / pay_recharge_package 四表与充值-退款链路 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C019 | product/brand | 1 | lemnt-product | 有 product_brand 表与 ProductBrandController | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C020 | product/category | 2 | lemnt-product | 有 product_category 表与分类树/前台分类接口 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C021 | product/comment | 2 | lemnt-product | 有 product_comment 表与评价增删改查；虚拟评价、图片上传、统计导出待逐项核对 | 实施：部分落地；真实验收：未执行 |
+| C022 | product/favorite | 2 | lemnt-product | 有 product_favorite 表与收藏 admin/app 接口 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C023 | product/history | 2 | lemnt-product | 有 product_browse_history 表与浏览历史接口 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C024 | product/property | 2 | lemnt-product | 源侧 product_property / product_property_value 在本项目改名落地为 product_spec / product_spec_value | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C025 | product/spu | 2 | lemnt-product | 有 product_spu / product_sku 表，另增 product_stock_reservation 预占表并改为本地事务 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C026 | promotion/activity | 1 | lemnt-promotion | 源侧 AppActivityController（活动专区聚合）在本项目无同名控制器；活动分区能力由 Seckill/Combination/Bargain/Point/Discount/Reward 各自 Controller 与 promotion-hub 展示分区分担。语义等价性未逐方法核对 | 实施：能力分散承接，无对应聚合入口；真实验收：未执行 |
+| C027 | promotion/article | 4 | lemnt-promotion | 有 promotion_article / promotion_article_category 表与文章及分类管理 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C028 | promotion/banner | 2 | lemnt-promotion | 有 promotion_banner 表与轮播管理 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C029 | promotion/bargain | 6 | lemnt-promotion | 有 promotion_bargain_activity / _record / _help 三表，BargainActivityController、BargainRecordController、AppBargainController；ActivityOrderPricingService:121 存在 BARGAIN 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C030 | promotion/combination | 4 | lemnt-promotion | 有 promotion_combination_activity / _product / _record 与 admin/app Controller；ActivityOrderPricingService:109 存在 COMBINATION 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C031 | promotion/coupon | 4 | lemnt-promotion | 有 promotion_coupon_template / promotion_coupon（含 member_id 与状态，即领取记录）；叠加与相对有效期、退款退回需逐链核对 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C032 | promotion/discount | 1 | lemnt-promotion | 有 promotion_discount_activity 与 SKU 级折扣接入报价 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C033 | promotion/diy | 4 | lemnt-promotion | 有 promotion_diy_template / promotion_diy_page 表与模板页面管理（实现体量大于源侧） | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C034 | promotion/kefu | 3 | lemnt-promotion | 有 promotion_kefu_conversation / promotion_kefu_message 表与会话/消息接口 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C035 | promotion/point | 2 | lemnt-promotion | 有 promotion_point_activity / promotion_point_product 与 App 侧下单入口；ActivityOrderPricingService:130 存在 POINT 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C036 | promotion/reward | 2 | lemnt-promotion | 有 promotion_reward_activity 表与满减送计价 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C037 | promotion/seckill | 4 | lemnt-promotion | 有 promotion_seckill_activity / _config / _product 三表，SeckillActivityController、SeckillConfigController、AppSeckillController；ActivityOrderPricingService:102 存在 SECKILL 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C038 | statistics/member | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 statistics-server 有 MemberStatisticsController 7 端点；本项目仅 MemberStatisticsController 2 端点，指标口径未逐项核对 | 实施：部分落地；真实验收：未执行 |
+| C039 | statistics/pay | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 PayStatisticsController 1 端点；本项目仅 PaymentTrendController 提供到账趋势 | 实施：部分落地；真实验收：未执行 |
+| C040 | statistics/product | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 ProductStatisticsController 4 端点并有 product_statistics 表；本项目无对应 Controller 与表 | 实施：未迁移；真实验收：不适用 |
+| C041 | statistics/trade | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 TradeStatisticsController 7 端点并有 trade_statistics 表；本项目无对应 Controller 与表 | 实施：未迁移；真实验收：不适用 |
+| C042 | trade/aftersale | 3 | lemnt-order | 有 order_after_sale / order_after_sale_log / order_promotion_refund 表与售后链路（含按数量部分退款） | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C043 | trade/brokerage | 6 | lemnt-order | 有 order_brokerage_user / _record / _line / _withdraw 四表、BrokerageWithdrawService 与 AppBrokerageController；订单行独立佣金与佣金预估已落地 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C044 | trade/cart | 1 | lemnt-order | **2026-11-27 已从促销域迁至订单域**：domain/application/infrastructure/adapter 四层 cart 包全部移入 lemnt-order，表 `promotion_cart` 更名为 `order_cart`（DDL 从 lemni_promotion.sql 移入 lemni_order.sql，促销 25→24 张、订单 24→25 张）；促销侧 `CartClient`/`CartConsumeBo`/`CartSnapshotDTO`/`CartClientImpl` 已删除，order 的 `CartSnapshotGateway` 接口与两个调用方保持不变、实现改为本地 `CartGateway` + `MessageInboxGateway`（幂等命名空间沿用 `promotion.cart.consume.v1` 以保持键语义）；网关 5 条 cart 路由已从 commerce-promotion-* 块移入 commerce-order-* 块 | 实施：已迁域，编译通过；真实验收：未执行 || C045 | trade/config | 2 | lemnt-order | 交易配置同样按 key 存 system 的 sys_config（`trade.config`），无 trade_config 表；与会员配置同类，2026-11-27 确认**属期望设计**，不是待解耦项 | 实施：已落地；真实验收：未执行 || C046 | trade/delivery | 5 | lemnt-order | 有 order_delivery_express / _template / _template_charge / _template_free / _pick_up_store 与自提订单接口（源侧 PickUp 命名一致，此前检索因大小写漏判） | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C047 | trade/order | 2 | lemnt-order | 有 order_info / order_item / order_item_promotion / order_promotion / order_activity / order_log / order_shipment / order_inventory_confirmation 与 outbox/inbox；结算→下单→支付回调→发货→收货→关单→售后主链齐备 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 
 ## 可追溯的源入口
 
@@ -176,3 +174,38 @@
 - 全业务语义覆盖：尚未完成；代表链证据来自已确认源码分析。
 - 测试/本地运行：本次设计阶段未执行。
 - 判断“全量迁移完成”时，此表每个能力族及其方法必须落到可核验结果；不能以原313端点契约代替本清单。
+
+## 2026-11-27 回刷记录
+
+- 依据：对照本机 `/Users/wangxx/demo/yudao-cloud` 源码与该分支 `lemnt-server` 实际代码（Controller 类、`sql/*.sql`
+  建表、`ActivityOrderPricingService` 计价分支）。抽样核验 11 张表名全部命中。
+- 版本口径：本机芋道为 pom `2026.09-jdk8-SNAPSHOT` 且是含 hrm/fms/oa/mes/wms 的定制分支，**非**
+  `docs/mall-trade-member-yudao-comparison.md` 锚定的 commit `8db9153`，也无 `.git` 可追溯。本表结论是能力对齐级，
+  不是逐 commit diff。
+- 变化：47 行状态列全部重写。11-06 版统一标注的“未在本工作项实施/未本地验收”与代码不符，尤其 C029 秒杀、
+  C030 拼团、C037 砍价、C035 积分商城——`ActivityOrderPricingService` 第 102/109/121/130 行存在真实计价分支，
+  此前 `docs/promotion/design.md` “计价不支持”的记载已过时。
+- 范围决策（用户 2026-11-27 明确）：
+  - **支付宝不迁移**，微信 + 沙箱为承接范围；C012 不按缺口计。
+  - **会员社交已按源侧补齐（2026-11-27 执行完毕）**：`member_social_user` 替换 `member_wechat`，`AppSocialUserController` 提供 bind/unbind/get/wxa-qrcode/get-subscribe-template-list；源侧 `yudao-module-system` 的 `SocialUserController` 按决策不迁移。
+- 仍存在的实际缺口：member 社交（待补）、统计域 C040 商品与 C041 交易（无 Controller、五模块 SQL 无 statistics 表）、
+  支付 demo C013、`pay_order_extension` 表、渠道侧“转账到零钱”C017、支付宝渠道注释误导（见 C012 遗留问题）。
+- **验收限制（务必连同本表阅读）**：本次回刷只做了静态代码核对。“实施：代码已落地”不等于行为等价或可用。
+  `真实验收` 列全为未执行：本轮已删除 248 个 JUnit 测试类（见 `lemnt-server/AGENTS.md` 测试约定），当前仓库
+  **零自动化验证**，且未启动服务打接口。要判定任一行为 `local_runtime_passed`，需按测试约定用临时脚本或 curl
+  跑通真实链路，需要 `SECURITY_TOKEN_SECRET` 与商城建库授权。
+### 2026-11-27 追加的范围与架构决策
+
+- **口径澄清（2026-11-27，纠正本文件先前记法）：会员体系可以调用 system，配置类数据就应存 system 的 sys_config；
+  约束是「会员账户相关的表不能建在 system 库」。** 实测 system 库只有 16 张 `sys_*` 表，无任何 member 业务表，
+  会员账户表全部在 member 库，因此**该项已满足，无需改造**。曾按误解新建 `member_config` 表与对应 DO/Mapper，
+  已完整回滚。地区名称经 `RemoteAreaService` 读取 `system_area` 同理保留。见 C003、C045。
+- **购物车已从促销域迁回订单域（2026-11-27 执行完毕）**：cart 的 domain/application/infrastructure/adapter 四层代码移入
+  lemnt-order，表 `promotion_cart` 更名 `order_cart` 并移入 `lemnt-order/sql/lemnt_order.sql`（促销 25→24 张、订单 24→25 张）；
+  促销侧 `CartClient`/`CartConsumeBo`/`CartSnapshotDTO`/`CartClientImpl` 已删除；order 的 `CartSnapshotGateway` 接口与两个调用方
+  保持不变，实现改为本地 `CartGateway` + `MessageInboxGateway`，幂等命名空间沿用 `promotion.cart.consume.v1` 以保持键语义；
+  网关 5 条 cart 路由从 commerce-promotion-* 块移入 commerce-order-* 块。URL 未变，前端与小程序无需改动。
+  `docs/mall-trade-boundary.md` 仍按已删除的「商城/交易」两服务描述边界（写明购物车属商城），属历史记录，未改写。见 C044。
+- 交易配置 `TradeConfig` 与会员配置同类，按 key 存 system 的 `sys_config`（`trade.config`），2026-11-27 确认**属期望设计**。见 C045。
+- 除 member 与 order 外，`lemnt-product`、`lemnt-promotion`、`lemnt-pay` 对 lemnt-system **无接口引用**。
+- 本表口径未变：判断“全量迁移完成”仍需每个能力族及其方法落到可核验结果，不能以 313 端点契约代替。

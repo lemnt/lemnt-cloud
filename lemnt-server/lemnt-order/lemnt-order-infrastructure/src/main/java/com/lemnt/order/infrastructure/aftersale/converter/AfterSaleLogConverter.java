@@ -7,8 +7,7 @@ import com.lemnt.order.infrastructure.aftersale.dataobject.AfterSaleLogDO;
  * 售后日志持久化转换。
  */
 public final class AfterSaleLogConverter {
-    private AfterSaleLogConverter() {
-    }
+    private AfterSaleLogConverter() {}
 
     /**
      * 转换日志写入行。
@@ -31,14 +30,14 @@ public final class AfterSaleLogConverter {
      */
     public static AfterSaleLog toModel(AfterSaleLogDO row) {
         return new AfterSaleLog(
-            row.getId(),
-            row.getUserId(),
-            row.getUserType(),
-            row.getAfterSaleId(),
-            row.getBeforeStatus(),
-            row.getAfterStatus(),
-            row.getOperateType(),
-            row.getContent(),
-            row.getCreateTime());
+                row.getId(),
+                row.getUserId(),
+                row.getUserType(),
+                row.getAfterSaleId(),
+                row.getBeforeStatus(),
+                row.getAfterStatus(),
+                row.getOperateType(),
+                row.getContent(),
+                row.getCreateTime());
     }
 }

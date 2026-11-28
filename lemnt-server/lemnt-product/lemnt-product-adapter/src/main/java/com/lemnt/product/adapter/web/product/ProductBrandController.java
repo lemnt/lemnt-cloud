@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -48,8 +47,8 @@ public class ProductBrandController {
     public R<ProductBrandPageRes> page(@Valid @ModelAttribute ProductBrandPageReq req) {
         var value = brandPageQueryExe.execute(ProductManagementReqConverter.brands(req));
         return R.page(
-            value.getRecords().stream().map(ProductManagementResConverter::brand).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(ProductManagementResConverter::brand).toList(),
+                value.getTotal());
     }
 
     @Operation(summary = "查询列表，超过1000条时拒绝截断")
@@ -57,9 +56,9 @@ public class ProductBrandController {
     @RequiresPermissions("product:brand:list")
     public R<List<MallBrandListRes>> list() {
         return R.ok(
-            brandListQueryExe.execute().stream()
-                .map(ProductCatalogResConverter::brandToMallBrandListRes)
-                .toList());
+                brandListQueryExe.execute().stream()
+                        .map(ProductCatalogResConverter::brandToMallBrandListRes)
+                        .toList());
     }
 
     /**
@@ -70,11 +69,11 @@ public class ProductBrandController {
     @RequiresPermissions("product:brand:query")
     public R<List<ProductBrandSimpleRes>> simple(@Valid @ModelAttribute ProductBrandSimpleReq req) {
         return R.ok(
-            brandSimpleListQueryExe
-                .execute(ProductManagementReqConverter.brandSimple(req))
-                .stream()
-                .map(ProductManagementResConverter::brandSimple)
-                .toList());
+                brandSimpleListQueryExe
+                        .execute(ProductManagementReqConverter.brandSimple(req))
+                        .stream()
+                        .map(ProductManagementResConverter::brandSimple)
+                        .toList());
     }
 
     @Operation(summary = "查询详情")
@@ -83,8 +82,8 @@ public class ProductBrandController {
     public R<MallBrandDetailRes> detail(@PathVariable Long id) {
         var value = brandDetailQueryExe.execute(id);
         return value == null
-            ? R.fail("记录不存在")
-            : R.ok(ProductCatalogResConverter.brandToMallBrandDetailRes(value));
+                ? R.fail("记录不存在")
+                : R.ok(ProductCatalogResConverter.brandToMallBrandDetailRes(value));
     }
 
     @Operation(summary = "创建")
@@ -92,18 +91,18 @@ public class ProductBrandController {
     @RequiresPermissions("product:brand:add")
     public R<MallBrandCreateRes> create(@Valid @RequestBody MallBrandCreateReq req) {
         return R.ok(
-            ProductCatalogResConverter.brandToMallBrandCreateRes(
-                brandSaveCmdExe.execute(ProductCatalogReqConverter.brand(null, req))));
+                ProductCatalogResConverter.brandToMallBrandCreateRes(
+                        brandSaveCmdExe.execute(ProductCatalogReqConverter.brand(null, req))));
     }
 
     @Operation(summary = "修改")
     @PutMapping("/{id}")
     @RequiresPermissions("product:brand:edit")
     public R<MallBrandUpdateRes> update(
-        @PathVariable Long id, @Valid @RequestBody MallBrandUpdateReq req) {
+            @PathVariable Long id, @Valid @RequestBody MallBrandUpdateReq req) {
         return R.ok(
-            ProductCatalogResConverter.brandToMallBrandUpdateRes(
-                brandSaveCmdExe.execute(ProductCatalogReqConverter.brand(id, req))));
+                ProductCatalogResConverter.brandToMallBrandUpdateRes(
+                        brandSaveCmdExe.execute(ProductCatalogReqConverter.brand(id, req))));
     }
 
     @Operation(summary = "删除未被引用的记录")

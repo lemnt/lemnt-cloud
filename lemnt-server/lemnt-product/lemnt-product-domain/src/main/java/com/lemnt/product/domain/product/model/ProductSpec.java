@@ -7,5 +7,4 @@ import java.time.LocalDateTime;
  * 商品规格项。
  */
 public record ProductSpec(Long id, String name, String remark, LocalDateTime createTime)
-    implements Serializable {
-}
+        implements Serializable {}

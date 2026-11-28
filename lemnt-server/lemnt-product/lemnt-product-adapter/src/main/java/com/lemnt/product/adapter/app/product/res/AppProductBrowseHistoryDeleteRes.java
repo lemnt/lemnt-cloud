@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "浏览足迹移除响应")
 public record AppProductBrowseHistoryDeleteRes(@Schema(description = "是否隐藏成功") boolean success)
-    implements Serializable {
-}
+        implements Serializable {}

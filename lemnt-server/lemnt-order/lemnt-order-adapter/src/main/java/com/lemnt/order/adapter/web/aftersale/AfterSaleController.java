@@ -47,7 +47,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -76,8 +75,8 @@ public class AfterSaleController {
     @RequiresPermissions("trade:after-sale:refund")
     public R<AfterSaleRefundRes> refund(@PathVariable String no) {
         return R.ok(
-            AfterSalePaymentResConverter.toRes(
-                refund.executeForAdmin(no, SecurityUtils.getUserId())));
+                AfterSalePaymentResConverter.toRes(
+                        refund.executeForAdmin(no, SecurityUtils.getUserId())));
     }
 
     /**
@@ -97,12 +96,12 @@ public class AfterSaleController {
     @Operation(summary = "申请商品售后")
     @RequiresPermissions("trade:after-sale:create")
     public R<AfterSaleCreateRes> create(
-        @PathVariable String orderNo, @Valid @RequestBody AfterSaleCreateReq req) {
+            @PathVariable String orderNo, @Valid @RequestBody AfterSaleCreateReq req) {
         return R.ok(
-            AfterSaleResConverter.create(
-                create.executeForAdmin(
-                    AfterSaleReqConverter.create(orderNo, req),
-                    SecurityUtils.getUserId())));
+                AfterSaleResConverter.create(
+                        create.executeForAdmin(
+                                AfterSaleReqConverter.create(orderNo, req),
+                                SecurityUtils.getUserId())));
     }
 
     /**
@@ -114,8 +113,8 @@ public class AfterSaleController {
     public R<AfterSalePageRes> page(@Valid @ModelAttribute AfterSalePageReq req) {
         var result = page.execute(AfterSaleReqConverter.page(req));
         return R.page(
-            result.getRecords().stream().map(AfterSaleResConverter::page).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(AfterSaleResConverter::page).toList(),
+                result.getTotal());
     }
 
     /**
@@ -137,7 +136,7 @@ public class AfterSaleController {
     @RequiresPermissions("trade:after-sale:agree")
     public R<AfterSaleAgreeRes> agree(@PathVariable String no) {
         return R.ok(
-            AfterSaleResConverter.agree(agree.executeForAdmin(no, SecurityUtils.getUserId())));
+                AfterSaleResConverter.agree(agree.executeForAdmin(no, SecurityUtils.getUserId())));
     }
 
     /**
@@ -147,11 +146,11 @@ public class AfterSaleController {
     @Operation(summary = "拒绝商品售后")
     @RequiresPermissions("trade:after-sale:reject")
     public R<AfterSaleRejectRes> reject(
-        @PathVariable String no, @Valid @RequestBody AfterSaleRejectReq req) {
+            @PathVariable String no, @Valid @RequestBody AfterSaleRejectReq req) {
         return R.ok(
-            AfterSaleResConverter.reject(
-                reject.executeForAdmin(
-                    AfterSaleReqConverter.reject(no, req), SecurityUtils.getUserId())));
+                AfterSaleResConverter.reject(
+                        reject.executeForAdmin(
+                                AfterSaleReqConverter.reject(no, req), SecurityUtils.getUserId())));
     }
 
     /**
@@ -161,12 +160,12 @@ public class AfterSaleController {
     @Operation(summary = "登记退货运单")
     @RequiresPermissions("trade:after-sale:return")
     public R<AfterSaleReturnRes> returned(
-        @PathVariable String no, @Valid @RequestBody AfterSaleReturnReq req) {
+            @PathVariable String no, @Valid @RequestBody AfterSaleReturnReq req) {
         return R.ok(
-            AfterSaleResConverter.returned(
-                returned.executeForAdmin(
-                    AfterSaleReqConverter.returned(no, req),
-                    SecurityUtils.getUserId())));
+                AfterSaleResConverter.returned(
+                        returned.executeForAdmin(
+                                AfterSaleReqConverter.returned(no, req),
+                                SecurityUtils.getUserId())));
     }
 
     /**
@@ -177,8 +176,8 @@ public class AfterSaleController {
     @RequiresPermissions("trade:after-sale:receive")
     public R<AfterSaleReceiveRes> receive(@PathVariable String no) {
         return R.ok(
-            AfterSaleResConverter.receive(
-                receive.executeForAdmin(no, SecurityUtils.getUserId())));
+                AfterSaleResConverter.receive(
+                        receive.executeForAdmin(no, SecurityUtils.getUserId())));
     }
 
     /**
@@ -188,11 +187,11 @@ public class AfterSaleController {
     @Operation(summary = "拒绝退货收货")
     @RequiresPermissions("trade:after-sale:refuse")
     public R<AfterSaleRefuseRes> refuse(
-        @PathVariable String no, @Valid @RequestBody AfterSaleRefuseReq req) {
+            @PathVariable String no, @Valid @RequestBody AfterSaleRefuseReq req) {
         return R.ok(
-            AfterSaleResConverter.refuse(
-                refuse.executeForAdmin(
-                    AfterSaleReqConverter.refuse(no, req), SecurityUtils.getUserId())));
+                AfterSaleResConverter.refuse(
+                        refuse.executeForAdmin(
+                                AfterSaleReqConverter.refuse(no, req), SecurityUtils.getUserId())));
     }
 
     private final AfterSalePromotionDetailQueryExe promotionQuery;
@@ -212,17 +211,17 @@ public class AfterSaleController {
      */
     @Autowired
     public AfterSaleController(
-        AfterSaleCreateCmdExe create,
-        AfterSaleAgreeCmdExe agree,
-        AfterSaleRejectCmdExe reject,
-        AfterSaleReturnCmdExe returned,
-        AfterSaleReceiveCmdExe receive,
-        AfterSaleRefuseCmdExe refuse,
-        AfterSalePageQueryExe page,
-        AfterSaleDetailQueryExe detail,
-        AfterSaleItemListQueryExe items,
-        PaymentRefundCreateCmdExe refund,
-        AfterSalePromotionDetailQueryExe promotionQuery) {
+            AfterSaleCreateCmdExe create,
+            AfterSaleAgreeCmdExe agree,
+            AfterSaleRejectCmdExe reject,
+            AfterSaleReturnCmdExe returned,
+            AfterSaleReceiveCmdExe receive,
+            AfterSaleRefuseCmdExe refuse,
+            AfterSalePageQueryExe page,
+            AfterSaleDetailQueryExe detail,
+            AfterSaleItemListQueryExe items,
+            PaymentRefundCreateCmdExe refund,
+            AfterSalePromotionDetailQueryExe promotionQuery) {
         this.create = create;
         this.agree = agree;
         this.reject = reject;
@@ -237,16 +236,16 @@ public class AfterSaleController {
     }
 
     public AfterSaleController(
-        AfterSaleCreateCmdExe create,
-        AfterSaleAgreeCmdExe agree,
-        AfterSaleRejectCmdExe reject,
-        AfterSaleReturnCmdExe returned,
-        AfterSaleReceiveCmdExe receive,
-        AfterSaleRefuseCmdExe refuse,
-        AfterSalePageQueryExe page,
-        AfterSaleDetailQueryExe detail,
-        AfterSaleItemListQueryExe items,
-        PaymentRefundCreateCmdExe refund) {
+            AfterSaleCreateCmdExe create,
+            AfterSaleAgreeCmdExe agree,
+            AfterSaleRejectCmdExe reject,
+            AfterSaleReturnCmdExe returned,
+            AfterSaleReceiveCmdExe receive,
+            AfterSaleRefuseCmdExe refuse,
+            AfterSalePageQueryExe page,
+            AfterSaleDetailQueryExe detail,
+            AfterSaleItemListQueryExe items,
+            PaymentRefundCreateCmdExe refund) {
         this(create, agree, reject, returned, receive, refuse, page, detail, items, refund, null);
     }
 }

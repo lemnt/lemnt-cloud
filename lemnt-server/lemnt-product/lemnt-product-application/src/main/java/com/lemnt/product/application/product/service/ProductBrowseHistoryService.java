@@ -50,9 +50,9 @@ public class ProductBrowseHistoryService {
     public boolean hide(Long userId, List<Long> spuIds) {
         member(userId);
         if (spuIds == null
-            || spuIds.isEmpty()
-            || spuIds.size() > 100
-            || spuIds.stream().anyMatch(id -> id == null || id <= 0)) {
+                || spuIds.isEmpty()
+                || spuIds.size() > 100
+                || spuIds.stream().anyMatch(id -> id == null || id <= 0)) {
             throw new ServiceException("请选择1至100个有效商品", 400);
         }
         locks.lockMember(userId);
@@ -77,51 +77,51 @@ public class ProductBrowseHistoryService {
     @Transactional(readOnly = true)
     public PageResult<ProductBrowseHistoryDTO> page(ProductBrowseHistoryPageQry qry) {
         if (qry.pageNum() < 1
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100
-            || (qry.userId() != null && qry.userId() <= 0)
-            || (qry.spuId() != null && qry.spuId() <= 0)) {
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100
+                || (qry.userId() != null && qry.userId() <= 0)
+                || (qry.spuId() != null && qry.spuId() <= 0)) {
             throw new ServiceException("分页条件不合法", 400);
         }
         var page =
-            gateway.page(
-                qry.userId(),
-                qry.spuId(),
-                qry.userDeleted(),
-                qry.pageNum(),
-                qry.pageSize());
+                gateway.page(
+                        qry.userId(),
+                        qry.spuId(),
+                        qry.userDeleted(),
+                        qry.pageNum(),
+                        qry.pageSize());
         if (page.getRecords().isEmpty()) {
             return PageResult.of(List.of(), page.getTotal());
         }
         var ids = page.getRecords().stream().map(value -> value.spuId()).distinct().toList();
         var products =
-            spuGateway.findSpus(ids).stream()
-                .collect(Collectors.toMap(value -> value.id(), value -> value));
+                spuGateway.findSpus(ids).stream()
+                        .collect(Collectors.toMap(value -> value.id(), value -> value));
         var prices =
-            skuGateway.skusBySpuIds(ids).stream()
-                .filter(value -> value.price() != null)
-                .collect(
-                    Collectors.toMap(
-                        value -> value.spuId(),
-                        value -> value.price(),
-                        BigDecimal::min));
+                skuGateway.skusBySpuIds(ids).stream()
+                        .filter(value -> value.price() != null)
+                        .collect(
+                                Collectors.toMap(
+                                        value -> value.spuId(),
+                                        value -> value.price(),
+                                        BigDecimal::min));
         return PageResult.of(
-            page.getRecords().stream()
-                .map(
-                    value -> {
-                        var product = products.get(value.spuId());
-                        return new ProductBrowseHistoryDTO(
-                            value.id(),
-                            value.userId(),
-                            value.spuId(),
-                            product == null ? null : product.name(),
-                            product == null ? null : product.image(),
-                            product == null ? null : prices.get(value.spuId()),
-                            value.userDeleted(),
-                            value.createTime());
-                    })
-                .toList(),
-            page.getTotal());
+                page.getRecords().stream()
+                        .map(
+                                value -> {
+                                    var product = products.get(value.spuId());
+                                    return new ProductBrowseHistoryDTO(
+                                            value.id(),
+                                            value.userId(),
+                                            value.spuId(),
+                                            product == null ? null : product.name(),
+                                            product == null ? null : product.image(),
+                                            product == null ? null : prices.get(value.spuId()),
+                                            value.userDeleted(),
+                                            value.createTime());
+                                })
+                        .toList(),
+                page.getTotal());
     }
 
     private void member(Long userId) {

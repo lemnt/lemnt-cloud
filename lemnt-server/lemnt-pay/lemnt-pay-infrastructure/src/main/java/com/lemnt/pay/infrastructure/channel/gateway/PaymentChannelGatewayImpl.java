@@ -38,15 +38,13 @@ public class PaymentChannelGatewayImpl implements PaymentChannelGateway {
 
     @Override
     public PaymentPrepay prepay(
-        PaymentRecord payment, PayChannelConfig config, String payerOpenId) {
+            PaymentRecord payment, PayChannelConfig config, String payerOpenId) {
         return channels.getChannel(payment.channel()).payment(payment, config, payerOpenId);
     }
 
     @Override
     public VerifiedPaymentNotification verify(
-        String channel,
-        PayChannelConfig config,
-        PaymentChannelNotification notification) {
+            String channel, PayChannelConfig config, PaymentChannelNotification notification) {
         return channels.getChannel(channel).paymentCallback(config, notification);
     }
 }

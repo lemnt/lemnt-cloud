@@ -29,36 +29,36 @@ public class ProductCommentClientImpl implements ProductCommentClient {
 
     private Long save(ProductCommentSaveBo value, boolean system) {
         var cmd =
-            new ProductCommentSaveCmd(
-                value.memberId(),
-                value.orderNo(),
-                value.skuId(),
-                value.orderId(),
-                value.orderItemId(),
-                value.spuId(),
-                value.spuName(),
-                value.skuPicUrl(),
-                value.specs() == null
-                    ? null
-                    : value.specs().stream()
-                    .map(
-                        property ->
-                            new ProductCommentSaveCmd.Spec(
-                                property.specId(),
-                                property.specName(),
-                                property.specValueId(),
-                                property.specValueName()))
-                    .toList(),
-                value.uniqueSku(),
-                value.allowCreate(),
-                value.score(),
-                value.content(),
-                value.descriptionScores(),
-                value.benefitScores(),
-                value.anonymous(),
-                value.picUrls(),
-                value.userNickname(),
-                value.userAvatar());
+                new ProductCommentSaveCmd(
+                        value.memberId(),
+                        value.orderNo(),
+                        value.skuId(),
+                        value.orderId(),
+                        value.orderItemId(),
+                        value.spuId(),
+                        value.spuName(),
+                        value.skuPicUrl(),
+                        value.specs() == null
+                                ? null
+                                : value.specs().stream()
+                                        .map(
+                                                property ->
+                                                        new ProductCommentSaveCmd.Spec(
+                                                                property.specId(),
+                                                                property.specName(),
+                                                                property.specValueId(),
+                                                                property.specValueName()))
+                                        .toList(),
+                        value.uniqueSku(),
+                        value.allowCreate(),
+                        value.score(),
+                        value.content(),
+                        value.descriptionScores(),
+                        value.benefitScores(),
+                        value.anonymous(),
+                        value.picUrls(),
+                        value.userNickname(),
+                        value.userAvatar());
         return (system ? comments.saveSystem(cmd) : comments.saveVerified(cmd)).id();
     }
 }

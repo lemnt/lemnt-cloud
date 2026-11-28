@@ -25,7 +25,5 @@ public interface PaymentChannelGateway {
      * 验签并转换渠道通知；验签失败不得返回已核验对象。
      */
     VerifiedPaymentNotification verify(
-        String channel,
-        PayChannelConfig config,
-        PaymentChannelNotification notification);
+            String channel, PayChannelConfig config, PaymentChannelNotification notification);
 }

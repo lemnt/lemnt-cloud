@@ -5,5 +5,4 @@ import java.io.Serializable;
 /**
  * 创建规格项。
  */
-public record ProductSpecCreateCmd(String name, String remark) implements Serializable {
-}
+public record ProductSpecCreateCmd(String name, String remark) implements Serializable {}

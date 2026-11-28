@@ -34,8 +34,8 @@ public class MemberUserAddressController {
     @RequiresPermissions("member:address:query")
     public R<List<AddressRes>> addresses(@PathVariable Long id) {
         return R.ok(
-            memberAddressListQueryExe.execute(new AddressListQry(id)).stream()
-                .map(MemberAddressResConverter::address)
-                .toList());
+                memberAddressListQueryExe.execute(new AddressListQry(id)).stream()
+                        .map(MemberAddressResConverter::address)
+                        .toList());
     }
 }

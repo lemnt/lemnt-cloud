@@ -43,10 +43,10 @@ lemnt-server
 ├── lemnt-product         商品与库存 [9140]
 │   ├── lemnt-product-client       Dubbo 接口定义
 │   └── adapter / application / domain / infrastructure / start
-├── lemnt-promotion       营销与购物车 [9150]
+├── lemnt-promotion       营销与优惠券 [9150]
 │   ├── lemnt-promotion-client     Dubbo 接口定义
 │   └── adapter / application / domain / infrastructure / start
-├── lemnt-order           交易与履约 [9160]
+├── lemnt-order           购物车、交易与履约 [9160]
 │   ├── lemnt-order-client         Dubbo 接口定义
 │   └── adapter / application / domain / infrastructure / start
 ├── lemnt-pay             支付与钱包 [9170]
@@ -72,8 +72,8 @@ lemnt-server
 | lemnt-system    | 9100 | 系统管理，用户/角色/菜单/字典/配置/审计 |
 | lemnt-member    | 9110 | 会员、积分与账户（`MEMBER_PORT` 可覆盖）   |
 | lemnt-product   | 9140 | 商品、库存与评价                             |
-| lemnt-promotion | 9150 | 活动、优惠券与购物车（`PROMOTION_PORT` 可覆盖） |
-| lemnt-order     | 9160 | 结算、订单、售后、履约与分佣（`ORDER_PORT` 可覆盖） |
+| lemnt-promotion | 9150 | 活动、优惠券与营销（`PROMOTION_PORT` 可覆盖） |
+| lemnt-order     | 9160 | 购物车、结算、订单、售后、履约与分佣（`ORDER_PORT` 可覆盖） |
 | lemnt-pay       | 9170 | 支付、退款、钱包与充值（`PAY_PORT` 可覆盖）      |
 | lemnt-open      | 9300 | 开放平台，对外 API                      |
 | lemnt-third-sdk | —    | 第三方 SDK 调用示例                     |

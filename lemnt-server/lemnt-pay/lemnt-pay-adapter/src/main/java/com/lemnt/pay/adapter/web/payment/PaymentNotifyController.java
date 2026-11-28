@@ -45,38 +45,41 @@ public class PaymentNotifyController {
     @PostMapping("/{appKey}/{channel}/refund")
     @Operation(summary = "接收渠道退款通知")
     public ResponseEntity<Void> refund(
-        @PathVariable String appKey,
-        @PathVariable String channel,
-        @RequestHeader HttpHeaders headers,
-        @RequestBody String body) {
-        recovery.receiveRefund(appKey, channel, new PaymentChannelNotification(
-            body,
-            header(headers, GENERIC_SIGNATURE, WECHAT_SIGNATURE),
-            header(headers, GENERIC_TIMESTAMP, WECHAT_TIMESTAMP),
-            header(headers, GENERIC_NONCE, WECHAT_NONCE),
-            header(headers, GENERIC_SERIAL, WECHAT_SERIAL),
-            header(headers, GENERIC_SIGN_TYPE, WECHAT_SIGN_TYPE)));
+            @PathVariable String appKey,
+            @PathVariable String channel,
+            @RequestHeader HttpHeaders headers,
+            @RequestBody String body) {
+        recovery.receiveRefund(
+                appKey,
+                channel,
+                new PaymentChannelNotification(
+                        body,
+                        header(headers, GENERIC_SIGNATURE, WECHAT_SIGNATURE),
+                        header(headers, GENERIC_TIMESTAMP, WECHAT_TIMESTAMP),
+                        header(headers, GENERIC_NONCE, WECHAT_NONCE),
+                        header(headers, GENERIC_SERIAL, WECHAT_SERIAL),
+                        header(headers, GENERIC_SIGN_TYPE, WECHAT_SIGN_TYPE)));
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{appKey}/{channel}")
     @Operation(summary = "接收渠道支付通知")
     public R<String> notify(
-        @PathVariable String appKey,
-        @PathVariable String channel,
-        @RequestHeader HttpHeaders headers,
-        @RequestBody String body) {
+            @PathVariable String appKey,
+            @PathVariable String channel,
+            @RequestHeader HttpHeaders headers,
+            @RequestBody String body) {
         return R.ok(
-            receive.execute(
-                new PaymentNotifyReceiveCmd(
-                    appKey,
-                    channel,
-                    body,
-                    header(headers, GENERIC_SIGNATURE, WECHAT_SIGNATURE),
-                    header(headers, GENERIC_TIMESTAMP, WECHAT_TIMESTAMP),
-                    header(headers, GENERIC_NONCE, WECHAT_NONCE),
-                    header(headers, GENERIC_SERIAL, WECHAT_SERIAL),
-                    header(headers, GENERIC_SIGN_TYPE, WECHAT_SIGN_TYPE))));
+                receive.execute(
+                        new PaymentNotifyReceiveCmd(
+                                appKey,
+                                channel,
+                                body,
+                                header(headers, GENERIC_SIGNATURE, WECHAT_SIGNATURE),
+                                header(headers, GENERIC_TIMESTAMP, WECHAT_TIMESTAMP),
+                                header(headers, GENERIC_NONCE, WECHAT_NONCE),
+                                header(headers, GENERIC_SERIAL, WECHAT_SERIAL),
+                                header(headers, GENERIC_SIGN_TYPE, WECHAT_SIGN_TYPE))));
     }
 
     /**

@@ -12,7 +12,7 @@ import java.util.List;
  */
 public interface PromotionPricingGateway {
     SettlementQuote price(
-        Long memberId, List<SettlementItem> items, Long couponId, boolean pointStatus);
+            Long memberId, List<SettlementItem> items, Long couponId, boolean pointStatus);
 
     ActivityPricingResult priceActivity(ActivityPricingRequest request);
 }

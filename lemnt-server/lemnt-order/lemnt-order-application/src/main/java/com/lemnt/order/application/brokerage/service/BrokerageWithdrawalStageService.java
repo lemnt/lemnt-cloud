@@ -30,12 +30,12 @@ public class BrokerageWithdrawalStageService {
         if (cmd.approved()) {
             if (v.status() == 11 || v.status() == 10) return v;
             if (v.status() != 0
-                || !withdraws.updateStatus(v.id(), 0, 10, cmd.reason(), LocalDateTime.now()))
+                    || !withdraws.updateStatus(v.id(), 0, 10, cmd.reason(), LocalDateTime.now()))
                 throw new ServiceException("提现单状态不允许审核", 400);
         } else {
             if (v.status() == 20) return v;
             if (v.status() != 0
-                || !withdraws.updateStatus(v.id(), 0, 20, cmd.reason(), LocalDateTime.now()))
+                    || !withdraws.updateStatus(v.id(), 0, 20, cmd.reason(), LocalDateTime.now()))
                 throw new ServiceException("已开始入账的提现不能驳回", 400);
             brokerage.returnRejectedWithdraw(v.userId(), v.id(), v.price());
         }

@@ -7,8 +7,7 @@ import com.lemnt.pay.infrastructure.channel.dataobject.PayAppDO;
  * 支付应用与表字段转换。
  */
 public final class PayAppConverter {
-    private PayAppConverter() {
-    }
+    private PayAppConverter() {}
 
     /**
      * 读取业务对象。
@@ -18,14 +17,14 @@ public final class PayAppConverter {
             return null;
         }
         return new PayApp(
-            row.getId(),
-            row.getAppKey(),
-            row.getName(),
-            row.getStatus(),
-            row.getRemark(),
-            row.getOrderNotifyUrl(),
-            row.getRefundNotifyUrl(),
-            row.getCreateTime());
+                row.getId(),
+                row.getAppKey(),
+                row.getName(),
+                row.getStatus(),
+                row.getRemark(),
+                row.getOrderNotifyUrl(),
+                row.getRefundNotifyUrl(),
+                row.getCreateTime());
     }
 
     /**

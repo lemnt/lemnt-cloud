@@ -43,28 +43,28 @@ public class PaymentQueryClientImpl implements PaymentQueryClient {
     public PaymentRefundResultDTO refundByAfterSale(String no) {
         var result = refunds.findByAfterSaleNo(no);
         return result == null
-            ? null
-            : new PaymentRefundResultDTO(
-            result.refundNo(),
-            result.afterSaleNo(),
-            result.paymentNo(),
-            result.orderNo(),
-            result.channel(),
-            result.amount(),
-            result.status(),
-            result.channelRefundNo());
+                ? null
+                : new PaymentRefundResultDTO(
+                        result.refundNo(),
+                        result.afterSaleNo(),
+                        result.paymentNo(),
+                        result.orderNo(),
+                        result.channel(),
+                        result.amount(),
+                        result.status(),
+                        result.channelRefundNo());
     }
 
     private PaymentResultDTO from(PaymentRecord value) {
         return value == null
-            ? null
-            : new PaymentResultDTO(
-            value.paymentNo(),
-            value.orderNo(),
-            value.channel(),
-            value.appKey(),
-            value.channelTradeNo(),
-            value.amount(),
-            value.status());
+                ? null
+                : new PaymentResultDTO(
+                        value.paymentNo(),
+                        value.orderNo(),
+                        value.channel(),
+                        value.appKey(),
+                        value.channelTradeNo(),
+                        value.amount(),
+                        value.status());
     }
 }

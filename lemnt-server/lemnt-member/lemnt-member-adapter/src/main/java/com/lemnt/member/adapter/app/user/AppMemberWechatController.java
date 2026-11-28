@@ -32,7 +32,7 @@ public class AppMemberWechatController {
     @Operation(summary = "用小程序登录凭证换取并绑定微信 openid")
     public R<Boolean> login(@Valid @RequestBody WechatLoginReq req) {
         return R.ok(
-            memberWechatLoginCmdExe.execute(
-                MemberUserReqConverter.wechatLogin(SecurityUtils.getUserId(), req)));
+                memberWechatLoginCmdExe.execute(
+                        MemberUserReqConverter.wechatLogin(SecurityUtils.getUserId(), req)));
     }
 }

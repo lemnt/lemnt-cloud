@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "统一文件上传结果")
 public record FileUploadRes(@Schema(description = "OSS 文件访问地址") String url)
-    implements Serializable {
-}
+        implements Serializable {}

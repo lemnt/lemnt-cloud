@@ -32,7 +32,7 @@ public class WechatLoginGatewayImpl implements WechatLoginGateway {
 
     private final MemberWechatProperties properties;
     private final HttpClient httpClient =
-        HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
+            HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 
     @Override
     public String exchangeOpenId(String code) {
@@ -45,20 +45,23 @@ public class WechatLoginGatewayImpl implements WechatLoginGateway {
             throw new ServiceException("微信登录未配置小程序凭证", 500);
         }
         String url =
-            JSCODE_SESSION_URL
-                + "?appid="
-                + encode(appId)
-                + "&secret="
-                + encode(secret)
-                + "&js_code="
-                + encode(code)
-                + "&grant_type=authorization_code";
+                JSCODE_SESSION_URL
+                        + "?appid="
+                        + encode(appId)
+                        + "&secret="
+                        + encode(secret)
+                        + "&js_code="
+                        + encode(code)
+                        + "&grant_type=authorization_code";
         HttpResponse<String> response;
         try {
             response =
-                httpClient.send(
-                    HttpRequest.newBuilder(URI.create(url)).timeout(REQUEST_TIMEOUT).GET().build(),
-                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                    httpClient.send(
+                            HttpRequest.newBuilder(URI.create(url))
+                                    .timeout(REQUEST_TIMEOUT)
+                                    .GET()
+                                    .build(),
+                            HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (IOException exception) {
             throw new ServiceException("微信登录请求失败", 500);
         } catch (InterruptedException exception) {

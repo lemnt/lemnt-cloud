@@ -10,8 +10,7 @@ import java.util.List;
  */
 @Schema(description = "地区树节点")
 public record AreaTreeRes(
-    @Schema(description = "编号") Integer id,
-    @Schema(description = "地区名称") String name,
-    @Schema(description = "下级地区") List<AreaTreeRes> children)
-    implements Serializable {
-}
+        @Schema(description = "编号") Integer id,
+        @Schema(description = "地区名称") String name,
+        @Schema(description = "下级地区") List<AreaTreeRes> children)
+        implements Serializable {}

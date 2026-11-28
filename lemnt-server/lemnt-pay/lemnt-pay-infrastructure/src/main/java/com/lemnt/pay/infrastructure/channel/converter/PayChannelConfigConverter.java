@@ -7,8 +7,7 @@ import com.lemnt.pay.infrastructure.channel.dataobject.PayChannelConfigDO;
  * 支付渠道配置与表字段转换。
  */
 public final class PayChannelConfigConverter {
-    private PayChannelConfigConverter() {
-    }
+    private PayChannelConfigConverter() {}
 
     /**
      * 读取业务对象。
@@ -18,14 +17,14 @@ public final class PayChannelConfigConverter {
             return null;
         }
         return new PayChannelConfig(
-            row.getId(),
-            row.getAppId(),
-            row.getCode(),
-            row.getStatus(),
-            row.getFeeRate(),
-            row.getRemark(),
-            row.getConfig(),
-            row.getCreateTime());
+                row.getId(),
+                row.getAppId(),
+                row.getCode(),
+                row.getStatus(),
+                row.getFeeRate(),
+                row.getRemark(),
+                row.getConfig(),
+                row.getCreateTime());
     }
 
     /**

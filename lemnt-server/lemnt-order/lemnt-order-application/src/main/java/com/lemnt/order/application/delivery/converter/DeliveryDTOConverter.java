@@ -13,8 +13,7 @@ import com.lemnt.order.domain.delivery.model.DeliveryExpressTemplateFree;
  * delivery 应用输出转换。
  */
 public final class DeliveryDTOConverter {
-    private DeliveryDTOConverter() {
-    }
+    private DeliveryDTOConverter() {}
 
     /**
      * 转换 快递公司。
@@ -24,7 +23,7 @@ public final class DeliveryDTOConverter {
             return null;
         }
         return new DeliveryExpressDTO(
-            value.id(), value.code(), value.name(), value.logo(), value.sort(), value.status());
+                value.id(), value.code(), value.name(), value.logo(), value.sort(), value.status());
     }
 
     /**
@@ -35,7 +34,7 @@ public final class DeliveryDTOConverter {
             return null;
         }
         return new DeliveryExpressTemplateDTO(
-            value.id(), value.name(), value.chargeMode(), value.sort());
+                value.id(), value.name(), value.chargeMode(), value.sort());
     }
 
     /**
@@ -46,14 +45,14 @@ public final class DeliveryDTOConverter {
             return null;
         }
         return new DeliveryExpressTemplateChargeDTO(
-            value.id(),
-            value.templateId(),
-            value.areaIds(),
-            value.chargeMode(),
-            value.startCount(),
-            value.startPrice(),
-            value.extraCount(),
-            value.extraPrice());
+                value.id(),
+                value.templateId(),
+                value.areaIds(),
+                value.chargeMode(),
+                value.startCount(),
+                value.startPrice(),
+                value.extraCount(),
+                value.extraPrice());
     }
 
     /**
@@ -64,10 +63,10 @@ public final class DeliveryDTOConverter {
             return null;
         }
         return new DeliveryExpressTemplateFreeDTO(
-            value.id(),
-            value.templateId(),
-            value.areaIds(),
-            value.freePrice(),
-            value.freeCount());
+                value.id(),
+                value.templateId(),
+                value.areaIds(),
+                value.freePrice(),
+                value.freeCount());
     }
 }

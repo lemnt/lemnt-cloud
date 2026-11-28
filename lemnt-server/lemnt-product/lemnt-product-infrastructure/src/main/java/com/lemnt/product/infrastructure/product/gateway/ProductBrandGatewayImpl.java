@@ -28,26 +28,29 @@ public class ProductBrandGatewayImpl implements ProductBrandGateway {
     @Override
     public PageResult<ProductBrand> page(ProductBrandFilter filter) {
         var page =
-            brandMapper.selectPage(
-                new Page<>(filter.pageNum(), filter.pageSize()),
-                Wrappers.lambdaQuery(ProductBrandDO.class)
-                    .like(filter.name() != null, ProductBrandDO::getName, filter.name())
-                    .eq(filter.status() != null, ProductBrandDO::getStatus, filter.status())
-                    .orderByAsc(ProductBrandDO::getSort)
-                    .orderByAsc(ProductBrandDO::getId));
+                brandMapper.selectPage(
+                        new Page<>(filter.pageNum(), filter.pageSize()),
+                        Wrappers.lambdaQuery(ProductBrandDO.class)
+                                .like(filter.name() != null, ProductBrandDO::getName, filter.name())
+                                .eq(
+                                        filter.status() != null,
+                                        ProductBrandDO::getStatus,
+                                        filter.status())
+                                .orderByAsc(ProductBrandDO::getSort)
+                                .orderByAsc(ProductBrandDO::getId));
         return PageResult.of(
-            page.getRecords().stream().map(ProductCatalogConverter::brand).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(ProductCatalogConverter::brand).toList(),
+                page.getTotal());
     }
 
     @Override
     public List<ProductBrand> brands() {
         var rows =
-            brandMapper.selectList(
-                Wrappers.<ProductBrandDO>lambdaQuery()
-                    .orderByAsc(ProductBrandDO::getSort)
-                    .orderByAsc(ProductBrandDO::getId)
-                    .last("LIMIT 1001"));
+                brandMapper.selectList(
+                        Wrappers.<ProductBrandDO>lambdaQuery()
+                                .orderByAsc(ProductBrandDO::getSort)
+                                .orderByAsc(ProductBrandDO::getId)
+                                .last("LIMIT 1001"));
         if (rows.size() > 1000) {
             throw new IllegalStateException("品牌超过1000条，请先接入分页品牌维护");
         }
@@ -65,15 +68,15 @@ public class ProductBrandGatewayImpl implements ProductBrandGateway {
         if (value.id() == null) {
             brandMapper.insert(row);
         } else if (brandMapper.update(
-            null,
-            Wrappers.<ProductBrandDO>lambdaUpdate()
-                .set(ProductBrandDO::getName, row.getName())
-                .set(ProductBrandDO::getPicUrl, row.getPicUrl())
-                .set(ProductBrandDO::getDescription, row.getDescription())
-                .set(ProductBrandDO::getSort, row.getSort())
-                .set(ProductBrandDO::getStatus, row.getStatus())
-                .eq(ProductBrandDO::getId, row.getId()))
-            != 1) {
+                        null,
+                        Wrappers.<ProductBrandDO>lambdaUpdate()
+                                .set(ProductBrandDO::getName, row.getName())
+                                .set(ProductBrandDO::getPicUrl, row.getPicUrl())
+                                .set(ProductBrandDO::getDescription, row.getDescription())
+                                .set(ProductBrandDO::getSort, row.getSort())
+                                .set(ProductBrandDO::getStatus, row.getStatus())
+                                .eq(ProductBrandDO::getId, row.getId()))
+                != 1) {
             throw new IllegalArgumentException("品牌不存在");
         }
         return ProductCatalogConverter.brand(row);

@@ -46,26 +46,26 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
      */
     @Override
     public PaymentPrepay payment(
-        PaymentRecord payment, PayChannelConfig config, String payerOpenId) {
+            PaymentRecord payment, PayChannelConfig config, String payerOpenId) {
         requireConfig(config);
         String secret = secret(config);
         require(secret.length() >= MIN_SECRET_LENGTH, "沙箱渠道密钥至少16位");
         return new PaymentPrepay(
-            payment.paymentNo(),
-            channel(),
-            null,
-            Map.of(
-                "paymentNo",
                 payment.paymentNo(),
-                "channel",
                 channel(),
-                "appKey",
-                payment.appKey() == null ? "" : payment.appKey()));
+                null,
+                Map.of(
+                        "paymentNo",
+                        payment.paymentNo(),
+                        "channel",
+                        channel(),
+                        "appKey",
+                        payment.appKey() == null ? "" : payment.appKey()));
     }
 
     @Override
     public VerifiedPaymentNotification paymentCallback(
-        PayChannelConfig config, PaymentChannelNotification notification) {
+            PayChannelConfig config, PaymentChannelNotification notification) {
         requireConfig(config);
         require(notification != null, "支付通知不能为空");
         String body = notification.body();
@@ -83,16 +83,16 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
         String notifyId = text(payload, "notifyId");
         BigDecimal amount = amount(payload.get("amount"));
         String expected =
-            sign(
-                secret(config),
-                canonical(paymentNo, orderNo, amount, channelTradeNo, notifyId, timestamp));
+                sign(
+                        secret(config),
+                        canonical(paymentNo, orderNo, amount, channelTradeNo, notifyId, timestamp));
         require(
-            MessageDigest.isEqual(
-                expected.getBytes(StandardCharsets.US_ASCII),
-                signature.toLowerCase().getBytes(StandardCharsets.US_ASCII)),
-            "支付通知签名不合法");
+                MessageDigest.isEqual(
+                        expected.getBytes(StandardCharsets.US_ASCII),
+                        signature.toLowerCase().getBytes(StandardCharsets.US_ASCII)),
+                "支付通知签名不合法");
         return new VerifiedPaymentNotification(
-            paymentNo, orderNo, channel(), channelTradeNo, amount, notifyId);
+                paymentNo, orderNo, channel(), channelTradeNo, amount, notifyId);
     }
 
     /**
@@ -108,19 +108,19 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
      */
     @Override
     public PaymentRefundResult refund(
-        PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
+            PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
         requireRefund(refund, payment);
         String channelRefundNo = REFUND_NO_PREFIX + refund.refundNo();
         if (channelRefundNo.length() > MAX_NO_LENGTH) {
             throw new IllegalStateException("沙箱渠道退款编号过长");
         }
         return new PaymentRefundResult(
-            refund.refundNo(),
-            refund.paymentNo(),
-            refund.channel(),
-            refund.amount(),
-            "SUCCESS",
-            channelRefundNo);
+                refund.refundNo(),
+                refund.paymentNo(),
+                refund.channel(),
+                refund.amount(),
+                "SUCCESS",
+                channelRefundNo);
     }
 
     /**
@@ -128,7 +128,7 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
      */
     @Override
     public PaymentRefundResult refundQuery(
-        PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
+            PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
         requireRefund(refund, payment);
         return null;
     }
@@ -137,21 +137,21 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
      * 通知签名原文，渠道重放时必须按同一顺序和金额格式计算。
      */
     static String canonical(
-        String paymentNo,
-        String orderNo,
-        BigDecimal amount,
-        String channelTradeNo,
-        String notifyId,
-        String timestamp) {
+            String paymentNo,
+            String orderNo,
+            BigDecimal amount,
+            String channelTradeNo,
+            String notifyId,
+            String timestamp) {
         return String.join(
-            "\n",
-            PaymentChannel.SANDBOX.name(),
-            paymentNo,
-            orderNo,
-            amount.toPlainString(),
-            channelTradeNo,
-            notifyId,
-            timestamp);
+                "\n",
+                PaymentChannel.SANDBOX.name(),
+                paymentNo,
+                orderNo,
+                amount.toPlainString(),
+                channelTradeNo,
+                notifyId,
+                timestamp);
     }
 
     static String sign(String secret, String canonical) {
@@ -159,7 +159,7 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return HexFormat.of()
-                .formatHex(mac.doFinal(canonical.getBytes(StandardCharsets.UTF_8)));
+                    .formatHex(mac.doFinal(canonical.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception exception) {
             throw new IllegalStateException("沙箱支付签名失败", exception);
         }
@@ -167,19 +167,19 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
 
     private void requireConfig(PayChannelConfig config) {
         require(
-            config != null
-                && PaymentChannel.SANDBOX.name().equals(config.code())
-                && Integer.valueOf(0).equals(config.status()),
-            "沙箱支付渠道未启用");
+                config != null
+                        && PaymentChannel.SANDBOX.name().equals(config.code())
+                        && Integer.valueOf(0).equals(config.status()),
+                "沙箱支付渠道未启用");
     }
 
     private String secret(PayChannelConfig config) {
         Map<String, Object> value = JsonUtils.toMap(config.config());
         require(
-            value != null
-                && value.get("hmacSecret") instanceof String
-                && !((String) value.get("hmacSecret")).isBlank(),
-            "沙箱渠道缺少hmacSecret");
+                value != null
+                        && value.get("hmacSecret") instanceof String
+                        && !((String) value.get("hmacSecret")).isBlank(),
+                "沙箱渠道缺少hmacSecret");
         return (String) value.get("hmacSecret");
     }
 
@@ -204,15 +204,15 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
     private String text(Map<String, Object> payload, String key) {
         Object value = payload.get(key);
         require(
-            value instanceof String text && !text.isBlank() && text.length() <= MAX_NO_LENGTH,
-            "支付通知" + key + "不合法");
+                value instanceof String text && !text.isBlank() && text.length() <= MAX_NO_LENGTH,
+                "支付通知" + key + "不合法");
         return (String) value;
     }
 
     private BigDecimal amount(Object value) {
         try {
             BigDecimal amount =
-                new BigDecimal(String.valueOf(value)).setScale(2, RoundingMode.UNNECESSARY);
+                    new BigDecimal(String.valueOf(value)).setScale(2, RoundingMode.UNNECESSARY);
             require(amount.signum() > 0, "支付通知金额不合法");
             return amount;
         } catch (RuntimeException exception) {
@@ -225,17 +225,17 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
      */
     private void requireRefund(PaymentRefund refund, PaymentRecord payment) {
         if (refund == null
-            || payment == null
-            || !PaymentChannel.SANDBOX.name().equals(refund.channel())
-            || !PaymentChannel.SANDBOX.name().equals(payment.channel())
-            || refund.paymentNo() == null
-            || !refund.paymentNo().equals(payment.paymentNo())
-            || refund.amount() == null
-            || payment.amount() == null
-            || refund.amount().compareTo(payment.amount()) > 0
-            || !"SUCCESS".equals(payment.status())
-            || payment.channelTradeNo() == null
-            || payment.channelTradeNo().isBlank()) {
+                || payment == null
+                || !PaymentChannel.SANDBOX.name().equals(refund.channel())
+                || !PaymentChannel.SANDBOX.name().equals(payment.channel())
+                || refund.paymentNo() == null
+                || !refund.paymentNo().equals(payment.paymentNo())
+                || refund.amount() == null
+                || payment.amount() == null
+                || refund.amount().compareTo(payment.amount()) > 0
+                || !"SUCCESS".equals(payment.status())
+                || payment.channelTradeNo() == null
+                || payment.channelTradeNo().isBlank()) {
             throw new IllegalStateException("沙箱退款与原支付不一致");
         }
     }

@@ -25,25 +25,25 @@ public class ProductSpecValuePageQueryExe {
      */
     public PageResult<ProductSpecValueDTO> execute(ProductSpecValuePageQry qry) {
         if (qry == null
-            || qry.pageNum() < 1
-            || qry.pageNum() > 1000000
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100) {
+                || qry.pageNum() < 1
+                || qry.pageNum() > 1000000
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100) {
             throw new IllegalArgumentException("分页参数不合法");
         }
         if (qry.specId() != null) {
             ProductCatalogValidation.id(qry.specId());
         }
         String name =
-            qry.name() == null || qry.name().isBlank()
-                ? null
-                : ProductCatalogValidation.text(qry.name(), 100, "名称");
+                qry.name() == null || qry.name().isBlank()
+                        ? null
+                        : ProductCatalogValidation.text(qry.name(), 100, "名称");
         var page =
-            productSpecValueGateway.page(
-                new ProductSpecFilter(
-                    name, qry.specId(), qry.pageNum(), qry.pageSize(), null, null));
+                productSpecValueGateway.page(
+                        new ProductSpecFilter(
+                                name, qry.specId(), qry.pageNum(), qry.pageSize(), null, null));
         return PageResult.of(
-            page.getRecords().stream().map(ProductSpecDTOConverter::value).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(ProductSpecDTOConverter::value).toList(),
+                page.getTotal());
     }
 }

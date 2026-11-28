@@ -2,8 +2,10 @@ package com.lemnt.member.application.user.executor;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.application.user.cmd.MemberWechatLoginCmd;
-import com.lemnt.member.domain.user.gateway.MemberWechatGateway;
+import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.gateway.WechatLoginGateway;
+import com.lemnt.member.domain.user.model.SocialType;
+import com.lemnt.member.domain.user.model.SocialUser;
 
 import org.springframework.stereotype.Component;
 
@@ -19,15 +21,17 @@ public class MemberWechatLoginCmdExe {
     private static final int MAX_CODE_LENGTH = 128;
 
     private final WechatLoginGateway wechatLoginGateway;
-    private final MemberWechatGateway memberWechatGateway;
+    private final SocialUserGateway socialUserGateway;
 
     public Boolean execute(MemberWechatLoginCmd cmd) {
         require(cmd != null && cmd.memberId() != null && cmd.memberId() > 0, "会员未登录");
         require(
-            cmd.code() != null && !cmd.code().isBlank() && cmd.code().length() <= MAX_CODE_LENGTH,
-            "微信登录凭证不合法");
+                cmd.code() != null
+                        && !cmd.code().isBlank()
+                        && cmd.code().length() <= MAX_CODE_LENGTH,
+                "微信登录凭证不合法");
         String openId = wechatLoginGateway.exchangeOpenId(cmd.code());
-        memberWechatGateway.bind(cmd.memberId(), openId);
+        socialUserGateway.bind(SocialUser.of(cmd.memberId(), SocialType.WECHAT_MINI, openId));
         return true;
     }
 

@@ -9,8 +9,7 @@ import java.io.Serializable;
  */
 @Schema(description = "App 秒杀活动分页请求")
 public record AppSeckillPageReq(
-    @Schema(description = "秒杀时段编号") Long configId,
-    @Schema(description = "pageNum") Integer pageNum,
-    @Schema(description = "pageSize") Integer pageSize)
-    implements Serializable {
-}
+        @Schema(description = "秒杀时段编号") Long configId,
+        @Schema(description = "pageNum") Integer pageNum,
+        @Schema(description = "pageSize") Integer pageSize)
+        implements Serializable {}

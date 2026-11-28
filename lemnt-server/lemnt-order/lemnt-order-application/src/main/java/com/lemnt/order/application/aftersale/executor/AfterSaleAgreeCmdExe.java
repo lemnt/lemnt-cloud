@@ -29,6 +29,6 @@ public class AfterSaleAgreeCmdExe {
      */
     public AfterSaleDTO executeForAdmin(String value, Long operatorId) {
         return AfterSaleDTOConverter.toDTO(
-            service.agree(value, TradeOperator.administrator(operatorId)));
+                service.agree(value, TradeOperator.administrator(operatorId)));
     }
 }

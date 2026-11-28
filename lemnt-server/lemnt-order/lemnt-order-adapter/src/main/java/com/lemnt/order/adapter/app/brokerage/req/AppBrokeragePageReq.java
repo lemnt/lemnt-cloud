@@ -9,8 +9,7 @@ import java.io.Serializable;
  */
 @Schema(description = "会员佣金记录/提现分页请求")
 public record AppBrokeragePageReq(
-    @Schema(description = "状态") Integer status,
-    @Schema(description = "pageNum") Integer pageNum,
-    @Schema(description = "pageSize") Integer pageSize)
-    implements Serializable {
-}
+        @Schema(description = "状态") Integer status,
+        @Schema(description = "pageNum") Integer pageNum,
+        @Schema(description = "pageSize") Integer pageSize)
+        implements Serializable {}

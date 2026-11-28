@@ -30,7 +30,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -98,8 +97,8 @@ public class PayChannelConfigController {
     public R<PayChannelConfigRes> page(@Valid @ModelAttribute PayChannelPageReq req) {
         var value = page.execute(PayConfigReqConverter.payChannelPage(req));
         return R.page(
-            value.getRecords().stream().map(PayConfigResConverter::payChannel).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(PayConfigResConverter::payChannel).toList(),
+                value.getTotal());
     }
 
     /**
@@ -110,6 +109,6 @@ public class PayChannelConfigController {
     @RequiresPermissions("trade:pay-channel:query")
     public R<List<PayChannelConfigRes>> listByApp(@PathVariable Long appId) {
         return R.ok(
-            listByApp.execute(appId).stream().map(PayConfigResConverter::payChannel).toList());
+                listByApp.execute(appId).stream().map(PayConfigResConverter::payChannel).toList());
     }
 }

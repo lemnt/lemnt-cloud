@@ -29,6 +29,6 @@ public class AfterSaleReceiveCmdExe {
      */
     public AfterSaleDTO executeForAdmin(String value, Long operatorId) {
         return AfterSaleDTOConverter.toDTO(
-            service.receive(value, TradeOperator.administrator(operatorId)));
+                service.receive(value, TradeOperator.administrator(operatorId)));
     }
 }

@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * 订单实际采用的优惠与权益结果数据访问。
  */
 @Mapper
-public interface OrderPromotionMapper extends BaseMapper<OrderPromotionDO> {
-}
+public interface OrderPromotionMapper extends BaseMapper<OrderPromotionDO> {}

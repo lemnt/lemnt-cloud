@@ -23,13 +23,13 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
         requireLineQuantities(json);
         var event = JsonUtils.toBean(payload, OrderPaidEvent.class);
         return new InboundEventFacts.Paid(
-            event.orderNo(),
-            event.memberId(),
-            event.amount(),
-            event.usePoint(),
-            event.givePoint(),
-            event.giveCouponTemplateCounts(),
-            lines(event.items()));
+                event.orderNo(),
+                event.memberId(),
+                event.amount(),
+                event.usePoint(),
+                event.givePoint(),
+                event.giveCouponTemplateCounts(),
+                lines(event.items()));
     }
 
     @Override
@@ -38,36 +38,37 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
         requireFields(json, "orderNo", "memberId");
         requireLineQuantities(json);
         var event = JsonUtils.toBean(payload, OrderClosedEvent.class);
-        return new InboundEventFacts.Closed(event.orderNo(), event.memberId(), lines(event.items()));
+        return new InboundEventFacts.Closed(
+                event.orderNo(), event.memberId(), lines(event.items()));
     }
 
     @Override
     public InboundEventFacts.AfterSaleCompleted afterSaleFacts(String payload) {
         var json = payloadObject(payload);
         requireFields(
-            json,
-            "orderNo",
-            "afterSaleNo",
-            "memberId",
-            "quantity",
-            "amount",
-            "returnUsePoint",
-            "deductGivePoint",
-            "ruleVersion",
-            "fullyRefunded");
+                json,
+                "orderNo",
+                "afterSaleNo",
+                "memberId",
+                "quantity",
+                "amount",
+                "returnUsePoint",
+                "deductGivePoint",
+                "ruleVersion",
+                "fullyRefunded");
         var event = JsonUtils.toBean(payload, AfterSaleCompletedEvent.class);
         return new InboundEventFacts.AfterSaleCompleted(
-            event.orderNo(),
-            event.afterSaleNo(),
-            event.memberId(),
-            event.orderItemId(),
-            event.skuId(),
-            event.quantity(),
-            event.amount(),
-            event.returnUsePoint(),
-            event.deductGivePoint(),
-            event.ruleVersion(),
-            event.fullyRefunded());
+                event.orderNo(),
+                event.afterSaleNo(),
+                event.memberId(),
+                event.orderItemId(),
+                event.skuId(),
+                event.quantity(),
+                event.amount(),
+                event.returnUsePoint(),
+                event.deductGivePoint(),
+                event.ruleVersion(),
+                event.fullyRefunded());
     }
 
     private JSONObject payloadObject(String payload) {
@@ -96,9 +97,9 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
 
     private List<InboundEventFacts.StockLine> lines(List<OrderStockLineDTO> items) {
         return items == null
-            ? null
-            : items.stream()
-                .map(item -> new InboundEventFacts.StockLine(item.skuId(), item.quantity()))
-                .toList();
+                ? null
+                : items.stream()
+                        .map(item -> new InboundEventFacts.StockLine(item.skuId(), item.quantity()))
+                        .toList();
     }
 }

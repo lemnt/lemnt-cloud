@@ -20,20 +20,20 @@ public class PromotionOrderGatewayImpl implements PromotionOrderGateway {
         var v = client.promotionResources(no);
         if (v == null || v.lines() == null) throw new IllegalStateException("原订单冻结资源缺失");
         return new PromotionOrderResources(
-            v.orderId(),
-            v.orderNo(),
-            v.memberId(),
-            v.couponId(),
-            v.activityType(),
-            v.activityId(),
-            v.activityRecordId(),
-            v.headId(),
-            v.lines().stream()
-                .map(
-                    i ->
-                        new PromotionOrderResources.Line(
-                            i.spuId(), i.skuId(), i.quantity()))
-                .toList(),
-            v.status());
+                v.orderId(),
+                v.orderNo(),
+                v.memberId(),
+                v.couponId(),
+                v.activityType(),
+                v.activityId(),
+                v.activityRecordId(),
+                v.headId(),
+                v.lines().stream()
+                        .map(
+                                i ->
+                                        new PromotionOrderResources.Line(
+                                                i.spuId(), i.skuId(), i.quantity()))
+                        .toList(),
+                v.status());
     }
 }

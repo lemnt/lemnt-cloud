@@ -41,7 +41,7 @@ public interface PayNotifyTaskGateway {
      * 标记失败并设置下次派发时间，仅覆盖当前次数。
      */
     boolean finishFailed(
-        Long id, int attemptNo, String response, LocalDateTime nextTime, LocalDateTime now);
+            Long id, int attemptNo, String response, LocalDateTime nextTime, LocalDateTime now);
 
     /**
      * 追加一次尝试日志。
@@ -84,12 +84,12 @@ public interface PayNotifyTaskGateway {
      * 仅当前执行版本可完成。
      */
     default boolean finishVersion(
-        Long id,
-        long version,
-        boolean success,
-        String response,
-        LocalDateTime next,
-        LocalDateTime now) {
+            Long id,
+            long version,
+            boolean success,
+            String response,
+            LocalDateTime next,
+            LocalDateTime now) {
         throw new UnsupportedOperationException("存储未实现执行版本隔离");
     }
 }

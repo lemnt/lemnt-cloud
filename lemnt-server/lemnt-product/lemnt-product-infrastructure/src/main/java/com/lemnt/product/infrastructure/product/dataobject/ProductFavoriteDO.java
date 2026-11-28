@@ -28,6 +28,5 @@ public class ProductFavoriteDO extends BaseDO {
     /**
      * 与源BaseDO一致，删除保留历史行。
      */
-    @TableLogic
-    private Boolean deleted;
+    @TableLogic private Boolean deleted;
 }

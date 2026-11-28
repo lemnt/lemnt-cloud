@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "会员评价创建响应")
 public record AppOrderCommentCreateRes(@Schema(description = "已创建的真实评价ID") Long id)
-    implements Serializable {
-}
+        implements Serializable {}

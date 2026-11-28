@@ -25,8 +25,8 @@ public class MemberSignConfigListQueryExe {
      */
     public List<SignConfigDTO> execute(SignConfigListQry qry) {
         return memberSignConfigGateway.signConfigs().stream()
-            .filter(v -> !qry.enabledOnly() || v.status() == 1)
-            .map(MemberGrowthDTOConverter::toSignConfigDTO)
-            .toList();
+                .filter(v -> !qry.enabledOnly() || v.status() == 1)
+                .map(MemberGrowthDTOConverter::toSignConfigDTO)
+                .toList();
     }
 }

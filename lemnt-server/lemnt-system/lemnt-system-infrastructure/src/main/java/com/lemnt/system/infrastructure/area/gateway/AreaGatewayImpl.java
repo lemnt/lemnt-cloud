@@ -20,17 +20,17 @@ public class AreaGatewayImpl implements AreaGateway {
 
     public AreaGatewayImpl() {
         try (var reader =
-                 new BufferedReader(
-                     new InputStreamReader(
-                         new ClassPathResource("area/area.csv").getInputStream(),
-                         StandardCharsets.UTF_8))) {
+                new BufferedReader(
+                        new InputStreamReader(
+                                new ClassPathResource("area/area.csv").getInputStream(),
+                                StandardCharsets.UTF_8))) {
             var children = new HashMap<Integer, List<Row>>();
             for (var line : reader.lines().skip(1).toList()) {
                 if (line.isBlank()) continue;
                 var values = line.split(",", -1);
                 var row = new Row(Integer.parseInt(values[0]), values[1]);
                 children.computeIfAbsent(Integer.parseInt(values[3]), key -> new ArrayList<>())
-                    .add(row);
+                        .add(row);
             }
             tree = nodes(1, children);
             if (tree.isEmpty()) throw new IllegalStateException("中国地区资源为空");
@@ -44,8 +44,8 @@ public class AreaGatewayImpl implements AreaGateway {
 
     private List<Area> nodes(int parent, Map<Integer, List<Row>> children) {
         return children.getOrDefault(parent, List.of()).stream()
-            .map(row -> new Area(row.id(), row.name(), nodes(row.id(), children)))
-            .toList();
+                .map(row -> new Area(row.id(), row.name(), nodes(row.id(), children)))
+                .toList();
     }
 
     @Override
@@ -77,6 +77,5 @@ public class AreaGatewayImpl implements AreaGateway {
         return Map.copyOf(result);
     }
 
-    private record Row(int id, String name) {
-    }
+    private record Row(int id, String name) {}
 }

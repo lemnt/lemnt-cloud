@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "商品收藏状态查询响应")
 public record AppProductFavoriteExistsRes(@Schema(description = "本人是否已收藏") boolean favorite)
-    implements Serializable {
-}
+        implements Serializable {}

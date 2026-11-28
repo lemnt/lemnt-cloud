@@ -56,13 +56,13 @@ public class MemberOrderStatusCountQueryExe {
             }
         }
         return new MemberOrderStatusCountDTO(
-            pendingPayment,
-            awaitingShipment,
-            awaitingReceipt,
-            awaitingComment,
-            completed,
-            closed,
-            refunded,
-            awaitingPickup);
+                pendingPayment,
+                awaitingShipment,
+                awaitingReceipt,
+                awaitingComment,
+                completed,
+                closed,
+                refunded,
+                awaitingPickup);
     }
 }

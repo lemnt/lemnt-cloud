@@ -14,40 +14,39 @@ import java.util.List;
 public final class ProductCommentConverter {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private ProductCommentConverter() {
-    }
+    private ProductCommentConverter() {}
 
     /**
      * 转换领域评价及不可变的评价时快照。
      */
     public static ProductComment toModel(ProductCommentDO row) {
         return row == null
-            ? null
-            : new ProductComment(
-            row.getId(),
-            row.getSpuId(),
-            row.getSkuId(),
-            row.getOrderNo(),
-            row.getMemberId(),
-            row.getScore(),
-            row.getContent(),
-            row.getVisible(),
-            row.getReplyContent(),
-            row.getReplyUserId(),
-            row.getReplyTime(),
-            row.getCreateTime(),
-            row.getDescriptionScores(),
-            row.getBenefitScores(),
-            pictures(row.getPicUrls()),
-            row.getAnonymous(),
-            row.getUserNickname(),
-            row.getUserAvatar(),
-            row.getOrderId(),
-            row.getSpuName(),
-            row.getSkuPicUrl(),
-            specs(row.getSkuProperties()),
-            Boolean.TRUE.equals(row.getReplyStatus()),
-            row.getOrderItemId());
+                ? null
+                : new ProductComment(
+                        row.getId(),
+                        row.getSpuId(),
+                        row.getSkuId(),
+                        row.getOrderNo(),
+                        row.getMemberId(),
+                        row.getScore(),
+                        row.getContent(),
+                        row.getVisible(),
+                        row.getReplyContent(),
+                        row.getReplyUserId(),
+                        row.getReplyTime(),
+                        row.getCreateTime(),
+                        row.getDescriptionScores(),
+                        row.getBenefitScores(),
+                        pictures(row.getPicUrls()),
+                        row.getAnonymous(),
+                        row.getUserNickname(),
+                        row.getUserAvatar(),
+                        row.getOrderId(),
+                        row.getSpuName(),
+                        row.getSkuPicUrl(),
+                        specs(row.getSkuProperties()),
+                        Boolean.TRUE.equals(row.getReplyStatus()),
+                        row.getOrderItemId());
     }
 
     /**
@@ -55,37 +54,38 @@ public final class ProductCommentConverter {
      */
     public static ProductCommentDO toDO(ProductComment value) {
         return new ProductCommentDO()
-            .setSpuId(value.spuId())
-            .setSkuId(value.skuId())
-            .setOrderNo(value.orderNo())
-            .setMemberId(value.memberId())
-            .setScore(value.score())
-            .setContent(value.content())
-            .setVisible(true)
-            .setDescriptionScores(value.descriptionScores())
-            .setBenefitScores(value.benefitScores())
-            .setPicUrls(
-                value.picUrls() == null ? null : JSON.writeValueAsString(value.picUrls()))
-            .setAnonymous(value.anonymous())
-            .setUserNickname(value.userNickname())
-            .setUserAvatar(value.userAvatar())
-            .setOrderId(value.orderId())
-            .setOrderItemId(value.orderItemId())
-            .setSpuName(value.spuName())
-            .setSkuPicUrl(value.skuPicUrl())
-            .setSkuProperties(
-                value.skuProperties() == null
-                    ? null
-                    : JSON.writeValueAsString(value.skuProperties()))
-            .setReplyStatus(false);
+                .setSpuId(value.spuId())
+                .setSkuId(value.skuId())
+                .setOrderNo(value.orderNo())
+                .setMemberId(value.memberId())
+                .setScore(value.score())
+                .setContent(value.content())
+                .setVisible(true)
+                .setDescriptionScores(value.descriptionScores())
+                .setBenefitScores(value.benefitScores())
+                .setPicUrls(
+                        value.picUrls() == null ? null : JSON.writeValueAsString(value.picUrls()))
+                .setAnonymous(value.anonymous())
+                .setUserNickname(value.userNickname())
+                .setUserAvatar(value.userAvatar())
+                .setOrderId(value.orderId())
+                .setOrderItemId(value.orderItemId())
+                .setSpuName(value.spuName())
+                .setSkuPicUrl(value.skuPicUrl())
+                .setSkuProperties(
+                        value.skuProperties() == null
+                                ? null
+                                : JSON.writeValueAsString(value.skuProperties()))
+                .setReplyStatus(false);
     }
 
     private static List<String> pictures(String value) {
-        return value == null ? null : JSON.readValue(value, new TypeReference<List<String>>() {
-        });
+        return value == null ? null : JSON.readValue(value, new TypeReference<List<String>>() {});
     }
 
     private static List<ProductComment.Spec> specs(String value) {
-        return value == null ? null : ProductSpecSnapshotJson.read(value, ProductComment.Spec.class);
+        return value == null
+                ? null
+                : ProductSpecSnapshotJson.read(value, ProductComment.Spec.class);
     }
 }

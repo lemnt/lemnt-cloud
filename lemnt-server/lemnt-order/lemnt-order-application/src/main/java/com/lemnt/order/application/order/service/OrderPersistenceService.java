@@ -27,10 +27,10 @@ public class OrderPersistenceService {
      */
     @Autowired
     public OrderPersistenceService(
-        TradeOrderGateway orders,
-        TradeOrderItemGateway items,
-        OrderLogService logs,
-        OrderPromotionGateway promotions) {
+            TradeOrderGateway orders,
+            TradeOrderItemGateway items,
+            OrderLogService logs,
+            OrderPromotionGateway promotions) {
         this.tradeOrderGateway = orders;
         this.tradeOrderItemGateway = items;
         this.logs = logs;
@@ -41,7 +41,7 @@ public class OrderPersistenceService {
      * 兼容仅处理历史订单的存量测试与内部组装。
      */
     public OrderPersistenceService(
-        TradeOrderGateway orders, TradeOrderItemGateway items, OrderLogService logs) {
+            TradeOrderGateway orders, TradeOrderItemGateway items, OrderLogService logs) {
         this(orders, items, logs, null);
     }
 
@@ -54,7 +54,7 @@ public class OrderPersistenceService {
         tradeOrderItemGateway.saveItems(saved.id(), value.items());
         if ("COMPLETE".equals(value.pricingSnapshotStatus())) {
             promotions.save(
-                saved.id(), value.promotions(), tradeOrderItemGateway.items(saved.id()));
+                    saved.id(), value.promotions(), tradeOrderItemGateway.items(saved.id()));
         }
         logs.record(saved, null, saved.status(), 1, TradeOperator.member(saved.memberId()), "用户下单");
         return saved;
@@ -66,31 +66,31 @@ public class OrderPersistenceService {
     public TradeOrder findByOrderNo(String orderNo) {
         var value = tradeOrderGateway.findHeader(orderNo);
         return value == null
-            ? null
-            : new TradeOrder(
-            value.id(),
-            value.orderNo(),
-            value.memberId(),
-            value.totalAmount(),
-            value.status(),
-            tradeOrderItemGateway.items(value.id()),
-            value.createTime(),
-            value.usePoint(),
-            value.givePoint(),
-            value.delivery(),
-            value.commentStatus(),
-            value.finishTime(),
-            value.giveCouponTemplateCounts(),
-            value.originalAmount(),
-            value.discountAmount(),
-            value.deliveryOriginalPrice(),
-            value.deliveryDiscountPrice(),
-            value.adjustmentAmount(),
-            value.pricingSnapshotStatus(),
-            value.pricingSnapshotVersion(),
-            "COMPLETE".equals(value.pricingSnapshotStatus())
-                ? promotions.find(value.id())
-                : List.of());
+                ? null
+                : new TradeOrder(
+                        value.id(),
+                        value.orderNo(),
+                        value.memberId(),
+                        value.totalAmount(),
+                        value.status(),
+                        tradeOrderItemGateway.items(value.id()),
+                        value.createTime(),
+                        value.usePoint(),
+                        value.givePoint(),
+                        value.delivery(),
+                        value.commentStatus(),
+                        value.finishTime(),
+                        value.giveCouponTemplateCounts(),
+                        value.originalAmount(),
+                        value.discountAmount(),
+                        value.deliveryOriginalPrice(),
+                        value.deliveryDiscountPrice(),
+                        value.adjustmentAmount(),
+                        value.pricingSnapshotStatus(),
+                        value.pricingSnapshotVersion(),
+                        "COMPLETE".equals(value.pricingSnapshotStatus())
+                                ? promotions.find(value.id())
+                                : List.of());
     }
 
     /**

@@ -32,11 +32,11 @@ public class MemberPaymentChannelQueryExe {
             throw new ServiceException("支付应用不存在或已停用", 400);
         }
         return channels.listByAppId(app.id()).stream()
-            .filter(value -> Integer.valueOf(0).equals(value.status()))
-            .map(value -> channel(value.code()))
-            .filter(value -> value != null)
-            .distinct()
-            .toList();
+                .filter(value -> Integer.valueOf(0).equals(value.status()))
+                .map(value -> channel(value.code()))
+                .filter(value -> value != null)
+                .distinct()
+                .toList();
     }
 
     /**

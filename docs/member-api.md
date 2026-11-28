@@ -1,3 +1,5 @@
+> 2026-11-27：新增会员社交账号 5 个 app 端点（`/member/app/social/bind|unbind|get|wxa-qrcode|get-subscribe-template-list`，见 `AppSocialUserController`），`member_wechat` 表由 `member_social_user` 替换（联合主键 member_id+social_type）。**本文下方的 84 条清单尚未收录这些端点**，schema 以代码为准。
+
 > 2026-10-31：网关对外服务前缀及会员users/growths路径已统一，当前访问约定见 [服务转发合同](service-routing-contract.md)。下文历史路径以该合同为准。
 
 > 第166批更新：member/mall/trade的旧V*及upgrade脚本已整合移除，本文原执行步骤只作历史说明。新库统一使用[最终初始化文件](database-initialization.md)；已有库另行核对结构差异，system SQL不变。

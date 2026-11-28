@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "评价显示状态结果")
 public record ProductCommentVisibleRes(@Schema(description = "是否修改成功") boolean success)
-    implements Serializable {
-}
+        implements Serializable {}

@@ -57,17 +57,18 @@ public class ProductCommentController {
     @PostMapping
     @Operation(summary = "添加后台自评")
     @RequiresPermissions("product:comment:create")
-    public R<ProductCommentSelfCreateRes> create(@Valid @RequestBody ProductCommentSelfCreateReq req) {
+    public R<ProductCommentSelfCreateRes> create(
+            @Valid @RequestBody ProductCommentSelfCreateReq req) {
         var id =
-            commentSelfCreateCmdExe.execute(
-                new ProductCommentSelfCreateCmd(
-                    req.userNickname(),
-                    req.userAvatar(),
-                    req.skuId(),
-                    req.descriptionScores(),
-                    req.benefitScores(),
-                    req.content(),
-                    req.picUrls()));
+                commentSelfCreateCmdExe.execute(
+                        new ProductCommentSelfCreateCmd(
+                                req.userNickname(),
+                                req.userAvatar(),
+                                req.skuId(),
+                                req.descriptionScores(),
+                                req.benefitScores(),
+                                req.content(),
+                                req.picUrls()));
         return R.ok(new ProductCommentSelfCreateRes(id));
     }
 
@@ -80,8 +81,8 @@ public class ProductCommentController {
     public R<ProductCommentPageRes> page(@Valid @ModelAttribute ProductCommentPageReq req) {
         var value = commentPageQueryExe.execute(ProductCommentReqConverter.page(req));
         return R.page(
-            value.getRecords().stream().map(ProductCommentResConverter::page).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(ProductCommentResConverter::page).toList(),
+                value.getTotal());
     }
 
     /**
@@ -105,11 +106,12 @@ public class ProductCommentController {
     @Operation(summary = "商家回复评价")
     @RequiresPermissions("product:comment:reply")
     public R<ProductCommentReplyRes> reply(
-        @PathVariable Long id, @Valid @RequestBody ProductCommentReplyReq req) {
+            @PathVariable Long id, @Valid @RequestBody ProductCommentReplyReq req) {
         return R.ok(
-            ProductCommentResConverter.reply(
-                commentReplyCmdExe.execute(
-                    ProductCommentReqConverter.reply(id, SecurityUtils.getUserId(), req))));
+                ProductCommentResConverter.reply(
+                        commentReplyCmdExe.execute(
+                                ProductCommentReqConverter.reply(
+                                        id, SecurityUtils.getUserId(), req))));
     }
 
     /**
@@ -119,9 +121,9 @@ public class ProductCommentController {
     @Operation(summary = "显示或隐藏商品评价")
     @RequiresPermissions("product:comment:edit")
     public R<ProductCommentVisibleRes> visible(
-        @PathVariable Long id, @Valid @RequestBody ProductCommentVisibleReq req) {
+            @PathVariable Long id, @Valid @RequestBody ProductCommentVisibleReq req) {
         return R.ok(
-            new ProductCommentVisibleRes(
-                commentVisibleCmdExe.execute(ProductCommentReqConverter.visible(id, req))));
+                new ProductCommentVisibleRes(
+                        commentVisibleCmdExe.execute(ProductCommentReqConverter.visible(id, req))));
     }
 }

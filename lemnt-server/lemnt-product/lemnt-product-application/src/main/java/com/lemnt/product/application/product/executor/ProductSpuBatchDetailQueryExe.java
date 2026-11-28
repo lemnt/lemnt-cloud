@@ -23,7 +23,7 @@ public class ProductSpuBatchDetailQueryExe {
      */
     public List<ProductSpuDTO> execute(List<Long> ids) {
         return catalogManagementService.batchDetails(ids).stream()
-            .map(ProductCatalogDTOConverter::spu)
-            .toList();
+                .map(ProductCatalogDTOConverter::spu)
+                .toList();
     }
 }

@@ -19,39 +19,39 @@ public class DictDataReqConverter {
      */
     public static DictDataPageQry toQry(DictDataPageReq req) {
         return new DictDataPageQry(
-            req.dictType(),
-            req.dictLabel(),
-            req.status(),
-            req.pageNum(),
-            req.pageSize(),
-            req.beginTime(),
-            req.endTime());
+                req.dictType(),
+                req.dictLabel(),
+                req.status(),
+                req.pageNum(),
+                req.pageSize(),
+                req.beginTime(),
+                req.endTime());
     }
 
     public static DictDataAddCmd toAddCmd(DictDataAddReq req) {
         return new DictDataAddCmd(
-            req.dictSort(),
-            req.dictLabel(),
-            req.dictValue(),
-            req.dictType(),
-            req.cssClass(),
-            req.listClass(),
-            req.isDefault(),
-            req.status(),
-            req.remark());
+                req.dictSort(),
+                req.dictLabel(),
+                req.dictValue(),
+                req.dictType(),
+                req.cssClass(),
+                req.listClass(),
+                req.isDefault(),
+                req.status(),
+                req.remark());
     }
 
     public static DictDataUpdateCmd toUpdateCmd(DictDataUpdateReq req) {
         return new DictDataUpdateCmd(
-            req.dictCode(),
-            req.dictSort(),
-            req.dictLabel(),
-            req.dictValue(),
-            req.dictType(),
-            req.cssClass(),
-            req.listClass(),
-            req.isDefault(),
-            req.status(),
-            req.remark());
+                req.dictCode(),
+                req.dictSort(),
+                req.dictLabel(),
+                req.dictValue(),
+                req.dictType(),
+                req.cssClass(),
+                req.listClass(),
+                req.isDefault(),
+                req.status(),
+                req.remark());
     }
 }

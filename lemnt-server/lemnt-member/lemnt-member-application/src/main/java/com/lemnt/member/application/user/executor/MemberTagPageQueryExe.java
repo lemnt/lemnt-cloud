@@ -28,21 +28,21 @@ public class MemberTagPageQueryExe {
     public PageResult<TagDTO> execute(TagPageQry qry) {
         MemberRules.page(qry.pageNum(), qry.pageSize());
         if (qry.startTime() != null
-            && qry.endTime() != null
-            && qry.startTime().isAfter(qry.endTime())) {
+                && qry.endTime() != null
+                && qry.startTime().isAfter(qry.endTime())) {
             throw new ServiceException("开始时间不能晚于结束时间", 400);
         }
         var filter =
-            new TagPageFilter(
-                MemberRules.optional(qry.name(), 100),
-                (qry.pageNum() - 1) * qry.pageSize(),
-                qry.pageSize(),
-                qry.startTime(),
-                qry.endTime());
+                new TagPageFilter(
+                        MemberRules.optional(qry.name(), 100),
+                        (qry.pageNum() - 1) * qry.pageSize(),
+                        qry.pageSize(),
+                        qry.startTime(),
+                        qry.endTime());
         return new PageResult<>(
-            memberTagGateway.tags(filter).stream()
-                .map(MemberUserDTOConverter::toTagDTO)
-                .toList(),
-            memberTagGateway.tagsCount(filter));
+                memberTagGateway.tags(filter).stream()
+                        .map(MemberUserDTOConverter::toTagDTO)
+                        .toList(),
+                memberTagGateway.tagsCount(filter));
     }
 }

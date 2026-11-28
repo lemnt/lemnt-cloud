@@ -1,6 +1,7 @@
 package com.lemnt.third.sdk.wechatpay;
 
 import com.lemnt.third.sdk.wechatpay.config.WechatPayConfig;
+
 import com.wechat.pay.java.core.RSAPublicKeyConfig;
 import com.wechat.pay.java.core.exception.ServiceException;
 import com.wechat.pay.java.core.notification.NotificationParser;
@@ -87,8 +88,8 @@ public class WechatPayClient {
             throw new IllegalArgumentException("微信预支付参数不能为空");
         }
         return command.openId() == null || command.openId().isBlank()
-            ? WechatNativePrepay.create(nativePayService, command, appId(), mchId())
-            : WechatJsapiPrepay.create(jsapiService, command, appId(), mchId());
+                ? WechatNativePrepay.create(nativePayService, command, appId(), mchId())
+                : WechatJsapiPrepay.create(jsapiService, command, appId(), mchId());
     }
 
     /**
@@ -98,7 +99,8 @@ public class WechatPayClient {
         if (command == null) {
             throw new IllegalArgumentException("微信退款参数不能为空");
         }
-        return WechatRefundSupport.create(refundService, command, channelConfig.getRefundNotifyUrl());
+        return WechatRefundSupport.create(
+                refundService, command, channelConfig.getRefundNotifyUrl());
     }
 
     /** 按原商户支付单号查单，渠道确认不存在时返回空。 */
@@ -108,9 +110,11 @@ public class WechatPayClient {
         request.setMchid(mchId());
         request.setOutTradeNo(outTradeNo);
         try {
-            return WechatNotificationMapper.toTransaction(nativePayService.queryOrderByOutTradeNo(request));
+            return WechatNotificationMapper.toTransaction(
+                    nativePayService.queryOrderByOutTradeNo(request));
         } catch (ServiceException error) {
-            if ("ORDER_NOT_EXIST".equals(error.getErrorCode()) || "ORDERNOTEXIST".equals(error.getErrorCode())) {
+            if ("ORDER_NOT_EXIST".equals(error.getErrorCode())
+                    || "ORDERNOTEXIST".equals(error.getErrorCode())) {
                 return null;
             }
             throw error;
@@ -119,7 +123,8 @@ public class WechatPayClient {
 
     /** 验签并解密原路退款通知。 */
     public WechatRefundResult parseRefundNotification(WechatPayNotifyRequest notify) {
-        return WechatRefundSupport.notification(notificationParser.parse(requestParam(notify), RefundNotification.class));
+        return WechatRefundSupport.notification(
+                notificationParser.parse(requestParam(notify), RefundNotification.class));
     }
 
     /**
@@ -144,15 +149,14 @@ public class WechatPayClient {
      */
     public WechatTransaction parseTransactionNotification(WechatPayNotifyRequest notify) {
         return WechatNotificationMapper.toTransaction(
-            notificationParser.parse(requestParam(notify), Transaction.class));
+                notificationParser.parse(requestParam(notify), Transaction.class));
     }
 
     private RequestParam requestParam(WechatPayNotifyRequest notify) {
         if (notify == null) {
             throw new IllegalArgumentException("微信支付通知不能为空");
         }
-        return
-            new RequestParam.Builder()
+        return new RequestParam.Builder()
                 .serialNumber(notify.serialNumber())
                 .signature(notify.signature())
                 .timestamp(notify.timestamp())

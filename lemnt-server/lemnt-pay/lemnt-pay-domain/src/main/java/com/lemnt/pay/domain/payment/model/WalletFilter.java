@@ -5,5 +5,4 @@ import java.io.Serializable;
 /**
  * 钱包账户分页筛选。
  */
-public record WalletFilter(Long memberId, int pageNum, int pageSize) implements Serializable {
-}
+public record WalletFilter(Long memberId, int pageNum, int pageSize) implements Serializable {}

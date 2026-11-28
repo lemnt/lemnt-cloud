@@ -15,8 +15,7 @@ import java.util.regex.Pattern;
 public final class PayConfigRules {
     private static final Pattern APP_KEY = Pattern.compile("^[A-Za-z0-9_-]{4,64}$");
 
-    private PayConfigRules() {
-    }
+    private PayConfigRules() {}
 
     public static void page(int pageNum, int pageSize) {
         if (pageNum < 1 || pageNum > 1000000 || pageSize < 1 || pageSize > 100) {
@@ -83,7 +82,7 @@ public final class PayConfigRules {
     public static String channelCode(String value) {
         String text = required(value, 32, "渠道编码");
         if (Arrays.stream(PaymentChannel.values())
-            .noneMatch(channel -> channel.name().equals(text))) {
+                .noneMatch(channel -> channel.name().equals(text))) {
             throw new IllegalArgumentException("不支持的渠道编码");
         }
         return text;

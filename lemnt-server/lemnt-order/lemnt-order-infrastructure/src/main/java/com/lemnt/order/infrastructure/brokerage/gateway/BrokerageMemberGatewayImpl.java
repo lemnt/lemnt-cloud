@@ -19,7 +19,7 @@ public class BrokerageMemberGatewayImpl implements BrokerageMemberGateway {
     public BrokerageMemberInfo find(Long memberId) {
         var member = memberUserClient.getByMemberId(memberId);
         return member == null
-            ? null
-            : new BrokerageMemberInfo(member.id(), member.nickname(), member.avatar());
+                ? null
+                : new BrokerageMemberInfo(member.id(), member.nickname(), member.avatar());
     }
 }

@@ -29,14 +29,14 @@ public class ProductBrandSimpleListQueryExe {
             throw new IllegalArgumentException("选择条数须为1至100");
         }
         String name =
-            qry.name() == null || qry.name().isBlank()
-                ? null
-                : ProductCatalogValidation.text(qry.name(), 100, "品牌名");
+                qry.name() == null || qry.name().isBlank()
+                        ? null
+                        : ProductCatalogValidation.text(qry.name(), 100, "品牌名");
         return brandGateway
-            .page(new ProductBrandFilter(name, "ENABLED", 1, qry.limit()))
-            .getRecords()
-            .stream()
-            .map(ProductCatalogDTOConverter::brand)
-            .toList();
+                .page(new ProductBrandFilter(name, "ENABLED", 1, qry.limit()))
+                .getRecords()
+                .stream()
+                .map(ProductCatalogDTOConverter::brand)
+                .toList();
     }
 }

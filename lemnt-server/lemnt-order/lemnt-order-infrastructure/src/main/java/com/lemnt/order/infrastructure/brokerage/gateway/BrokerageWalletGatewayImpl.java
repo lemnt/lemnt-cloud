@@ -18,6 +18,6 @@ public class BrokerageWalletGatewayImpl implements BrokerageWalletGateway {
 
     public void credit(BrokerageWithdraw v) {
         client.creditBrokerageWithdrawal(
-            new BrokerageWithdrawalBo(v.id(), v.userId(), v.price().subtract(v.feePrice())));
+                new BrokerageWithdrawalBo(v.id(), v.userId(), v.price().subtract(v.feePrice())));
     }
 }

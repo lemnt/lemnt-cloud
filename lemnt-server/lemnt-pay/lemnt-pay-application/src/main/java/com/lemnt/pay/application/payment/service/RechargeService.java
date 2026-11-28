@@ -350,11 +350,11 @@ public class RechargeService {
                 current.paidTime(),
                 recharges.databaseNow());
         walletService.debit(
-            current.memberId(),
-            WalletBizType.RECHARGE_REFUND,
-            current.rechargeNo(),
-            current.totalPrice(),
-            "充值退款");
+                current.memberId(),
+                WalletBizType.RECHARGE_REFUND,
+                current.rechargeNo(),
+                current.totalPrice(),
+                "充值退款");
         return recharges.findByNo(no);
     }
 }

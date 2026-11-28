@@ -28,16 +28,16 @@ public class ProductCategoryTreeQueryExe {
 
     private List<ProductCategoryTreeDTO> children(List<ProductCategory> rows, Long parentId) {
         return rows.stream()
-            .filter(value -> Objects.equals(value.parentId(), parentId))
-            .map(
-                value ->
-                    new ProductCategoryTreeDTO(
-                        value.id(),
-                        value.name(),
-                        value.picUrl(),
-                        value.sort(),
-                        value.status(),
-                        children(rows, value.id())))
-            .toList();
+                .filter(value -> Objects.equals(value.parentId(), parentId))
+                .map(
+                        value ->
+                                new ProductCategoryTreeDTO(
+                                        value.id(),
+                                        value.name(),
+                                        value.picUrl(),
+                                        value.sort(),
+                                        value.status(),
+                                        children(rows, value.id())))
+                .toList();
     }
 }

@@ -9,8 +9,7 @@ import java.io.Serializable;
  */
 @Schema(description = "规格字典选择记录")
 public record ProductSpecValueSimpleRes(
-    @Schema(description = "规格值ID") Long id,
-    @Schema(description = "所属规格项ID") Long specId,
-    @Schema(description = "规格值名称") String name)
-    implements Serializable {
-}
+        @Schema(description = "规格值ID") Long id,
+        @Schema(description = "所属规格项ID") Long specId,
+        @Schema(description = "规格值名称") String name)
+        implements Serializable {}

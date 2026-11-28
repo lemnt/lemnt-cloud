@@ -85,9 +85,9 @@ public class ProductFavoriteService {
             member(qry.userId());
         }
         if (qry.pageNum() < 1
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100
-            || (qry.spuId() != null && qry.spuId() <= 0)) {
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100
+                || (qry.spuId() != null && qry.spuId() <= 0)) {
             throw new ServiceException("分页条件不合法", 400);
         }
         var page = gateway.page(qry.userId(), qry.spuId(), qry.pageNum(), qry.pageSize());
@@ -96,32 +96,32 @@ public class ProductFavoriteService {
         }
         var ids = page.getRecords().stream().map(value -> value.spuId()).distinct().toList();
         var products =
-            spus.findSpus(ids).stream()
-                .collect(Collectors.toMap(value -> value.id(), value -> value));
+                spus.findSpus(ids).stream()
+                        .collect(Collectors.toMap(value -> value.id(), value -> value));
         var prices =
-            skus.skusBySpuIds(ids).stream()
-                .filter(value -> value.price() != null)
-                .collect(
-                    Collectors.toMap(
-                        value -> value.spuId(),
-                        value -> value.price(),
-                        BigDecimal::min));
+                skus.skusBySpuIds(ids).stream()
+                        .filter(value -> value.price() != null)
+                        .collect(
+                                Collectors.toMap(
+                                        value -> value.spuId(),
+                                        value -> value.price(),
+                                        BigDecimal::min));
         return PageResult.of(
-            page.getRecords().stream()
-                .map(
-                    value -> {
-                        var product = products.get(value.spuId());
-                        return new ProductFavoriteDTO(
-                            value.id(),
-                            value.userId(),
-                            value.spuId(),
-                            product == null ? null : product.name(),
-                            product == null ? null : product.image(),
-                            product == null ? null : prices.get(value.spuId()),
-                            value.createTime());
-                    })
-                .toList(),
-            page.getTotal());
+                page.getRecords().stream()
+                        .map(
+                                value -> {
+                                    var product = products.get(value.spuId());
+                                    return new ProductFavoriteDTO(
+                                            value.id(),
+                                            value.userId(),
+                                            value.spuId(),
+                                            product == null ? null : product.name(),
+                                            product == null ? null : product.image(),
+                                            product == null ? null : prices.get(value.spuId()),
+                                            value.createTime());
+                                })
+                        .toList(),
+                page.getTotal());
     }
 
     private void member(Long userId) {

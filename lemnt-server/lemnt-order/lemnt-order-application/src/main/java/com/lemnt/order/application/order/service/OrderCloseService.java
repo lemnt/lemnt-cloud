@@ -62,17 +62,17 @@ public class OrderCloseService {
             return false;
         }
         if (payments.findByOrderNo(orderNo).stream()
-            .anyMatch(v -> !Set.of("WAITING", "CLOSED").contains(v.status()))) return false;
+                .anyMatch(v -> !Set.of("WAITING", "CLOSED").contains(v.status()))) return false;
         if (!tradeOrderGateway.transitionStatus(orderNo, order.status(), "CLOSED")) {
             return false;
         }
         logs.record(
-            order,
-            order.status(),
-            "CLOSED",
-            operator.userType() == 1 ? 40 : 41,
-            operator,
-            operator.userType() == 1 ? "用户取消订单" : "系统取消未支付订单");
+                order,
+                order.status(),
+                "CLOSED",
+                operator.userType() == 1 ? 40 : 41,
+                operator,
+                operator.userType() == 1 ? "用户取消订单" : "系统取消未支付订单");
         activities.closed(orderNo);
         events.closed(order);
         return true;

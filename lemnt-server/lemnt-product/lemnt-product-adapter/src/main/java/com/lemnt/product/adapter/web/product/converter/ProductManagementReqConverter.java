@@ -15,18 +15,17 @@ import com.lemnt.product.application.product.qry.ProductSpuSimpleListQry;
  * 商品管理新增接口请求转换。
  */
 public final class ProductManagementReqConverter {
-    private ProductManagementReqConverter() {
-    }
+    private ProductManagementReqConverter() {}
 
     /**
      * 转换品牌分页。
      */
     public static ProductBrandPageQry brands(ProductBrandPageReq req) {
         return new ProductBrandPageQry(
-            req.name(),
-            req.status(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize());
+                req.name(),
+                req.status(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize());
     }
 
     /**
@@ -55,6 +54,6 @@ public final class ProductManagementReqConverter {
      */
     public static ProductSpuExportQry export(ProductSpuExportReq req) {
         return new ProductSpuExportQry(
-            req.name(), req.status(), req.categoryId(), req.brandId(), req.stockStatus());
+                req.name(), req.status(), req.categoryId(), req.brandId(), req.stockStatus());
     }
 }

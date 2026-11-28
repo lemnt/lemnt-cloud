@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -51,9 +50,9 @@ public class CouponTemplateController {
     @RequiresPermissions("mall:coupon-template:list")
     public R<List<MallCouponTemplateTemplatesRes>> templates() {
         return R.ok(
-            couponTemplateListQueryExe.execute().stream()
-                .map(CouponResConverter::couponTemplateToMallCouponTemplateTemplatesRes)
-                .toList());
+                couponTemplateListQueryExe.execute().stream()
+                        .map(CouponResConverter::couponTemplateToMallCouponTemplateTemplatesRes)
+                        .toList());
     }
 
     @Operation(summary = "创建优惠券模板")
@@ -61,15 +60,15 @@ public class CouponTemplateController {
     @RequiresPermissions("mall:coupon-template:add")
     public R<MallCouponTemplateCreateRes> create(@Valid @RequestBody CouponTemplateCreateReq req) {
         return R.ok(
-            CouponResConverter.couponTemplateToMallCouponTemplateCreateRes(
-                couponTemplateCreateCmdExe.execute(CouponReqConverter.template(req))));
+                CouponResConverter.couponTemplateToMallCouponTemplateCreateRes(
+                        couponTemplateCreateCmdExe.execute(CouponReqConverter.template(req))));
     }
 
     @Operation(summary = "启停后续发券，不影响已发券权益")
     @PutMapping("/coupon-templates/{id}/enabled")
     @RequiresPermissions("mall:coupon-template:edit")
     public R<Boolean> enable(
-        @PathVariable Long id, @Valid @RequestBody CouponTemplateEnableReq req) {
+            @PathVariable Long id, @Valid @RequestBody CouponTemplateEnableReq req) {
         return R.ok(couponTemplateEnableCmdExe.execute(CouponReqConverter.enable(id, req)));
     }
 
@@ -80,7 +79,7 @@ public class CouponTemplateController {
     @Operation(summary = "修改优惠券模板")
     @RequiresPermissions("mall:coupon-template:edit")
     public R<Boolean> update(
-        @PathVariable Long id, @Valid @RequestBody CouponTemplateUpdateReq req) {
+            @PathVariable Long id, @Valid @RequestBody CouponTemplateUpdateReq req) {
         return R.ok(couponTemplateUpdateCmdExe.execute(CouponReqConverter.update(id, req)));
     }
 

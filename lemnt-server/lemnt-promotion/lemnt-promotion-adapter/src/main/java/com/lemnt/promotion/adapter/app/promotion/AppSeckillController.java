@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -56,8 +55,8 @@ public class AppSeckillController {
     public R<AppSeckillActivityRes> page(@Valid @ModelAttribute AppSeckillPageReq req) {
         var result = page.execute(AppSeckillConverter.page(req));
         return R.page(
-            result.getRecords().stream().map(AppSeckillConverter::activity).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(AppSeckillConverter::activity).toList(),
+                result.getTotal());
     }
 
     @GetMapping("/activities/{id}")

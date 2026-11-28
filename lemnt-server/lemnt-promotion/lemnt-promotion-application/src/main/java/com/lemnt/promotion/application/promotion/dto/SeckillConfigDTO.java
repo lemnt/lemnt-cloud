@@ -6,11 +6,10 @@ import java.util.List;
  * 秒杀时段查询结果。
  */
 public record SeckillConfigDTO(
-    Long id,
-    String name,
-    String startTime,
-    String endTime,
-    List<String> sliderPicUrls,
-    Integer status,
-    Integer activityCount) {
-}
+        Long id,
+        String name,
+        String startTime,
+        String endTime,
+        List<String> sliderPicUrls,
+        Integer status,
+        Integer activityCount) {}

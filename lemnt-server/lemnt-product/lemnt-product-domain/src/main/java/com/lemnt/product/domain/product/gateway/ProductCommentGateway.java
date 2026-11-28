@@ -1,9 +1,9 @@
 package com.lemnt.product.domain.product.gateway;
 
 import com.lemnt.common.domain.model.PageResult;
+import com.lemnt.product.domain.product.model.ProductComment;
 import com.lemnt.product.domain.product.model.ProductCommentFilter;
 import com.lemnt.product.domain.product.model.ProductCommentOrderLink;
-import com.lemnt.product.domain.product.model.ProductComment;
 import com.lemnt.product.domain.product.model.ProductPublicCommentFilter;
 
 /**

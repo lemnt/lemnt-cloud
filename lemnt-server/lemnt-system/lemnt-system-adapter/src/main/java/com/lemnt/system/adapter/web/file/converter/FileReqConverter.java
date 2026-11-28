@@ -16,9 +16,9 @@ public class FileReqConverter {
             throw new ServiceException("上传文件不能为空");
         }
         return new FileUploadCmd(
-            file.getInputStream(),
-            file.getOriginalFilename(),
-            file.getContentType(),
-            file.getSize());
+                file.getInputStream(),
+                file.getOriginalFilename(),
+                file.getContentType(),
+                file.getSize());
     }
 }

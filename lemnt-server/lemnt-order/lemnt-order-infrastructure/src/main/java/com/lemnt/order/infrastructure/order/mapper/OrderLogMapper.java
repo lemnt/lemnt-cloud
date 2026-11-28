@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * 订单日志复用 MyBatis-Plus 标准CRUD。
  */
 @Mapper
-public interface OrderLogMapper extends BaseMapper<OrderLogDO> {
-}
+public interface OrderLogMapper extends BaseMapper<OrderLogDO> {}

@@ -46,6 +46,5 @@ public class ProductCommentDO extends BaseDO {
     private String skuPicUrl;
     private String skuProperties;
     private Boolean replyStatus;
-    @TableLogic
-    private Boolean deleted;
+    @TableLogic private Boolean deleted;
 }

@@ -24,6 +24,6 @@ public class MemberOrderBenefitsClientImpl implements MemberOrderBenefitsClient 
 
     public boolean refundApplied(String no) {
         return inbox.has(
-            "member.after_sale_completed.v1", CommerceEventTopics.AFTER_SALE_COMPLETED, no);
+                "member.after_sale_completed.v1", CommerceEventTopics.AFTER_SALE_COMPLETED, no);
     }
 }

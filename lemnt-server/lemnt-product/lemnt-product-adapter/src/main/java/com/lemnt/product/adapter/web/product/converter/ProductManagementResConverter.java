@@ -21,33 +21,32 @@ import com.lemnt.product.application.product.dto.ProductSpuStatusCountDTO;
  * 商品管理接口独立响应转换。
  */
 public final class ProductManagementResConverter {
-    private ProductManagementResConverter() {
-    }
+    private ProductManagementResConverter() {}
 
     /**
      * 转换SKU新增响应。
      */
     public static ProductSkuAddRes skuAdd(ProductSkuDTO value) {
         return new ProductSkuAddRes(
-            value.id(),
-            value.spuId(),
-            value.code(),
-            value.name(),
-            value.price(),
-            value.stock(),
-            value.image(),
-            value.specs() == null
-                ? null
-                : value.specs().stream()
-                .map(
-                    property ->
-                        new ProductSkuAddRes.Spec(
-                            property.specId(),
-                            property.specName(),
-                            property.specValueId(),
-                            property.specValueName()))
-                .toList(),
-            value.status());
+                value.id(),
+                value.spuId(),
+                value.code(),
+                value.name(),
+                value.price(),
+                value.stock(),
+                value.image(),
+                value.specs() == null
+                        ? null
+                        : value.specs().stream()
+                                .map(
+                                        property ->
+                                                new ProductSkuAddRes.Spec(
+                                                        property.specId(),
+                                                        property.specName(),
+                                                        property.specValueId(),
+                                                        property.specValueName()))
+                                .toList(),
+                value.status());
     }
 
     /**
@@ -55,25 +54,25 @@ public final class ProductManagementResConverter {
      */
     public static ProductSkuDetailRes skuDetail(ProductSkuDTO value) {
         return new ProductSkuDetailRes(
-            value.id(),
-            value.spuId(),
-            value.code(),
-            value.name(),
-            value.price(),
-            value.stock(),
-            value.image(),
-            value.specs() == null
-                ? null
-                : value.specs().stream()
-                .map(
-                    property ->
-                        new ProductSkuDetailRes.Spec(
-                            property.specId(),
-                            property.specName(),
-                            property.specValueId(),
-                            property.specValueName()))
-                .toList(),
-            value.status());
+                value.id(),
+                value.spuId(),
+                value.code(),
+                value.name(),
+                value.price(),
+                value.stock(),
+                value.image(),
+                value.specs() == null
+                        ? null
+                        : value.specs().stream()
+                                .map(
+                                        property ->
+                                                new ProductSkuDetailRes.Spec(
+                                                        property.specId(),
+                                                        property.specName(),
+                                                        property.specValueId(),
+                                                        property.specValueName()))
+                                .toList(),
+                value.status());
     }
 
     /**
@@ -81,14 +80,14 @@ public final class ProductManagementResConverter {
      */
     public static ProductSkuPageRes skuPage(ProductSkuDTO value) {
         return new ProductSkuPageRes(
-            value.id(),
-            value.spuId(),
-            value.code(),
-            value.name(),
-            value.price(),
-            value.stock(),
-            value.image(),
-            value.status());
+                value.id(),
+                value.spuId(),
+                value.code(),
+                value.name(),
+                value.price(),
+                value.stock(),
+                value.image(),
+                value.status());
     }
 
     /**
@@ -96,12 +95,12 @@ public final class ProductManagementResConverter {
      */
     public static ProductBrandPageRes brand(ProductBrandDTO value) {
         return new ProductBrandPageRes(
-            value.id(),
-            value.name(),
-            value.picUrl(),
-            value.description(),
-            value.sort(),
-            value.status());
+                value.id(),
+                value.name(),
+                value.picUrl(),
+                value.description(),
+                value.sort(),
+                value.status());
     }
 
     /**
@@ -116,12 +115,12 @@ public final class ProductManagementResConverter {
      */
     public static ProductCategoryTreeRes tree(ProductCategoryTreeDTO value) {
         return new ProductCategoryTreeRes(
-            value.id(),
-            value.name(),
-            value.picUrl(),
-            value.sort(),
-            value.status(),
-            value.children().stream().map(ProductManagementResConverter::tree).toList());
+                value.id(),
+                value.name(),
+                value.picUrl(),
+                value.sort(),
+                value.status(),
+                value.children().stream().map(ProductManagementResConverter::tree).toList());
     }
 
     /**
@@ -129,11 +128,11 @@ public final class ProductManagementResConverter {
      */
     public static ProductSpuCountRes count(ProductSpuStatusCountDTO value) {
         return new ProductSpuCountRes(
-            value.onShelf(),
-            value.offShelf(),
-            value.recycled(),
-            value.soldOut(),
-            value.lowStock());
+                value.onShelf(),
+                value.offShelf(),
+                value.recycled(),
+                value.soldOut(),
+                value.lowStock());
     }
 
     /**
@@ -148,21 +147,21 @@ public final class ProductManagementResConverter {
      */
     public static ProductSpuBatchRes batch(ProductSpuDTO value) {
         return new ProductSpuBatchRes(
-            value.id(),
-            value.code(),
-            value.name(),
-            value.categoryId(),
-            value.brandId(),
-            value.description(),
-            value.image(),
-            value.status(),
-            value.skus().stream().map(ProductManagementResConverter::batchSku).toList(),
-            value.deliveryTypes(),
-            value.deliveryTemplateId(),
-            value.keyword(),
-            value.introduction(),
-            value.sliderPicUrls(),
-            value.sort());
+                value.id(),
+                value.code(),
+                value.name(),
+                value.categoryId(),
+                value.brandId(),
+                value.description(),
+                value.image(),
+                value.status(),
+                value.skus().stream().map(ProductManagementResConverter::batchSku).toList(),
+                value.deliveryTypes(),
+                value.deliveryTemplateId(),
+                value.keyword(),
+                value.introduction(),
+                value.sliderPicUrls(),
+                value.sort());
     }
 
     /**
@@ -170,27 +169,27 @@ public final class ProductManagementResConverter {
      */
     public static ProductSpuBatchSkuRes batchSku(ProductSkuDTO value) {
         return new ProductSpuBatchSkuRes(
-            value.id(),
-            value.spuId(),
-            value.code(),
-            value.name(),
-            value.price(),
-            value.stock(),
-            value.image(),
-            value.specs() == null
-                ? null
-                : value.specs().stream()
-                .map(
-                    property ->
-                        new ProductSpuBatchSkuRes.Spec(
-                            property.specId(),
-                            property.specName(),
-                            property.specValueId(),
-                            property.specValueName()))
-                .toList(),
-            value.status(),
-            value.weight(),
-            value.volume());
+                value.id(),
+                value.spuId(),
+                value.code(),
+                value.name(),
+                value.price(),
+                value.stock(),
+                value.image(),
+                value.specs() == null
+                        ? null
+                        : value.specs().stream()
+                                .map(
+                                        property ->
+                                                new ProductSpuBatchSkuRes.Spec(
+                                                        property.specId(),
+                                                        property.specName(),
+                                                        property.specValueId(),
+                                                        property.specValueName()))
+                                .toList(),
+                value.status(),
+                value.weight(),
+                value.volume());
     }
 
     /**
@@ -198,23 +197,23 @@ public final class ProductManagementResConverter {
      */
     public static ProductSpuExportRes export(ProductSpuDTO value) {
         String status =
-            switch (value.status()) {
-                case "ON_SHELF" -> "上架";
-                case "OFF_SHELF" -> "下架";
-                case "RECYCLED" -> "回收站";
-                default -> value.status();
-            };
+                switch (value.status()) {
+                    case "ON_SHELF" -> "上架";
+                    case "OFF_SHELF" -> "下架";
+                    case "RECYCLED" -> "回收站";
+                    default -> value.status();
+                };
         return new ProductSpuExportRes(
-            value.id().toString(),
-            value.code(),
-            value.name(),
-            value.categoryId().toString(),
-            value.brandId().toString(),
-            status,
-            value.description(),
-            value.keyword(),
-            value.introduction(),
-            value.sliderPicUrls() == null ? null : String.join("\n", value.sliderPicUrls()),
-            value.sort());
+                value.id().toString(),
+                value.code(),
+                value.name(),
+                value.categoryId().toString(),
+                value.brandId().toString(),
+                status,
+                value.description(),
+                value.keyword(),
+                value.introduction(),
+                value.sliderPicUrls() == null ? null : String.join("\n", value.sliderPicUrls()),
+                value.sort());
     }
 }

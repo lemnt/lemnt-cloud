@@ -34,17 +34,17 @@ public class OrderSnapshotClientImpl implements OrderSnapshotClient {
     public BrokerageWithdrawalDTO brokerageWithdrawal(Long id) {
         var v = withdraws.find(id);
         return v == null
-            ? null
-            : new BrokerageWithdrawalDTO(
-            v.id(), v.userId(), v.price().subtract(v.feePrice()), v.type(), v.status());
+                ? null
+                : new BrokerageWithdrawalDTO(
+                        v.id(), v.userId(), v.price().subtract(v.feePrice()), v.type(), v.status());
     }
 
     public OrderBenefitsSnapshotDTO benefitsSnapshot(String no) {
         var v = orders.findByOrderNo(no);
         return v == null
-            ? null
-            : new OrderBenefitsSnapshotDTO(
-            no, v.memberId(), v.usePoint(), v.givePoint(), v.totalAmount(), v.status());
+                ? null
+                : new OrderBenefitsSnapshotDTO(
+                        no, v.memberId(), v.usePoint(), v.givePoint(), v.totalAmount(), v.status());
     }
 
     public OrderPaymentSnapshotDTO preparePayment(String no) {
@@ -57,38 +57,38 @@ public class OrderSnapshotClientImpl implements OrderSnapshotClient {
 
     private OrderPaymentSnapshotDTO payment(TradeOrder v) {
         return v == null
-            ? null
-            : new OrderPaymentSnapshotDTO(
-            v.orderNo(), v.memberId(), v.totalAmount(), v.status());
+                ? null
+                : new OrderPaymentSnapshotDTO(
+                        v.orderNo(), v.memberId(), v.totalAmount(), v.status());
     }
 
     public OrderPromotionResourcesDTO promotionResources(String no) {
         var v = resources.plan(no);
         return new OrderPromotionResourcesDTO(
-            v.orderId(),
-            v.orderNo(),
-            v.memberId(),
-            v.couponId(),
-            v.activityType(),
-            v.activityId(),
-            v.activityRecordId(),
-            v.headId(),
-            v.lines().stream()
-                .map(
-                    l ->
-                        new OrderPromotionResourcesDTO.Line(
-                            l.spuId(), l.skuId(), l.quantity()))
-                .toList(),
-            v.status());
+                v.orderId(),
+                v.orderNo(),
+                v.memberId(),
+                v.couponId(),
+                v.activityType(),
+                v.activityId(),
+                v.activityRecordId(),
+                v.headId(),
+                v.lines().stream()
+                        .map(
+                                l ->
+                                        new OrderPromotionResourcesDTO.Line(
+                                                l.spuId(), l.skuId(), l.quantity()))
+                        .toList(),
+                v.status());
     }
 
     public FrozenRefundDTO prepareRefund(String no, Long operator) {
         return refund(
-            refunds.prepare(
-                no,
-                operator == null
-                    ? TradeOperator.system()
-                    : TradeOperator.administrator(operator)));
+                refunds.prepare(
+                        no,
+                        operator == null
+                                ? TradeOperator.system()
+                                : TradeOperator.administrator(operator)));
     }
 
     public FrozenRefundDTO refundPlan(String no) {
@@ -97,12 +97,12 @@ public class OrderSnapshotClientImpl implements OrderSnapshotClient {
 
     private FrozenRefundDTO refund(AfterSale v) {
         return new FrozenRefundDTO(
-            v.refundNo(),
-            v.orderNo(),
-            v.memberId(),
-            v.paymentNo(),
-            v.amount(),
-            v.refundRuleVersion(),
-            v.status());
+                v.refundNo(),
+                v.orderNo(),
+                v.memberId(),
+                v.paymentNo(),
+                v.amount(),
+                v.refundRuleVersion(),
+                v.status());
     }
 }

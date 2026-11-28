@@ -10,10 +10,9 @@ import java.math.BigDecimal;
  */
 @Schema(description = "砍价助力响应")
 public record BargainHelpRes(
-    @Schema(description = "助力编号") Long id,
-    @Schema(description = "活动编号") Long activityId,
-    @Schema(description = "砍价记录编号") Long recordId,
-    @Schema(description = "助力会员编号") Long userId,
-    @Schema(description = "本次砍掉金额") BigDecimal reducePrice)
-    implements Serializable {
-}
+        @Schema(description = "助力编号") Long id,
+        @Schema(description = "活动编号") Long activityId,
+        @Schema(description = "砍价记录编号") Long recordId,
+        @Schema(description = "助力会员编号") Long userId,
+        @Schema(description = "本次砍掉金额") BigDecimal reducePrice)
+        implements Serializable {}

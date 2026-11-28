@@ -21,22 +21,22 @@ public class PaymentGatewayImpl implements PaymentGateway {
         if (af.amount() == null || af.amount().signum() <= 0)
             throw new IllegalArgumentException("零现金售后不能发起资金请求");
         var v =
-            client.refund(
-                new PaymentRefundBo(
-                    af.refundNo(),
-                    af.orderNo(),
-                    af.paymentNo(),
-                    af.memberId(),
-                    af.amount(),
-                    af.refundRuleVersion()));
+                client.refund(
+                        new PaymentRefundBo(
+                                af.refundNo(),
+                                af.orderNo(),
+                                af.paymentNo(),
+                                af.memberId(),
+                                af.amount(),
+                                af.refundRuleVersion()));
         return new PaymentRefund(
-            v.refundNo(),
-            v.afterSaleNo(),
-            v.paymentNo(),
-            v.orderNo(),
-            v.channel(),
-            v.amount(),
-            v.status(),
-            v.channelRefundNo());
+                v.refundNo(),
+                v.afterSaleNo(),
+                v.paymentNo(),
+                v.orderNo(),
+                v.channel(),
+                v.amount(),
+                v.status(),
+                v.channelRefundNo());
     }
 }

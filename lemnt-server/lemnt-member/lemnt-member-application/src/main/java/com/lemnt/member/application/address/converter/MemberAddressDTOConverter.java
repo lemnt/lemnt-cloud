@@ -8,23 +8,22 @@ import com.lemnt.member.domain.address.model.Address;
  */
 public final class MemberAddressDTOConverter {
 
-    private MemberAddressDTOConverter() {
-    }
+    private MemberAddressDTOConverter() {}
 
     /**
      * 地址。
      */
     public static AddressDTO toAddressDTO(Address v) {
         return v == null
-            ? null
-            : new AddressDTO(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus());
+                ? null
+                : new AddressDTO(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus());
     }
 
     /**
@@ -32,15 +31,15 @@ public final class MemberAddressDTOConverter {
      */
     public static AddressDTO toAddressDTO(Address v, String areaName) {
         return v == null
-            ? null
-            : new AddressDTO(
-            v.id(),
-            v.memberId(),
-            v.name(),
-            v.mobile(),
-            v.areaId(),
-            v.detailAddress(),
-            v.defaultStatus(),
-            areaName);
+                ? null
+                : new AddressDTO(
+                        v.id(),
+                        v.memberId(),
+                        v.name(),
+                        v.mobile(),
+                        v.areaId(),
+                        v.detailAddress(),
+                        v.defaultStatus(),
+                        areaName);
     }
 }

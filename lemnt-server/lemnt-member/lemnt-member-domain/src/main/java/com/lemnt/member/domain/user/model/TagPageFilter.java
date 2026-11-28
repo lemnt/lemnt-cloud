@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
  * 标签分页筛选条件。
  */
 public record TagPageFilter(
-    String name, int offset, int limit, LocalDateTime startTime, LocalDateTime endTime) {
+        String name, int offset, int limit, LocalDateTime startTime, LocalDateTime endTime) {
     /**
      * 旧查询不附加创建时间。
      */

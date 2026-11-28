@@ -38,7 +38,7 @@ public class ProductFavoriteController {
     public R<ProductFavoritePageRes> page(@Valid @ModelAttribute ProductFavoritePageReq req) {
         var result = favoritePageQueryExe.execute(ProductFavoriteReqConverter.page(req));
         return R.page(
-            result.getRecords().stream().map(ProductFavoriteResConverter::page).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(ProductFavoriteResConverter::page).toList(),
+                result.getTotal());
     }
 }

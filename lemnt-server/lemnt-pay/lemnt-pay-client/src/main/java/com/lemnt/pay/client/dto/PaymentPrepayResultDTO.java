@@ -8,11 +8,10 @@ import java.util.Map;
  * 渠道预支付参数，金额单位元。
  */
 public record PaymentPrepayResultDTO(
-    String paymentNo,
-    String orderNo,
-    String channel,
-    BigDecimal amount,
-    String payUrl,
-    Map<String, String> params)
-    implements Serializable {
-}
+        String paymentNo,
+        String orderNo,
+        String channel,
+        BigDecimal amount,
+        String payUrl,
+        Map<String, String> params)
+        implements Serializable {}

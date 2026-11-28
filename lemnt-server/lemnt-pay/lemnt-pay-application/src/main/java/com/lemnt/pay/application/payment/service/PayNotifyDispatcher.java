@@ -29,8 +29,8 @@ public class PayNotifyDispatcher {
         if (type == PayNotifyType.PAY || type == PayNotifyType.PAY_HTTP) {
             var payment = payments.findByPaymentNo(task.bizNo());
             if (payment == null
-                || !"SUCCESS".equals(payment.status())
-                || !task.orderNo().equals(payment.orderNo()))
+                    || !"SUCCESS".equals(payment.status())
+                    || !task.orderNo().equals(payment.orderNo()))
                 throw new IllegalStateException("支付未成功或订单不符");
             var master = payments.findPaymentOrder(payment.orderNo());
             if (master != null && "RECONCILE_REQUIRED".equals(master.status())) {

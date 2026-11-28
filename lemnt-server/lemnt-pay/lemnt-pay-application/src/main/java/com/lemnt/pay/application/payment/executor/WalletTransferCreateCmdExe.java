@@ -22,11 +22,11 @@ public class WalletTransferCreateCmdExe {
             throw new IllegalArgumentException("转账参数不合法");
         }
         return WalletTransferDTOConverter.transfer(
-            service.transfer(
-                fromMemberId,
-                cmd.toMemberId(),
-                cmd.amount(),
-                cmd.remark(),
-                cmd.requestNo()));
+                service.transfer(
+                        fromMemberId,
+                        cmd.toMemberId(),
+                        cmd.amount(),
+                        cmd.remark(),
+                        cmd.requestNo()));
     }
 }

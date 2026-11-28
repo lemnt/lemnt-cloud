@@ -24,48 +24,48 @@ public class PromotionPricingGatewayImpl implements PromotionPricingGateway {
     private PromotionCalcClient client;
 
     public SettlementQuote price(
-        Long member, List<SettlementItem> items, Long coupon, boolean point) {
+            Long member, List<SettlementItem> items, Long coupon, boolean point) {
         return PromotionQuoteConverter.from(
-            client.calculate(
-                new PromotionCalculateBo(
-                    member,
-                    null,
-                    items.stream().map(PromotionQuoteConverter::to).toList(),
-                    coupon,
-                    point)));
+                client.calculate(
+                        new PromotionCalculateBo(
+                                member,
+                                null,
+                                items.stream().map(PromotionQuoteConverter::to).toList(),
+                                coupon,
+                                point)));
     }
 
     public ActivityPricingResult priceActivity(ActivityPricingRequest input) {
         var result =
-            client.priceActivity(
-                new ActivityPriceBo(
-                    input.memberId(),
-                    input.requestNo(),
-                    input.activityType(),
-                    input.activityId(),
-                    input.recordId(),
-                    input.headId(),
-                    input.lines().stream()
-                        .map(v -> new ActivityPriceBo.Line(v.skuId(), v.quantity()))
-                        .toList()));
+                client.priceActivity(
+                        new ActivityPriceBo(
+                                input.memberId(),
+                                input.requestNo(),
+                                input.activityType(),
+                                input.activityId(),
+                                input.recordId(),
+                                input.headId(),
+                                input.lines().stream()
+                                        .map(v -> new ActivityPriceBo.Line(v.skuId(), v.quantity()))
+                                        .toList()));
         return new ActivityPricingResult(
-            result.activityType(),
-            result.activityId(),
-            result.recordId(),
-            result.headId(),
-            result.skuId(),
-            result.quantity(),
-            result.activityPrice(),
-            result.usePoint(),
-            PromotionQuoteConverter.from(result.quote()),
-            result.lines().stream()
-                .map(
-                    v ->
-                        new ActivityPricingResult.Line(
-                            v.skuId(),
-                            v.quantity(),
-                            v.activityPrice(),
-                            v.usePoint()))
-                .toList());
+                result.activityType(),
+                result.activityId(),
+                result.recordId(),
+                result.headId(),
+                result.skuId(),
+                result.quantity(),
+                result.activityPrice(),
+                result.usePoint(),
+                PromotionQuoteConverter.from(result.quote()),
+                result.lines().stream()
+                        .map(
+                                v ->
+                                        new ActivityPricingResult.Line(
+                                                v.skuId(),
+                                                v.quantity(),
+                                                v.activityPrice(),
+                                                v.usePoint()))
+                        .toList());
     }
 }

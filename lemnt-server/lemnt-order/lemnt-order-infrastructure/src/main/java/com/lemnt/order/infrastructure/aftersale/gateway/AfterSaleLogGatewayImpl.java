@@ -29,12 +29,12 @@ public class AfterSaleLogGatewayImpl implements AfterSaleLogGateway {
     @Override
     public List<AfterSaleLog> byAfterSaleId(Long afterSaleId) {
         return mapper
-            .selectList(
-                Wrappers.<AfterSaleLogDO>lambdaQuery()
-                    .eq(AfterSaleLogDO::getAfterSaleId, afterSaleId)
-                    .orderByAsc(AfterSaleLogDO::getId))
-            .stream()
-            .map(AfterSaleLogConverter::toModel)
-            .toList();
+                .selectList(
+                        Wrappers.<AfterSaleLogDO>lambdaQuery()
+                                .eq(AfterSaleLogDO::getAfterSaleId, afterSaleId)
+                                .orderByAsc(AfterSaleLogDO::getId))
+                .stream()
+                .map(AfterSaleLogConverter::toModel)
+                .toList();
     }
 }

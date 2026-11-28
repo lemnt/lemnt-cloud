@@ -29,14 +29,14 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
     @Override
     public List<Address> addresses(Long memberId) {
         return memberAddressMapper
-            .selectList(
-                Wrappers.<AddressDO>lambdaQuery()
-                    .eq(AddressDO::getUserId, memberId)
-                    .orderByDesc(AddressDO::getDefaultStatus)
-                    .orderByDesc(AddressDO::getId))
-            .stream()
-            .map(AddressConverter::toEntity)
-            .toList();
+                .selectList(
+                        Wrappers.<AddressDO>lambdaQuery()
+                                .eq(AddressDO::getUserId, memberId)
+                                .orderByDesc(AddressDO::getDefaultStatus)
+                                .orderByDesc(AddressDO::getId))
+                .stream()
+                .map(AddressConverter::toEntity)
+                .toList();
     }
 
     /**
@@ -45,10 +45,10 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
     @Override
     public Address address(Long memberId, Long id) {
         return AddressConverter.toEntity(
-            memberAddressMapper.selectOne(
-                Wrappers.<AddressDO>lambdaQuery()
-                    .eq(AddressDO::getUserId, memberId)
-                    .eq(AddressDO::getId, id)));
+                memberAddressMapper.selectOne(
+                        Wrappers.<AddressDO>lambdaQuery()
+                                .eq(AddressDO::getUserId, memberId)
+                                .eq(AddressDO::getId, id)));
     }
 
     /**
@@ -57,12 +57,12 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
     @Override
     public Address defaultAddress(Long memberId) {
         return AddressConverter.toEntity(
-            memberAddressMapper.selectOne(
-                Wrappers.<AddressDO>lambdaQuery()
-                    .eq(AddressDO::getUserId, memberId)
-                    .eq(AddressDO::getDefaultStatus, true)
-                    .orderByDesc(AddressDO::getId)
-                    .last("LIMIT 1")));
+                memberAddressMapper.selectOne(
+                        Wrappers.<AddressDO>lambdaQuery()
+                                .eq(AddressDO::getUserId, memberId)
+                                .eq(AddressDO::getDefaultStatus, true)
+                                .orderByDesc(AddressDO::getId)
+                                .last("LIMIT 1")));
     }
 
     /**
@@ -74,11 +74,11 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
         if (value.id() == null) {
             memberAddressMapper.insert(row);
         } else if (memberAddressMapper.update(
-            row,
-            Wrappers.<AddressDO>lambdaUpdate()
-                .eq(AddressDO::getId, value.id())
-                .eq(AddressDO::getUserId, value.memberId()))
-            != 1) {
+                        row,
+                        Wrappers.<AddressDO>lambdaUpdate()
+                                .eq(AddressDO::getId, value.id())
+                                .eq(AddressDO::getUserId, value.memberId()))
+                != 1) {
             throw new ServiceException("地址不存在", 404);
         }
         return row.getId();
@@ -90,10 +90,10 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
     @Override
     public boolean deleteAddress(Long memberId, Long id) {
         return memberAddressMapper.delete(
-            Wrappers.<AddressDO>lambdaQuery()
-                .eq(AddressDO::getUserId, memberId)
-                .eq(AddressDO::getId, id))
-            == 1;
+                        Wrappers.<AddressDO>lambdaQuery()
+                                .eq(AddressDO::getUserId, memberId)
+                                .eq(AddressDO::getId, id))
+                == 1;
     }
 
     /**
@@ -102,11 +102,11 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
     @Override
     public void clearDefaultAddress(Long memberId, Long excludedId) {
         memberAddressMapper.update(
-            new AddressDO(),
-            Wrappers.<AddressDO>lambdaUpdate()
-                .set(AddressDO::getDefaultStatus, false)
-                .eq(AddressDO::getUserId, memberId)
-                .eq(AddressDO::getDefaultStatus, true)
-                .ne(excludedId != null, AddressDO::getId, excludedId));
+                new AddressDO(),
+                Wrappers.<AddressDO>lambdaUpdate()
+                        .set(AddressDO::getDefaultStatus, false)
+                        .eq(AddressDO::getUserId, memberId)
+                        .eq(AddressDO::getDefaultStatus, true)
+                        .ne(excludedId != null, AddressDO::getId, excludedId));
     }
 }

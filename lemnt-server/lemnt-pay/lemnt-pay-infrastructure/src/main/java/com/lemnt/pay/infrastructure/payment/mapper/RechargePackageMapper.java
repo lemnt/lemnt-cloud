@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * pay_recharge_package Mapper，CRUD 复用 MyBatis Plus。
  */
 @Mapper
-public interface RechargePackageMapper extends BaseMapper<RechargePackageDO> {
-}
+public interface RechargePackageMapper extends BaseMapper<RechargePackageDO> {}

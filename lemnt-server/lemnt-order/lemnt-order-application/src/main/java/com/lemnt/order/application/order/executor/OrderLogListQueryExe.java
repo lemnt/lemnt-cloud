@@ -30,18 +30,18 @@ public class OrderLogListQueryExe {
             throw new ServiceException("订单不存在", 400);
         }
         return logs.byOrderId(order.id()).stream()
-            .map(
-                value ->
-                    new OrderLogDTO(
-                        value.id(),
-                        value.userId(),
-                        value.userType(),
-                        value.orderId(),
-                        value.beforeStatus(),
-                        value.afterStatus(),
-                        value.operateType(),
-                        value.content(),
-                        value.createTime()))
-            .toList();
+                .map(
+                        value ->
+                                new OrderLogDTO(
+                                        value.id(),
+                                        value.userId(),
+                                        value.userType(),
+                                        value.orderId(),
+                                        value.beforeStatus(),
+                                        value.afterStatus(),
+                                        value.operateType(),
+                                        value.content(),
+                                        value.createTime()))
+                .toList();
     }
 }

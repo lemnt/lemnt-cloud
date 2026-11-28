@@ -20,11 +20,9 @@ import java.util.function.Consumer;
  */
 public abstract class AbstractRedisService {
 
-    @Autowired
-    protected StringRedisTemplate redisTemplate;
+    @Autowired protected StringRedisTemplate redisTemplate;
 
-    @Autowired
-    protected RedisSerializer redisSerializer;
+    @Autowired protected RedisSerializer redisSerializer;
 
     /**
      * 字符串转泛型对象

@@ -25,32 +25,32 @@ public class ProductSpecPageQueryExe {
      */
     public PageResult<ProductSpecDTO> execute(ProductSpecPageQry qry) {
         if (qry == null
-            || qry.pageNum() < 1
-            || qry.pageNum() > 1000000
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100) {
+                || qry.pageNum() < 1
+                || qry.pageNum() > 1000000
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100) {
             throw new IllegalArgumentException("分页参数不合法");
         }
         if (qry.createTimeStart() != null
-            && qry.createTimeEnd() != null
-            && qry.createTimeStart().isAfter(qry.createTimeEnd())) {
+                && qry.createTimeEnd() != null
+                && qry.createTimeStart().isAfter(qry.createTimeEnd())) {
             throw new IllegalArgumentException("创建时间范围不合法");
         }
         String name =
-            qry.name() == null || qry.name().isBlank()
-                ? null
-                : ProductCatalogValidation.text(qry.name(), 64, "名称");
+                qry.name() == null || qry.name().isBlank()
+                        ? null
+                        : ProductCatalogValidation.text(qry.name(), 64, "名称");
         var page =
-            productSpecGateway.page(
-                new ProductSpecFilter(
-                    name,
-                    null,
-                    qry.pageNum(),
-                    qry.pageSize(),
-                    qry.createTimeStart(),
-                    qry.createTimeEnd()));
+                productSpecGateway.page(
+                        new ProductSpecFilter(
+                                name,
+                                null,
+                                qry.pageNum(),
+                                qry.pageSize(),
+                                qry.createTimeStart(),
+                                qry.createTimeEnd()));
         return PageResult.of(
-            page.getRecords().stream().map(ProductSpecDTOConverter::property).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(ProductSpecDTOConverter::property).toList(),
+                page.getTotal());
     }
 }

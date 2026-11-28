@@ -71,10 +71,8 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
 
     @Override
     public PaymentPrepay payment(
-        PaymentRecord payment, PayChannelConfig config, String payerOpenId) {
-        require(
-            payment != null && text(payment.paymentNo()) && text(payment.orderNo()),
-            "支付单不合法");
+            PaymentRecord payment, PayChannelConfig config, String payerOpenId) {
+        require(payment != null && text(payment.paymentNo()) && text(payment.orderNo()), "支付单不合法");
         require(payment.amount() != null && payment.amount().signum() > 0, "支付金额必须大于0");
         WechatPayClient client = client(config);
         require(text(client.payNotifyUrl()), "微信支付配置缺少payNotifyUrl");
@@ -92,23 +90,24 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
 
     @Override
     public VerifiedPaymentNotification paymentCallback(
-        PayChannelConfig config, PaymentChannelNotification notification) {
+            PayChannelConfig config, PaymentChannelNotification notification) {
         require(notification != null, "支付通知不能为空");
         WechatPayClient client = client(config);
         WechatTransaction transaction =
-            client.parseTransactionNotification(
-                new WechatPayNotifyRequest(
-                    notification.serialNumber(),
-                    notification.signature(),
-                    notification.timestamp(),
-                    notification.nonce(),
-                    notification.signType(),
-                    notification.body()));
+                client.parseTransactionNotification(
+                        new WechatPayNotifyRequest(
+                                notification.serialNumber(),
+                                notification.signature(),
+                                notification.timestamp(),
+                                notification.nonce(),
+                                notification.signType(),
+                                notification.body()));
         return successful(client, transaction);
     }
 
     @Override
-    public VerifiedPaymentNotification paymentQuery(PaymentRecord payment, PayChannelConfig config) {
+    public VerifiedPaymentNotification paymentQuery(
+            PaymentRecord payment, PayChannelConfig config) {
         var client = client(config);
         var result = client.queryPayment(payment.paymentNo());
         if (result == null || !TRADE_STATE_SUCCESS.equals(result.tradeState())) {
@@ -119,43 +118,48 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
     }
 
     @Override
-    public PaymentRefundResult refundCallback(PayChannelConfig config, PaymentChannelNotification notification) {
-        var result = client(config).parseRefundNotification(new WechatPayNotifyRequest(
-            notification.serialNumber(), notification.signature(), notification.timestamp(),
-            notification.nonce(), notification.signType(), notification.body()));
+    public PaymentRefundResult refundCallback(
+            PayChannelConfig config, PaymentChannelNotification notification) {
+        var result =
+                client(config)
+                        .parseRefundNotification(
+                                new WechatPayNotifyRequest(
+                                        notification.serialNumber(),
+                                        notification.signature(),
+                                        notification.timestamp(),
+                                        notification.nonce(),
+                                        notification.signType(),
+                                        notification.body()));
         require(text(result.outTradeNo()) && text(result.outRefundNo()), "微信退款通知缺少原单号");
         return new PaymentRefundResult(
-            result.outRefundNo(), result.outTradeNo(), channel(), result.refundAmount(),
-            refundStatus(result.status()), result.refundId());
+                result.outRefundNo(),
+                result.outTradeNo(),
+                channel(),
+                result.refundAmount(),
+                refundStatus(result.status()),
+                result.refundId());
     }
 
-    private VerifiedPaymentNotification successful(WechatPayClient client, WechatTransaction transaction) {
+    private VerifiedPaymentNotification successful(
+            WechatPayClient client, WechatTransaction transaction) {
         require(transaction != null, "微信支付通知缺少交易信息");
-        require(
-            TRADE_STATE_SUCCESS.equals(transaction.tradeState()),
-            "微信支付通知交易未成功");
-        require(
-            text(client.mchId()) && client.mchId().equals(transaction.mchId()),
-            "微信支付通知商户号不匹配");
-        require(
-            text(client.appId()) && client.appId().equals(transaction.appId()),
-            "微信支付通知应用不匹配");
+        require(TRADE_STATE_SUCCESS.equals(transaction.tradeState()), "微信支付通知交易未成功");
+        require(text(client.mchId()) && client.mchId().equals(transaction.mchId()), "微信支付通知商户号不匹配");
+        require(text(client.appId()) && client.appId().equals(transaction.appId()), "微信支付通知应用不匹配");
         require(text(transaction.outTradeNo()), "微信支付通知缺少商户单号");
         require(text(transaction.transactionId()), "微信支付通知缺少渠道交易号");
         require(text(transaction.orderNo()), "微信支付通知缺少订单编号");
-        require(
-            transaction.totalFen() != null && transaction.totalFen() > 0,
-            "微信支付通知金额不合法");
+        require(transaction.totalFen() != null && transaction.totalFen() > 0, "微信支付通知金额不合法");
         require(CURRENCY.equals(transaction.currency()), "微信支付通知币种不合法");
         return new VerifiedPaymentNotification(
-            transaction.outTradeNo(),
-            transaction.orderNo(),
-            channel(),
-            transaction.transactionId(),
-            BigDecimal.valueOf(transaction.totalFen())
-                .movePointLeft(2)
-                .setScale(2, RoundingMode.UNNECESSARY),
-            transaction.transactionId());
+                transaction.outTradeNo(),
+                transaction.orderNo(),
+                channel(),
+                transaction.transactionId(),
+                BigDecimal.valueOf(transaction.totalFen())
+                        .movePointLeft(2)
+                        .setScale(2, RoundingMode.UNNECESSARY),
+                transaction.transactionId());
     }
 
     @Override
@@ -165,23 +169,23 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
 
     @Override
     public PaymentRefundResult refund(
-        PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
+            PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
         requireRefund(refund, payment);
         WechatPayClient client = client(config);
         WechatRefundResult result =
-            client.refund(
-                new WechatRefundCommand(
-                    refund.refundNo(),
-                    payment.paymentNo(),
-                    refund.amount(),
-                    payment.amount(),
-                    "售后" + refund.afterSaleNo()));
+                client.refund(
+                        new WechatRefundCommand(
+                                refund.refundNo(),
+                                payment.paymentNo(),
+                                refund.amount(),
+                                payment.amount(),
+                                "售后" + refund.afterSaleNo()));
         return toRefundResult(result, refund, payment);
     }
 
     @Override
     public PaymentRefundResult refundQuery(
-        PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
+            PaymentRefund refund, PaymentRecord payment, PayChannelConfig config) {
         requireRefund(refund, payment);
         WechatRefundResult result = client(config).queryRefund(refund.refundNo());
         return result == null ? null : toRefundResult(result, refund, payment);
@@ -191,7 +195,7 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
      * 核对渠道退款单号、原支付单号与金额后映射为本地退款结果。
      */
     private PaymentRefundResult toRefundResult(
-        WechatRefundResult value, PaymentRefund refund, PaymentRecord payment) {
+            WechatRefundResult value, PaymentRefund refund, PaymentRecord payment) {
         if (!refund.refundNo().equals(value.outRefundNo())) {
             throw new IllegalStateException("微信退款单号与本地退款单不一致");
         }
@@ -202,12 +206,12 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
             throw new IllegalStateException("微信退款金额与本地退款单不一致");
         }
         return new PaymentRefundResult(
-            refund.refundNo(),
-            refund.paymentNo(),
-            channel(),
-            value.refundAmount(),
-            refundStatus(value.status()),
-            value.refundId());
+                refund.refundNo(),
+                refund.paymentNo(),
+                channel(),
+                value.refundAmount(),
+                refundStatus(value.status()),
+                value.refundId());
     }
 
     /**
@@ -226,17 +230,17 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
      */
     private void requireRefund(PaymentRefund refund, PaymentRecord payment) {
         if (refund == null
-            || payment == null
-            || !PaymentChannel.WECHAT.name().equals(refund.channel())
-            || !PaymentChannel.WECHAT.name().equals(payment.channel())
-            || refund.paymentNo() == null
-            || !refund.paymentNo().equals(payment.paymentNo())
-            || refund.amount() == null
-            || payment.amount() == null
-            || refund.amount().compareTo(payment.amount()) > 0
-            || !"SUCCESS".equals(payment.status())
-            || payment.channelTradeNo() == null
-            || payment.channelTradeNo().isBlank()) {
+                || payment == null
+                || !PaymentChannel.WECHAT.name().equals(refund.channel())
+                || !PaymentChannel.WECHAT.name().equals(payment.channel())
+                || refund.paymentNo() == null
+                || !refund.paymentNo().equals(payment.paymentNo())
+                || refund.amount() == null
+                || payment.amount() == null
+                || refund.amount().compareTo(payment.amount()) > 0
+                || !"SUCCESS".equals(payment.status())
+                || payment.channelTradeNo() == null
+                || payment.channelTradeNo().isBlank()) {
             throw new IllegalStateException("微信退款与原支付不一致");
         }
     }

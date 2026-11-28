@@ -18,11 +18,14 @@ public class WechatPayConfig {
     private String secret;
     private String salt;
     private String mchId;
+
     /**
      * 商户 API 证书序列号。
      */
     private String serialNo;
+
     private String apiV3key;
+
     /**
      * 商户 API 私钥（apiclient_key.pem 的完整内容），用于请求签名。
      */

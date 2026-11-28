@@ -29,7 +29,7 @@ public class ShipmentTrackListQueryExe {
             throw new IllegalArgumentException("物流单不存在");
         }
         return tracks.tracks(shipment).stream()
-            .map(value -> new ShipmentTrackDTO(value.time(), value.description()))
-            .toList();
+                .map(value -> new ShipmentTrackDTO(value.time(), value.description()))
+                .toList();
     }
 }

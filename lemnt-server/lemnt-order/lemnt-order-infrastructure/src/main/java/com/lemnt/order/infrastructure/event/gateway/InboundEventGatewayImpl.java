@@ -18,12 +18,12 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
             throw new IllegalArgumentException("支付事实不能为空");
         }
         return new InboundEventFacts.PaymentSucceeded(
-            event.paymentNo(),
-            event.orderNo(),
-            event.memberId(),
-            event.channel(),
-            event.amount(),
-            event.channelTradeNo());
+                event.paymentNo(),
+                event.orderNo(),
+                event.memberId(),
+                event.channel(),
+                event.amount(),
+                event.channelTradeNo());
     }
 
     @Override
@@ -33,13 +33,13 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
             throw new IllegalArgumentException("退款事实不能为空");
         }
         return new InboundEventFacts.RefundSucceeded(
-            event.refundNo(),
-            event.afterSaleNo(),
-            event.paymentNo(),
-            event.orderNo(),
-            event.memberId(),
-            event.channel(),
-            event.amount(),
-            event.channelRefundNo());
+                event.refundNo(),
+                event.afterSaleNo(),
+                event.paymentNo(),
+                event.orderNo(),
+                event.memberId(),
+                event.channel(),
+                event.amount(),
+                event.channelRefundNo());
     }
 }

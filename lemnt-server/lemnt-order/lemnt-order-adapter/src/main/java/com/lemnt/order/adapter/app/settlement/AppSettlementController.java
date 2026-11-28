@@ -44,9 +44,9 @@ public class AppSettlementController {
     public R<SettlementRes> quote(@Valid @RequestBody SettlementQuoteReq req) {
         Long memberId = SecurityUtils.getUserId();
         return R.ok(
-            SettlementResConverter.convert(
-                settlementCreateCmdExe.execute(
-                    SettlementQuoteReqConverter.quote(memberId, req))));
+                SettlementResConverter.convert(
+                        settlementCreateCmdExe.execute(
+                                SettlementQuoteReqConverter.quote(memberId, req))));
     }
 
     @PostMapping("/checkout")
@@ -54,9 +54,9 @@ public class AppSettlementController {
     public R<SettlementSubmitRes> checkout(@Valid @RequestBody SettlementSubmitReq req) {
         Long memberId = SecurityUtils.getUserId();
         return R.ok(
-            SettlementQuoteResConverter.submit(
-                settlementSubmitCmdExe.execute(
-                    SettlementReqConverter.submit(memberId, req))));
+                SettlementQuoteResConverter.submit(
+                        settlementSubmitCmdExe.execute(
+                                SettlementReqConverter.submit(memberId, req))));
     }
 
     @PostMapping("/checkout/abandon")
@@ -64,8 +64,8 @@ public class AppSettlementController {
     public R<SettlementAbandonRes> abandon(@Valid @RequestBody SettlementAbandonReq req) {
         Long memberId = SecurityUtils.getUserId();
         return R.ok(
-            SettlementResConverter.abandon(
-                settlementAbandonCmdExe.execute(
-                    SettlementReqConverter.abandon(memberId, req))));
+                SettlementResConverter.abandon(
+                        settlementAbandonCmdExe.execute(
+                                SettlementReqConverter.abandon(memberId, req))));
     }
 }

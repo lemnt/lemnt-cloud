@@ -6,7 +6,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
 import java.io.Serializable;
 import java.util.List;
 
@@ -15,9 +14,8 @@ import java.util.List;
  */
 @Schema(description = "积分商城活动修改请求")
 public record PointActivityUpdateReq(
-    @Schema(description = "商品 SPU 编号") @NotNull Long spuId,
-    @Schema(description = "备注") @Size(max = 500) String remark,
-    @Schema(description = "排序") @NotNull Integer sort,
-    @Schema(description = "积分商品") @NotEmpty @Valid List<PointProductReq> products)
-    implements Serializable {
-}
+        @Schema(description = "商品 SPU 编号") @NotNull Long spuId,
+        @Schema(description = "备注") @Size(max = 500) String remark,
+        @Schema(description = "排序") @NotNull Integer sort,
+        @Schema(description = "积分商品") @NotEmpty @Valid List<PointProductReq> products)
+        implements Serializable {}

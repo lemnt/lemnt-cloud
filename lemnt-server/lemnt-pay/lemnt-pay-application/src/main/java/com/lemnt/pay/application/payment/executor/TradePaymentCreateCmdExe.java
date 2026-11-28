@@ -62,11 +62,11 @@ public class TradePaymentCreateCmdExe {
             throw new IllegalStateException("零元订单无需创建支付单");
 
         receipts.begin(
-            "pay.order.fence.v1",
-            order.orderNo(),
-            "PAYMENT_ORDER_FENCE",
-            order.orderNo(),
-            JsonUtils.toJsonStr(Map.of("orderNo", order.orderNo())));
+                "pay.order.fence.v1",
+                order.orderNo(),
+                "PAYMENT_ORDER_FENCE",
+                order.orderNo(),
+                JsonUtils.toJsonStr(Map.of("orderNo", order.orderNo())));
         if (receipts.has("pay.order.closed.v1", "ORDER_CLOSED", order.orderNo()))
             throw new IllegalStateException("订单已关闭，不能创建延迟支付尝试");
 
@@ -88,14 +88,19 @@ public class TradePaymentCreateCmdExe {
         }
 
         String paymentNo =
-            "PAY"
-                + UUID.randomUUID()
-                .toString()
-                .replace("-", "")
-                .substring(0, 24)
-                .toUpperCase(Locale.ROOT);
+                "PAY"
+                        + UUID.randomUUID()
+                                .toString()
+                                .replace("-", "")
+                                .substring(0, 24)
+                                .toUpperCase(Locale.ROOT);
         return tradePaymentGateway.createWaiting(
-            paymentNo, order.orderNo(), order.memberId(), normalizedChannel, appKey, order.totalAmount());
+                paymentNo,
+                order.orderNo(),
+                order.memberId(),
+                normalizedChannel,
+                appKey,
+                order.totalAmount());
     }
 
     private boolean conflicts(String channel, PaymentRecord attempt) {

@@ -31,27 +31,27 @@ public class ServiceRouteConfiguration {
      */
     @Bean
     public RouteLocator commerceRoutes(
-        List<RoutePredicateFactory> predicates,
-        List<GatewayFilterFactory> filters,
-        ConfigurationService configurationService) {
+            List<RoutePredicateFactory> predicates,
+            List<GatewayFilterFactory> filters,
+            ConfigurationService configurationService) {
         var yaml = new YamlPropertiesFactoryBean();
         yaml.setResources(new ClassPathResource("commerce-gateway-routes.yaml"));
         var source = new PropertiesPropertySource("commerce-routes", yaml.getObject());
         var definitions =
-            new Binder(ConfigurationPropertySources.from(source))
-                .bind(
-                    "spring.cloud.gateway.server.webflux.routes",
-                    Bindable.listOf(RouteDefinition.class))
-                .orElseThrow(() -> new IllegalStateException("商城交易端点路由配置缺失"));
+                new Binder(ConfigurationPropertySources.from(source))
+                        .bind(
+                                "spring.cloud.gateway.server.webflux.routes",
+                                Bindable.listOf(RouteDefinition.class))
+                        .orElseThrow(() -> new IllegalStateException("商城交易端点路由配置缺失"));
         // 保持原DSL语义：动态路由的默认改写过滤器不施加到这些内置端点；全局过滤器照常执行。
         var properties = new GatewayProperties();
         properties.setFailOnRouteDefinitionError(true);
         return new RouteDefinitionRouteLocator(
-            () -> Flux.fromIterable(definitions),
-            predicates,
-            filters,
-            properties,
-            configurationService);
+                () -> Flux.fromIterable(definitions),
+                predicates,
+                filters,
+                properties,
+                configurationService);
     }
 
     /**
@@ -60,30 +60,30 @@ public class ServiceRouteConfiguration {
     @Bean
     public RouteLocator serviceRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
-            .route(
-                "lemnt-member-records",
-                r -> r.order(-9).path("/member/admin/**").uri("lb://lemnt-member"))
-            .route(
-                "lemnt-member-prefixed",
-                r ->
-                    r.order(-8)
-                        .path("/member/**")
-                        .filters(f -> f.stripPrefix(1))
-                        .uri("lb://lemnt-member"))
-            .route(
-                "lemnt-system-prefixed",
-                r ->
-                    r.order(-8)
-                        .path("/system/**")
-                        .filters(f -> f.stripPrefix(1))
-                        .uri("lb://lemnt-system"))
-            .route(
-                "lemnt-auth-prefixed",
-                r ->
-                    r.order(-8)
-                        .path("/auth/**")
-                        .filters(f -> f.stripPrefix(1))
-                        .uri("lb://lemnt-auth"))
-            .build();
+                .route(
+                        "lemnt-member-records",
+                        r -> r.order(-9).path("/member/admin/**").uri("lb://lemnt-member"))
+                .route(
+                        "lemnt-member-prefixed",
+                        r ->
+                                r.order(-8)
+                                        .path("/member/**")
+                                        .filters(f -> f.stripPrefix(1))
+                                        .uri("lb://lemnt-member"))
+                .route(
+                        "lemnt-system-prefixed",
+                        r ->
+                                r.order(-8)
+                                        .path("/system/**")
+                                        .filters(f -> f.stripPrefix(1))
+                                        .uri("lb://lemnt-system"))
+                .route(
+                        "lemnt-auth-prefixed",
+                        r ->
+                                r.order(-8)
+                                        .path("/auth/**")
+                                        .filters(f -> f.stripPrefix(1))
+                                        .uri("lb://lemnt-auth"))
+                .build();
     }
 }

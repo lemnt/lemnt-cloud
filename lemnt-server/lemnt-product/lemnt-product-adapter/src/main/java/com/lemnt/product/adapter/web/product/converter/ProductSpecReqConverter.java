@@ -13,8 +13,7 @@ import com.lemnt.product.application.product.qry.ProductSpecSimpleListQry;
  * 规格字典请求转换。
  */
 public final class ProductSpecReqConverter {
-    private ProductSpecReqConverter() {
-    }
+    private ProductSpecReqConverter() {}
 
     /**
      * 转换新增请求。
@@ -35,11 +34,11 @@ public final class ProductSpecReqConverter {
      */
     public static ProductSpecPageQry page(ProductSpecPageReq req) {
         return new ProductSpecPageQry(
-            req.name(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.createTimeStart(),
-            req.createTimeEnd());
+                req.name(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.createTimeStart(),
+                req.createTimeEnd());
     }
 
     /**

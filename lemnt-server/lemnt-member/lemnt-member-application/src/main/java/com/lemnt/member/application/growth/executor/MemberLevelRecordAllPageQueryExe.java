@@ -34,22 +34,22 @@ public class MemberLevelRecordAllPageQueryExe {
             MemberRules.id(qry.levelId());
         }
         if (qry.startTime() != null
-            && qry.endTime() != null
-            && qry.startTime().isAfter(qry.endTime())) {
+                && qry.endTime() != null
+                && qry.startTime().isAfter(qry.endTime())) {
             throw new ServiceException("开始时间不能晚于结束时间", 400);
         }
         var filter =
-            new LevelRecordPageFilter(
-                qry.memberId(),
-                (qry.pageNum() - 1) * qry.pageSize(),
-                qry.pageSize(),
-                qry.levelId(),
-                qry.startTime(),
-                qry.endTime());
+                new LevelRecordPageFilter(
+                        qry.memberId(),
+                        (qry.pageNum() - 1) * qry.pageSize(),
+                        qry.pageSize(),
+                        qry.levelId(),
+                        qry.startTime(),
+                        qry.endTime());
         return new PageResult<>(
-            memberLevelRecordGateway.levels(filter).stream()
-                .map(MemberGrowthDTOConverter::toLevelRecordDTO)
-                .toList(),
-            memberLevelRecordGateway.levelsCount(filter));
+                memberLevelRecordGateway.levels(filter).stream()
+                        .map(MemberGrowthDTOConverter::toLevelRecordDTO)
+                        .toList(),
+                memberLevelRecordGateway.levelsCount(filter));
     }
 }

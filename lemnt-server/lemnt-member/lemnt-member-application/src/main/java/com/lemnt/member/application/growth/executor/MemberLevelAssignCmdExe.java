@@ -21,6 +21,6 @@ public class MemberLevelAssignCmdExe {
      */
     public Boolean execute(LevelAssignCmd cmd) {
         return memberGrowthService.assignLevel(
-            cmd.memberId(), cmd.levelId(), cmd.requestNo(), cmd.reason());
+                cmd.memberId(), cmd.levelId(), cmd.requestNo(), cmd.reason());
     }
 }

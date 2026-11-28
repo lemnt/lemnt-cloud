@@ -34,9 +34,9 @@ public class TradeConfigGatewayImpl implements TradeConfigGateway {
     @Override
     public void update(TradeConfig value) {
         remoteConfigService.saveBusinessConfig(
-            new BusinessConfigSaveBo(
-                BusinessConfigKeys.TRADE,
-                JSON.toJSONString(value),
-                SecurityUtils.getUsername()));
+                new BusinessConfigSaveBo(
+                        BusinessConfigKeys.TRADE,
+                        JSON.toJSONString(value),
+                        SecurityUtils.getUsername()));
     }
 }

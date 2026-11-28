@@ -32,7 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -67,7 +66,7 @@ public class DeliveryExpressTemplateController {
     @Operation(summary = "配送修改")
     @RequiresPermissions("trade:delivery-template:update")
     public R<Boolean> update(
-        @PathVariable Long id, @Valid @RequestBody DeliveryExpressTemplateUpdateReq req) {
+            @PathVariable Long id, @Valid @RequestBody DeliveryExpressTemplateUpdateReq req) {
         return R.ok(update.execute(DeliveryReqConverter.deliveryExpressTemplateUpdate(id, req)));
     }
 
@@ -98,13 +97,13 @@ public class DeliveryExpressTemplateController {
     @Operation(summary = "配送分页")
     @RequiresPermissions("trade:delivery-template:list")
     public R<DeliveryExpressTemplatePageRes> page(
-        @Valid @ModelAttribute DeliveryExpressTemplatePageReq req) {
+            @Valid @ModelAttribute DeliveryExpressTemplatePageReq req) {
         var result = page.execute(DeliveryReqConverter.deliveryExpressTemplatePage(req));
         return R.page(
-            result.getRecords().stream()
-                .map(DeliveryResConverter::deliveryExpressTemplatePage)
-                .toList(),
-            result.getTotal());
+                result.getRecords().stream()
+                        .map(DeliveryResConverter::deliveryExpressTemplatePage)
+                        .toList(),
+                result.getTotal());
     }
 
     /**
@@ -115,8 +114,8 @@ public class DeliveryExpressTemplateController {
     @RequiresPermissions("trade:delivery-template:query")
     public R<List<DeliveryExpressTemplateSimpleRes>> simpleList() {
         return R.ok(
-            simpleList.execute().stream()
-                .map(DeliveryResConverter::deliveryExpressTemplateSimple)
-                .toList());
+                simpleList.execute().stream()
+                        .map(DeliveryResConverter::deliveryExpressTemplateSimple)
+                        .toList());
     }
 }

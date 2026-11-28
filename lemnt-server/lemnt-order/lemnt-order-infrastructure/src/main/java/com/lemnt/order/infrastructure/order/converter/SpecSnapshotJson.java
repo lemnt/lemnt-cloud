@@ -11,13 +11,12 @@ import java.util.Map;
  * 持久化边界统一规格JSON，只转换保存的旧字段，不查询字典或推测历史编号。
  */
 public final class SpecSnapshotJson {
-    private SpecSnapshotJson() {
-    }
+    private SpecSnapshotJson() {}
 
     public static <T> List<T> read(String json, Class<T> type) {
         return json == null
-            ? null
-            : JSON.parseArray(JSON.toJSONString(normalize(JSON.parse(json))), type);
+                ? null
+                : JSON.parseArray(JSON.toJSONString(normalize(JSON.parse(json))), type);
     }
 
     /**
@@ -28,16 +27,16 @@ public final class SpecSnapshotJson {
         if (raw instanceof JSONObject legacy) {
             var result = new JSONArray();
             legacy.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .forEach(
-                    entry -> {
-                        if (!(entry.getValue() instanceof String))
-                            throw new IllegalStateException("历史规格格式不合法");
-                        var spec = new JSONObject();
-                        spec.put("specName", entry.getKey());
-                        spec.put("specValueName", entry.getValue());
-                        result.add(spec);
-                    });
+                    .sorted(Map.Entry.comparingByKey())
+                    .forEach(
+                            entry -> {
+                                if (!(entry.getValue() instanceof String))
+                                    throw new IllegalStateException("历史规格格式不合法");
+                                var spec = new JSONObject();
+                                spec.put("specName", entry.getKey());
+                                spec.put("specValueName", entry.getValue());
+                                result.add(spec);
+                            });
             return result;
         }
         if (!(raw instanceof JSONArray rows)) throw new IllegalStateException("规格必须为数组");

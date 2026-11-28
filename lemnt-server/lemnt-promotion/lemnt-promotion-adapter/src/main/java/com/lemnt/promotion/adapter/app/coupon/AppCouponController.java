@@ -31,8 +31,8 @@ public class AppCouponController {
     public R<List<MallAppCouponCouponsRes>> coupons() {
         Long memberId = SecurityUtils.getUserId();
         return R.ok(
-            couponListQueryExe.execute(memberId).stream()
-                .map(CouponResConverter::couponToMallAppCouponCouponsRes)
-                .toList());
+                couponListQueryExe.execute(memberId).stream()
+                        .map(CouponResConverter::couponToMallAppCouponCouponsRes)
+                        .toList());
     }
 }

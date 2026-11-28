@@ -7,8 +7,7 @@ import com.lemnt.order.infrastructure.order.dataobject.OrderLogDO;
  * 订单日志持久化转换。
  */
 public final class OrderLogConverter {
-    private OrderLogConverter() {
-    }
+    private OrderLogConverter() {}
 
     /**
      * 转换日志写入行。
@@ -31,14 +30,14 @@ public final class OrderLogConverter {
      */
     public static OrderLog toModel(OrderLogDO row) {
         return new OrderLog(
-            row.getId(),
-            row.getUserId(),
-            row.getUserType(),
-            row.getOrderId(),
-            row.getBeforeStatus(),
-            row.getAfterStatus(),
-            row.getOperateType(),
-            row.getContent(),
-            row.getCreateTime());
+                row.getId(),
+                row.getUserId(),
+                row.getUserType(),
+                row.getOrderId(),
+                row.getBeforeStatus(),
+                row.getAfterStatus(),
+                row.getOperateType(),
+                row.getContent(),
+                row.getCreateTime());
     }
 }

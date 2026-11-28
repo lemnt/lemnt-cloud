@@ -13,14 +13,14 @@ import java.util.Map;
  */
 @Schema(description = "小程序满减送详情")
 public record AppRewardActivityRes(
-    @Schema(description = "活动编号") Long id,
-    @Schema(description = "活动名称") String name,
-    @Schema(description = "开始时间") LocalDateTime startTime,
-    @Schema(description = "结束时间") LocalDateTime endTime,
-    @Schema(description = "条件类型 PRICE/COUNT") String conditionType,
-    @Schema(description = "商品范围") String productScope,
-    @Schema(description = "规则") List<Rule> rules)
-    implements Serializable {
+        @Schema(description = "活动编号") Long id,
+        @Schema(description = "活动名称") String name,
+        @Schema(description = "开始时间") LocalDateTime startTime,
+        @Schema(description = "结束时间") LocalDateTime endTime,
+        @Schema(description = "条件类型 PRICE/COUNT") String conditionType,
+        @Schema(description = "商品范围") String productScope,
+        @Schema(description = "规则") List<Rule> rules)
+        implements Serializable {
     public AppRewardActivityRes {
         rules = rules == null ? List.of() : List.copyOf(rules);
     }
@@ -30,11 +30,10 @@ public record AppRewardActivityRes(
      */
     @Schema(description = "满减规则")
     public record Rule(
-        @Schema(description = "门槛") BigDecimal limit,
-        @Schema(description = "优惠金额，元") BigDecimal discountPrice,
-        @Schema(description = "是否包邮") Boolean freeDelivery,
-        @Schema(description = "赠送积分") Integer point,
-        @Schema(description = "赠送优惠券") Map<Long, Integer> giveCouponTemplateCounts)
-        implements Serializable {
-    }
+            @Schema(description = "门槛") BigDecimal limit,
+            @Schema(description = "优惠金额，元") BigDecimal discountPrice,
+            @Schema(description = "是否包邮") Boolean freeDelivery,
+            @Schema(description = "赠送积分") Integer point,
+            @Schema(description = "赠送优惠券") Map<Long, Integer> giveCouponTemplateCounts)
+            implements Serializable {}
 }

@@ -25,9 +25,9 @@ lemnt-server
 │   └── client / adapter / application / domain / infrastructure / start
 ├── lemnt-product         商品、库存与评价 [9140]
 │   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-promotion       活动、优惠券与购物车 [9150]
+├── lemnt-promotion       活动、优惠券与营销 [9150]
 │   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-order           结算、订单、售后、履约与分佣 [9160]
+├── lemnt-order           购物车、结算、订单、售后、履约与分佣 [9160]
 │   └── client / adapter / application / domain / infrastructure / start
 ├── lemnt-pay             支付、退款、钱包与充值 [9170]
 │   └── client / adapter / application / domain / infrastructure / start

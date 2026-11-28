@@ -25,8 +25,8 @@ public record ExperienceRecordMetadata(Integer type, String title, String descri
     }
 
     private static ExperienceRecordMetadata value(
-        int type, String title, String template, long delta) {
+            int type, String title, String template, long delta) {
         return new ExperienceRecordMetadata(
-            type, title, template.replace("{}", Long.toString(delta)));
+                type, title, template.replace("{}", Long.toString(delta)));
     }
 }

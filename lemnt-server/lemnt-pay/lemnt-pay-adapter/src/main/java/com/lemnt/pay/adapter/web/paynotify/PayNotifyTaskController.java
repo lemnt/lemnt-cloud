@@ -44,8 +44,8 @@ public class PayNotifyTaskController {
     public R<PayNotifyTaskRes> page(@Valid @ModelAttribute PayNotifyTaskPageReq req) {
         var value = page.execute(PayNotifyResConverter.page(req));
         return R.page(
-            value.getRecords().stream().map(PayNotifyResConverter::task).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(PayNotifyResConverter::task).toList(),
+                value.getTotal());
     }
 
     /**

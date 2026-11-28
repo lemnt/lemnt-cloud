@@ -28,10 +28,10 @@ public class MemberGrowthClientImpl implements MemberGrowthClient {
             throw new ServiceException("会员积分配置未设置", 409);
         }
         return new MemberPointConfigDTO(
-            config.pointTradeDeductEnable(),
-            config.pointTradeDeductUnitPrice(),
-            config.pointTradeDeductMaxPrice(),
-            config.pointTradeGivePoint());
+                config.pointTradeDeductEnable(),
+                config.pointTradeDeductUnitPrice(),
+                config.pointTradeDeductMaxPrice(),
+                config.pointTradeGivePoint());
     }
 
     @Override
@@ -45,9 +45,9 @@ public class MemberGrowthClientImpl implements MemberGrowthClient {
     @Override
     public void applyFrozenRefund(MemberTradeAssetBo value) {
         if (value == null
-            || !"REFUND".equals(value.operation())
-            || !Integer.valueOf(1).equals(value.refundRuleVersion())
-            || value.deductGivePoint() == null) {
+                || !"REFUND".equals(value.operation())
+                || !Integer.valueOf(1).equals(value.refundRuleVersion())
+                || value.deductGivePoint() == null) {
             throw new IllegalArgumentException("冻结退款协议不合法");
         }
         apply(value);
@@ -58,18 +58,18 @@ public class MemberGrowthClientImpl implements MemberGrowthClient {
      */
     private void apply(MemberTradeAssetBo v) {
         growth.tradeAsset(
-            new MemberTradeAssetCmd(
-                v.memberId(),
-                v.operation(),
-                v.orderNo(),
-                v.refundNo(),
-                v.usePoint(),
-                v.givePoint(),
-                v.paidFen(),
-                v.refundFen(),
-                v.fullRefund(),
-                v.refundPoint(),
-                v.deductGivePoint(),
-                v.refundRuleVersion()));
+                new MemberTradeAssetCmd(
+                        v.memberId(),
+                        v.operation(),
+                        v.orderNo(),
+                        v.refundNo(),
+                        v.usePoint(),
+                        v.givePoint(),
+                        v.paidFen(),
+                        v.refundFen(),
+                        v.fullRefund(),
+                        v.refundPoint(),
+                        v.deductGivePoint(),
+                        v.refundRuleVersion()));
     }
 }

@@ -19,9 +19,9 @@ import lombok.RequiredArgsConstructor;
 @ConditionalOnProperty(name = "commerce.mq.enabled", havingValue = "true")
 @RequiredArgsConstructor
 @RocketMQMessageListener(
-    topic = CommerceEventTopics.AFTER_SALE_COMPLETED,
-    consumerGroup = "lemnt-member-refunded-v1",
-    maxReconsumeTimes = 16)
+        topic = CommerceEventTopics.AFTER_SALE_COMPLETED,
+        consumerGroup = "lemnt-member-refunded-v1",
+        maxReconsumeTimes = 16)
 public class AfterSaleCompletedConsumer implements RocketMQListener<String> {
     private final OrderBenefitsEventHandler handler;
 

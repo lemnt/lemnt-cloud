@@ -102,9 +102,9 @@ public interface MenuMapper extends BaseMapper<MenuDO> {
      * @return 结果
      */
     MenuDO checkMenuNameUnique(
-        @Param("menuName") String menuName,
-        @Param("parentId") Long parentId,
-        @Param("excludeMenuId") Long excludeMenuId);
+            @Param("menuName") String menuName,
+            @Param("parentId") Long parentId,
+            @Param("excludeMenuId") Long excludeMenuId);
 
     /**
      * 根据路由路径或名称查询菜单信息（用于唯一性校验）
@@ -114,5 +114,5 @@ public interface MenuMapper extends BaseMapper<MenuDO> {
      * @return 匹配的菜单列表
      */
     List<MenuDO> selectMenusByPathOrRouteName(
-        @Param("path") String path, @Param("routeName") String routeName);
+            @Param("path") String path, @Param("routeName") String routeName);
 }

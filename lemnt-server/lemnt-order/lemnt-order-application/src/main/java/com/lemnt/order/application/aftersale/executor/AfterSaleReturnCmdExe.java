@@ -30,7 +30,7 @@ public class AfterSaleReturnCmdExe {
      */
     public AfterSaleDTO executeForAdmin(AfterSaleReturnCmd value, Long operatorId) {
         return AfterSaleDTOConverter.toDTO(
-            service.registerReturn(value, TradeOperator.administrator(operatorId)));
+                service.registerReturn(value, TradeOperator.administrator(operatorId)));
     }
 
     /**
@@ -38,6 +38,6 @@ public class AfterSaleReturnCmdExe {
      */
     public AfterSaleDTO executeForMember(AfterSaleReturnCmd value, Long memberId) {
         return AfterSaleDTOConverter.toDTO(
-            service.registerReturn(value, TradeOperator.member(memberId)));
+                service.registerReturn(value, TradeOperator.member(memberId)));
     }
 }

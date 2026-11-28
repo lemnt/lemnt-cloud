@@ -13,11 +13,10 @@ import java.util.Map;
 final class WechatNativePrepay {
     private static final String PARAM_CODE_URL = "codeUrl";
 
-    private WechatNativePrepay() {
-    }
+    private WechatNativePrepay() {}
 
     static WechatPrepayResult create(
-        NativePayService service, WechatPrepayCommand command, String appId, String mchId) {
+            NativePayService service, WechatPrepayCommand command, String appId, String mchId) {
         PrepayRequest request = new PrepayRequest();
         request.setAppid(appId);
         request.setMchid(mchId);
@@ -37,6 +36,6 @@ final class WechatNativePrepay {
             throw new IllegalStateException("微信支付未返回支付二维码");
         }
         return new WechatPrepayResult(
-            WechatPrepayType.NATIVE, Map.of(PARAM_CODE_URL, response.getCodeUrl()));
+                WechatPrepayType.NATIVE, Map.of(PARAM_CODE_URL, response.getCodeUrl()));
     }
 }

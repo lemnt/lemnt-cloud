@@ -11,7 +11,10 @@ import lombok.RequiredArgsConstructor;
 /** 独立检查渠道待确认款项，复用已提交资金事实的通知任务。 */
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "lemnt.trade.payment-recovery.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        name = "lemnt.trade.payment-recovery.enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class PaymentRecoveryScheduler {
     private final PaymentRecoveryService service;
 

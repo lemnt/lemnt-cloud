@@ -39,12 +39,12 @@ public record WechatPayNotifyRequest(
             throw new IllegalArgumentException("微信支付通知缺少请求头");
         }
         return new WechatPayNotifyRequest(
-            header(headers, HEADER_SERIAL),
-            header(headers, HEADER_SIGNATURE),
-            header(headers, HEADER_TIMESTAMP),
-            header(headers, HEADER_NONCE),
-            header(headers, HEADER_SIGN_TYPE),
-            body);
+                header(headers, HEADER_SERIAL),
+                header(headers, HEADER_SIGNATURE),
+                header(headers, HEADER_TIMESTAMP),
+                header(headers, HEADER_NONCE),
+                header(headers, HEADER_SIGN_TYPE),
+                body);
     }
 
     private static String header(Map<String, String> headers, String name) {

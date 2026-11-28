@@ -58,23 +58,23 @@ public class MemberAuthenticationService {
         }
         var account = memberAccountGateway.findByMobile(phone);
         boolean matched =
-            passwordEncoderGateway.matches(
-                password, account == null ? null : account.passwordHash());
+                passwordEncoderGateway.matches(
+                        password, account == null ? null : account.passwordHash());
         if (!matched
-            || account == null
-            || account.status() != 1
-            || !phone.equals(account.mobile())) {
+                || account == null
+                || account.status() != 1
+                || !phone.equals(account.mobile())) {
             loginSecurityGateway.incrementRetryCount(retryKey);
             throw new SecurityException("手机号或密码错误");
         }
         loginSecurityGateway.clearRetryCount(retryKey);
         var profile = memberAccountGateway.findProfile(account.memberId());
         var token =
-            memberTokenGateway.create(
-                account.memberId(),
-                account.mobile(),
-                profile == null ? null : profile.nickName(),
-                profile == null ? null : profile.avatar());
+                memberTokenGateway.create(
+                        account.memberId(),
+                        account.mobile(),
+                        profile == null ? null : profile.nickName(),
+                        profile == null ? null : profile.avatar());
         try {
             if (loginIp == null) memberAccountGateway.recordLogin(account.memberId());
             else memberAccountGateway.recordLogin(account.memberId(), loginIp);
@@ -90,7 +90,7 @@ public class MemberAuthenticationService {
      */
     private boolean active(Long memberId) {
         return memberId != null
-            && Integer.valueOf(1).equals(memberAccountGateway.findStatusByMemberId(memberId));
+                && Integer.valueOf(1).equals(memberAccountGateway.findStatusByMemberId(memberId));
     }
 
     /**

@@ -22,6 +22,6 @@ public class WalletAdjustCmdExe {
             throw new IllegalArgumentException("调整参数不合法");
         }
         return WalletDTOConverter.wallet(
-            service.adjust(memberId, cmd.requestNo(), cmd.amount(), cmd.reason()));
+                service.adjust(memberId, cmd.requestNo(), cmd.amount(), cmd.reason()));
     }
 }

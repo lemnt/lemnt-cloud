@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * ProductBrand 表数据访问接口。
  */
 @Mapper
-public interface ProductBrandMapper extends BaseMapper<ProductBrandDO> {
-}
+public interface ProductBrandMapper extends BaseMapper<ProductBrandDO> {}

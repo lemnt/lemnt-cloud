@@ -9,8 +9,7 @@ import java.io.Serializable;
  */
 @Schema(description = "上架商品选择记录")
 public record ProductSpuSimpleRes(
-    @Schema(description = "商品ID") Long id,
-    @Schema(description = "商品编码") String code,
-    @Schema(description = "商品名称") String name)
-    implements Serializable {
-}
+        @Schema(description = "商品ID") Long id,
+        @Schema(description = "商品编码") String code,
+        @Schema(description = "商品名称") String name)
+        implements Serializable {}

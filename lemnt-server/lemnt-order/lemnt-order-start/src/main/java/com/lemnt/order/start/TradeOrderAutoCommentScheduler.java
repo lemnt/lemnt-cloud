@@ -24,9 +24,9 @@ public class TradeOrderAutoCommentScheduler {
     private final Duration expiry;
 
     public TradeOrderAutoCommentScheduler(
-        TradeOrderGateway orders,
-        OrderCommentService comments,
-        @Value("${lemnt.trade.auto-comment.expire:7d}") Duration expiry) {
+            TradeOrderGateway orders,
+            OrderCommentService comments,
+            @Value("${lemnt.trade.auto-comment.expire:7d}") Duration expiry) {
         if (expiry == null || expiry.isNegative() || expiry.isZero()) {
             throw new IllegalArgumentException("自动评价期限必须为正");
         }

@@ -49,17 +49,17 @@ public class MemberTagLinkGatewayImpl implements MemberTagLinkGateway {
     public Map<Long, List<Long>> memberTagsBatch(Collection<Long> memberIds) {
         if (memberIds.isEmpty()) return Map.of();
         return memberTagLinkMapper
-            .selectList(
-                Wrappers.<MemberTagLinkDO>lambdaQuery()
-                    .in(MemberTagLinkDO::getMemberId, memberIds)
-                    .orderByAsc(MemberTagLinkDO::getMemberId)
-                    .orderByAsc(MemberTagLinkDO::getTagId))
-            .stream()
-            .collect(
-                Collectors.groupingBy(
-                    MemberTagLinkDO::getMemberId,
-                    Collectors.mapping(
-                        MemberTagLinkDO::getTagId, Collectors.toList())));
+                .selectList(
+                        Wrappers.<MemberTagLinkDO>lambdaQuery()
+                                .in(MemberTagLinkDO::getMemberId, memberIds)
+                                .orderByAsc(MemberTagLinkDO::getMemberId)
+                                .orderByAsc(MemberTagLinkDO::getTagId))
+                .stream()
+                .collect(
+                        Collectors.groupingBy(
+                                MemberTagLinkDO::getMemberId,
+                                Collectors.mapping(
+                                        MemberTagLinkDO::getTagId, Collectors.toList())));
     }
 
     /**
@@ -67,14 +67,14 @@ public class MemberTagLinkGatewayImpl implements MemberTagLinkGateway {
      */
     private List<Long> memberTagsRow(Long memberId) {
         return memberTagLinkMapper
-            .selectList(
-                Wrappers.<MemberTagLinkDO>lambdaQuery()
-                    .select(MemberTagLinkDO::getTagId)
-                    .eq(MemberTagLinkDO::getMemberId, memberId)
-                    .orderByAsc(MemberTagLinkDO::getTagId))
-            .stream()
-            .map(MemberTagLinkDO::getTagId)
-            .toList();
+                .selectList(
+                        Wrappers.<MemberTagLinkDO>lambdaQuery()
+                                .select(MemberTagLinkDO::getTagId)
+                                .eq(MemberTagLinkDO::getMemberId, memberId)
+                                .orderByAsc(MemberTagLinkDO::getTagId))
+                .stream()
+                .map(MemberTagLinkDO::getTagId)
+                .toList();
     }
 
     /**
@@ -82,7 +82,7 @@ public class MemberTagLinkGatewayImpl implements MemberTagLinkGateway {
      */
     private int clearTagsRow(Long memberId) {
         return memberTagLinkMapper.delete(
-            Wrappers.<MemberTagLinkDO>lambdaQuery().eq(MemberTagLinkDO::getMemberId, memberId));
+                Wrappers.<MemberTagLinkDO>lambdaQuery().eq(MemberTagLinkDO::getMemberId, memberId));
     }
 
     /**
@@ -90,6 +90,6 @@ public class MemberTagLinkGatewayImpl implements MemberTagLinkGateway {
      */
     private int addTagRow(Long memberId, Long tagId) {
         return memberTagLinkMapper.insert(
-            new MemberTagLinkDO().setMemberId(memberId).setTagId(tagId));
+                new MemberTagLinkDO().setMemberId(memberId).setTagId(tagId));
     }
 }

@@ -54,13 +54,13 @@ public class SettlementGatewayImpl implements SettlementGateway {
     public void cache(Settlement value) {
         var ttl = Duration.between(Instant.now(), value.expiresAt());
         if (ttl.isNegative()
-            || ttl.isZero()
-            || !Boolean.TRUE.equals(
-            redis.opsForValue()
-                .setIfAbsent(
-                    "mall:settlement:v5:" + value.id(),
-                    serializer.serialize(value),
-                    ttl))) {
+                || ttl.isZero()
+                || !Boolean.TRUE.equals(
+                        redis.opsForValue()
+                                .setIfAbsent(
+                                        "mall:settlement:v5:" + value.id(),
+                                        serializer.serialize(value),
+                                        ttl))) {
             throw new IllegalStateException("结算单缓存写入失败");
         }
     }
@@ -86,12 +86,12 @@ public class SettlementGatewayImpl implements SettlementGateway {
         record.cartReferences().forEach(ref -> keys.add(PREFIX + "cart:" + ref.cartId()));
         String json = serializer.serialize(value);
         Long result =
-            redis.execute(
-                SAVE,
-                keys,
-                json,
-                record.orderNo(),
-                Long.toString(RECOVERY_TTL.toSeconds()));
+                redis.execute(
+                        SAVE,
+                        keys,
+                        json,
+                        record.orderNo(),
+                        Long.toString(RECOVERY_TTL.toSeconds()));
         require(result);
         if (Long.valueOf(1).equals(result)) {
             onRollback(() -> redis.execute(ROLLBACK, keys, json, record.orderNo()));
@@ -105,9 +105,9 @@ public class SettlementGatewayImpl implements SettlementGateway {
     public SettlementSubmission submission(String orderNo) {
         var json = redis.opsForValue().get(PREFIX + "submission:" + orderNo);
         return json == null
-            ? null
-            : serializer.deserialize(
-            SettlementSubmissionConverter.normalize(json), SettlementSubmission.class);
+                ? null
+                : serializer.deserialize(
+                        SettlementSubmissionConverter.normalize(json), SettlementSubmission.class);
     }
 
     /**
@@ -130,8 +130,8 @@ public class SettlementGatewayImpl implements SettlementGateway {
     public List<String> ordersForCart(Long cartId) {
         var orders = redis.opsForSet().members(PREFIX + "cart:" + cartId);
         return orders == null
-            ? List.of()
-            : orders.stream().filter(no -> submission(no) != null).toList();
+                ? List.of()
+                : orders.stream().filter(no -> submission(no) != null).toList();
     }
 
     /**
@@ -149,11 +149,11 @@ public class SettlementGatewayImpl implements SettlementGateway {
     public void bind(Long memberId, String id, String orderNo) {
         String key = bindingKey(memberId, id);
         Long result =
-            redis.execute(
-                BIND,
-                List.of(key, abandonKey(memberId, id)),
-                orderNo,
-                Long.toString(RECOVERY_TTL.toSeconds()));
+                redis.execute(
+                        BIND,
+                        List.of(key, abandonKey(memberId, id)),
+                        orderNo,
+                        Long.toString(RECOVERY_TTL.toSeconds()));
         require(result);
         if (Long.valueOf(1).equals(result)) {
             onRollback(() -> redis.execute(REMOVE, List.of(key), orderNo));
@@ -175,10 +175,10 @@ public class SettlementGatewayImpl implements SettlementGateway {
     public void abandon(Long memberId, String id) {
         String key = abandonKey(memberId, id);
         Long result =
-            redis.execute(
-                ABANDON,
-                List.of(key, bindingKey(memberId, id)),
-                Long.toString(RECOVERY_TTL.toSeconds()));
+                redis.execute(
+                        ABANDON,
+                        List.of(key, bindingKey(memberId, id)),
+                        Long.toString(RECOVERY_TTL.toSeconds()));
         require(result);
         if (Long.valueOf(1).equals(result)) {
             onRollback(() -> redis.execute(REMOVE, List.of(key), "1"));
@@ -212,19 +212,19 @@ public class SettlementGatewayImpl implements SettlementGateway {
     private void onRollback(Runnable action) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(
-                new TransactionSynchronization() {
-                    @Override
-                    public int getOrder() {
-                        return Integer.MIN_VALUE;
-                    }
-
-                    @Override
-                    public void afterCompletion(int status) {
-                        if (status == STATUS_ROLLED_BACK) {
-                            action.run();
+                    new TransactionSynchronization() {
+                        @Override
+                        public int getOrder() {
+                            return Integer.MIN_VALUE;
                         }
-                    }
-                });
+
+                        @Override
+                        public void afterCompletion(int status) {
+                            if (status == STATUS_ROLLED_BACK) {
+                                action.run();
+                            }
+                        }
+                    });
         }
     }
 }

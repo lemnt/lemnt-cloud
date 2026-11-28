@@ -3,7 +3,6 @@ package com.lemnt.product.adapter.web.product.req;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.validation.constraints.NotNull;
-
 import java.io.Serializable;
 
 /**
@@ -11,5 +10,4 @@ import java.io.Serializable;
  */
 @Schema(description = "评价显示设置请求")
 public record ProductCommentVisibleReq(@Schema(description = "是否展示") @NotNull Boolean visible)
-    implements Serializable {
-}
+        implements Serializable {}

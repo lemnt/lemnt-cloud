@@ -11,15 +11,14 @@ import com.lemnt.promotion.application.coupon.qry.CouponWalletPageQry;
  * 按业务域转换接口与应用数据。
  */
 public final class CouponReqConverter {
-    private CouponReqConverter() {
-    }
+    private CouponReqConverter() {}
 
     /**
      * 转换分页查询或分页响应。
      */
     public static CouponPageQry page(Long m, CouponPageReq r) {
         return new CouponPageQry(
-            m, r.pageNum() == null ? 1 : r.pageNum(), r.pageSize() == null ? 20 : r.pageSize());
+                m, r.pageNum() == null ? 1 : r.pageNum(), r.pageSize() == null ? 20 : r.pageSize());
     }
 
     /**
@@ -59,9 +58,9 @@ public final class CouponReqConverter {
      */
     public static CouponPageQry page(Long memberId, MallAppCouponCenterOffersReq req) {
         return new CouponPageQry(
-            memberId,
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize());
+                memberId,
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize());
     }
 
     /**
@@ -69,8 +68,8 @@ public final class CouponReqConverter {
      */
     public static CouponPageQry page(Long memberId, MallAppCouponCenterWalletReq req) {
         return new CouponPageQry(
-            memberId,
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize());
+                memberId,
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize());
     }
 }

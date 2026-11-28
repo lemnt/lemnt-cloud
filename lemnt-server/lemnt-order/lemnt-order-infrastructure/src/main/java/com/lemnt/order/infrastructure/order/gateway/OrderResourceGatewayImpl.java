@@ -27,28 +27,28 @@ public class OrderResourceGatewayImpl implements OrderResourceGateway {
         if (order == null) throw new IllegalStateException("原订单不存在");
         var activity = activities.findByOrderNo(no);
         Long coupon =
-            promotions.find(order.id()).stream()
-                .filter(p -> "COUPON".equals(p.promotionType()))
-                .map(p -> p.sourceId())
-                .findFirst()
-                .orElse(null);
+                promotions.find(order.id()).stream()
+                        .filter(p -> "COUPON".equals(p.promotionType()))
+                        .map(p -> p.sourceId())
+                        .findFirst()
+                        .orElse(null);
         return new OrderResourcePlan(
-            order.id(),
-            no,
-            order.memberId(),
-            coupon,
-            activity == null ? null : activity.activityType(),
-            activity == null ? null : activity.activityId(),
-            activity != null && "BARGAIN".equals(activity.activityType())
-                ? activity.activityRecordId()
-                : null,
-            activity == null ? null : activity.headId(),
-            items.items(order.id()).stream()
-                .map(
-                    v ->
-                        new OrderResourcePlan.Line(
-                            v.spuId(), v.productId(), v.quantity()))
-                .toList(),
-            order.status());
+                order.id(),
+                no,
+                order.memberId(),
+                coupon,
+                activity == null ? null : activity.activityType(),
+                activity == null ? null : activity.activityId(),
+                activity != null && "BARGAIN".equals(activity.activityType())
+                        ? activity.activityRecordId()
+                        : null,
+                activity == null ? null : activity.headId(),
+                items.items(order.id()).stream()
+                        .map(
+                                v ->
+                                        new OrderResourcePlan.Line(
+                                                v.spuId(), v.productId(), v.quantity()))
+                        .toList(),
+                order.status());
     }
 }

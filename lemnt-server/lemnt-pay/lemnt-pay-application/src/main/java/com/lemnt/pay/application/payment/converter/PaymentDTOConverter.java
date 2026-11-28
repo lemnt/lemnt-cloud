@@ -8,8 +8,7 @@ import com.lemnt.pay.domain.payment.model.PaymentRecord;
  * Payment 应用输出转换。
  */
 public final class PaymentDTOConverter {
-    private PaymentDTOConverter() {
-    }
+    private PaymentDTOConverter() {}
 
     /**
      * 将领域结果转换为应用输出。

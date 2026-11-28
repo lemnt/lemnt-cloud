@@ -34,12 +34,12 @@ public class PayChannelConfigResolver {
             return null;
         }
         var matching =
-            configs.listByAppId(app.id()).stream()
-                .filter(
-                    config ->
-                        channel.equals(config.code())
-                            && Integer.valueOf(0).equals(config.status()))
-                .toList();
+                configs.listByAppId(app.id()).stream()
+                        .filter(
+                                config ->
+                                        channel.equals(config.code())
+                                                && Integer.valueOf(0).equals(config.status()))
+                        .toList();
         return matching.size() == 1 ? matching.get(0) : null;
     }
 }

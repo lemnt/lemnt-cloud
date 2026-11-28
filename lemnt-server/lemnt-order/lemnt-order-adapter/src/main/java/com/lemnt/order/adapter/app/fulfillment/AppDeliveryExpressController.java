@@ -28,11 +28,11 @@ public class AppDeliveryExpressController {
     @Operation(summary = "启用的快递公司列表")
     public R<List<AppDeliveryExpressRes>> expresses() {
         return R.ok(
-            expresses.execute().stream()
-                .map(
-                    value ->
-                        new AppDeliveryExpressRes(
-                            value.id(), value.code(), value.name()))
-                .toList());
+                expresses.execute().stream()
+                        .map(
+                                value ->
+                                        new AppDeliveryExpressRes(
+                                                value.id(), value.code(), value.name()))
+                        .toList());
     }
 }

@@ -18,8 +18,8 @@ public class BrokerageWithdrawalGatewayImpl implements BrokerageWithdrawalGatewa
     public BrokerageWithdrawalPlan find(Long id) {
         var v = client.brokerageWithdrawal(id);
         return v == null
-            ? null
-            : new BrokerageWithdrawalPlan(
-            v.id(), v.memberId(), v.amount(), v.type(), v.status());
+                ? null
+                : new BrokerageWithdrawalPlan(
+                        v.id(), v.memberId(), v.amount(), v.type(), v.status());
     }
 }

@@ -23,11 +23,11 @@ public class MemberAssetAdjustCmdExe {
      */
     public AssetRecordDTO execute(AssetAdjustCmd cmd) {
         return MemberGrowthDTOConverter.toAssetRecordDTO(
-            memberGrowthService.adjustAsset(
-                cmd.memberId(),
-                cmd.assetType(),
-                cmd.delta(),
-                cmd.requestNo(),
-                cmd.reason()));
+                memberGrowthService.adjustAsset(
+                        cmd.memberId(),
+                        cmd.assetType(),
+                        cmd.delta(),
+                        cmd.requestNo(),
+                        cmd.reason()));
     }
 }

@@ -27,14 +27,14 @@ public class WalletRechargePageQueryExe {
         }
         PayConfigRules.page(qry.pageNum(), qry.pageSize());
         var page =
-            recharges.page(
-                new WalletRechargeFilter(
-                    qry.memberId(),
-                    RechargeRules.statusText(qry.status()),
-                    qry.pageNum(),
-                    qry.pageSize()));
+                recharges.page(
+                        new WalletRechargeFilter(
+                                qry.memberId(),
+                                RechargeRules.statusText(qry.status()),
+                                qry.pageNum(),
+                                qry.pageSize()));
         return PageResult.of(
-            page.getRecords().stream().map(RechargeDTOConverter::recharge).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(RechargeDTOConverter::recharge).toList(),
+                page.getTotal());
     }
 }

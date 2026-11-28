@@ -90,28 +90,28 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     @Override
     public PageResult<PaymentRecord> page(PaymentFilter filter) {
         var page =
-            tradePaymentMapper.selectPage(
-                new Page<>(filter.pageNum(), filter.pageSize()),
-                Wrappers.lambdaQuery(TradePaymentDO.class)
-                    .eq(
-                        filter.paymentNo() != null,
-                        TradePaymentDO::getPaymentNo,
-                        filter.paymentNo())
-                    .eq(
-                        filter.orderNo() != null,
-                        TradePaymentDO::getOrderNo,
-                        filter.orderNo())
-                    .eq(
-                        filter.channel() != null,
-                        TradePaymentDO::getChannel,
-                        filter.channel())
-                    .eq(
-                        filter.status() != null,
-                        TradePaymentDO::getStatus,
-                        filter.status())
-                    .orderByDesc(TradePaymentDO::getId));
+                tradePaymentMapper.selectPage(
+                        new Page<>(filter.pageNum(), filter.pageSize()),
+                        Wrappers.lambdaQuery(TradePaymentDO.class)
+                                .eq(
+                                        filter.paymentNo() != null,
+                                        TradePaymentDO::getPaymentNo,
+                                        filter.paymentNo())
+                                .eq(
+                                        filter.orderNo() != null,
+                                        TradePaymentDO::getOrderNo,
+                                        filter.orderNo())
+                                .eq(
+                                        filter.channel() != null,
+                                        TradePaymentDO::getChannel,
+                                        filter.channel())
+                                .eq(
+                                        filter.status() != null,
+                                        TradePaymentDO::getStatus,
+                                        filter.status())
+                                .orderByDesc(TradePaymentDO::getId));
         return PageResult.of(
-            page.getRecords().stream().map(this::toRecord).toList(), page.getTotal());
+                page.getRecords().stream().map(this::toRecord).toList(), page.getTotal());
     }
 
     @Override
@@ -127,12 +127,12 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PaymentRecord createWaiting(
-        String paymentNo,
-        String orderNo,
-        Long memberId,
-        String channel,
-        String appKey,
-        BigDecimal amount) {
+            String paymentNo,
+            String orderNo,
+            Long memberId,
+            String channel,
+            String appKey,
+            BigDecimal amount) {
         var master = lockPaymentOrder(orderNo, memberId, amount);
         if (master.getAmount() == null
                 || master.getAmount().compareTo(amount) != 0
@@ -242,13 +242,13 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     @Override
     public List<PaymentRecord> findByOrderNo(String orderNo) {
         return tradePaymentMapper
-            .selectList(
-                Wrappers.lambdaQuery(TradePaymentDO.class)
-                    .eq(TradePaymentDO::getOrderNo, orderNo)
-                    .orderByAsc(TradePaymentDO::getId))
-            .stream()
-            .map(this::toRecord)
-            .toList();
+                .selectList(
+                        Wrappers.lambdaQuery(TradePaymentDO.class)
+                                .eq(TradePaymentDO::getOrderNo, orderNo)
+                                .orderByAsc(TradePaymentDO::getId))
+                .stream()
+                .map(this::toRecord)
+                .toList();
     }
 
     @Override

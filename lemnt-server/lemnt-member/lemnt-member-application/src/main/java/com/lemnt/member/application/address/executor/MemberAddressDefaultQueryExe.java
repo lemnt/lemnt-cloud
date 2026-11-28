@@ -26,6 +26,6 @@ public class MemberAddressDefaultQueryExe {
     public AddressDTO execute(AddressDefaultQry qry) {
         MemberRules.id(qry.memberId());
         return memberAddressQueryService.enrich(
-            memberAddressGateway.defaultAddress(qry.memberId()));
+                memberAddressGateway.defaultAddress(qry.memberId()));
     }
 }

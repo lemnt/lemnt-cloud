@@ -26,11 +26,11 @@ public class MemberConfigLockGatewayImpl implements MemberConfigLockGateway {
     @Override
     public void lockConfiguration() {
         if (!TransactionSynchronizationManager.isActualTransactionActive()
-            || !TransactionSynchronizationManager.isSynchronizationActive()) {
+                || !TransactionSynchronizationManager.isSynchronizationActive()) {
             throw new IllegalStateException("配置锁必须在事务内获取");
         }
         if (TransactionSynchronizationManager.getSynchronizations().stream()
-            .anyMatch(ConfigurationLockCompletion.class::isInstance)) {
+                .anyMatch(ConfigurationLockCompletion.class::isInstance)) {
             return;
         }
         var lock = locks.lock(KEY, -1, 3000, RedissonLockExecutor.class);
@@ -38,14 +38,14 @@ public class MemberConfigLockGatewayImpl implements MemberConfigLockGateway {
             throw new ServiceException("配置正在修改，请稍后重试", 409);
         }
         TransactionSynchronizationManager.registerSynchronization(
-            new ConfigurationLockCompletion(lock, locks));
+                new ConfigurationLockCompletion(lock, locks));
     }
 
     /**
      * 提交和回滚均释放基础锁，业务方法返回时不提前解锁。
      */
     private record ConfigurationLockCompletion(LockInfo lock, LockTemplate locks)
-        implements TransactionSynchronization {
+            implements TransactionSynchronization {
         @Override
         public void afterCompletion(int status) {
             if (!locks.releaseLock(lock)) {

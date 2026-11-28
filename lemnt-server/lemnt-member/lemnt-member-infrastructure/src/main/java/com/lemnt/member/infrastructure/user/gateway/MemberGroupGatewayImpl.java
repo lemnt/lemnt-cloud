@@ -34,10 +34,10 @@ public class MemberGroupGatewayImpl implements MemberGroupGateway {
     @Override
     public List<Group> groups() {
         return memberGroupMapper
-            .selectList(Wrappers.<GroupDO>lambdaQuery().orderByAsc(GroupDO::getId))
-            .stream()
-            .map(GroupConverter::toEntity)
-            .toList();
+                .selectList(Wrappers.<GroupDO>lambdaQuery().orderByAsc(GroupDO::getId))
+                .stream()
+                .map(GroupConverter::toEntity)
+                .toList();
     }
 
     /**
@@ -97,10 +97,10 @@ public class MemberGroupGatewayImpl implements MemberGroupGateway {
     public List<Group> groupsByIds(Collection<Long> ids) {
         if (ids.isEmpty()) return List.of();
         return memberGroupMapper
-            .selectList(Wrappers.<GroupDO>lambdaQuery().in(GroupDO::getId, ids))
-            .stream()
-            .map(GroupConverter::toEntity)
-            .toList();
+                .selectList(Wrappers.<GroupDO>lambdaQuery().in(GroupDO::getId, ids))
+                .stream()
+                .map(GroupConverter::toEntity)
+                .toList();
     }
 
     /**
@@ -108,10 +108,10 @@ public class MemberGroupGatewayImpl implements MemberGroupGateway {
      */
     private List<GroupDO> groupsPageRow(GroupPageFilter f) {
         return memberGroupMapper
-            .selectPage(
-                new Page<>((long) f.offset() / f.limit() + 1, f.limit(), false),
-                conditions(f).orderByDesc(GroupDO::getId))
-            .getRecords();
+                .selectPage(
+                        new Page<>((long) f.offset() / f.limit() + 1, f.limit(), false),
+                        conditions(f).orderByDesc(GroupDO::getId))
+                .getRecords();
     }
 
     /**
@@ -126,9 +126,9 @@ public class MemberGroupGatewayImpl implements MemberGroupGateway {
      */
     private LambdaQueryWrapper<GroupDO> conditions(GroupPageFilter f) {
         return Wrappers.<GroupDO>lambdaQuery()
-            .like(f.name() != null, GroupDO::getName, f.name())
-            .eq(f.status() != null, GroupDO::getStatus, f.status())
-            .ge(f.startTime() != null, GroupDO::getCreateTime, f.startTime())
-            .le(f.endTime() != null, GroupDO::getCreateTime, f.endTime());
+                .like(f.name() != null, GroupDO::getName, f.name())
+                .eq(f.status() != null, GroupDO::getStatus, f.status())
+                .ge(f.startTime() != null, GroupDO::getCreateTime, f.startTime())
+                .le(f.endTime() != null, GroupDO::getCreateTime, f.endTime());
     }
 }

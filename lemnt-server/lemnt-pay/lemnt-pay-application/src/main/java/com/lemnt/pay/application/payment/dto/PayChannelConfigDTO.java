@@ -8,13 +8,12 @@ import java.time.LocalDateTime;
  * 支付渠道配置应用输出。
  */
 public record PayChannelConfigDTO(
-    Long id,
-    Long appId,
-    String code,
-    Integer status,
-    BigDecimal feeRate,
-    String remark,
-    String config,
-    LocalDateTime createTime)
-    implements Serializable {
-}
+        Long id,
+        Long appId,
+        String code,
+        Integer status,
+        BigDecimal feeRate,
+        String remark,
+        String config,
+        LocalDateTime createTime)
+        implements Serializable {}

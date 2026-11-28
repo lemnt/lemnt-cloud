@@ -42,18 +42,18 @@ public class PayNotifyTaskService {
         require(bizNo, 40, "业务单号");
         require(orderNo, 40, "订单编号");
         return tasks.createIfAbsent(
-            new PayNotifyTask(
-                null,
-                type,
-                bizNo,
-                orderNo,
-                PayNotifyTaskStatus.PENDING.name(),
-                0,
-                MAX_NOTIFY_TIMES,
-                null,
-                null,
-                null,
-                null));
+                new PayNotifyTask(
+                        null,
+                        type,
+                        bizNo,
+                        orderNo,
+                        PayNotifyTaskStatus.PENDING.name(),
+                        0,
+                        MAX_NOTIFY_TIMES,
+                        null,
+                        null,
+                        null,
+                        null));
     }
 
     /** 在资金事务中登记任务，提交后唤醒异步派发，到期扫描负责补偿。 */
@@ -112,13 +112,13 @@ public class PayNotifyTaskService {
         var startedAt = tasks.databaseNow();
         // 当前RPC超时5秒，整任务包含多个下游步骤，租约预留120秒；业务端仍必须幂等。
         boolean claimed =
-            task.executeVersion() == null
-                ? tasks.claim(id, task.notifyTimes())
-                : tasks.claimVersion(
-                id,
-                task.notifyTimes(),
-                task.executeVersion(),
-                startedAt.plusSeconds(120));
+                task.executeVersion() == null
+                        ? tasks.claim(id, task.notifyTimes())
+                        : tasks.claimVersion(
+                                id,
+                                task.notifyTimes(),
+                                task.executeVersion(),
+                                startedAt.plusSeconds(120));
         if (!claimed) {
             // 被其他执行者抢占或状态已变化，按最新状态判断是否已成功。
             var current = tasks.find(id);
@@ -129,15 +129,15 @@ public class PayNotifyTaskService {
         try {
             dispatcher.dispatch(task);
             boolean finished =
-                task.executeVersion() == null
-                    ? tasks.finishSuccess(id, attemptNo, "OK", now)
-                    : tasks.finishVersion(
-                    id,
-                    task.executeVersion() + 1,
-                    true,
-                    "OK",
-                    null,
-                    tasks.databaseNow());
+                    task.executeVersion() == null
+                            ? tasks.finishSuccess(id, attemptNo, "OK", now)
+                            : tasks.finishVersion(
+                                    id,
+                                    task.executeVersion() + 1,
+                                    true,
+                                    "OK",
+                                    null,
+                                    tasks.databaseNow());
             if (!finished) {
                 return false;
             }
@@ -150,12 +150,12 @@ public class PayNotifyTaskService {
             } else {
                 var endedAt = tasks.databaseNow();
                 tasks.finishVersion(
-                    id,
-                    task.executeVersion() + 1,
-                    false,
-                    message,
-                    endedAt.plusSeconds(delay(attemptNo)),
-                    endedAt);
+                        id,
+                        task.executeVersion() + 1,
+                        false,
+                        message,
+                        endedAt.plusSeconds(delay(attemptNo)),
+                        endedAt);
             }
             log(id, attemptNo, PayNotifyTaskStatus.FAILED.name(), message);
             return false;

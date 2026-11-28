@@ -64,8 +64,7 @@ public class MemberDO extends BaseDO {
     /**
      * 使用项目默认算法保存的密码哈希，不在诊断信息中输出。
      */
-    @ToString.Exclude
-    private String password;
+    @ToString.Exclude private String password;
 
     /**
      * 邮箱。

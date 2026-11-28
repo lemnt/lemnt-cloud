@@ -23,13 +23,13 @@ public class MemberAddressClientImpl implements MemberAddressClient {
         }
         var row = addresses.address(memberId, addressId);
         return row == null
-            ? null
-            : new MemberAddressDTO(
-            row.id(),
-            row.memberId(),
-            row.name(),
-            row.mobile(),
-            row.areaId(),
-            row.detailAddress());
+                ? null
+                : new MemberAddressDTO(
+                        row.id(),
+                        row.memberId(),
+                        row.name(),
+                        row.mobile(),
+                        row.areaId(),
+                        row.detailAddress());
     }
 }

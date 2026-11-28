@@ -10,15 +10,15 @@ import java.io.Serializable;
  * @param status   状态：0停用，1启用
  */
 public record MemberUserDTO(
-    Long id,
-    String nickname,
-    Integer status,
-    Integer discountPercent,
-    Long points,
-    String avatar)
-    implements Serializable {
+        Long id,
+        String nickname,
+        Integer status,
+        Integer discountPercent,
+        Long points,
+        String avatar)
+        implements Serializable {
     public MemberUserDTO(
-        Long id, String nickname, Integer status, Integer discountPercent, Long points) {
+            Long id, String nickname, Integer status, Integer discountPercent, Long points) {
         this(id, nickname, status, discountPercent, points, null);
     }
 

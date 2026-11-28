@@ -43,25 +43,25 @@ public class CouponIssuanceService {
         }
         var now = couponTemplateGateway.now();
         if (template == null
-            || !template.enabled()
-            || ("DATE".equals(template.validityType())
-            && !template.validUntil().isAfter(now))) {
+                || !template.enabled()
+                || ("DATE".equals(template.validityType())
+                        && !template.validUntil().isAfter(now))) {
             throw new ServiceException("赠券当前不可发放", 409);
         }
         if (!couponTemplateGateway.takeQuota(templateId)) {
             throw new ServiceException("赠券名额已用完", 409);
         }
         couponGateway.insertCoupon(
-            new Coupon(
-                null,
-                templateId,
-                memberId,
-                "AVAILABLE",
-                null,
-                CouponRules.snapshot(template, now),
-                null,
-                sourceOrderNo,
-                giftSequence));
+                new Coupon(
+                        null,
+                        templateId,
+                        memberId,
+                        "AVAILABLE",
+                        null,
+                        CouponRules.snapshot(template, now),
+                        null,
+                        sourceOrderNo,
+                        giftSequence));
     }
 
     /**
@@ -73,27 +73,27 @@ public class CouponIssuanceService {
         var template = couponTemplateGateway.lockTemplate(templateId);
         var now = couponTemplateGateway.now();
         if (template == null
-            || !template.enabled()
-            || !takeType.equals(template.takeType())
-            || ("DATE".equals(template.validityType())
-            && !template.validUntil().isAfter(now))) {
+                || !template.enabled()
+                || !takeType.equals(template.takeType())
+                || ("DATE".equals(template.validityType())
+                        && !template.validUntil().isAfter(now))) {
             throw new ServiceException("优惠券当前不可领取", 400);
         }
         if (template.takeLimitCount() != -1
-            && couponGateway.takeCount(memberId, templateId) >= template.takeLimitCount()) {
+                && couponGateway.takeCount(memberId, templateId) >= template.takeLimitCount()) {
             throw new ServiceException("超过优惠券领取上限", 400);
         }
         if (!couponTemplateGateway.takeQuota(templateId)) {
             throw new ServiceException("优惠券名额已用完", 400);
         }
         return couponGateway.insertCoupon(
-            new Coupon(
-                null,
-                templateId,
-                memberId,
-                "AVAILABLE",
-                null,
-                CouponRules.snapshot(template, now),
-                null));
+                new Coupon(
+                        null,
+                        templateId,
+                        memberId,
+                        "AVAILABLE",
+                        null,
+                        CouponRules.snapshot(template, now),
+                        null));
     }
 }

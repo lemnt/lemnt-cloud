@@ -34,10 +34,10 @@ public class MemberTagGatewayImpl implements MemberTagGateway {
     @Override
     public List<Tag> tags() {
         return memberTagMapper
-            .selectList(Wrappers.<TagDO>lambdaQuery().orderByAsc(TagDO::getId))
-            .stream()
-            .map(TagConverter::toEntity)
-            .toList();
+                .selectList(Wrappers.<TagDO>lambdaQuery().orderByAsc(TagDO::getId))
+                .stream()
+                .map(TagConverter::toEntity)
+                .toList();
     }
 
     /**
@@ -97,10 +97,10 @@ public class MemberTagGatewayImpl implements MemberTagGateway {
     public List<Tag> tagsByIds(Collection<Long> ids) {
         if (ids.isEmpty()) return List.of();
         return memberTagMapper
-            .selectList(Wrappers.<TagDO>lambdaQuery().in(TagDO::getId, ids))
-            .stream()
-            .map(TagConverter::toEntity)
-            .toList();
+                .selectList(Wrappers.<TagDO>lambdaQuery().in(TagDO::getId, ids))
+                .stream()
+                .map(TagConverter::toEntity)
+                .toList();
     }
 
     /**
@@ -108,10 +108,10 @@ public class MemberTagGatewayImpl implements MemberTagGateway {
      */
     private List<TagDO> tagsPageRow(TagPageFilter f) {
         return memberTagMapper
-            .selectPage(
-                new Page<>((long) f.offset() / f.limit() + 1, f.limit(), false),
-                conditions(f).orderByDesc(TagDO::getId))
-            .getRecords();
+                .selectPage(
+                        new Page<>((long) f.offset() / f.limit() + 1, f.limit(), false),
+                        conditions(f).orderByDesc(TagDO::getId))
+                .getRecords();
     }
 
     /**
@@ -126,8 +126,8 @@ public class MemberTagGatewayImpl implements MemberTagGateway {
      */
     private LambdaQueryWrapper<TagDO> conditions(TagPageFilter f) {
         return Wrappers.<TagDO>lambdaQuery()
-            .like(f.name() != null, TagDO::getName, f.name())
-            .ge(f.startTime() != null, TagDO::getCreateTime, f.startTime())
-            .le(f.endTime() != null, TagDO::getCreateTime, f.endTime());
+                .like(f.name() != null, TagDO::getName, f.name())
+                .ge(f.startTime() != null, TagDO::getCreateTime, f.startTime())
+                .le(f.endTime() != null, TagDO::getCreateTime, f.endTime());
     }
 }

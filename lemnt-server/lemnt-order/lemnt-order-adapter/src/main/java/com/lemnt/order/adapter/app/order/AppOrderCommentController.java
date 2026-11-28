@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
-
 import lombok.RequiredArgsConstructor;
+
+import jakarta.validation.Valid;
 
 /**
  * 会员评价投稿入口；购买核验在交易域完成，商品服务只按已验证事实落库。
@@ -32,20 +32,20 @@ public class AppOrderCommentController {
     @Operation(summary = "评价本人已完成订单内商品")
     public R<AppOrderCommentCreateRes> create(@Valid @RequestBody AppOrderCommentCreateReq req) {
         var id =
-            commentCreateCmdExe.execute(
-                new OrderCommentCreateCmd(
-                    SecurityUtils.getUserId(),
-                    req.orderNo(),
-                    req.skuId(),
-                    req.orderItemId(),
-                    req.score(),
-                    req.content(),
-                    req.descriptionScores(),
-                    req.benefitScores(),
-                    req.anonymous(),
-                    req.picUrls(),
-                    SecurityUtils.getNickName(),
-                    SecurityUtils.getUserAvatar()));
+                commentCreateCmdExe.execute(
+                        new OrderCommentCreateCmd(
+                                SecurityUtils.getUserId(),
+                                req.orderNo(),
+                                req.skuId(),
+                                req.orderItemId(),
+                                req.score(),
+                                req.content(),
+                                req.descriptionScores(),
+                                req.benefitScores(),
+                                req.anonymous(),
+                                req.picUrls(),
+                                SecurityUtils.getNickName(),
+                                SecurityUtils.getUserAvatar()));
         return R.ok(new AppOrderCommentCreateRes(id));
     }
 }

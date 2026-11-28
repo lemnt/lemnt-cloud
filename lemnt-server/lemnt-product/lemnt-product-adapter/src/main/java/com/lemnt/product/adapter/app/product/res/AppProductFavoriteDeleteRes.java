@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "商品收藏移除响应")
 public record AppProductFavoriteDeleteRes(@Schema(description = "取消是否成功") boolean success)
-    implements Serializable {
-}
+        implements Serializable {}

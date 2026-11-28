@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * member_tag_link 表数据访问接口。
  */
 @Mapper
-public interface MemberTagLinkMapper extends BaseMapper<MemberTagLinkDO> {
-}
+public interface MemberTagLinkMapper extends BaseMapper<MemberTagLinkDO> {}

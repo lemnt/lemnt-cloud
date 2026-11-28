@@ -27,6 +27,6 @@ public class MemberAddressDetailQueryExe {
         MemberRules.id(qry.memberId());
         MemberRules.id(qry.id());
         return memberAddressQueryService.enrich(
-            memberAddressGateway.address(qry.memberId(), qry.id()));
+                memberAddressGateway.address(qry.memberId(), qry.id()));
     }
 }

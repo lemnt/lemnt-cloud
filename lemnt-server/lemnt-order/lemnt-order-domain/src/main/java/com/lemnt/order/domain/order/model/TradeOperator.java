@@ -6,10 +6,10 @@ package com.lemnt.order.domain.order.model;
 public record TradeOperator(Long userId, int userType) {
     public TradeOperator {
         if (userId == null
-            || userId < 0
-            || userType < 0
-            || userType > 2
-            || (userType == 0 ? userId != 0 : userId == 0)) {
+                || userId < 0
+                || userType < 0
+                || userType > 2
+                || (userType == 0 ? userId != 0 : userId == 0)) {
             throw new IllegalArgumentException("操作用户不合法");
         }
     }

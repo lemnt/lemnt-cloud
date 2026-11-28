@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
-
 import lombok.RequiredArgsConstructor;
+
+import jakarta.validation.Valid;
 
 /**
  * 会员商品评价公开查询入口；投稿入口在交易服务（评价资格属订单事实）。
@@ -36,7 +36,7 @@ public class AppProductCommentController {
     public R<ProductCommentPageRes> page(@Valid @ModelAttribute ProductCommentPageReq req) {
         var result = commentPublicPageQueryExe.execute(ProductCommentReqConverter.page(req));
         return R.page(
-            result.getRecords().stream().map(ProductCommentResConverter::page).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(ProductCommentResConverter::page).toList(),
+                result.getTotal());
     }
 }

@@ -50,10 +50,10 @@ public class OrderBenefitsProgressGatewayImpl implements OrderBenefitsProgressGa
             return false;
         var r = products.reservationStatus(new StockReservationQueryBo(af.refundNo(), af.skuId()));
         return r != null
-            && "RETURNED".equals(r.status())
-            && r.quantity() == af.quantity()
-            && af.orderNo().equals(r.sourceNo())
-            && promotions.refundApplied(af.refundNo())
-            && members.refundApplied(af.refundNo());
+                && "RETURNED".equals(r.status())
+                && r.quantity() == af.quantity()
+                && af.orderNo().equals(r.sourceNo())
+                && promotions.refundApplied(af.refundNo())
+                && members.refundApplied(af.refundNo());
     }
 }

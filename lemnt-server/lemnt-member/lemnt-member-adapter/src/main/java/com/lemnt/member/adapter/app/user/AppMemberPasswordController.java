@@ -32,7 +32,7 @@ public class AppMemberPasswordController {
     @Operation(summary = "验证原密码并修改")
     public R<Boolean> password(@Valid @RequestBody PasswordChangeReq req) {
         return R.ok(
-            memberPasswordChangeCmdExe.execute(
-                MemberUserReqConverter.password(SecurityUtils.getUserId(), req)));
+                memberPasswordChangeCmdExe.execute(
+                        MemberUserReqConverter.password(SecurityUtils.getUserId(), req)));
     }
 }

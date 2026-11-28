@@ -7,8 +7,7 @@ import com.lemnt.auth.application.member.cmd.AuthLoginCmd;
  * 小程序 HTTP 请求转换为认证命令。
  */
 public final class MemberAuthReqConverter {
-    private MemberAuthReqConverter() {
-    }
+    private MemberAuthReqConverter() {}
 
     /**
      * 转换密码登录请求。

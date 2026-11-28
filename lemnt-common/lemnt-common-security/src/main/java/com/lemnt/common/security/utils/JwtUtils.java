@@ -35,7 +35,7 @@ public class JwtUtils {
 
     public JwtUtils(TokenProperties tokenProperties) {
         this.secretKey =
-            Keys.hmacShaKeyFor(tokenProperties.getSecret().getBytes(StandardCharsets.UTF_8));
+                Keys.hmacShaKeyFor(tokenProperties.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 
     /**

@@ -4,8 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.pay.application.payment.converter.PaymentDTOConverter;
 import com.lemnt.pay.application.payment.dto.PaymentDTO;
 import com.lemnt.pay.application.payment.qry.PaymentPageQry;
-import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.channel.model.PaymentChannel;
+import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PaymentFilter;
 import com.lemnt.pay.domain.payment.model.PaymentRules;
 
@@ -28,10 +28,10 @@ public class PaymentPageQueryExe {
      */
     public PageResult<PaymentDTO> execute(PaymentPageQry query) {
         if (query == null
-            || query.pageNum() < 1
-            || query.pageNum() > 1000000
-            || query.pageSize() < 1
-            || query.pageSize() > 100) {
+                || query.pageNum() < 1
+                || query.pageNum() > 1000000
+                || query.pageSize() < 1
+                || query.pageSize() > 100) {
             throw new IllegalArgumentException("分页参数不合法");
         }
         String paymentNo = text(query.paymentNo(), 40);
@@ -45,17 +45,17 @@ public class PaymentPageQueryExe {
             PaymentChannel.valueOf(channel);
         }
         var page =
-            gateway.page(
-                new PaymentFilter(
-                    paymentNo,
-                    orderNo,
-                    channel,
-                    status,
-                    query.pageNum(),
-                    query.pageSize()));
+                gateway.page(
+                        new PaymentFilter(
+                                paymentNo,
+                                orderNo,
+                                channel,
+                                status,
+                                query.pageNum(),
+                                query.pageSize()));
         return PageResult.of(
-            page.getRecords().stream().map(PaymentDTOConverter::toDTO).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(PaymentDTOConverter::toDTO).toList(),
+                page.getTotal());
     }
 
     private String text(String value, int max) {

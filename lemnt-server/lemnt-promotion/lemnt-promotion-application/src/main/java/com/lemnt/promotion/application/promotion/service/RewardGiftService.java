@@ -40,10 +40,10 @@ public class RewardGiftService {
                     issuance.gift(memberId, entry.getKey(), orderNo, index);
                 } catch (ServiceException exception) {
                     log.warn(
-                        "订单赠券未发放, orderNo={}, templateId={}, reason={}",
-                        orderNo,
-                        entry.getKey(),
-                        exception.getMessage());
+                            "订单赠券未发放, orderNo={}, templateId={}, reason={}",
+                            orderNo,
+                            entry.getKey(),
+                            exception.getMessage());
                     break;
                 }
             }

@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -62,8 +61,8 @@ public class ProductSpecController {
     public R<ProductSpecPageRes> page(@Valid @ModelAttribute ProductSpecPageReq req) {
         var value = specPageQueryExe.execute(ProductSpecReqConverter.page(req));
         return R.page(
-            value.getRecords().stream().map(ProductSpecResConverter::page).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(ProductSpecResConverter::page).toList(),
+                value.getTotal());
     }
 
     /**
@@ -74,9 +73,9 @@ public class ProductSpecController {
     @RequiresPermissions("product:spec:query")
     public R<List<ProductSpecSimpleRes>> simple(@Valid @ModelAttribute ProductSpecSimpleReq req) {
         return R.ok(
-            specSimpleListQueryExe.execute(ProductSpecReqConverter.simple(req)).stream()
-                .map(ProductSpecResConverter::simple)
-                .toList());
+                specSimpleListQueryExe.execute(ProductSpecReqConverter.simple(req)).stream()
+                        .map(ProductSpecResConverter::simple)
+                        .toList());
     }
 
     /**
@@ -98,8 +97,8 @@ public class ProductSpecController {
     @RequiresPermissions("product:spec:add")
     public R<ProductSpecCreateRes> create(@Valid @RequestBody ProductSpecCreateReq req) {
         return R.ok(
-            ProductSpecResConverter.create(
-                specCreateCmdExe.execute(ProductSpecReqConverter.create(req))));
+                ProductSpecResConverter.create(
+                        specCreateCmdExe.execute(ProductSpecReqConverter.create(req))));
     }
 
     /**
@@ -109,10 +108,10 @@ public class ProductSpecController {
     @Operation(summary = "修改规格字典")
     @RequiresPermissions("product:spec:edit")
     public R<ProductSpecUpdateRes> update(
-        @PathVariable Long id, @Valid @RequestBody ProductSpecUpdateReq req) {
+            @PathVariable Long id, @Valid @RequestBody ProductSpecUpdateReq req) {
         return R.ok(
-            ProductSpecResConverter.update(
-                specUpdateCmdExe.execute(ProductSpecReqConverter.update(id, req))));
+                ProductSpecResConverter.update(
+                        specUpdateCmdExe.execute(ProductSpecReqConverter.update(id, req))));
     }
 
     /**

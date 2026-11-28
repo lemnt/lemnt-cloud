@@ -36,26 +36,26 @@ public class AfterSaleLogService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(
-        AfterSale value,
-        String before,
-        String after,
-        int type,
-        TradeOperator operator,
-        String content) {
+            AfterSale value,
+            String before,
+            String after,
+            int type,
+            TradeOperator operator,
+            String content) {
         if (value.id() == null) {
             throw new IllegalStateException("售后主键未写入");
         }
         logs.append(
-            new AfterSaleLog(
-                null,
-                operator.userId(),
-                operator.userType(),
-                value.id(),
-                status(before),
-                status(after),
-                type,
-                content,
-                orders.databaseNow()));
+                new AfterSaleLog(
+                        null,
+                        operator.userId(),
+                        operator.userType(),
+                        value.id(),
+                        status(before),
+                        status(after),
+                        type,
+                        content,
+                        orders.databaseNow()));
     }
 
     /**

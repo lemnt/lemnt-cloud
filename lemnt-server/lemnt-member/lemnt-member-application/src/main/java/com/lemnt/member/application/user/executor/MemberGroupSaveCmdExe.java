@@ -22,6 +22,6 @@ public class MemberGroupSaveCmdExe {
      */
     public Long execute(GroupSaveCmd cmd) {
         return memberUserService.saveGroup(
-            new Group(cmd.id(), cmd.name(), cmd.remark(), cmd.status()));
+                new Group(cmd.id(), cmd.name(), cmd.remark(), cmd.status()));
     }
 }

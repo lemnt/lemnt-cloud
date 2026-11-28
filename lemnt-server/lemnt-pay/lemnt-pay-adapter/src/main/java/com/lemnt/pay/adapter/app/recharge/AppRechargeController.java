@@ -83,13 +83,13 @@ public class AppRechargeController {
     @Operation(summary = "本人充值单分页")
     public R<WalletRechargeRes> recharges(@Valid @ModelAttribute AppRechargePageReq req) {
         var value =
-            recharges.execute(
-                SecurityUtils.getUserId(),
-                req.status(),
-                req.pageNum() == null ? 1 : req.pageNum(),
-                req.pageSize() == null ? 10 : req.pageSize());
+                recharges.execute(
+                        SecurityUtils.getUserId(),
+                        req.status(),
+                        req.pageNum() == null ? 1 : req.pageNum(),
+                        req.pageSize() == null ? 10 : req.pageSize());
         return R.page(
-            value.getRecords().stream().map(RechargeResConverter::recharge).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(RechargeResConverter::recharge).toList(),
+                value.getTotal());
     }
 }

@@ -32,9 +32,9 @@ public class AppBargainOrderController {
     @Operation(summary = "砍价成功后下单")
     public R<AppPromotionOrderRes> order(@Valid @RequestBody AppPromotionOrderCreateReq req) {
         return R.ok(
-            AppPromotionOrderConverter.res(
-                orderPlace.execute(
-                    AppPromotionOrderConverter.cmd(
-                        SecurityUtils.getUserId(), "BARGAIN", req))));
+                AppPromotionOrderConverter.res(
+                        orderPlace.execute(
+                                AppPromotionOrderConverter.cmd(
+                                        SecurityUtils.getUserId(), "BARGAIN", req))));
     }
 }

@@ -40,8 +40,8 @@ public class FulfillmentOrderController {
     public R<OrderSummaryRes> page(@Valid @ModelAttribute OrderPageReq req) {
         var page = orderPageQueryExe.execute(FulfillmentReqConverter.orders(req));
         return R.page(
-            page.records().stream().map(FulfillmentResConverter::summary).toList(),
-            page.total());
+                page.records().stream().map(FulfillmentResConverter::summary).toList(),
+                page.total());
     }
 
     @GetMapping("/{orderNo}")
@@ -69,16 +69,16 @@ public class FulfillmentOrderController {
      */
     @Autowired
     public FulfillmentOrderController(
-        OrderPageQueryExe orderPageQueryExe,
-        OrderDetailQueryExe orderDetailQueryExe,
-        OrderPromotionDetailQueryExe promotionQuery) {
+            OrderPageQueryExe orderPageQueryExe,
+            OrderDetailQueryExe orderDetailQueryExe,
+            OrderPromotionDetailQueryExe promotionQuery) {
         this.orderPageQueryExe = orderPageQueryExe;
         this.orderDetailQueryExe = orderDetailQueryExe;
         this.promotionQuery = promotionQuery;
     }
 
     public FulfillmentOrderController(
-        OrderPageQueryExe orderPageQueryExe, OrderDetailQueryExe orderDetailQueryExe) {
+            OrderPageQueryExe orderPageQueryExe, OrderDetailQueryExe orderDetailQueryExe) {
         this(orderPageQueryExe, orderDetailQueryExe, null);
     }
 }

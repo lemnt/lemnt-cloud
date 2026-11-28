@@ -10,8 +10,7 @@ import java.util.List;
  */
 @Schema(description = "App 拼团详情")
 public record AppCombinationRecordDetailRes(
-    @Schema(description = "团长记录") AppCombinationRecordRes headRecord,
-    @Schema(description = "成员记录") List<AppCombinationRecordRes> memberRecords,
-    @Schema(description = "当前用户订单编号") Long orderId)
-    implements Serializable {
-}
+        @Schema(description = "团长记录") AppCombinationRecordRes headRecord,
+        @Schema(description = "成员记录") List<AppCombinationRecordRes> memberRecords,
+        @Schema(description = "当前用户订单编号") Long orderId)
+        implements Serializable {}

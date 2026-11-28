@@ -7,8 +7,7 @@ import com.lemnt.order.domain.config.model.TradeConfig;
  * config 应用输出转换。
  */
 public final class TradeConfigDTOConverter {
-    private TradeConfigDTOConverter() {
-    }
+    private TradeConfigDTOConverter() {}
 
     /**
      * 转换 交易配置。
@@ -18,21 +17,21 @@ public final class TradeConfigDTOConverter {
             return null;
         }
         return new TradeConfigDTO(
-            value.id(),
-            value.afterSaleRefundReasons(),
-            value.afterSaleReturnReasons(),
-            value.deliveryExpressFreeEnabled(),
-            value.deliveryExpressFreePrice(),
-            value.deliveryPickUpEnabled(),
-            value.brokerageEnabled(),
-            value.brokerageEnabledCondition(),
-            value.brokerageBindMode(),
-            value.brokeragePosterUrls(),
-            value.brokerageFirstPercent(),
-            value.brokerageSecondPercent(),
-            value.brokerageWithdrawMinPrice(),
-            value.brokerageWithdrawFeePercent(),
-            value.brokerageFrozenDays(),
-            value.brokerageWithdrawTypes());
+                value.id(),
+                value.afterSaleRefundReasons(),
+                value.afterSaleReturnReasons(),
+                value.deliveryExpressFreeEnabled(),
+                value.deliveryExpressFreePrice(),
+                value.deliveryPickUpEnabled(),
+                value.brokerageEnabled(),
+                value.brokerageEnabledCondition(),
+                value.brokerageBindMode(),
+                value.brokeragePosterUrls(),
+                value.brokerageFirstPercent(),
+                value.brokerageSecondPercent(),
+                value.brokerageWithdrawMinPrice(),
+                value.brokerageWithdrawFeePercent(),
+                value.brokerageFrozenDays(),
+                value.brokerageWithdrawTypes());
     }
 }

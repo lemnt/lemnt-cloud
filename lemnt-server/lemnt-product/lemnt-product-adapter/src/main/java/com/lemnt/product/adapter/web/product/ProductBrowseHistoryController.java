@@ -34,10 +34,10 @@ public class ProductBrowseHistoryController {
     @Operation(summary = "商品浏览足迹记录分页")
     @RequiresPermissions("product:browse-history:list")
     public R<ProductBrowseHistoryPageRes> page(
-        @Valid @ModelAttribute ProductBrowseHistoryPageReq req) {
+            @Valid @ModelAttribute ProductBrowseHistoryPageReq req) {
         var result = browseHistoryPageQueryExe.execute(ProductBrowseHistoryReqConverter.page(req));
         return R.page(
-            result.getRecords().stream().map(ProductBrowseHistoryResConverter::page).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(ProductBrowseHistoryResConverter::page).toList(),
+                result.getTotal());
     }
 }

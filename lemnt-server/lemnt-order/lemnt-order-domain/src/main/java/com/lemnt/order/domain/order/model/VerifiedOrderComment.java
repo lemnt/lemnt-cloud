@@ -10,30 +10,29 @@ import java.util.List;
  * @param allowCreate 未评项可以首次创建，已评项只能核验原记录
  */
 public record VerifiedOrderComment(
-    Long memberId,
-    String orderNo,
-    Long skuId,
-    Long orderId,
-    Long orderItemId,
-    Long spuId,
-    String spuName,
-    String skuPicUrl,
-    List<Spec> specs,
-    boolean uniqueSku,
-    boolean allowCreate,
-    Integer score,
-    String content,
-    Integer descriptionScores,
-    Integer benefitScores,
-    Boolean anonymous,
-    List<String> picUrls,
-    String userNickname,
-    String userAvatar)
-    implements Serializable {
+        Long memberId,
+        String orderNo,
+        Long skuId,
+        Long orderId,
+        Long orderItemId,
+        Long spuId,
+        String spuName,
+        String skuPicUrl,
+        List<Spec> specs,
+        boolean uniqueSku,
+        boolean allowCreate,
+        Integer score,
+        String content,
+        Integer descriptionScores,
+        Integer benefitScores,
+        Boolean anonymous,
+        List<String> picUrls,
+        String userNickname,
+        String userAvatar)
+        implements Serializable {
     /**
      * 原订单规格，不从当前字典补造。
      */
     public record Spec(Long specId, String specName, Long specValueId, String specValueName)
-        implements Serializable {
-    }
+            implements Serializable {}
 }

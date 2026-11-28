@@ -10,7 +10,6 @@ import java.math.BigDecimal;
  */
 @Schema(description = "拼团活动商品响应")
 public record CombinationProductRes(
-    @Schema(description = "SKU 编号") Long skuId,
-    @Schema(description = "拼团价") BigDecimal combinationPrice)
-    implements Serializable {
-}
+        @Schema(description = "SKU 编号") Long skuId,
+        @Schema(description = "拼团价") BigDecimal combinationPrice)
+        implements Serializable {}

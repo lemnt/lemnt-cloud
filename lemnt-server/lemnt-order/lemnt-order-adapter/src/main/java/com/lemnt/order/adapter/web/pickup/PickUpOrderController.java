@@ -42,10 +42,10 @@ public class PickUpOrderController {
     @RequiresPermissions("trade:fulfillment:update")
     public R<PickUpOrderRes> assign(@Valid @RequestBody PickUpAssignReq req) {
         return R.ok(
-            PickUpConverter.order(
-                assign.execute(
-                    new PickUpAssignCmd(
-                        req.orderNo(), req.storeId(), SecurityUtils.getUserId()))));
+                PickUpConverter.order(
+                        assign.execute(
+                                new PickUpAssignCmd(
+                                        req.orderNo(), req.storeId(), SecurityUtils.getUserId()))));
     }
 
     @GetMapping("/{code}")
@@ -60,7 +60,7 @@ public class PickUpOrderController {
     @RequiresPermissions("trade:fulfillment:update")
     public R<PickUpOrderRes> verify(@PathVariable String code) {
         return R.ok(
-            PickUpConverter.order(
-                verify.execute(new PickUpVerifyCmd(code, SecurityUtils.getUserId()))));
+                PickUpConverter.order(
+                        verify.execute(new PickUpVerifyCmd(code, SecurityUtils.getUserId()))));
     }
 }

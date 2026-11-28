@@ -9,6 +9,5 @@ import java.io.Serializable;
  */
 @Schema(description = "配送选择列表响应")
 public record DeliveryExpressTemplateSimpleRes(
-    @Schema(description = "编号") Long id, @Schema(description = "模板名称") String name)
-    implements Serializable {
-}
+        @Schema(description = "编号") Long id, @Schema(description = "模板名称") String name)
+        implements Serializable {}

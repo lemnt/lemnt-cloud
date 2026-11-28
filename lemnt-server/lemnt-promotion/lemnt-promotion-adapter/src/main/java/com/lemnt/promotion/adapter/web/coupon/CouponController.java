@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -48,8 +47,8 @@ public class CouponController {
     @RequiresPermissions("mall:coupon:issue")
     public R<MallCouponIssueRes> issue(@PathVariable Long memberId, @PathVariable Long templateId) {
         return R.ok(
-            CouponResConverter.couponToMallCouponIssueRes(
-                couponIssueCmdExe.execute(new CouponIssueCmd(memberId, templateId))));
+                CouponResConverter.couponToMallCouponIssueRes(
+                        couponIssueCmdExe.execute(new CouponIssueCmd(memberId, templateId))));
     }
 
     @Operation(summary = "查看目标会员优惠券，超过1000条时拒绝截断")
@@ -57,9 +56,9 @@ public class CouponController {
     @RequiresPermissions("mall:coupon:list")
     public R<List<MallCouponCouponsRes>> coupons(@PathVariable Long memberId) {
         return R.ok(
-            couponListQueryExe.execute(memberId).stream()
-                .map(CouponResConverter::couponToMallCouponCouponsRes)
-                .toList());
+                couponListQueryExe.execute(memberId).stream()
+                        .map(CouponResConverter::couponToMallCouponCouponsRes)
+                        .toList());
     }
 
     /**

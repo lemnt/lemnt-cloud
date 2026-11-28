@@ -24,13 +24,13 @@ public class DeliveryExpressTemplateFreeGatewayImpl implements DeliveryExpressTe
     @Override
     public List<DeliveryExpressTemplateFree> byTemplate(Long templateId) {
         return mapper
-            .selectList(
-                Wrappers.<DeliveryExpressTemplateFreeDO>lambdaQuery()
-                    .eq(DeliveryExpressTemplateFreeDO::getTemplateId, templateId)
-                    .orderByAsc(DeliveryExpressTemplateFreeDO::getId))
-            .stream()
-            .map(DeliveryExpressTemplateFreeConverter::toEntity)
-            .toList();
+                .selectList(
+                        Wrappers.<DeliveryExpressTemplateFreeDO>lambdaQuery()
+                                .eq(DeliveryExpressTemplateFreeDO::getTemplateId, templateId)
+                                .orderByAsc(DeliveryExpressTemplateFreeDO::getId))
+                .stream()
+                .map(DeliveryExpressTemplateFreeConverter::toEntity)
+                .toList();
     }
 
     @Override
@@ -43,8 +43,8 @@ public class DeliveryExpressTemplateFreeGatewayImpl implements DeliveryExpressTe
     @Override
     public void deleteByTemplate(Long templateId) {
         mapper.delete(
-            Wrappers.<DeliveryExpressTemplateFreeDO>lambdaQuery()
-                .eq(DeliveryExpressTemplateFreeDO::getTemplateId, templateId));
+                Wrappers.<DeliveryExpressTemplateFreeDO>lambdaQuery()
+                        .eq(DeliveryExpressTemplateFreeDO::getTemplateId, templateId));
     }
 
     @Override

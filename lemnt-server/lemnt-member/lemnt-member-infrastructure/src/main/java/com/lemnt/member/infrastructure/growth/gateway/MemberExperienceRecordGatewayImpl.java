@@ -25,11 +25,11 @@ public class MemberExperienceRecordGatewayImpl implements MemberExperienceRecord
     @Override
     public AssetRecord request(Long memberId, String code, String bizId) {
         return ExperienceRecordConverter.toModel(
-            mapper.selectOne(
-                Wrappers.lambdaQuery(ExperienceRecordDO.class)
-                    .eq(ExperienceRecordDO::getUserId, memberId)
-                    .eq(ExperienceRecordDO::getBizCode, code)
-                    .eq(ExperienceRecordDO::getBizId, bizId)));
+                mapper.selectOne(
+                        Wrappers.lambdaQuery(ExperienceRecordDO.class)
+                                .eq(ExperienceRecordDO::getUserId, memberId)
+                                .eq(ExperienceRecordDO::getBizCode, code)
+                                .eq(ExperienceRecordDO::getBizId, bizId)));
     }
 
     @Override
@@ -56,14 +56,14 @@ public class MemberExperienceRecordGatewayImpl implements MemberExperienceRecord
     @Override
     public long returned(Long memberId, String code, String orderNo) {
         return mapper
-            .selectList(
-                Wrappers.lambdaQuery(ExperienceRecordDO.class)
-                    .eq(ExperienceRecordDO::getUserId, memberId)
-                    .eq(ExperienceRecordDO::getBizCode, code)
-                    .likeRight(ExperienceRecordDO::getBizId, orderNo + ":"))
-            .stream()
-            .filter(row -> row.getBizId() != null && row.getBizId().startsWith(orderNo + ":"))
-            .mapToLong(ExperienceRecordDO::getExperience)
-            .sum();
+                .selectList(
+                        Wrappers.lambdaQuery(ExperienceRecordDO.class)
+                                .eq(ExperienceRecordDO::getUserId, memberId)
+                                .eq(ExperienceRecordDO::getBizCode, code)
+                                .likeRight(ExperienceRecordDO::getBizId, orderNo + ":"))
+                .stream()
+                .filter(row -> row.getBizId() != null && row.getBizId().startsWith(orderNo + ":"))
+                .mapToLong(ExperienceRecordDO::getExperience)
+                .sum();
     }
 }

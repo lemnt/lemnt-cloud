@@ -21,6 +21,6 @@ public class MemberSignConfigUpdateCmdExe {
      */
     public Boolean execute(SignConfigUpdateCmd cmd) {
         return service.updateSignConfig(
-            new SignConfig(cmd.id(), cmd.day(), cmd.point(), cmd.experience(), cmd.status()));
+                new SignConfig(cmd.id(), cmd.day(), cmd.point(), cmd.experience(), cmd.status()));
     }
 }

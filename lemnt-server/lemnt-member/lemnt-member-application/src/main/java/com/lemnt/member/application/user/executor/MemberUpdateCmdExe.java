@@ -21,15 +21,15 @@ public class MemberUpdateCmdExe {
      */
     public Boolean execute(MemberUpdateCmd cmd) {
         return memberUserService.profileUpdate(
-            cmd.memberId(),
-            cmd.nickname(),
-            cmd.email(),
-            cmd.avatar(),
-            cmd.sex(),
-            cmd.birthday(),
-            cmd.status(),
-            cmd.mark(),
-            cmd.name(),
-            cmd.areaId());
+                cmd.memberId(),
+                cmd.nickname(),
+                cmd.email(),
+                cmd.avatar(),
+                cmd.sex(),
+                cmd.birthday(),
+                cmd.status(),
+                cmd.mark(),
+                cmd.name(),
+                cmd.areaId());
     }
 }

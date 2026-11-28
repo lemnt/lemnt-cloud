@@ -42,8 +42,8 @@ public class PaymentController {
     public R<PaymentPageRes> page(@Valid @ModelAttribute PaymentPageReq req) {
         var page = pageQuery.execute(PaymentReqConverter.page(req));
         return R.page(
-            page.getRecords().stream().map(PaymentResConverter::page).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(PaymentResConverter::page).toList(),
+                page.getTotal());
     }
 
     /**

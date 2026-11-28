@@ -12,38 +12,37 @@ import com.alibaba.fastjson2.JSON;
  * 优惠券模板与持券规则快照转换，集合字段仅在基础设施处理 JSON。
  */
 public final class CouponConverter {
-    private CouponConverter() {
-    }
+    private CouponConverter() {}
 
     /**
      * 读取模板当前规则及统计。
      */
     public static CouponTemplate template(CouponTemplateDO row) {
         return row == null
-            ? null
-            : new CouponTemplate(
-            row.getId(),
-            row.getCode(),
-            row.getName(),
-            row.getKind(),
-            row.getThreshold(),
-            row.getFixedAmount(),
-            row.getDiscountPercent(),
-            row.getDiscountLimit(),
-            row.getTotalCount(),
-            row.getIssuedCount(),
-            row.getValidFrom(),
-            row.getValidUntil(),
-            Boolean.TRUE.equals(row.getEnabled()),
-            row.getDescription(),
-            row.getTakeType(),
-            row.getTakeLimitCount(),
-            row.getProductScope(),
-            JSON.parseArray(row.getProductScopeValues(), Long.class),
-            row.getValidityType(),
-            row.getFixedStartTerm(),
-            row.getFixedEndTerm(),
-            row.getUseCount());
+                ? null
+                : new CouponTemplate(
+                        row.getId(),
+                        row.getCode(),
+                        row.getName(),
+                        row.getKind(),
+                        row.getThreshold(),
+                        row.getFixedAmount(),
+                        row.getDiscountPercent(),
+                        row.getDiscountLimit(),
+                        row.getTotalCount(),
+                        row.getIssuedCount(),
+                        row.getValidFrom(),
+                        row.getValidUntil(),
+                        Boolean.TRUE.equals(row.getEnabled()),
+                        row.getDescription(),
+                        row.getTakeType(),
+                        row.getTakeLimitCount(),
+                        row.getProductScope(),
+                        JSON.parseArray(row.getProductScopeValues(), Long.class),
+                        row.getValidityType(),
+                        row.getFixedStartTerm(),
+                        row.getFixedEndTerm(),
+                        row.getUseCount());
     }
 
     /**
@@ -81,17 +80,17 @@ public final class CouponConverter {
      */
     public static Coupon coupon(CouponDO row) {
         return row == null
-            ? null
-            : new Coupon(
-            row.getId(),
-            row.getTemplateId(),
-            row.getMemberId(),
-            row.getStatus(),
-            row.getOrderNo(),
-            terms(row),
-            row.getUseTime(),
-            row.getSourceOrderNo(),
-            row.getGiftSequence());
+                ? null
+                : new Coupon(
+                        row.getId(),
+                        row.getTemplateId(),
+                        row.getMemberId(),
+                        row.getStatus(),
+                        row.getOrderNo(),
+                        terms(row),
+                        row.getUseTime(),
+                        row.getSourceOrderNo(),
+                        row.getGiftSequence());
     }
 
     private static CouponTerms terms(CouponDO row) {
@@ -99,18 +98,18 @@ public final class CouponConverter {
             return null;
         }
         return new CouponTerms(
-            row.getCode(),
-            row.getName(),
-            row.getTakeType(),
-            row.getKind(),
-            row.getThreshold(),
-            row.getFixedAmount(),
-            row.getDiscountPercent(),
-            row.getDiscountLimit(),
-            row.getProductScope(),
-            JSON.parseArray(row.getProductScopeValues(), Long.class),
-            row.getValidFrom(),
-            row.getValidUntil());
+                row.getCode(),
+                row.getName(),
+                row.getTakeType(),
+                row.getKind(),
+                row.getThreshold(),
+                row.getFixedAmount(),
+                row.getDiscountPercent(),
+                row.getDiscountLimit(),
+                row.getProductScope(),
+                JSON.parseArray(row.getProductScopeValues(), Long.class),
+                row.getValidFrom(),
+                row.getValidUntil());
     }
 
     /**

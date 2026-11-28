@@ -23,7 +23,7 @@ public class ProductCategoryListQueryExe {
      */
     public List<ProductCategoryDTO> execute() {
         return categoryGateway.categories().stream()
-            .map(ProductCatalogDTOConverter::category)
-            .toList();
+                .map(ProductCatalogDTOConverter::category)
+                .toList();
     }
 }

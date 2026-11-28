@@ -22,8 +22,8 @@ public class CouponLifecycleService {
     public void useCoupon(String orderNo) {
         var coupon = coupons.byOrderNo(orderNo);
         if (coupon != null
-            && coupons.useCoupon(
-            new CouponOrderReference(coupon.memberId(), coupon.id(), orderNo))) {
+                && coupons.useCoupon(
+                        new CouponOrderReference(coupon.memberId(), coupon.id(), orderNo))) {
             templates.changeCounts(coupon.templateId(), 0, 1);
         }
     }

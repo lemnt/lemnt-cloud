@@ -1,8 +1,8 @@
 -- lemnt_member：最终表结构初始化。仅用于建库，不提供存量升级或历史回填。
 -- 本服务没有必须预置的业务数据；菜单、字典与默认参数归system，本次保持原样。
 -- 会话由 auth+网关+Redis 承载、短信验证码与第三方登录当前不实现；
--- 原 member_session/member_login_attempt/member_sms_*/member_social_* 六表无代码引用，已按认证边界决议移除，
--- 相关功能复活时按现行认证设计重新建表（见 docs/yudao-missing-tables.md）。
+-- 原 member_session/member_login_attempt/member_sms_* 表仍无代码引用，保持移除（见 docs/yudao-missing-tables.md）；
+-- member_social_user 于 2026-11-27 按「会员社交对齐源侧」决议重建，替换原 member_wechat。
 
 CREATE TABLE IF NOT EXISTS member_level (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
@@ -200,14 +200,17 @@ CREATE TABLE IF NOT EXISTS member_message_inbox (
     UNIQUE KEY uk_consumer_business (consumer_key, event_type, business_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='本地事务消息消费幂等记录';
 
-CREATE TABLE IF NOT EXISTS member_wechat (
+CREATE TABLE IF NOT EXISTS member_social_user (
     member_id BIGINT NOT NULL COMMENT '会员编号',
-    open_id VARCHAR(64) NOT NULL COMMENT '微信小程序 openid',
+    social_type VARCHAR(32) NOT NULL COMMENT '社交类型：wechat_mini微信小程序、wechat_mp微信公众号',
+    open_id VARCHAR(64) NOT NULL COMMENT '社交平台用户标识，同一类型下唯一',
+    nickname VARCHAR(80) NULL COMMENT '社交平台昵称',
+    avatar VARCHAR(255) NULL COMMENT '社交平台头像地址',
     create_time DATETIME NULL COMMENT '创建时间',
     create_by VARCHAR(64) NULL COMMENT '创建人',
     update_time DATETIME NULL COMMENT '修改时间',
     update_by VARCHAR(64) NULL COMMENT '修改人',
-    PRIMARY KEY(member_id),
-    UNIQUE KEY uk_member_wechat_open_id(open_id),
+    PRIMARY KEY(member_id,social_type),
+    UNIQUE KEY uk_member_social_open_id(social_type,open_id),
     FOREIGN KEY(member_id) REFERENCES member_user(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员微信小程序标识';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员社交账号绑定，替换原 member_wechat；登录链取 wechat_mini 类型'

@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -47,8 +46,8 @@ public class ShipmentQueryController {
     public R<ShipmentPageRes> page(@Valid @ModelAttribute ShipmentPageReq req) {
         var page = pageQuery.execute(ShipmentReqConverter.page(req));
         return R.page(
-            page.getRecords().stream().map(ShipmentResConverter::page).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(ShipmentResConverter::page).toList(),
+                page.getTotal());
     }
 
     /**

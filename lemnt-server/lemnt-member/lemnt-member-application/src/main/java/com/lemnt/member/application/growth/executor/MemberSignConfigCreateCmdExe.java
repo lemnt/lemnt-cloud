@@ -21,6 +21,6 @@ public class MemberSignConfigCreateCmdExe {
      */
     public Long execute(SignConfigCreateCmd cmd) {
         return service.createSignConfig(
-            new SignConfig(cmd.day(), cmd.point(), cmd.experience(), cmd.status()));
+                new SignConfig(cmd.day(), cmd.point(), cmd.experience(), cmd.status()));
     }
 }

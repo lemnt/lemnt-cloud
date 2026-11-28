@@ -24,6 +24,6 @@ public class AreaTreeQueryExe {
 
     private AreaDTO toDTO(Area area) {
         return new AreaDTO(
-            area.id(), area.name(), area.children().stream().map(this::toDTO).toList());
+                area.id(), area.name(), area.children().stream().map(this::toDTO).toList());
     }
 }

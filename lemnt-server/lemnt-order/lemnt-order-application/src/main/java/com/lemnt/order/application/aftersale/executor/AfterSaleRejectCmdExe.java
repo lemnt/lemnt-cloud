@@ -30,6 +30,6 @@ public class AfterSaleRejectCmdExe {
      */
     public AfterSaleDTO executeForAdmin(AfterSaleRejectCmd value, Long operatorId) {
         return AfterSaleDTOConverter.toDTO(
-            service.reject(value, TradeOperator.administrator(operatorId)));
+                service.reject(value, TradeOperator.administrator(operatorId)));
     }
 }

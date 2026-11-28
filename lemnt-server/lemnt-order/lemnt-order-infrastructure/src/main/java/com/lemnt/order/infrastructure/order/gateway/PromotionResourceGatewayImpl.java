@@ -18,21 +18,21 @@ public class PromotionResourceGatewayImpl implements PromotionResourceGateway {
 
     public void lock(OrderResourcePlan v) {
         client.lock(
-            new PromotionLockBo(
-                v.orderId(),
-                v.orderNo(),
-                v.memberId(),
-                v.couponId(),
-                v.activityType(),
-                v.activityId(),
-                v.activityRecordId(),
-                v.headId(),
-                v.lines().stream()
-                    .map(
-                        l ->
-                            new PromotionLockBo.Line(
-                                l.spuId(), l.skuId(), l.quantity()))
-                    .toList()));
+                new PromotionLockBo(
+                        v.orderId(),
+                        v.orderNo(),
+                        v.memberId(),
+                        v.couponId(),
+                        v.activityType(),
+                        v.activityId(),
+                        v.activityRecordId(),
+                        v.headId(),
+                        v.lines().stream()
+                                .map(
+                                        l ->
+                                                new PromotionLockBo.Line(
+                                                        l.spuId(), l.skuId(), l.quantity()))
+                                .toList()));
     }
 
     public Long paidRecord(String no) {

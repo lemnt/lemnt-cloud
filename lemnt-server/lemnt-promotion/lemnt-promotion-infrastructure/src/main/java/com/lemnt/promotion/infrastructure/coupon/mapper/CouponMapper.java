@@ -23,10 +23,10 @@ public interface CouponMapper extends BaseMapper<CouponDO> {
      * 查询不可重复的赠券发放事实，逻辑撤回不清除幂等记录。
      */
     Long giftId(
-        @Param("sourceOrderNo") String sourceOrderNo,
-        @Param("templateId") Long templateId,
-        @Param("memberId") Long memberId,
-        @Param("giftSequence") int giftSequence);
+            @Param("sourceOrderNo") String sourceOrderNo,
+            @Param("templateId") Long templateId,
+            @Param("memberId") Long memberId,
+            @Param("giftSequence") int giftSequence);
 
     /**
      * 使用数据库时钟记录核销和恢复有效性。

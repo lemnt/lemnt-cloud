@@ -11,13 +11,13 @@ import com.lemnt.product.application.product.qry.ProductCommentPageQry;
  * 后台评价请求转换，操作者来自网关上下文。
  */
 public final class ProductCommentReqConverter {
-    private ProductCommentReqConverter() {
-    }
+    private ProductCommentReqConverter() {}
 
     /**
      * 转换回复命令。
      */
-    public static ProductCommentReplyCmd reply(Long id, Long operatorId, ProductCommentReplyReq req) {
+    public static ProductCommentReplyCmd reply(
+            Long id, Long operatorId, ProductCommentReplyReq req) {
         return new ProductCommentReplyCmd(id, operatorId, req.content());
     }
 
@@ -33,17 +33,17 @@ public final class ProductCommentReqConverter {
      */
     public static ProductCommentPageQry page(ProductCommentPageReq req) {
         return new ProductCommentPageQry(
-            req.spuId(),
-            req.memberId(),
-            req.score(),
-            req.visible(),
-            req.replied(),
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize(),
-            req.userNickname(),
-            req.orderId(),
-            req.spuName(),
-            req.createTimeStart(),
-            req.createTimeEnd());
+                req.spuId(),
+                req.memberId(),
+                req.score(),
+                req.visible(),
+                req.replied(),
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize(),
+                req.userNickname(),
+                req.orderId(),
+                req.spuName(),
+                req.createTimeStart(),
+                req.createTimeEnd());
     }
 }

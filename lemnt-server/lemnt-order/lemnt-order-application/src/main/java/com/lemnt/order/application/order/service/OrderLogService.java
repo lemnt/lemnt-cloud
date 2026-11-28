@@ -26,23 +26,23 @@ public class OrderLogService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(
-        TradeOrder order,
-        String before,
-        String after,
-        int operateType,
-        TradeOperator operator,
-        String content) {
+            TradeOrder order,
+            String before,
+            String after,
+            int operateType,
+            TradeOperator operator,
+            String content) {
         logs.append(
-            new OrderLog(
-                null,
-                operator.userId(),
-                operator.userType(),
-                order.id(),
-                status(before),
-                status(after),
-                operateType,
-                content,
-                orders.databaseNow()));
+                new OrderLog(
+                        null,
+                        operator.userId(),
+                        operator.userType(),
+                        order.id(),
+                        status(before),
+                        status(after),
+                        operateType,
+                        content,
+                        orders.databaseNow()));
     }
 
     /**

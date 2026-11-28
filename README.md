@@ -25,8 +25,8 @@ lemnt-cloud
     ├── lemnt-system            系统管理
     ├── lemnt-member            会员与积分账户
     ├── lemnt-product           商品与库存
-    ├── lemnt-promotion         活动、优惠券与购物车
-    ├── lemnt-order             结算、订单、售后与履约
+    ├── lemnt-promotion         活动、优惠券与营销
+    ├── lemnt-order             购物车、结算、订单、售后与履约
     ├── lemnt-pay               支付、退款与钱包
     ├── lemnt-open              开放接口示例
     ├── lemnt-third-sdk

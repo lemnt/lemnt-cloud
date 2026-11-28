@@ -19,6 +19,6 @@ public class WalletTransferDetailQueryExe {
 
     public WalletTransferDTO execute(String transferNo) {
         return WalletTransferDTOConverter.transfer(
-            transfers.findByNo(PaymentRules.text(transferNo, 40)));
+                transfers.findByNo(PaymentRules.text(transferNo, 40)));
     }
 }

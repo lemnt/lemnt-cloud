@@ -9,40 +9,39 @@ import com.lemnt.order.domain.promotion.model.OrderPromotion;
  * 优惠RPC与本模块领域类型的完整边界转换。
  */
 public final class PromotionClientConverter {
-    private PromotionClientConverter() {
-    }
+    private PromotionClientConverter() {}
 
     /**
      * 接收冻结结果，不重新定价。
      */
     public static OrderPromotion from(OrderPromotionDTO value) {
         return new OrderPromotion(
-            value.id(),
-            value.orderId(),
-            value.promotionKey(),
-            value.promotionType(),
-            value.sourceId(),
-            value.promotionName(),
-            value.ruleSummary(),
-            value.ruleSnapshot(),
-            value.discountAmount(),
-            value.deliveryDiscountPrice(),
-            value.usePoint(),
-            value.givePoint(),
-            value.giveCouponTemplateCounts(),
-            value.items().stream()
-                .map(
-                    item ->
-                        new OrderItemPromotion(
-                            item.id(),
-                            item.orderPromotionId(),
-                            item.orderItemId(),
-                            item.quoteLineKey(),
-                            item.discountAmount(),
-                            item.deliveryDiscountPrice(),
-                            item.usePoint(),
-                            item.givePoint()))
-                .toList());
+                value.id(),
+                value.orderId(),
+                value.promotionKey(),
+                value.promotionType(),
+                value.sourceId(),
+                value.promotionName(),
+                value.ruleSummary(),
+                value.ruleSnapshot(),
+                value.discountAmount(),
+                value.deliveryDiscountPrice(),
+                value.usePoint(),
+                value.givePoint(),
+                value.giveCouponTemplateCounts(),
+                value.items().stream()
+                        .map(
+                                item ->
+                                        new OrderItemPromotion(
+                                                item.id(),
+                                                item.orderPromotionId(),
+                                                item.orderItemId(),
+                                                item.quoteLineKey(),
+                                                item.discountAmount(),
+                                                item.deliveryDiscountPrice(),
+                                                item.usePoint(),
+                                                item.givePoint()))
+                        .toList());
     }
 
     /**
@@ -50,31 +49,31 @@ public final class PromotionClientConverter {
      */
     public static OrderPromotionDTO to(OrderPromotion value) {
         return new OrderPromotionDTO(
-            value.id(),
-            value.orderId(),
-            value.promotionKey(),
-            value.promotionType(),
-            value.sourceId(),
-            value.promotionName(),
-            value.ruleSummary(),
-            value.ruleSnapshot(),
-            value.discountAmount(),
-            value.deliveryDiscountPrice(),
-            value.usePoint(),
-            value.givePoint(),
-            value.giveCouponTemplateCounts(),
-            value.items().stream()
-                .map(
-                    item ->
-                        new OrderItemPromotionDTO(
-                            item.id(),
-                            item.orderPromotionId(),
-                            item.orderItemId(),
-                            item.quoteLineKey(),
-                            item.discountAmount(),
-                            item.deliveryDiscountPrice(),
-                            item.usePoint(),
-                            item.givePoint()))
-                .toList());
+                value.id(),
+                value.orderId(),
+                value.promotionKey(),
+                value.promotionType(),
+                value.sourceId(),
+                value.promotionName(),
+                value.ruleSummary(),
+                value.ruleSnapshot(),
+                value.discountAmount(),
+                value.deliveryDiscountPrice(),
+                value.usePoint(),
+                value.givePoint(),
+                value.giveCouponTemplateCounts(),
+                value.items().stream()
+                        .map(
+                                item ->
+                                        new OrderItemPromotionDTO(
+                                                item.id(),
+                                                item.orderPromotionId(),
+                                                item.orderItemId(),
+                                                item.quoteLineKey(),
+                                                item.discountAmount(),
+                                                item.deliveryDiscountPrice(),
+                                                item.usePoint(),
+                                                item.givePoint()))
+                        .toList());
     }
 }

@@ -40,9 +40,9 @@ public class InventoryConfirmationGatewayImpl implements InventoryConfirmationGa
      */
     private int confirmedRow(String orderNo) {
         return inventoryConfirmationMapper
-            .selectCount(
-                Wrappers.<InventoryConfirmationDO>lambdaQuery()
-                    .eq(InventoryConfirmationDO::getOrderNo, orderNo))
-            .intValue();
+                .selectCount(
+                        Wrappers.<InventoryConfirmationDO>lambdaQuery()
+                                .eq(InventoryConfirmationDO::getOrderNo, orderNo))
+                .intValue();
     }
 }

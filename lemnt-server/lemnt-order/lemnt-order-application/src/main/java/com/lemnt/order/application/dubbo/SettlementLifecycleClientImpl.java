@@ -40,26 +40,26 @@ public class SettlementLifecycleClientImpl implements CheckoutLifecycleClient {
 
     public void refunded(RefundBenefitsBo v) {
         benefits.refunded(
-            new OrderRefundBenefits(
-                v.orderNo(),
-                v.afterSaleNo(),
-                v.orderItemId(),
-                v.skuId(),
-                v.quantity(),
-                v.amount(),
-                v.returnUsePoint(),
-                v.deductGivePoint(),
-                v.ruleVersion()));
+                new OrderRefundBenefits(
+                        v.orderNo(),
+                        v.afterSaleNo(),
+                        v.orderItemId(),
+                        v.skuId(),
+                        v.quantity(),
+                        v.amount(),
+                        v.returnUsePoint(),
+                        v.deductGivePoint(),
+                        v.ruleVersion()));
     }
 
     public void refunded(String no, String refundNo, List<RefundStockBo> lines, BigDecimal amount) {
         benefits.refunded(
-            no,
-            refundNo,
-            lines.stream()
-                .collect(
-                    Collectors.toMap(
-                        RefundStockBo::productId, RefundStockBo::quantity)),
-            amount);
+                no,
+                refundNo,
+                lines.stream()
+                        .collect(
+                                Collectors.toMap(
+                                        RefundStockBo::productId, RefundStockBo::quantity)),
+                amount);
     }
 }

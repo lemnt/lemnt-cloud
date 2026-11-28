@@ -32,34 +32,34 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
     @Override
     public List<ProductSku> skusBySpuIds(List<Long> ids) {
         return ids == null || ids.isEmpty()
-            ? List.of()
-            : client.skusBySpuIds(ids).stream().map(this::from).toList();
+                ? List.of()
+                : client.skusBySpuIds(ids).stream().map(this::from).toList();
     }
 
     private ProductSku from(ProductSkuBriefDTO v) {
         return v == null
-            ? null
-            : new ProductSku(
-            v.id(),
-            v.spuId(),
-            v.code(),
-            v.name(),
-            v.price(),
-            v.stock(),
-            v.image(),
-            v.specs() == null
-                ? List.of()
-                : v.specs().stream()
-                .map(
-                    s ->
-                        new ProductSkuSpec(
-                            s.specId(),
-                            s.specName(),
-                            s.specValueId(),
-                            s.specValueName()))
-                .toList(),
-            v.status(),
-            v.weight(),
-            v.volume());
+                ? null
+                : new ProductSku(
+                        v.id(),
+                        v.spuId(),
+                        v.code(),
+                        v.name(),
+                        v.price(),
+                        v.stock(),
+                        v.image(),
+                        v.specs() == null
+                                ? List.of()
+                                : v.specs().stream()
+                                        .map(
+                                                s ->
+                                                        new ProductSkuSpec(
+                                                                s.specId(),
+                                                                s.specName(),
+                                                                s.specValueId(),
+                                                                s.specValueName()))
+                                        .toList(),
+                        v.status(),
+                        v.weight(),
+                        v.volume());
     }
 }

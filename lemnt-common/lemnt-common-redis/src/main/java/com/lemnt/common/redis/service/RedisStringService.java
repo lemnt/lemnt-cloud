@@ -133,7 +133,7 @@ public class RedisStringService extends AbstractRedisService {
      */
     public <T> boolean setObjIfAbsent(String key, T value) {
         return Boolean.TRUE.equals(
-            redisTemplate.opsForValue().setIfAbsent(key, convertToString(value)));
+                redisTemplate.opsForValue().setIfAbsent(key, convertToString(value)));
     }
 
     /**
@@ -204,8 +204,8 @@ public class RedisStringService extends AbstractRedisService {
      */
     public <T> boolean setObjIfPresent(String key, T value, long timeout, TimeUnit unit) {
         return Boolean.TRUE.equals(
-            redisTemplate
-                .opsForValue()
-                .setIfPresent(key, convertToString(value), timeout, unit));
+                redisTemplate
+                        .opsForValue()
+                        .setIfPresent(key, convertToString(value), timeout, unit));
     }
 }

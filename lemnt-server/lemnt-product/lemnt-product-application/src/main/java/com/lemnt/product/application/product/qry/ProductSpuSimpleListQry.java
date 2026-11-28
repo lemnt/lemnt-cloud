@@ -5,5 +5,4 @@ import java.io.Serializable;
 /**
  * 在售商品选择查询。
  */
-public record ProductSpuSimpleListQry(String name, int limit) implements Serializable {
-}
+public record ProductSpuSimpleListQry(String name, int limit) implements Serializable {}

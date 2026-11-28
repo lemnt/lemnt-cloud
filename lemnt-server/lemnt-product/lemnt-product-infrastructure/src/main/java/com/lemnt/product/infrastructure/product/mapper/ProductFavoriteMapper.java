@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * mall_product_favorite的基础数据访问。
  */
 @Mapper
-public interface ProductFavoriteMapper extends BaseMapper<ProductFavoriteDO> {
-}
+public interface ProductFavoriteMapper extends BaseMapper<ProductFavoriteDO> {}

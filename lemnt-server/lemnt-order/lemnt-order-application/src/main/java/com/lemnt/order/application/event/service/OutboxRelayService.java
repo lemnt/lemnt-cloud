@@ -26,10 +26,10 @@ public class OutboxRelayService {
             } catch (Exception failure) {
                 outbox.failed(message, failure.getClass().getSimpleName());
                 log.error(
-                    "消息投递失败，eventNo={}, attempts={}, error={}",
-                    message.eventNo(),
-                    message.attempts(),
-                    failure.getClass().getSimpleName());
+                        "消息投递失败，eventNo={}, attempts={}, error={}",
+                        message.eventNo(),
+                        message.attempts(),
+                        failure.getClass().getSimpleName());
             }
         }
     }

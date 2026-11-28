@@ -45,10 +45,10 @@ public class OrderRemoteService {
         if ("RESERVING".equals(order.status())) {
             var quantities = new TreeMap<Long, Integer>();
             order.items()
-                .forEach(
-                    item ->
-                        quantities.merge(
-                            item.productId(), item.quantity(), Math::addExact));
+                    .forEach(
+                            item ->
+                                    quantities.merge(
+                                            item.productId(), item.quantity(), Math::addExact));
             for (var item : quantities.entrySet()) {
                 if (!inventory.reserveStock(orderNo, item.getKey(), item.getValue())) {
                     lifecycle.reservationFailed(orderNo);
@@ -60,8 +60,8 @@ public class OrderRemoteService {
         }
         var current = orders.findByOrderNo(orderNo);
         if (current == null
-            || !Set.of("PENDING_PAYMENT", "PAID", "SHIPPED", "COMPLETED")
-            .contains(current.status())) {
+                || !Set.of("PENDING_PAYMENT", "PAID", "SHIPPED", "COMPLETED")
+                        .contains(current.status())) {
             if (current != null && "CLOSED".equals(current.status())) {
                 closed(orderNo);
             }
@@ -111,8 +111,8 @@ public class OrderRemoteService {
             return;
         }
         if (order == null
-            || !Set.of("PAID", "SHIPPED", "COMPLETED").contains(order.status())
-            || order.items().isEmpty()) {
+                || !Set.of("PAID", "SHIPPED", "COMPLETED").contains(order.status())
+                || order.items().isEmpty()) {
             throw new IllegalStateException("订单尚未支付或没有明细");
         }
         if (progress.paid(orderNo)) completion.finish(orderNo, promotions.paidRecord(orderNo));

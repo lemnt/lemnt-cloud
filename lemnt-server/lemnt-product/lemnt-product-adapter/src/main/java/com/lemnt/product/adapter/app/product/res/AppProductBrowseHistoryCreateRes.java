@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "浏览足迹添加响应")
 public record AppProductBrowseHistoryCreateRes(@Schema(description = "是否记录成功") boolean success)
-    implements Serializable {
-}
+        implements Serializable {}

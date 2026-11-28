@@ -57,7 +57,7 @@ public class RoleMenuGatewayImpl implements RoleMenuGateway {
      */
     private long checkMenuExistRoleRow(Long menuId) {
         return roleMenuMapper.selectCount(
-            Wrappers.<RoleMenuDO>lambdaQuery().eq(RoleMenuDO::getMenuId, menuId));
+                Wrappers.<RoleMenuDO>lambdaQuery().eq(RoleMenuDO::getMenuId, menuId));
     }
 
     /**
@@ -68,7 +68,7 @@ public class RoleMenuGatewayImpl implements RoleMenuGateway {
      */
     private int deleteRoleMenuByRoleIdRow(Long roleId) {
         return roleMenuMapper.delete(
-            Wrappers.<RoleMenuDO>lambdaQuery().eq(RoleMenuDO::getRoleId, roleId));
+                Wrappers.<RoleMenuDO>lambdaQuery().eq(RoleMenuDO::getRoleId, roleId));
     }
 
     /**
@@ -82,6 +82,6 @@ public class RoleMenuGatewayImpl implements RoleMenuGateway {
             return 0;
         }
         return roleMenuMapper.delete(
-            Wrappers.<RoleMenuDO>lambdaQuery().in(RoleMenuDO::getRoleId, roleIds));
+                Wrappers.<RoleMenuDO>lambdaQuery().in(RoleMenuDO::getRoleId, roleIds));
     }
 }

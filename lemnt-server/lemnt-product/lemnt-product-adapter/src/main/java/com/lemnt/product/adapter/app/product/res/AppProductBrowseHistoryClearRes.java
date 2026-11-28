@@ -9,5 +9,4 @@ import java.io.Serializable;
  */
 @Schema(description = "浏览足迹清空响应")
 public record AppProductBrowseHistoryClearRes(@Schema(description = "是否清空成功") boolean success)
-    implements Serializable {
-}
+        implements Serializable {}

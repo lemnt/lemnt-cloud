@@ -18,13 +18,13 @@ public class OrderBenefitsSnapshotGatewayImpl implements OrderBenefitsSnapshotGa
     public OrderBenefitsSnapshot find(String no) {
         var v = client.benefitsSnapshot(no);
         return v == null
-            ? null
-            : new OrderBenefitsSnapshot(
-            v.orderNo(),
-            v.memberId(),
-            v.usePoint(),
-            v.givePoint(),
-            v.amount(),
-            v.status());
+                ? null
+                : new OrderBenefitsSnapshot(
+                        v.orderNo(),
+                        v.memberId(),
+                        v.usePoint(),
+                        v.givePoint(),
+                        v.amount(),
+                        v.status());
     }
 }

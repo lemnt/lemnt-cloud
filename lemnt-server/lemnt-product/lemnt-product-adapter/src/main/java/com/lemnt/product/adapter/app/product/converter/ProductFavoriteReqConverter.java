@@ -9,8 +9,7 @@ import com.lemnt.product.application.product.qry.ProductFavoritePageQry;
  * AppFavorite入参转换，会员身份只能从认证上下文传入。
  */
 public final class ProductFavoriteReqConverter {
-    private ProductFavoriteReqConverter() {
-    }
+    private ProductFavoriteReqConverter() {}
 
     /**
      * 创建命令没有客户端会员字段。
@@ -24,9 +23,9 @@ public final class ProductFavoriteReqConverter {
      */
     public static ProductFavoritePageQry page(Long member, AppProductFavoritePageReq req) {
         return new ProductFavoritePageQry(
-            member,
-            null,
-            req.pageNum() == null ? 1 : req.pageNum(),
-            req.pageSize() == null ? 20 : req.pageSize());
+                member,
+                null,
+                req.pageNum() == null ? 1 : req.pageNum(),
+                req.pageSize() == null ? 20 : req.pageSize());
     }
 }

@@ -33,7 +33,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -58,8 +57,8 @@ public class AppAfterSaleController {
     public R<List<AppAfterSaleItemRes>> items(@PathVariable String orderNo) {
         var value = itemQuery.execute(SecurityUtils.getUserId(), orderNo);
         return value == null
-            ? R.fail("订单不存在")
-            : R.ok(value.stream().map(AppAfterSaleResConverter::item).toList());
+                ? R.fail("订单不存在")
+                : R.ok(value.stream().map(AppAfterSaleResConverter::item).toList());
     }
 
     /**
@@ -68,18 +67,18 @@ public class AppAfterSaleController {
     @PostMapping("/orders/{orderNo}/after-sales")
     @Operation(summary = "本人申请商品售后")
     public R<AppAfterSaleRes> create(
-        @PathVariable String orderNo, @Valid @RequestBody AppAfterSaleCreateReq req) {
+            @PathVariable String orderNo, @Valid @RequestBody AppAfterSaleCreateReq req) {
         var cmd =
-            new AfterSaleCreateCmd(
-                orderNo,
-                req.requestNo(),
-                req.orderItemId(),
-                req.quantity(),
-                req.type(),
-                req.reason());
+                new AfterSaleCreateCmd(
+                        orderNo,
+                        req.requestNo(),
+                        req.orderItemId(),
+                        req.quantity(),
+                        req.type(),
+                        req.reason());
         return R.ok(
-            AppAfterSaleResConverter.afterSale(
-                create.executeForMember(cmd, SecurityUtils.getUserId())));
+                AppAfterSaleResConverter.afterSale(
+                        create.executeForMember(cmd, SecurityUtils.getUserId())));
     }
 
     /**
@@ -89,16 +88,16 @@ public class AppAfterSaleController {
     @Operation(summary = "本人售后分页")
     public R<AppAfterSaleRes> page(@Valid @ModelAttribute AppAfterSalePageReq req) {
         var page =
-            pageQuery.execute(
-                SecurityUtils.getUserId(),
-                new MemberAfterSalePageQry(
-                    req.orderNo(),
-                    req.status(),
-                    req.pageNum() == null ? 1 : req.pageNum(),
-                    req.pageSize() == null ? 10 : req.pageSize()));
+                pageQuery.execute(
+                        SecurityUtils.getUserId(),
+                        new MemberAfterSalePageQry(
+                                req.orderNo(),
+                                req.status(),
+                                req.pageNum() == null ? 1 : req.pageNum(),
+                                req.pageSize() == null ? 10 : req.pageSize()));
         return R.page(
-            page.getRecords().stream().map(AppAfterSaleResConverter::afterSale).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(AppAfterSaleResConverter::afterSale).toList(),
+                page.getTotal());
     }
 
     /**
@@ -117,11 +116,11 @@ public class AppAfterSaleController {
     @PostMapping("/after-sales/{no}/return")
     @Operation(summary = "本人登记退货运单")
     public R<AppAfterSaleRes> returned(
-        @PathVariable String no, @Valid @RequestBody AppAfterSaleReturnReq req) {
+            @PathVariable String no, @Valid @RequestBody AppAfterSaleReturnReq req) {
         var cmd = new AfterSaleReturnCmd(no, req.carrierCode(), req.trackingNo());
         return R.ok(
-            AppAfterSaleResConverter.afterSale(
-                returned.executeForMember(cmd, SecurityUtils.getUserId())));
+                AppAfterSaleResConverter.afterSale(
+                        returned.executeForMember(cmd, SecurityUtils.getUserId())));
     }
 
     /**
@@ -142,8 +141,8 @@ public class AppAfterSaleController {
     @Operation(summary = "售后优惠归因与权益进度")
     public R<AppAfterSalePromotionDetailRes> promotions(@PathVariable String no) {
         return R.ok(
-            OrderPromotionResConverter.toRes(
-                promotionQuery.execute(SecurityUtils.getUserId(), no)));
+                OrderPromotionResConverter.toRes(
+                        promotionQuery.execute(SecurityUtils.getUserId(), no)));
     }
 
     /**
@@ -151,13 +150,13 @@ public class AppAfterSaleController {
      */
     @Autowired
     public AppAfterSaleController(
-        AfterSaleCancelCmdExe cancel,
-        AfterSaleCreateCmdExe create,
-        AfterSaleReturnCmdExe returned,
-        MemberAfterSalePageQueryExe pageQuery,
-        MemberAfterSaleDetailQueryExe detailQuery,
-        MemberAfterSaleItemListQueryExe itemQuery,
-        AfterSalePromotionDetailQueryExe promotionQuery) {
+            AfterSaleCancelCmdExe cancel,
+            AfterSaleCreateCmdExe create,
+            AfterSaleReturnCmdExe returned,
+            MemberAfterSalePageQueryExe pageQuery,
+            MemberAfterSaleDetailQueryExe detailQuery,
+            MemberAfterSaleItemListQueryExe itemQuery,
+            AfterSalePromotionDetailQueryExe promotionQuery) {
         this.cancel = cancel;
         this.create = create;
         this.returned = returned;
@@ -168,12 +167,12 @@ public class AppAfterSaleController {
     }
 
     public AppAfterSaleController(
-        AfterSaleCancelCmdExe cancel,
-        AfterSaleCreateCmdExe create,
-        AfterSaleReturnCmdExe returned,
-        MemberAfterSalePageQueryExe pageQuery,
-        MemberAfterSaleDetailQueryExe detailQuery,
-        MemberAfterSaleItemListQueryExe itemQuery) {
+            AfterSaleCancelCmdExe cancel,
+            AfterSaleCreateCmdExe create,
+            AfterSaleReturnCmdExe returned,
+            MemberAfterSalePageQueryExe pageQuery,
+            MemberAfterSaleDetailQueryExe detailQuery,
+            MemberAfterSaleItemListQueryExe itemQuery) {
         this(cancel, create, returned, pageQuery, detailQuery, itemQuery, null);
     }
 }

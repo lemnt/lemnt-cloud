@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * pay_wallet_transaction Mapper，追加与查询复用 MyBatis Plus。
  */
 @Mapper
-public interface WalletTransactionMapper extends BaseMapper<WalletTransactionDO> {
-}
+public interface WalletTransactionMapper extends BaseMapper<WalletTransactionDO> {}

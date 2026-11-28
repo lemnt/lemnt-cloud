@@ -25,8 +25,8 @@ public class OrderClosedEventHandler {
         envelope.requireType(CommerceEventTopics.ORDER_CLOSED);
         var event = inboundEvents.closedFacts(envelope.payload());
         if (event == null
-            || !envelope.aggregateNo().equals(event.orderNo())
-            || !envelope.businessKey().equals(event.orderNo()))
+                || !envelope.aggregateNo().equals(event.orderNo())
+                || !envelope.businessKey().equals(event.orderNo()))
             throw new IllegalArgumentException("事件订单或业务编号不一致");
         var plan = resources.plan(event.orderNo());
         if (!plan.memberId().equals(event.memberId()))

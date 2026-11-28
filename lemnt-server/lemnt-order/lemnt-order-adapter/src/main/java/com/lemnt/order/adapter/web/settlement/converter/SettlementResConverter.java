@@ -12,38 +12,37 @@ import com.lemnt.order.application.settlement.dto.SettlementReceiptDTO;
  * 按业务域转换接口与应用数据。
  */
 public final class SettlementResConverter {
-    private SettlementResConverter() {
-    }
+    private SettlementResConverter() {}
 
     /**
      * 结算明细。
      */
     public static SettlementItemRes checkoutItem(SettlementItemDTO value) {
         return value == null
-            ? null
-            : new SettlementItemRes(
-            value.productId(),
-            value.productCode(),
-            value.productName(),
-            value.unitPrice(),
-            value.quantity(),
-            value.lineAmount(),
-            value.spuId(),
-            value.spuName(),
-            value.specs() == null
                 ? null
-                : value.specs().stream()
-                .map(
-                    snapshotProperty ->
-                        new SettlementItemRes.Spec(
-                            snapshotProperty.specId(),
-                            snapshotProperty.specName(),
-                            snapshotProperty.specValueId(),
-                            snapshotProperty.specValueName()))
-                .toList(),
-            value.picUrl(),
-            value.orderItemId(),
-            value.commentStatus());
+                : new SettlementItemRes(
+                        value.productId(),
+                        value.productCode(),
+                        value.productName(),
+                        value.unitPrice(),
+                        value.quantity(),
+                        value.lineAmount(),
+                        value.spuId(),
+                        value.spuName(),
+                        value.specs() == null
+                                ? null
+                                : value.specs().stream()
+                                        .map(
+                                                snapshotProperty ->
+                                                        new SettlementItemRes.Spec(
+                                                                snapshotProperty.specId(),
+                                                                snapshotProperty.specName(),
+                                                                snapshotProperty.specValueId(),
+                                                                snapshotProperty.specValueName()))
+                                        .toList(),
+                        value.picUrl(),
+                        value.orderItemId(),
+                        value.commentStatus());
     }
 
     /**
@@ -51,14 +50,14 @@ public final class SettlementResConverter {
      */
     public static SettlementQuoteRes checkoutQuote(SettlementQuoteDTO value) {
         return value == null
-            ? null
-            : new SettlementQuoteRes(
-            value.items().stream().map(SettlementResConverter::checkoutItem).toList(),
-            value.originalAmount(),
-            value.discountAmount(),
-            value.payableAmount(),
-            value.couponId(),
-            value.quoteToken());
+                ? null
+                : new SettlementQuoteRes(
+                        value.items().stream().map(SettlementResConverter::checkoutItem).toList(),
+                        value.originalAmount(),
+                        value.discountAmount(),
+                        value.payableAmount(),
+                        value.couponId(),
+                        value.quoteToken());
     }
 
     /**
@@ -66,18 +65,18 @@ public final class SettlementResConverter {
      */
     public static SettlementSubmitRes submit(SettlementReceiptDTO value) {
         return value == null
-            ? null
-            : new SettlementSubmitRes(
-            value.orderNo(),
-            value.memberId(),
-            value.status(),
-            value.originalAmount(),
-            value.discountAmount(),
-            value.payableAmount(),
-            value.couponId(),
-            value.items().stream().map(SettlementResConverter::checkoutItem).toList(),
-            value.commentStatus(),
-            value.finishTime());
+                ? null
+                : new SettlementSubmitRes(
+                        value.orderNo(),
+                        value.memberId(),
+                        value.status(),
+                        value.originalAmount(),
+                        value.discountAmount(),
+                        value.payableAmount(),
+                        value.couponId(),
+                        value.items().stream().map(SettlementResConverter::checkoutItem).toList(),
+                        value.commentStatus(),
+                        value.finishTime());
     }
 
     /**
@@ -85,15 +84,15 @@ public final class SettlementResConverter {
      */
     public static SettlementReceiptDetailRes receiptDetail(SettlementReceiptDTO value) {
         return value == null
-            ? null
-            : new SettlementReceiptDetailRes(
-            value.orderNo(),
-            value.memberId(),
-            value.status(),
-            value.originalAmount(),
-            value.discountAmount(),
-            value.payableAmount(),
-            value.couponId(),
-            value.items().stream().map(SettlementResConverter::checkoutItem).toList());
+                ? null
+                : new SettlementReceiptDetailRes(
+                        value.orderNo(),
+                        value.memberId(),
+                        value.status(),
+                        value.originalAmount(),
+                        value.discountAmount(),
+                        value.payableAmount(),
+                        value.couponId(),
+                        value.items().stream().map(SettlementResConverter::checkoutItem).toList());
     }
 }

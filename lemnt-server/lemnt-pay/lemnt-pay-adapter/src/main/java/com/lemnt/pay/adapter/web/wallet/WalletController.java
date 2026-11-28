@@ -49,8 +49,8 @@ public class WalletController {
     public R<WalletRes> page(@Valid @ModelAttribute WalletPageReq req) {
         var value = page.execute(WalletResConverter.page(req));
         return R.page(
-            value.getRecords().stream().map(WalletResConverter::wallet).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(WalletResConverter::wallet).toList(),
+                value.getTotal());
     }
 
     /**
@@ -71,11 +71,11 @@ public class WalletController {
     @Operation(summary = "钱包流水分页")
     @RequiresPermissions("trade:wallet:query")
     public R<WalletTransactionRes> transactions(
-        @PathVariable Long memberId, @Valid @ModelAttribute WalletTransactionPageReq req) {
+            @PathVariable Long memberId, @Valid @ModelAttribute WalletTransactionPageReq req) {
         var value = transactions.execute(memberId, WalletResConverter.transactions(req));
         return R.page(
-            value.getRecords().stream().map(WalletResConverter::transaction).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(WalletResConverter::transaction).toList(),
+                value.getTotal());
     }
 
     /**
@@ -85,9 +85,9 @@ public class WalletController {
     @Operation(summary = "调整钱包余额")
     @RequiresPermissions("trade:wallet:adjust")
     public R<WalletRes> adjust(
-        @PathVariable Long memberId, @Valid @RequestBody WalletAdjustReq req) {
+            @PathVariable Long memberId, @Valid @RequestBody WalletAdjustReq req) {
         return R.ok(
-            WalletResConverter.wallet(
-                adjust.execute(memberId, WalletResConverter.adjust(req))));
+                WalletResConverter.wallet(
+                        adjust.execute(memberId, WalletResConverter.adjust(req))));
     }
 }

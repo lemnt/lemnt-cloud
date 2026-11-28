@@ -6,8 +6,9 @@ import com.lemnt.member.client.dto.MemberLoginInfoDTO;
 import com.lemnt.member.client.dto.MemberUserDTO;
 import com.lemnt.member.domain.growth.gateway.MemberLevelGateway;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
-import com.lemnt.member.domain.user.gateway.MemberWechatGateway;
+import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.model.Member;
+import com.lemnt.member.domain.user.model.SocialType;
 
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +26,7 @@ public class MemberUserClientImpl implements MemberUserClient {
 
     private final MemberUserGateway memberUserGateway;
     private final MemberLevelGateway memberLevelGateway;
-    private final MemberWechatGateway memberWechatGateway;
+    private final SocialUserGateway socialUserGateway;
 
     /**
      * 根据会员编号查询跨服务基础资料。
@@ -38,16 +39,16 @@ public class MemberUserClientImpl implements MemberUserClient {
         }
         var level = member.levelId() == null ? null : memberLevelGateway.level(member.levelId());
         int percent =
-            level == null || !Integer.valueOf(1).equals(level.status())
-                ? 100
-                : level.discountPercent();
+                level == null || !Integer.valueOf(1).equals(level.status())
+                        ? 100
+                        : level.discountPercent();
         return new MemberUserDTO(
-            member.id(),
-            member.nickname(),
-            member.status(),
-            percent,
-            member.points(),
-            member.avatar());
+                member.id(),
+                member.nickname(),
+                member.status(),
+                percent,
+                member.points(),
+                member.avatar());
     }
 
     /**
@@ -73,7 +74,9 @@ public class MemberUserClientImpl implements MemberUserClient {
      */
     @Override
     public String getWechatOpenId(Long memberId) {
-        return memberId == null ? null : memberWechatGateway.findOpenId(memberId);
+        return memberId == null
+                ? null
+                : socialUserGateway.findOpenId(memberId, SocialType.WECHAT_MINI);
     }
 
     /**
@@ -94,9 +97,9 @@ public class MemberUserClientImpl implements MemberUserClient {
         if (loginIp != null) {
             try {
                 if (loginIp.length() > 50
-                    || !loginIp.matches("[0-9a-fA-F:.]+")
-                    || (!loginIp.contains(":")
-                    && !loginIp.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}")))
+                        || !loginIp.matches("[0-9a-fA-F:.]+")
+                        || (!loginIp.contains(":")
+                                && !loginIp.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}")))
                     throw new IllegalArgumentException();
                 InetAddress.getByName(loginIp);
             } catch (Exception error) {

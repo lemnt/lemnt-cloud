@@ -25,7 +25,7 @@ public class MemberGroupListQueryExe {
      */
     public List<GroupDTO> execute(GroupListQry qry) {
         return memberGroupGateway.groups().stream()
-            .map(MemberUserDTOConverter::toGroupDTO)
-            .toList();
+                .map(MemberUserDTOConverter::toGroupDTO)
+                .toList();
     }
 }

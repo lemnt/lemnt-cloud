@@ -26,13 +26,13 @@ public class PaymentNotificationService {
     @Transactional(rollbackFor = Exception.class)
     public void execute(VerifiedPaymentNotification notice) {
         if (notice == null
-            || blank(notice.paymentNo())
-            || blank(notice.orderNo())
-            || blank(notice.channel())
-            || blank(notice.channelTradeNo())
-            || blank(notice.notifyId())
-            || notice.amount() == null
-            || notice.amount().signum() <= 0) {
+                || blank(notice.paymentNo())
+                || blank(notice.orderNo())
+                || blank(notice.channel())
+                || blank(notice.channelTradeNo())
+                || blank(notice.notifyId())
+                || notice.amount() == null
+                || notice.amount().signum() <= 0) {
             throw new IllegalArgumentException("支付通知参数不合法");
         }
         if (recharges.confirmChannelPayment(notice)) return;
@@ -42,10 +42,10 @@ public class PaymentNotificationService {
             throw new IllegalStateException("原订单快照缺失，通知须重试核对");
         var payment = payments.lockForConfirmation(notice.orderNo(), notice.paymentNo());
         if (payment == null
-            || !notice.orderNo().equals(payment.orderNo())
-            || !notice.channel().equals(payment.channel())
-            || payment.amount().compareTo(notice.amount()) != 0
-            || payment.amount().compareTo(order.totalAmount()) != 0) {
+                || !notice.orderNo().equals(payment.orderNo())
+                || !notice.channel().equals(payment.channel())
+                || payment.amount().compareTo(notice.amount()) != 0
+                || payment.amount().compareTo(order.totalAmount()) != 0) {
             throw new IllegalArgumentException("支付通知与原支付金额或订单不匹配");
         }
         if ("CLOSED".equals(order.status())) payments.closePaymentOrder(notice.orderNo());
@@ -55,7 +55,7 @@ public class PaymentNotificationService {
         } else {
             // 渠道确实收款时，即使订单已关闭也要保存资金事实，由order对账，不能吞掉真实付款。
             if (!Set.of("WAITING", "CLOSED").contains(payment.status())
-                || !payments.markSuccess(notice)) {
+                    || !payments.markSuccess(notice)) {
                 throw new IllegalStateException("支付状态已变化或渠道结果不允许完成");
             }
         }

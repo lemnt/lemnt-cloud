@@ -13,16 +13,15 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class MemberAccountGatewayImpl implements MemberAccountGateway {
-    @DubboReference
-    private MemberUserClient memberUserClient;
+    @DubboReference private MemberUserClient memberUserClient;
 
     @Override
     public MemberLoginInfo findByMobile(String mobile) {
         var value = memberUserClient.getByMobile(mobile);
         return value == null
-            ? null
-            : new MemberLoginInfo(
-            value.memberId(), value.mobile(), value.status(), value.passwordHash());
+                ? null
+                : new MemberLoginInfo(
+                        value.memberId(), value.mobile(), value.status(), value.passwordHash());
     }
 
     @Override
@@ -34,9 +33,7 @@ public class MemberAccountGatewayImpl implements MemberAccountGateway {
     @Override
     public MemberProfile findProfile(Long memberId) {
         var member = memberUserClient.getByMemberId(memberId);
-        return member == null
-            ? null
-            : new MemberProfile(member.nickname(), member.avatar());
+        return member == null ? null : new MemberProfile(member.nickname(), member.avatar());
     }
 
     @Override

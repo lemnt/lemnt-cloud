@@ -9,14 +9,13 @@ import java.util.List;
  * 活动应用查询结果。
  */
 public record RewardActivityDTO(
-    Long id,
-    String name,
-    Integer status,
-    LocalDateTime startTime,
-    LocalDateTime endTime,
-    String remark,
-    String conditionType,
-    String productScope,
-    List<Long> productScopeValues,
-    List<RewardRule> rules) {
-}
+        Long id,
+        String name,
+        Integer status,
+        LocalDateTime startTime,
+        LocalDateTime endTime,
+        String remark,
+        String conditionType,
+        String productScope,
+        List<Long> productScopeValues,
+        List<RewardRule> rules) {}

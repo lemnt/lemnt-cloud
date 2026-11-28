@@ -29,12 +29,15 @@ public class InboundEventGatewayImpl implements InboundEventGateway {
         }
         var event = JsonUtils.toBean(payload, OrderClosedEvent.class);
         return new InboundEventFacts.Closed(
-            event.orderNo(),
-            event.memberId(),
-            event.items() == null
-                ? null
-                : event.items().stream()
-                    .map(item -> new InboundEventFacts.StockLine(item.skuId(), item.quantity()))
-                    .toList());
+                event.orderNo(),
+                event.memberId(),
+                event.items() == null
+                        ? null
+                        : event.items().stream()
+                                .map(
+                                        item ->
+                                                new InboundEventFacts.StockLine(
+                                                        item.skuId(), item.quantity()))
+                                .toList());
     }
 }

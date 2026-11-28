@@ -35,10 +35,10 @@ public class UserInfoController {
     public R<UserInfoRes> getInfo() {
         Map<String, Object> result = userInfoQueryExe.execute();
         UserInfoRes res =
-            new UserInfoRes(
-                UserResConverter.toRes(UserConverter.toDTO((User) result.get("user"))),
-                (Set<String>) result.get("roles"),
-                (Set<String>) result.get("permissions"));
+                new UserInfoRes(
+                        UserResConverter.toRes(UserConverter.toDTO((User) result.get("user"))),
+                        (Set<String>) result.get("roles"),
+                        (Set<String>) result.get("permissions"));
         return R.ok(res);
     }
 }

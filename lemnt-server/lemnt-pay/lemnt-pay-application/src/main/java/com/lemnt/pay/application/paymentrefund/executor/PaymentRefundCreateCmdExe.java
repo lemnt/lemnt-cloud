@@ -48,11 +48,11 @@ public class PaymentRefundCreateCmdExe {
         }
         var payment = payments.findByPaymentNo(refund.paymentNo());
         if (payment == null
-            || !"SUCCESS".equals(payment.status())
-            || !payment.orderNo().equals(refund.orderNo())
-            || !payment.channel().equals(refund.channel())
-            || refund.amount().signum() <= 0
-            || payment.amount().compareTo(refund.amount()) < 0) {
+                || !"SUCCESS".equals(payment.status())
+                || !payment.orderNo().equals(refund.orderNo())
+                || !payment.channel().equals(refund.channel())
+                || refund.amount().signum() <= 0
+                || payment.amount().compareTo(refund.amount()) < 0) {
             throw new IllegalStateException("原支付单与退款交易不一致，请先对账");
         }
         var result =

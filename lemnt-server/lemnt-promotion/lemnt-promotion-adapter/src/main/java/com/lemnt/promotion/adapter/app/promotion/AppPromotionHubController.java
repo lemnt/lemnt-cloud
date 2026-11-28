@@ -37,7 +37,7 @@ public class AppPromotionHubController {
     @Operation(summary = "当前进行中的营销活动聚合")
     public R<List<AppPromotionSectionRes>> sections(@RequestParam(required = false) Integer limit) {
         return R.ok(
-            sections.execute(limit).stream().map(AppPromotionHubConverter::section).toList());
+                sections.execute(limit).stream().map(AppPromotionHubConverter::section).toList());
     }
 
     @GetMapping("/discount/{id}")

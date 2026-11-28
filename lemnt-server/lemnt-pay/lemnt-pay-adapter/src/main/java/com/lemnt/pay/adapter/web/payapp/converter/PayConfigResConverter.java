@@ -9,21 +9,20 @@ import com.lemnt.pay.application.payment.dto.PayChannelConfigDTO;
  * 支付应用与渠道配置响应转换。
  */
 public final class PayConfigResConverter {
-    private PayConfigResConverter() {
-    }
+    private PayConfigResConverter() {}
 
     public static PayAppRes payApp(PayAppDTO value) {
         return value == null
-            ? null
-            : new PayAppRes(
-            value.id(),
-            value.appKey(),
-            value.name(),
-            value.status(),
-            value.remark(),
-            value.orderNotifyUrl(),
-            value.refundNotifyUrl(),
-            value.createTime());
+                ? null
+                : new PayAppRes(
+                        value.id(),
+                        value.appKey(),
+                        value.name(),
+                        value.status(),
+                        value.remark(),
+                        value.orderNotifyUrl(),
+                        value.refundNotifyUrl(),
+                        value.createTime());
     }
 
     /**
@@ -31,15 +30,15 @@ public final class PayConfigResConverter {
      */
     public static PayChannelConfigRes payChannel(PayChannelConfigDTO value) {
         return value == null
-            ? null
-            : new PayChannelConfigRes(
-            value.id(),
-            value.appId(),
-            value.code(),
-            value.status(),
-            value.feeRate(),
-            value.remark(),
-            value.config() != null && !value.config().isBlank(),
-            value.createTime());
+                ? null
+                : new PayChannelConfigRes(
+                        value.id(),
+                        value.appId(),
+                        value.code(),
+                        value.status(),
+                        value.feeRate(),
+                        value.remark(),
+                        value.config() != null && !value.config().isBlank(),
+                        value.createTime());
     }
 }

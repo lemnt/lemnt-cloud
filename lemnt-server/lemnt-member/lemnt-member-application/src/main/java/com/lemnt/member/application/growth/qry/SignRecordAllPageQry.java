@@ -7,14 +7,14 @@ import java.time.LocalDateTime;
  * 签到记录分页查询。
  */
 public record SignRecordAllPageQry(
-    Long memberId,
-    int pageNum,
-    int pageSize,
-    String nickname,
-    Integer day,
-    LocalDateTime startTime,
-    LocalDateTime endTime)
-    implements Serializable {
+        Long memberId,
+        int pageNum,
+        int pageSize,
+        String nickname,
+        Integer day,
+        LocalDateTime startTime,
+        LocalDateTime endTime)
+        implements Serializable {
     /**
      * 旧查询不附加天数或时间。
      */

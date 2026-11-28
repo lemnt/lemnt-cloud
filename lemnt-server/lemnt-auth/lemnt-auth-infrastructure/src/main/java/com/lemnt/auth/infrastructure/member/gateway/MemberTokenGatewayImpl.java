@@ -28,29 +28,29 @@ public class MemberTokenGatewayImpl implements MemberTokenGateway {
         SecurityUser user = new SecurityUser();
         user.setUserType(SecurityConstants.MEMBER_USER_TYPE);
         user.setDetail(
-            new SecurityUserDetail()
-                .setUserId(memberId)
-                .setUserName(username)
-                .setNickName(nickName)
-                .setAvatar(avatar));
+                new SecurityUserDetail()
+                        .setUserId(memberId)
+                        .setUserName(username)
+                        .setNickName(nickName)
+                        .setAvatar(avatar));
         user.setRoles(Set.of());
         user.setPermissions(Set.of());
         var token = tokenService.createToken(user);
         return new MemberToken(
-            memberId, (String) token.get("access_token"), (Long) token.get("expires_in"));
+                memberId, (String) token.get("access_token"), (Long) token.get("expires_in"));
     }
 
     @Override
     public Long memberId(String accessToken) {
         SecurityUser user =
-            tokenService.getSecurityUser(accessToken, SecurityConstants.MEMBER_USER_TYPE);
+                tokenService.getSecurityUser(accessToken, SecurityConstants.MEMBER_USER_TYPE);
         return user == null ? null : user.getUserId();
     }
 
     @Override
     public MemberToken refresh(String accessToken) {
         SecurityUser user =
-            tokenService.getSecurityUser(accessToken, SecurityConstants.MEMBER_USER_TYPE);
+                tokenService.getSecurityUser(accessToken, SecurityConstants.MEMBER_USER_TYPE);
         if (user == null) {
             throw new SecurityException("会员会话无效");
         }

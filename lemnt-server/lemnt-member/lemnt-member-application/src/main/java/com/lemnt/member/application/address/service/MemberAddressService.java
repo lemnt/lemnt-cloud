@@ -54,23 +54,23 @@ public class MemberAddressService {
             throw new ServiceException("默认地址标志不能为空", 400);
         }
         if (input.id() != null
-            && memberAddressGateway.address(input.memberId(), MemberRules.id(input.id()))
-            == null) {
+                && memberAddressGateway.address(input.memberId(), MemberRules.id(input.id()))
+                        == null) {
             throw new ServiceException("地址不存在", 404);
         }
         if (input.defaultStatus()) {
             memberAddressGateway.clearDefaultAddress(input.memberId(), input.id());
         }
         Long id =
-            memberAddressGateway.saveAddress(
-                new Address(
-                    input.id(),
-                    input.memberId(),
-                    name,
-                    mobile,
-                    input.areaId(),
-                    detail,
-                    input.defaultStatus()));
+                memberAddressGateway.saveAddress(
+                        new Address(
+                                input.id(),
+                                input.memberId(),
+                                name,
+                                mobile,
+                                input.areaId(),
+                                detail,
+                                input.defaultStatus()));
         return memberAddressGateway.address(input.memberId(), id);
     }
 

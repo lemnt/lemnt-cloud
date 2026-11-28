@@ -7,5 +7,4 @@ import com.lemnt.order.domain.settlement.model.SettlementOrder;
  * 活动订单准备结果。
  */
 public record PreparedPromotionOrder(
-    SettlementOrder order, PromotionOrder promotionOrder, boolean created) {
-}
+        SettlementOrder order, PromotionOrder promotionOrder, boolean created) {}

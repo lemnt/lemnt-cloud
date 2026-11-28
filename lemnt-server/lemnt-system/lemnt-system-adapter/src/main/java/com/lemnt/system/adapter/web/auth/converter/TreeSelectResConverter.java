@@ -21,14 +21,14 @@ public class TreeSelectResConverter {
             return null;
         }
         return list.stream()
-            .map(
-                tree ->
-                    new UserDeptTreeRes(
-                        tree.getId(),
-                        tree.getLabel(),
-                        tree.isDisabled(),
-                        toUserDeptResList(tree.getChildren())))
-            .toList();
+                .map(
+                        tree ->
+                                new UserDeptTreeRes(
+                                        tree.getId(),
+                                        tree.getLabel(),
+                                        tree.isDisabled(),
+                                        toUserDeptResList(tree.getChildren())))
+                .toList();
     }
 
     /**
@@ -39,7 +39,7 @@ public class TreeSelectResConverter {
             return null;
         }
         return new TreeSelectRes(
-            tree.getId(), tree.getLabel(), tree.isDisabled(), toResList(tree.getChildren()));
+                tree.getId(), tree.getLabel(), tree.isDisabled(), toResList(tree.getChildren()));
     }
 
     /**

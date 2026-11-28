@@ -41,11 +41,11 @@ public class PaymentPrepayCmdExe {
     public PaymentPrepayDTO execute(PaymentPrepayCmd cmd) {
         require(cmd != null && cmd.memberId() != null && cmd.memberId() > 0, "会员编号不合法");
         require(
-            cmd.orderNo() != null && !cmd.orderNo().isBlank() && cmd.orderNo().length() <= 40,
-            "订单编号不合法");
+                cmd.orderNo() != null && !cmd.orderNo().isBlank() && cmd.orderNo().length() <= 40,
+                "订单编号不合法");
         require(
-            cmd.appKey() != null && !cmd.appKey().isBlank() && cmd.appKey().length() <= 64,
-            "支付应用不能为空");
+                cmd.appKey() != null && !cmd.appKey().isBlank() && cmd.appKey().length() <= 64,
+                "支付应用不能为空");
         String channel = channel(cmd.channel());
         boolean walletChannel = PaymentChannel.WALLET.name().equals(channel);
         require(!PaymentChannel.ALIPAY.name().equals(channel), "暂不支持该支付渠道");
@@ -58,13 +58,13 @@ public class PaymentPrepayCmdExe {
         PayApp app = apps.findByAppKey(cmd.appKey());
         require(app != null && Integer.valueOf(0).equals(app.status()), "支付应用不存在或已停用");
         PayChannelConfig config =
-            channels.listByAppId(app.id()).stream()
-                .filter(
-                    value ->
-                        channel.equals(value.code())
-                            && Integer.valueOf(0).equals(value.status()))
-                .findFirst()
-                .orElseThrow(() -> new ServiceException("支付渠道未启用", 400));
+                channels.listByAppId(app.id()).stream()
+                        .filter(
+                                value ->
+                                        channel.equals(value.code())
+                                                && Integer.valueOf(0).equals(value.status()))
+                        .findFirst()
+                        .orElseThrow(() -> new ServiceException("支付渠道未启用", 400));
         if (walletChannel) {
             var payment = wallet.pay(order.orderNo(), cmd.memberId(), app.appKey());
             return new PaymentPrepayDTO(
@@ -84,12 +84,12 @@ public class PaymentPrepayCmdExe {
                         ? attempts.prepay(payment, config, payerOpenId(channel, cmd.memberId()))
                         : channelGateway.prepay(payment, config, null);
         return new PaymentPrepayDTO(
-            prepay.paymentNo(),
-            order.orderNo(),
-            prepay.channel(),
-            payment.amount(),
-            prepay.payUrl(),
-            prepay.params());
+                prepay.paymentNo(),
+                order.orderNo(),
+                prepay.channel(),
+                payment.amount(),
+                prepay.payUrl(),
+                prepay.params());
     }
 
     /**
@@ -97,8 +97,8 @@ public class PaymentPrepayCmdExe {
      */
     private String payerOpenId(String channel, Long memberId) {
         return PaymentChannel.WECHAT.name().equals(channel)
-            ? payerOpenIds.findOpenId(memberId)
-            : null;
+                ? payerOpenIds.findOpenId(memberId)
+                : null;
     }
 
     /**
@@ -107,8 +107,8 @@ public class PaymentPrepayCmdExe {
     private String channel(String value) {
         try {
             return PaymentChannel.valueOf(
-                    value == null ? "" : value.trim().toUpperCase(Locale.ROOT))
-                .name();
+                            value == null ? "" : value.trim().toUpperCase(Locale.ROOT))
+                    .name();
         } catch (IllegalArgumentException exception) {
             throw new ServiceException("暂不支持该支付渠道", 400);
         }

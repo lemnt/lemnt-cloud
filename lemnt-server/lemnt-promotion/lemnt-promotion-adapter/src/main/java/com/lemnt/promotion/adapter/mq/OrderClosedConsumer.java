@@ -19,9 +19,9 @@ import lombok.RequiredArgsConstructor;
 @ConditionalOnProperty(name = "commerce.mq.enabled", havingValue = "true")
 @RequiredArgsConstructor
 @RocketMQMessageListener(
-    topic = CommerceEventTopics.ORDER_CLOSED,
-    consumerGroup = "lemnt-promotion-order-closed-v1",
-    maxReconsumeTimes = 16)
+        topic = CommerceEventTopics.ORDER_CLOSED,
+        consumerGroup = "lemnt-promotion-order-closed-v1",
+        maxReconsumeTimes = 16)
 public class OrderClosedConsumer implements RocketMQListener<String> {
     private final OrderClosedEventHandler handler;
 

@@ -12,13 +12,7 @@ public final class CommerceEventTopics {
     public static final String AFTER_SALE_COMPLETED = "AFTER_SALE_COMPLETED";
     public static final String ORDER_CLOSED = "ORDER_CLOSED";
     public static final Set<String> ALL =
-        Set.of(
-            PAY_SUCCESS,
-            PAY_REFUND_SUCCESS,
-            ORDER_PAID,
-            AFTER_SALE_COMPLETED,
-            ORDER_CLOSED);
+            Set.of(PAY_SUCCESS, PAY_REFUND_SUCCESS, ORDER_PAID, AFTER_SALE_COMPLETED, ORDER_CLOSED);
 
-    private CommerceEventTopics() {
-    }
+    private CommerceEventTopics() {}
 }

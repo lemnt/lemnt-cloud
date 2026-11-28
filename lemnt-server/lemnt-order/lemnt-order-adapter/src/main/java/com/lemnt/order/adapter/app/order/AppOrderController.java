@@ -31,7 +31,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 /**
@@ -55,16 +54,16 @@ public class AppOrderController {
     @Operation(summary = "本人订单分页")
     public R<AppOrderSummaryRes> page(@Valid @ModelAttribute AppOrderPageReq req) {
         var page =
-            pageQuery.execute(
-                SecurityUtils.getUserId(),
-                new MemberOrderPageQry(
-                    req.status(),
-                    req.commentStatus(),
-                    req.pageNum() == null ? 1 : req.pageNum(),
-                    req.pageSize() == null ? 10 : req.pageSize()));
+                pageQuery.execute(
+                        SecurityUtils.getUserId(),
+                        new MemberOrderPageQry(
+                                req.status(),
+                                req.commentStatus(),
+                                req.pageNum() == null ? 1 : req.pageNum(),
+                                req.pageSize() == null ? 10 : req.pageSize()));
         return R.page(
-            page.getRecords().stream().map(AppOrderResConverter::summary).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(AppOrderResConverter::summary).toList(),
+                page.getTotal());
     }
 
     /**
@@ -74,8 +73,8 @@ public class AppOrderController {
     @Operation(summary = "本人订单状态数量")
     public R<AppOrderStatusCountRes> statusCounts() {
         return R.ok(
-            AppOrderResConverter.statusCount(
-                statusCountQuery.execute(SecurityUtils.getUserId())));
+                AppOrderResConverter.statusCount(
+                        statusCountQuery.execute(SecurityUtils.getUserId())));
     }
 
     /**
@@ -96,8 +95,8 @@ public class AppOrderController {
     public R<List<AppOrderTrackRes>> tracks(@PathVariable String orderNo) {
         var value = trackQuery.execute(SecurityUtils.getUserId(), orderNo);
         return value == null
-            ? R.fail("订单不存在")
-            : R.ok(value.stream().map(AppOrderResConverter::track).toList());
+                ? R.fail("订单不存在")
+                : R.ok(value.stream().map(AppOrderResConverter::track).toList());
     }
 
     /**
@@ -131,8 +130,8 @@ public class AppOrderController {
     @Operation(summary = "订单优惠快照")
     public R<AppOrderPromotionDetailRes> promotions(@PathVariable String orderNo) {
         return R.ok(
-            OrderPromotionResConverter.toRes(
-                promotionQuery.execute(SecurityUtils.getUserId(), orderNo)));
+                OrderPromotionResConverter.toRes(
+                        promotionQuery.execute(SecurityUtils.getUserId(), orderNo)));
     }
 
     /**
@@ -140,13 +139,13 @@ public class AppOrderController {
      */
     @Autowired
     public AppOrderController(
-        TradeOrderCloseCmdExe close,
-        OrderReceiveCmdExe receive,
-        MemberOrderPageQueryExe pageQuery,
-        MemberOrderDetailQueryExe detailQuery,
-        MemberOrderTrackQueryExe trackQuery,
-        MemberOrderStatusCountQueryExe statusCountQuery,
-        OrderPromotionDetailQueryExe promotionQuery) {
+            TradeOrderCloseCmdExe close,
+            OrderReceiveCmdExe receive,
+            MemberOrderPageQueryExe pageQuery,
+            MemberOrderDetailQueryExe detailQuery,
+            MemberOrderTrackQueryExe trackQuery,
+            MemberOrderStatusCountQueryExe statusCountQuery,
+            OrderPromotionDetailQueryExe promotionQuery) {
         this.close = close;
         this.receive = receive;
         this.pageQuery = pageQuery;
@@ -157,12 +156,12 @@ public class AppOrderController {
     }
 
     public AppOrderController(
-        TradeOrderCloseCmdExe close,
-        OrderReceiveCmdExe receive,
-        MemberOrderPageQueryExe pageQuery,
-        MemberOrderDetailQueryExe detailQuery,
-        MemberOrderTrackQueryExe trackQuery,
-        MemberOrderStatusCountQueryExe statusCountQuery) {
+            TradeOrderCloseCmdExe close,
+            OrderReceiveCmdExe receive,
+            MemberOrderPageQueryExe pageQuery,
+            MemberOrderDetailQueryExe detailQuery,
+            MemberOrderTrackQueryExe trackQuery,
+            MemberOrderStatusCountQueryExe statusCountQuery) {
         this(close, receive, pageQuery, detailQuery, trackQuery, statusCountQuery, null);
     }
 }

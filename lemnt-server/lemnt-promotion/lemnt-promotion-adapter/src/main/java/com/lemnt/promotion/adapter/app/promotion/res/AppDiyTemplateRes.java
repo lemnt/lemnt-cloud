@@ -9,10 +9,9 @@ import java.io.Serializable;
  */
 @Schema(description = "小程序装修模板响应")
 public record AppDiyTemplateRes(
-    @Schema(description = "模板编号") Long id,
-    @Schema(description = "模板名称") String name,
-    @Schema(description = "模板属性 JSON") String property,
-    @Schema(description = "首页属性 JSON") String home,
-    @Schema(description = "我的页面属性 JSON") String user)
-    implements Serializable {
-}
+        @Schema(description = "模板编号") Long id,
+        @Schema(description = "模板名称") String name,
+        @Schema(description = "模板属性 JSON") String property,
+        @Schema(description = "首页属性 JSON") String home,
+        @Schema(description = "我的页面属性 JSON") String user)
+        implements Serializable {}

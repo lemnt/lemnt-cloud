@@ -54,10 +54,12 @@ public class AppProductFavoriteController {
     @PostMapping
     @Operation(summary = "收藏商品")
     public R<AppProductFavoriteCreateRes> create(
-        @Valid @RequestBody AppProductFavoriteCreateReq req) {
+            @Valid @RequestBody AppProductFavoriteCreateReq req) {
         return R.ok(
-            new AppProductFavoriteCreateRes(
-                favoriteCreateCmdExe.execute(ProductFavoriteReqConverter.create(SecurityUtils.getUserId(), req))));
+                new AppProductFavoriteCreateRes(
+                        favoriteCreateCmdExe.execute(
+                                ProductFavoriteReqConverter.create(
+                                        SecurityUtils.getUserId(), req))));
     }
 
     /**
@@ -66,10 +68,12 @@ public class AppProductFavoriteController {
     @GetMapping
     @Operation(summary = "本人收藏分页")
     public R<AppProductFavoritePageRes> page(@Valid @ModelAttribute AppProductFavoritePageReq req) {
-        var result = favoritePageQueryExe.execute(ProductFavoriteReqConverter.page(SecurityUtils.getUserId(), req));
+        var result =
+                favoritePageQueryExe.execute(
+                        ProductFavoriteReqConverter.page(SecurityUtils.getUserId(), req));
         return R.page(
-            result.getRecords().stream().map(ProductFavoriteResConverter::page).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(ProductFavoriteResConverter::page).toList(),
+                result.getTotal());
     }
 
     /**
@@ -79,8 +83,9 @@ public class AppProductFavoriteController {
     @Operation(summary = "取消本人商品收藏")
     public R<AppProductFavoriteDeleteRes> delete(@PathVariable Long spuId) {
         return R.ok(
-            new AppProductFavoriteDeleteRes(
-                favoriteDeleteCmdExe.execute(new ProductFavoriteDeleteCmd(SecurityUtils.getUserId(), spuId))));
+                new AppProductFavoriteDeleteRes(
+                        favoriteDeleteCmdExe.execute(
+                                new ProductFavoriteDeleteCmd(SecurityUtils.getUserId(), spuId))));
     }
 
     /**
@@ -89,10 +94,12 @@ public class AppProductFavoriteController {
     @GetMapping("/exists")
     @Operation(summary = "查询本人收藏状态")
     public R<AppProductFavoriteExistsRes> exists(
-        @Valid @ModelAttribute AppProductFavoriteExistsReq req) {
+            @Valid @ModelAttribute AppProductFavoriteExistsReq req) {
         return R.ok(
-            new AppProductFavoriteExistsRes(
-                favoriteExistsQueryExe.execute(new ProductFavoriteExistsQry(SecurityUtils.getUserId(), req.spuId()))));
+                new AppProductFavoriteExistsRes(
+                        favoriteExistsQueryExe.execute(
+                                new ProductFavoriteExistsQry(
+                                        SecurityUtils.getUserId(), req.spuId()))));
     }
 
     /**
@@ -102,7 +109,8 @@ public class AppProductFavoriteController {
     @Operation(summary = "本人收藏数量")
     public R<AppProductFavoriteCountRes> count() {
         return R.ok(
-            new AppProductFavoriteCountRes(
-                favoriteCountQueryExe.execute(new ProductFavoriteCountQry(SecurityUtils.getUserId()))));
+                new AppProductFavoriteCountRes(
+                        favoriteCountQueryExe.execute(
+                                new ProductFavoriteCountQry(SecurityUtils.getUserId()))));
     }
 }

@@ -8,11 +8,10 @@ import java.util.List;
  * 运费计费规则输入。
  */
 public record DeliveryChargeCmd(
-    Long id,
-    List<Integer> areaIds,
-    BigDecimal startCount,
-    Integer startPrice,
-    BigDecimal extraCount,
-    Integer extraPrice)
-    implements Serializable {
-}
+        Long id,
+        List<Integer> areaIds,
+        BigDecimal startCount,
+        Integer startPrice,
+        BigDecimal extraCount,
+        Integer extraPrice)
+        implements Serializable {}

@@ -18,5 +18,6 @@ public interface PaymentRefundChannelGateway {
     PaymentRefundResult query(PaymentRefund refund, PaymentRecord payment);
 
     /** 以回调路径的原应用、渠道配置验签。 */
-    PaymentRefundResult verify(String appKey, String channel, PaymentChannelNotification notification);
+    PaymentRefundResult verify(
+            String appKey, String channel, PaymentChannelNotification notification);
 }

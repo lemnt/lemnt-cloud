@@ -9,11 +9,10 @@ import java.util.List;
  * 活动应用查询结果。
  */
 public record DiscountActivityDTO(
-    Long id,
-    String name,
-    Integer status,
-    LocalDateTime startTime,
-    LocalDateTime endTime,
-    String remark,
-    List<DiscountProduct> products) {
-}
+        Long id,
+        String name,
+        Integer status,
+        LocalDateTime startTime,
+        LocalDateTime endTime,
+        String remark,
+        List<DiscountProduct> products) {}

@@ -58,17 +58,17 @@ public class AppWalletController {
     @GetMapping("/transactions")
     @Operation(summary = "本人钱包流水")
     public R<WalletTransactionRes> transactions(
-        @Valid @ModelAttribute AppWalletTransactionPageReq req) {
+            @Valid @ModelAttribute AppWalletTransactionPageReq req) {
         var value =
-            transactions.execute(
-                SecurityUtils.getUserId(),
-                new WalletTransactionPageQry(
-                    req.bizType(),
-                    req.pageNum() == null ? 1 : req.pageNum(),
-                    req.pageSize() == null ? 10 : req.pageSize()));
+                transactions.execute(
+                        SecurityUtils.getUserId(),
+                        new WalletTransactionPageQry(
+                                req.bizType(),
+                                req.pageNum() == null ? 1 : req.pageNum(),
+                                req.pageSize() == null ? 10 : req.pageSize()));
         return R.page(
-            value.getRecords().stream().map(WalletResConverter::transaction).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(WalletResConverter::transaction).toList(),
+                value.getTotal());
     }
 
     /**
@@ -78,11 +78,11 @@ public class AppWalletController {
     @Operation(summary = "钱包转账")
     public R<WalletTransferRes> transfer(@Valid @RequestBody AppWalletTransferCreateReq req) {
         var cmd =
-            new WalletTransferCreateCmd(
-                req.toMemberId(), req.amount(), req.remark(), req.requestNo());
+                new WalletTransferCreateCmd(
+                        req.toMemberId(), req.amount(), req.remark(), req.requestNo());
         return R.ok(
-            WalletTransferResConverter.transfer(
-                createTransfer.execute(SecurityUtils.getUserId(), cmd)));
+                WalletTransferResConverter.transfer(
+                        createTransfer.execute(SecurityUtils.getUserId(), cmd)));
     }
 
     /**
@@ -92,12 +92,12 @@ public class AppWalletController {
     @Operation(summary = "本人转账分页")
     public R<WalletTransferRes> transfers(@Valid @ModelAttribute AppWalletTransferPageReq req) {
         var value =
-            transfers.execute(
-                SecurityUtils.getUserId(),
-                req.pageNum() == null ? 1 : req.pageNum(),
-                req.pageSize() == null ? 10 : req.pageSize());
+                transfers.execute(
+                        SecurityUtils.getUserId(),
+                        req.pageNum() == null ? 1 : req.pageNum(),
+                        req.pageSize() == null ? 10 : req.pageSize());
         return R.page(
-            value.getRecords().stream().map(WalletTransferResConverter::transfer).toList(),
-            value.getTotal());
+                value.getRecords().stream().map(WalletTransferResConverter::transfer).toList(),
+                value.getTotal());
     }
 }

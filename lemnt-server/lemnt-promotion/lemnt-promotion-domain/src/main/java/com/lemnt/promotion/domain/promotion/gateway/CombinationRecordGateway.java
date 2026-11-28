@@ -24,11 +24,11 @@ public interface CombinationRecordGateway {
      * 只更新状态、人数、结束时间和虚拟成团标记。
      */
     boolean finish(
-        Long id,
-        Integer status,
-        Integer userCount,
-        Boolean virtualGroup,
-        LocalDateTime endTime);
+            Long id,
+            Integer status,
+            Integer userCount,
+            Boolean virtualGroup,
+            LocalDateTime endTime);
 
     /**
      * 只更新订单号。

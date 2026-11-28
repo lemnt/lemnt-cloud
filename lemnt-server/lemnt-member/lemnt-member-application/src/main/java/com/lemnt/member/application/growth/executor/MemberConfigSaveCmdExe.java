@@ -22,10 +22,10 @@ public class MemberConfigSaveCmdExe {
      */
     public Boolean execute(ConfigSaveCmd cmd) {
         return memberGrowthService.saveConfig(
-            new Config(
-                cmd.pointTradeDeductEnable(),
-                cmd.pointTradeDeductUnitPrice(),
-                cmd.pointTradeDeductMaxPrice(),
-                cmd.pointTradeGivePoint()));
+                new Config(
+                        cmd.pointTradeDeductEnable(),
+                        cmd.pointTradeDeductUnitPrice(),
+                        cmd.pointTradeDeductMaxPrice(),
+                        cmd.pointTradeGivePoint()));
     }
 }

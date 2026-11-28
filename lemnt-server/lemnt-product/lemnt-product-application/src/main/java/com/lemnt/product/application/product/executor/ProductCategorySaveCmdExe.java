@@ -4,8 +4,8 @@ import com.lemnt.product.application.product.cmd.ProductCategorySaveCmd;
 import com.lemnt.product.application.product.converter.ProductCatalogDTOConverter;
 import com.lemnt.product.application.product.dto.ProductCategoryDTO;
 import com.lemnt.product.domain.product.gateway.ProductCategoryGateway;
-import com.lemnt.product.domain.product.model.ProductCategory;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
+import com.lemnt.product.domain.product.model.ProductCategory;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,13 +51,13 @@ public class ProductCategorySaveCmdExe {
             throw new IllegalArgumentException("排序不能小于0");
         }
         var category =
-            new ProductCategory(
-                cmd.id(),
-                cmd.parentId(),
-                ProductCatalogValidation.text(cmd.name(), 100, "分类名称"),
-                ProductCatalogValidation.optional(cmd.picUrl(), 500),
-                cmd.sort(),
-                ProductCatalogValidation.status(cmd.status()));
+                new ProductCategory(
+                        cmd.id(),
+                        cmd.parentId(),
+                        ProductCatalogValidation.text(cmd.name(), 100, "分类名称"),
+                        ProductCatalogValidation.optional(cmd.picUrl(), 500),
+                        cmd.sort(),
+                        ProductCatalogValidation.status(cmd.status()));
         return ProductCatalogDTOConverter.category(categoryGateway.saveCategory(category));
     }
 }

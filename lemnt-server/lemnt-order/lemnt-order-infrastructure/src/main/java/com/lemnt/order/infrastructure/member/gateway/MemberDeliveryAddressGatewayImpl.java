@@ -22,11 +22,11 @@ public class MemberDeliveryAddressGatewayImpl implements MemberDeliveryAddressGa
             return null;
         }
         return new MemberDeliveryAddress(
-            row.id(),
-            row.memberId(),
-            row.name(),
-            row.mobile(),
-            row.areaId(),
-            row.detailAddress());
+                row.id(),
+                row.memberId(),
+                row.name(),
+                row.mobile(),
+                row.areaId(),
+                row.detailAddress());
     }
 }

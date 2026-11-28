@@ -7,7 +7,7 @@ import java.util.List;
  * 活动聚合分区。
  */
 public record AppPromotionSectionDTO(String type, String label, List<AppPromotionItemDTO> items)
-    implements Serializable {
+        implements Serializable {
     public AppPromotionSectionDTO {
         items = items == null ? List.of() : List.copyOf(items);
     }

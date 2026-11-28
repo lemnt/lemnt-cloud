@@ -50,11 +50,13 @@ public class AppProductBrowseHistoryController {
     @GetMapping
     @Operation(summary = "本人足迹分页")
     public R<AppProductBrowseHistoryPageRes> page(
-        @Valid @ModelAttribute AppProductBrowseHistoryPageReq req) {
-        var result = browseHistoryPageQueryExe.execute(ProductBrowseHistoryReqConverter.page(SecurityUtils.getUserId(), req));
+            @Valid @ModelAttribute AppProductBrowseHistoryPageReq req) {
+        var result =
+                browseHistoryPageQueryExe.execute(
+                        ProductBrowseHistoryReqConverter.page(SecurityUtils.getUserId(), req));
         return R.page(
-            result.getRecords().stream().map(ProductBrowseHistoryResConverter::page).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(ProductBrowseHistoryResConverter::page).toList(),
+                result.getTotal());
     }
 
     /**
@@ -63,10 +65,12 @@ public class AppProductBrowseHistoryController {
     @PostMapping
     @Operation(summary = "记录本人最近浏览")
     public R<AppProductBrowseHistoryCreateRes> create(
-        @Valid @RequestBody AppProductBrowseHistoryCreateReq req) {
+            @Valid @RequestBody AppProductBrowseHistoryCreateReq req) {
         return R.ok(
-            new AppProductBrowseHistoryCreateRes(
-                browseHistoryCreateCmdExe.execute(ProductBrowseHistoryReqConverter.create(SecurityUtils.getUserId(), req))));
+                new AppProductBrowseHistoryCreateRes(
+                        browseHistoryCreateCmdExe.execute(
+                                ProductBrowseHistoryReqConverter.create(
+                                        SecurityUtils.getUserId(), req))));
     }
 
     /**
@@ -75,10 +79,12 @@ public class AppProductBrowseHistoryController {
     @DeleteMapping
     @Operation(summary = "隐藏本人指定商品足迹")
     public R<AppProductBrowseHistoryDeleteRes> delete(
-        @Valid @RequestBody AppProductBrowseHistoryDeleteReq req) {
+            @Valid @RequestBody AppProductBrowseHistoryDeleteReq req) {
         return R.ok(
-            new AppProductBrowseHistoryDeleteRes(
-                browseHistoryDeleteCmdExe.execute(new ProductBrowseHistoryDeleteCmd(SecurityUtils.getUserId(), req.spuIds()))));
+                new AppProductBrowseHistoryDeleteRes(
+                        browseHistoryDeleteCmdExe.execute(
+                                new ProductBrowseHistoryDeleteCmd(
+                                        SecurityUtils.getUserId(), req.spuIds()))));
     }
 
     /**
@@ -88,7 +94,8 @@ public class AppProductBrowseHistoryController {
     @Operation(summary = "清空本人足迹")
     public R<AppProductBrowseHistoryClearRes> clear() {
         return R.ok(
-            new AppProductBrowseHistoryClearRes(
-                browseHistoryClearCmdExe.execute(new ProductBrowseHistoryClearCmd(SecurityUtils.getUserId()))));
+                new AppProductBrowseHistoryClearRes(
+                        browseHistoryClearCmdExe.execute(
+                                new ProductBrowseHistoryClearCmd(SecurityUtils.getUserId()))));
     }
 }

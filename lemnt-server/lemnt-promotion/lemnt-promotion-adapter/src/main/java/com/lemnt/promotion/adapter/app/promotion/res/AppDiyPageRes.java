@@ -9,8 +9,7 @@ import java.io.Serializable;
  */
 @Schema(description = "小程序装修页面响应")
 public record AppDiyPageRes(
-    @Schema(description = "页面编号") Long id,
-    @Schema(description = "页面名称") String name,
-    @Schema(description = "页面属性 JSON") String property)
-    implements Serializable {
-}
+        @Schema(description = "页面编号") Long id,
+        @Schema(description = "页面名称") String name,
+        @Schema(description = "页面属性 JSON") String property)
+        implements Serializable {}

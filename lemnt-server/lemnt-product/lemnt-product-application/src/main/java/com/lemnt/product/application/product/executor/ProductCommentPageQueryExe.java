@@ -6,8 +6,8 @@ import com.lemnt.product.application.product.converter.ProductCommentDTOConverte
 import com.lemnt.product.application.product.dto.ProductCommentDTO;
 import com.lemnt.product.application.product.qry.ProductCommentPageQry;
 import com.lemnt.product.domain.product.gateway.ProductCommentGateway;
-import com.lemnt.product.domain.product.model.ProductCommentFilter;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
+import com.lemnt.product.domain.product.model.ProductCommentFilter;
 
 import org.springframework.stereotype.Component;
 
@@ -26,11 +26,11 @@ public class ProductCommentPageQueryExe {
      */
     public PageResult<ProductCommentDTO> execute(ProductCommentPageQry qry) {
         if (qry == null
-            || qry.pageNum() < 1
-            || qry.pageNum() > 1000000
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100
-            || (qry.score() != null && (qry.score() < 1 || qry.score() > 5))) {
+                || qry.pageNum() < 1
+                || qry.pageNum() > 1000000
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100
+                || (qry.score() != null && (qry.score() < 1 || qry.score() > 5))) {
             throw new IllegalArgumentException("评价查询参数不合法");
         }
         if (qry.spuId() != null) {
@@ -43,30 +43,30 @@ public class ProductCommentPageQueryExe {
             ProductCatalogValidation.id(qry.orderId());
         }
         if ((qry.createTimeStart() != null
-            && qry.createTimeEnd() != null
-            && qry.createTimeStart().isAfter(qry.createTimeEnd()))
-            || (qry.userNickname() != null && qry.userNickname().length() > 255)
-            || (qry.spuName() != null && qry.spuName().length() > 255)) {
+                        && qry.createTimeEnd() != null
+                        && qry.createTimeStart().isAfter(qry.createTimeEnd()))
+                || (qry.userNickname() != null && qry.userNickname().length() > 255)
+                || (qry.spuName() != null && qry.spuName().length() > 255)) {
             throw new ServiceException("评价筛选名称或时间范围不合法", 400);
         }
         var page =
-            productCommentGateway.page(
-                new ProductCommentFilter(
-                    qry.spuId(),
-                    qry.memberId(),
-                    qry.score(),
-                    qry.visible(),
-                    qry.replied(),
-                    qry.pageNum(),
-                    qry.pageSize(),
-                    text(qry.userNickname()),
-                    qry.orderId(),
-                    text(qry.spuName()),
-                    qry.createTimeStart(),
-                    qry.createTimeEnd()));
+                productCommentGateway.page(
+                        new ProductCommentFilter(
+                                qry.spuId(),
+                                qry.memberId(),
+                                qry.score(),
+                                qry.visible(),
+                                qry.replied(),
+                                qry.pageNum(),
+                                qry.pageSize(),
+                                text(qry.userNickname()),
+                                qry.orderId(),
+                                text(qry.spuName()),
+                                qry.createTimeStart(),
+                                qry.createTimeEnd()));
         return PageResult.of(
-            page.getRecords().stream().map(ProductCommentDTOConverter::toDTO).toList(),
-            page.getTotal());
+                page.getRecords().stream().map(ProductCommentDTOConverter::toDTO).toList(),
+                page.getTotal());
     }
 
     /**

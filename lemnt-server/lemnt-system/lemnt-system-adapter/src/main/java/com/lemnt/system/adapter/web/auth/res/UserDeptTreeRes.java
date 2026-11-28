@@ -11,10 +11,9 @@ import java.util.List;
  */
 @Schema(description = "用户部门选项节点")
 public record UserDeptTreeRes(
-    @Schema(description = "部门编号") Long id,
-    @Schema(description = "部门名称") String label,
-    @Schema(description = "是否禁用") boolean disabled,
-    @Schema(description = "下级部门；空集合不输出") @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    List<UserDeptTreeRes> children)
-    implements Serializable {
-}
+        @Schema(description = "部门编号") Long id,
+        @Schema(description = "部门名称") String label,
+        @Schema(description = "是否禁用") boolean disabled,
+        @Schema(description = "下级部门；空集合不输出") @JsonInclude(JsonInclude.Include.NON_EMPTY)
+                List<UserDeptTreeRes> children)
+        implements Serializable {}

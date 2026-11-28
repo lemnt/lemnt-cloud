@@ -9,8 +9,7 @@ import java.util.HexFormat;
  * 订单标识和幂等内容校验。
  */
 public final class PaymentRules {
-    private PaymentRules() {
-    }
+    private PaymentRules() {}
 
     /**
      * 校验正整数标识。
@@ -37,9 +36,9 @@ public final class PaymentRules {
     public static String fingerprint(String value) {
         try {
             return HexFormat.of()
-                .formatHex(
-                    MessageDigest.getInstance("SHA-256")
-                        .digest(value.getBytes(StandardCharsets.UTF_8)));
+                    .formatHex(
+                            MessageDigest.getInstance("SHA-256")
+                                    .digest(value.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException(exception);
         }

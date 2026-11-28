@@ -14,10 +14,9 @@ final class WechatCloseSupport {
      * 微信对已关闭、已不存在的订单返回的业务错误码，均表示没有可关闭的在途交易。
      */
     private static final Set<String> CLOSED_CODES =
-        Set.of("ORDER_CLOSED", "ORDERCLOSED", "ORDER_NOT_EXIST", "ORDERNOTEXIST");
+            Set.of("ORDER_CLOSED", "ORDERCLOSED", "ORDER_NOT_EXIST", "ORDERNOTEXIST");
 
-    private WechatCloseSupport() {
-    }
+    private WechatCloseSupport() {}
 
     static boolean close(NativePayService service, String outTradeNo, String mchId) {
         WechatPrepaySupport.requireText(outTradeNo, 32, "商户支付单号");

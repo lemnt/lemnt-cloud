@@ -9,16 +9,15 @@ import com.lemnt.product.domain.product.model.ProductSpecValue;
  * 规格字典应用输出转换。
  */
 public final class ProductSpecDTOConverter {
-    private ProductSpecDTOConverter() {
-    }
+    private ProductSpecDTOConverter() {}
 
     /**
      * 转换规格项。
      */
     public static ProductSpecDTO property(ProductSpec value) {
         return value == null
-            ? null
-            : new ProductSpecDTO(value.id(), value.name(), value.remark(), value.createTime());
+                ? null
+                : new ProductSpecDTO(value.id(), value.name(), value.remark(), value.createTime());
     }
 
     /**
@@ -26,12 +25,12 @@ public final class ProductSpecDTOConverter {
      */
     public static ProductSpecValueDTO value(ProductSpecValue value) {
         return value == null
-            ? null
-            : new ProductSpecValueDTO(
-            value.id(),
-            value.specId(),
-            value.name(),
-            value.remark(),
-            value.createTime());
+                ? null
+                : new ProductSpecValueDTO(
+                        value.id(),
+                        value.specId(),
+                        value.name(),
+                        value.remark(),
+                        value.createTime());
     }
 }

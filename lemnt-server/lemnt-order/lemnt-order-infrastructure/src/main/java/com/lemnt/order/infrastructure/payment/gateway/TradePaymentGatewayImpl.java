@@ -28,16 +28,16 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
 
     private PaymentRecord from(PaymentResultDTO v) {
         return v == null
-            ? null
-            : new PaymentRecord(
-            null,
-            v.paymentNo(),
-            v.orderNo(),
-            v.channel(),
-            v.appKey(),
-            v.channelTradeNo(),
-            v.amount(),
-            v.status(),
-            null);
+                ? null
+                : new PaymentRecord(
+                        null,
+                        v.paymentNo(),
+                        v.orderNo(),
+                        v.channel(),
+                        v.appKey(),
+                        v.channelTradeNo(),
+                        v.amount(),
+                        v.status(),
+                        null);
     }
 }

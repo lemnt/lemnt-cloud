@@ -9,28 +9,28 @@ public final class InboundEventFacts {
     private InboundEventFacts() {}
 
     public record Paid(
-        String orderNo,
-        Long memberId,
-        BigDecimal amount,
-        long usePoint,
-        long givePoint,
-        Map<Long, Integer> giveCouponTemplateCounts,
-        List<StockLine> items) {}
+            String orderNo,
+            Long memberId,
+            BigDecimal amount,
+            long usePoint,
+            long givePoint,
+            Map<Long, Integer> giveCouponTemplateCounts,
+            List<StockLine> items) {}
 
     public record Closed(String orderNo, Long memberId, List<StockLine> items) {}
 
     public record AfterSaleCompleted(
-        String orderNo,
-        String afterSaleNo,
-        Long memberId,
-        Long orderItemId,
-        Long skuId,
-        int quantity,
-        BigDecimal amount,
-        long returnUsePoint,
-        long deductGivePoint,
-        int ruleVersion,
-        boolean fullyRefunded) {}
+            String orderNo,
+            String afterSaleNo,
+            Long memberId,
+            Long orderItemId,
+            Long skuId,
+            int quantity,
+            BigDecimal amount,
+            long returnUsePoint,
+            long deductGivePoint,
+            int ruleVersion,
+            boolean fullyRefunded) {}
 
     public record StockLine(Long skuId, int quantity) {}
 }

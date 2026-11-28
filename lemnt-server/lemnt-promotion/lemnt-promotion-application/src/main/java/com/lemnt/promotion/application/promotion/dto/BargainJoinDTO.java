@@ -5,5 +5,4 @@ import java.math.BigDecimal;
 /**
  * 砍价成功后下单校验结果。
  */
-public record BargainJoinDTO(Long activityId, String name, BigDecimal bargainPrice) {
-}
+public record BargainJoinDTO(Long activityId, String name, BigDecimal bargainPrice) {}

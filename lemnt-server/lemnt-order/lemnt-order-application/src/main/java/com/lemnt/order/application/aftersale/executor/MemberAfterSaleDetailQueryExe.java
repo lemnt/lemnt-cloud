@@ -23,7 +23,7 @@ public class MemberAfterSaleDetailQueryExe {
     public AfterSaleDTO execute(Long memberId, String no) {
         var value = afterSales.afterSale(OrderRules.text(no, 40));
         return value == null || memberId == null || !memberId.equals(value.memberId())
-            ? null
-            : AfterSaleDTOConverter.toDTO(value);
+                ? null
+                : AfterSaleDTOConverter.toDTO(value);
     }
 }

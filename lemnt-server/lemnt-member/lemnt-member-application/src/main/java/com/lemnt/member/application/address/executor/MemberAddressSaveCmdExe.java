@@ -24,14 +24,14 @@ public class MemberAddressSaveCmdExe {
      */
     public AddressDTO execute(AddressSaveCmd cmd) {
         return MemberAddressDTOConverter.toAddressDTO(
-            memberAddressService.saveAddress(
-                new Address(
-                    cmd.id(),
-                    cmd.memberId(),
-                    cmd.name(),
-                    cmd.mobile(),
-                    cmd.areaId(),
-                    cmd.detailAddress(),
-                    cmd.defaultStatus())));
+                memberAddressService.saveAddress(
+                        new Address(
+                                cmd.id(),
+                                cmd.memberId(),
+                                cmd.name(),
+                                cmd.mobile(),
+                                cmd.areaId(),
+                                cmd.detailAddress(),
+                                cmd.defaultStatus())));
     }
 }

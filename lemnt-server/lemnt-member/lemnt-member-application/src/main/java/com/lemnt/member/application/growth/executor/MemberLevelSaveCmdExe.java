@@ -22,14 +22,14 @@ public class MemberLevelSaveCmdExe {
      */
     public Long execute(LevelSaveCmd cmd) {
         return memberGrowthService.saveLevel(
-            new Level(
-                cmd.id(),
-                cmd.name(),
-                cmd.level(),
-                cmd.experience(),
-                cmd.discountPercent(),
-                cmd.icon(),
-                cmd.backgroundUrl(),
-                cmd.status()));
+                new Level(
+                        cmd.id(),
+                        cmd.name(),
+                        cmd.level(),
+                        cmd.experience(),
+                        cmd.discountPercent(),
+                        cmd.icon(),
+                        cmd.backgroundUrl(),
+                        cmd.status()));
     }
 }

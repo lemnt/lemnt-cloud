@@ -30,7 +30,7 @@ public class AfterSaleCreateCmdExe {
      */
     public AfterSaleDTO executeForAdmin(AfterSaleCreateCmd value, Long operatorId) {
         return AfterSaleDTOConverter.toDTO(
-            service.create(value, TradeOperator.administrator(operatorId)));
+                service.create(value, TradeOperator.administrator(operatorId)));
     }
 
     /**

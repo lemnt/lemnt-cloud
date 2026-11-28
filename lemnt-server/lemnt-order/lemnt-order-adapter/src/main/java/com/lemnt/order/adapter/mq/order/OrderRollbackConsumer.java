@@ -19,9 +19,9 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor
 @RocketMQMessageListener(
-    topic = OrderRollbackEvent.TOPIC,
-    consumerGroup = OrderRollbackEvent.GROUP,
-    consumeMode = ConsumeMode.ORDERLY)
+        topic = OrderRollbackEvent.TOPIC,
+        consumerGroup = OrderRollbackEvent.GROUP,
+        consumeMode = ConsumeMode.ORDERLY)
 public class OrderRollbackConsumer implements RocketMQListener<String> {
     private final OrderRollbackCmdExe executor;
 

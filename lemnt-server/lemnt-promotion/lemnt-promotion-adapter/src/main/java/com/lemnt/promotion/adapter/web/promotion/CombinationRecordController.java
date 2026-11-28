@@ -34,7 +34,7 @@ public class CombinationRecordController {
     public R<CombinationRecordRes> page(@Valid @ModelAttribute CombinationRecordPageReq req) {
         var result = page.execute(CombinationConverter.recordPage(req));
         return R.page(
-            result.getRecords().stream().map(CombinationConverter::record).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(CombinationConverter::record).toList(),
+                result.getTotal());
     }
 }

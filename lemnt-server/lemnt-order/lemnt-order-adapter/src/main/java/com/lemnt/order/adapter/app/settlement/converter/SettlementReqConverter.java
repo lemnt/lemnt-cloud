@@ -10,8 +10,7 @@ import com.lemnt.order.application.settlement.qry.SettlementRequestDetailQry;
  * 结算接口输入转换。
  */
 public final class SettlementReqConverter {
-    private SettlementReqConverter() {
-    }
+    private SettlementReqConverter() {}
 
     /**
      * 转换提单命令。

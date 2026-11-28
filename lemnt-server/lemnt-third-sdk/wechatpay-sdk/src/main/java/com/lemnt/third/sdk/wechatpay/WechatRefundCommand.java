@@ -7,12 +7,12 @@ import java.math.BigDecimal;
  * 微信退款入参：退款单号即渠道幂等键，金额为本次退款与原支付总额。
  */
 public record WechatRefundCommand(
-    String outRefundNo,
-    String outTradeNo,
-    BigDecimal refundAmount,
-    BigDecimal totalAmount,
-    String reason)
-    implements Serializable {
+        String outRefundNo,
+        String outTradeNo,
+        BigDecimal refundAmount,
+        BigDecimal totalAmount,
+        String reason)
+        implements Serializable {
 
     public WechatRefundCommand {
         WechatPrepaySupport.requireText(outRefundNo, 64, "商户退款单号");

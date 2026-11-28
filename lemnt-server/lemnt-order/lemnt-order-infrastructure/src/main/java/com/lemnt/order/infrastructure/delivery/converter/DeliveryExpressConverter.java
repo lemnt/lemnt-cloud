@@ -7,8 +7,7 @@ import com.lemnt.order.infrastructure.delivery.dataobject.DeliveryExpressDO;
  * 快递公司 与表字段转换。
  */
 public final class DeliveryExpressConverter {
-    private DeliveryExpressConverter() {
-    }
+    private DeliveryExpressConverter() {}
 
     /**
      * 读取业务对象。
@@ -18,12 +17,12 @@ public final class DeliveryExpressConverter {
             return null;
         }
         return new DeliveryExpress(
-            row.getId(),
-            row.getCode(),
-            row.getName(),
-            row.getLogo(),
-            row.getSort(),
-            row.getStatus());
+                row.getId(),
+                row.getCode(),
+                row.getName(),
+                row.getLogo(),
+                row.getSort(),
+                row.getStatus());
     }
 
     /**

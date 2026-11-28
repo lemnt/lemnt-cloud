@@ -72,12 +72,12 @@ public class ProductSpecService {
             }
         }
         var result =
-            productSpecGateway.save(
-                new ProductSpec(
-                    id,
-                    normalized,
-                    ProductCatalogValidation.optional(remark, 500),
-                    null));
+                productSpecGateway.save(
+                        new ProductSpec(
+                                id,
+                                normalized,
+                                ProductCatalogValidation.optional(remark, 500),
+                                null));
         if (id != null) {
             productSkuGateway.renameProperty(id, normalized);
         }
@@ -103,13 +103,13 @@ public class ProductSpecService {
             old = productSpecValueGateway.lock(id);
         }
         var result =
-            productSpecValueGateway.save(
-                new ProductSpecValue(
-                    id,
-                    parentId,
-                    normalized,
-                    ProductCatalogValidation.optional(remark, 500),
-                    null));
+                productSpecValueGateway.save(
+                        new ProductSpecValue(
+                                id,
+                                parentId,
+                                normalized,
+                                ProductCatalogValidation.optional(remark, 500),
+                                null));
         if (id != null) {
             productSkuGateway.renamePropertyValue(id, normalized);
         }
@@ -127,9 +127,9 @@ public class ProductSpecService {
             return false;
         }
         if (productSpecValueGateway
-            .page(new ProductSpecFilter(null, id, 1, 1, null, null))
-            .getTotal()
-            > 0) {
+                        .page(new ProductSpecFilter(null, id, 1, 1, null, null))
+                        .getTotal()
+                > 0) {
             throw new IllegalStateException("规格仍包含规格值");
         }
         return productSpecGateway.delete(id);

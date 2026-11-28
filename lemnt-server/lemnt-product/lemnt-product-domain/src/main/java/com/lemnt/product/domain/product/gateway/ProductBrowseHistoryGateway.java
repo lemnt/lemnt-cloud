@@ -23,5 +23,5 @@ public interface ProductBrowseHistoryGateway {
      * 管理端可查看隐藏记录，会员查询固定false。
      */
     PageResult<ProductBrowseHistory> page(
-        Long userId, Long spuId, Boolean userDeleted, int pageNum, int pageSize);
+            Long userId, Long spuId, Boolean userDeleted, int pageNum, int pageSize);
 }

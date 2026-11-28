@@ -30,6 +30,6 @@ public class OrderReceiveCmdExe {
      */
     public ShipmentDTO executeForMember(Long memberId, String orderNo) {
         return FulfillmentDTOConverter.shipment(
-            orderFulfillmentService.receive(orderNo, TradeOperator.member(memberId)));
+                orderFulfillmentService.receive(orderNo, TradeOperator.member(memberId)));
     }
 }

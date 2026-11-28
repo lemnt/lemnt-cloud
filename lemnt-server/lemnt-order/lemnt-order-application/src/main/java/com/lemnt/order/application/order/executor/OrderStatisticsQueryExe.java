@@ -27,10 +27,10 @@ public class OrderStatisticsQueryExe {
         var ordered = orders.total(no);
         var refunded = refunds.total(no);
         return new OrderStatisticsDTO(
-            ordered.orderCount(),
-            ordered.orderPayPrice(),
-            refunded.refundCount(),
-            refunded.refundAmount());
+                ordered.orderCount(),
+                ordered.orderPayPrice(),
+                refunded.refundCount(),
+                refunded.refundAmount());
     }
 
     /** 待办按当前业务状态汇总，与订单列表筛选独立。 */

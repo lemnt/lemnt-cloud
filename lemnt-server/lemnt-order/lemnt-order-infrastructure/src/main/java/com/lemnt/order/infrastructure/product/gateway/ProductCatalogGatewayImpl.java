@@ -33,30 +33,30 @@ public class ProductCatalogGatewayImpl implements ProductCatalogGateway {
 
     private ProductSnapshot from(ProductSnapshotDTO value) {
         return value == null
-            ? null
-            : new ProductSnapshot(
-            value.id(),
-            value.productCode(),
-            value.name(),
-            value.price(),
-            value.stock(),
-            value.deliveryTypes(),
-            value.deliveryTemplateId(),
-            value.weight(),
-            value.volume(),
-            value.spuId(),
-            value.spuName(),
-            value.specs() == null
                 ? null
-                : value.specs().stream()
-                .map(
-                    s ->
-                        new ProductSnapshot.Spec(
-                            s.specId(),
-                            s.specName(),
-                            s.specValueId(),
-                            s.specValueName()))
-                .toList(),
-            value.picUrl());
+                : new ProductSnapshot(
+                        value.id(),
+                        value.productCode(),
+                        value.name(),
+                        value.price(),
+                        value.stock(),
+                        value.deliveryTypes(),
+                        value.deliveryTemplateId(),
+                        value.weight(),
+                        value.volume(),
+                        value.spuId(),
+                        value.spuName(),
+                        value.specs() == null
+                                ? null
+                                : value.specs().stream()
+                                        .map(
+                                                s ->
+                                                        new ProductSnapshot.Spec(
+                                                                s.specId(),
+                                                                s.specName(),
+                                                                s.specValueId(),
+                                                                s.specValueName()))
+                                        .toList(),
+                        value.picUrl());
     }
 }

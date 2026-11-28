@@ -7,9 +7,9 @@ public record MemberLoginInfo(Long memberId, String mobile, int status, String p
     @Override
     public String toString() {
         return "MemberLoginInfo[memberId="
-            + memberId
-            + ", status="
-            + status
-            + ", passwordHash=[REDACTED]]";
+                + memberId
+                + ", status="
+                + status
+                + ", passwordHash=[REDACTED]]";
     }
 }

@@ -25,7 +25,7 @@ public interface SeckillActivityGateway {
      * App 分页，只返回开启且活动时间覆盖当前时刻的活动。
      */
     PageResult<SeckillActivity> appPage(
-        Long configId, LocalDateTime now, int pageNum, int pageSize);
+            Long configId, LocalDateTime now, int pageNum, int pageSize);
 
     /**
      * 指定时段当前正在进行的活动。

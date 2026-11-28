@@ -34,14 +34,14 @@ public class MemberSignRecordController {
     @Operation(summary = "signin-records分页")
     @RequiresPermissions("member:signin:query")
     public R<MemberRecordSigninRecordsRes> signinRecords(
-        @Valid @ModelAttribute MemberRecordSigninRecordsReq req) {
+            @Valid @ModelAttribute MemberRecordSigninRecordsReq req) {
         var page =
-            memberSignRecordAllPageQueryExe.execute(
-                MemberReqConverter.toSignRecordPageQry(req));
+                memberSignRecordAllPageQueryExe.execute(
+                        MemberReqConverter.toSignRecordPageQry(req));
         return R.page(
-            page.getRecords().stream()
-                .map(MemberGrowthResConverter::toMemberRecordSigninRecordsRes)
-                .toList(),
-            page.getTotal());
+                page.getRecords().stream()
+                        .map(MemberGrowthResConverter::toMemberRecordSigninRecordsRes)
+                        .toList(),
+                page.getTotal());
     }
 }

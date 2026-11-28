@@ -27,10 +27,10 @@ public class TradeOrderAutoReceiveScheduler {
     private final Duration expiry;
 
     public TradeOrderAutoReceiveScheduler(
-        ShipmentGateway shipments,
-        TradeOrderGateway orders,
-        OrderFulfillmentService fulfillment,
-        @Value("${lemnt.trade.auto-receive.expire:7d}") Duration expiry) {
+            ShipmentGateway shipments,
+            TradeOrderGateway orders,
+            OrderFulfillmentService fulfillment,
+            @Value("${lemnt.trade.auto-receive.expire:7d}") Duration expiry) {
         if (expiry == null || expiry.isNegative() || expiry.isZero()) {
             throw new IllegalArgumentException("自动收货期限必须为正");
         }

@@ -25,22 +25,22 @@ public class ProductCommentPublicPageQueryExe {
      */
     public PageResult<ProductCommentDTO> execute(ProductCommentPublicPageQry qry) {
         if (qry == null
-            || qry.spuId() == null
-            || qry.spuId() <= 0
-            || qry.type() < 0
-            || qry.type() > 3
-            || qry.pageNum() < 1
-            || qry.pageNum() > 1000000
-            || qry.pageSize() < 1
-            || qry.pageSize() > 100) {
+                || qry.spuId() == null
+                || qry.spuId() <= 0
+                || qry.type() < 0
+                || qry.type() > 3
+                || qry.pageNum() < 1
+                || qry.pageNum() > 1000000
+                || qry.pageSize() < 1
+                || qry.pageSize() > 100) {
             throw new ServiceException("评价查询参数不合法", 400);
         }
         var result =
-            gateway.pageVisible(
-                new ProductPublicCommentFilter(
-                    qry.spuId(), qry.type(), qry.pageNum(), qry.pageSize()));
+                gateway.pageVisible(
+                        new ProductPublicCommentFilter(
+                                qry.spuId(), qry.type(), qry.pageNum(), qry.pageSize()));
         return PageResult.of(
-            result.getRecords().stream().map(ProductCommentDTOConverter::toDTO).toList(),
-            result.getTotal());
+                result.getRecords().stream().map(ProductCommentDTOConverter::toDTO).toList(),
+                result.getTotal());
     }
 }

@@ -20,7 +20,7 @@ public class RewardActivityPageQueryExe {
 
     public PageResult<RewardActivityDTO> execute(RewardActivityPageQry query) {
         return service.pageReward(
-            new ActivityFilter(
-                query.name(), query.status(), query.pageNum(), query.pageSize()));
+                new ActivityFilter(
+                        query.name(), query.status(), query.pageNum(), query.pageSize()));
     }
 }

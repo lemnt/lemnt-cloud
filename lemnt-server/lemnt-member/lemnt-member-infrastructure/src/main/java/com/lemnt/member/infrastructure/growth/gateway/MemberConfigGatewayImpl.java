@@ -34,9 +34,9 @@ public class MemberConfigGatewayImpl implements MemberConfigGateway {
     @Override
     public void configSave(Config value) {
         remoteConfigService.saveBusinessConfig(
-            new BusinessConfigSaveBo(
-                BusinessConfigKeys.MEMBER_POINT,
-                JSON.toJSONString(value),
-                SecurityUtils.getUsername()));
+                new BusinessConfigSaveBo(
+                        BusinessConfigKeys.MEMBER_POINT,
+                        JSON.toJSONString(value),
+                        SecurityUtils.getUsername()));
     }
 }

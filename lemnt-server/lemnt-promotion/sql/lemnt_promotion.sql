@@ -1,18 +1,5 @@
 -- 营销服务初始化，仅用于空库；商品和订单不在本库。
 
-CREATE TABLE IF NOT EXISTS promotion_cart (
-    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
-    member_id BIGINT NOT NULL COMMENT '会员编号',
-    product_id BIGINT NOT NULL COMMENT '加入购车商品SKU编号（历史列名，实为 sku_id 语义）',
-    quantity INT NOT NULL COMMENT '商品数量',
-    selected BOOLEAN NOT NULL DEFAULT TRUE COMMENT '是否选中购物车商品',
-    version BIGINT NOT NULL DEFAULT 0 COMMENT '购物车乐观锁版本号',
-    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '加入时间，支撑过期清理与最近加入排序',
-    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
-    UNIQUE KEY uk_trade_cart_member_product(member_id,product_id),
-    KEY idx_cart_member_create(member_id,create_time),
-    CONSTRAINT chk_trade_cart_quantity CHECK(quantity BETWEEN 1 AND 999)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员购物车商品';
 
 CREATE TABLE IF NOT EXISTS promotion_coupon_template (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',

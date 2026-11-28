@@ -9,10 +9,9 @@ import java.io.Serializable;
  */
 @Schema(description = "佣金记录分页请求")
 public record BrokerageRecordPageReq(
-    @Schema(description = "会员编号") Long userId,
-    @Schema(description = "业务类型") Integer bizType,
-    @Schema(description = "状态") Integer status,
-    @Schema(description = "pageNum") Integer pageNum,
-    @Schema(description = "pageSize") Integer pageSize)
-    implements Serializable {
-}
+        @Schema(description = "会员编号") Long userId,
+        @Schema(description = "业务类型") Integer bizType,
+        @Schema(description = "状态") Integer status,
+        @Schema(description = "pageNum") Integer pageNum,
+        @Schema(description = "pageSize") Integer pageSize)
+        implements Serializable {}

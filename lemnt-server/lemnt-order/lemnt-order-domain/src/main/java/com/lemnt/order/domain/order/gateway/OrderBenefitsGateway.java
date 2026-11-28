@@ -33,10 +33,10 @@ public interface OrderBenefitsGateway {
      * 支付退款成功后按售后单回补库存及券权益。
      */
     void refunded(
-        String orderNo,
-        String refundNo,
-        Map<Long, Integer> quantities,
-        BigDecimal refundAmount);
+            String orderNo,
+            String refundNo,
+            Map<Long, Integer> quantities,
+            BigDecimal refundAmount);
 
     /**
      * 新版明确商品行及积分结果，不能退回旧版按当前金额计算。

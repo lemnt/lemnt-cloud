@@ -8,28 +8,27 @@ import com.lemnt.member.application.user.dto.MemberDTO;
  */
 public final class MemberUserResConverter {
 
-    private MemberUserResConverter() {
-    }
+    private MemberUserResConverter() {}
 
     /**
      * 资料。
      */
     public static ProfileRes profile(MemberDTO v) {
         return v == null
-            ? null
-            : new ProfileRes(
-            v.id(),
-            v.nickname(),
-            v.mobile(),
-            v.email(),
-            v.avatar(),
-            v.status(),
-            v.points(),
-            v.experience(),
-            v.levelId(),
-            v.groupId(),
-            v.sex(),
-            v.birthday(),
-            v.createTime());
+                ? null
+                : new ProfileRes(
+                        v.id(),
+                        v.nickname(),
+                        v.mobile(),
+                        v.email(),
+                        v.avatar(),
+                        v.status(),
+                        v.points(),
+                        v.experience(),
+                        v.levelId(),
+                        v.groupId(),
+                        v.sex(),
+                        v.birthday(),
+                        v.createTime());
     }
 }

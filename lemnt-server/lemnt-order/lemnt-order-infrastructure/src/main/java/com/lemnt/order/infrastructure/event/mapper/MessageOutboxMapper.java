@@ -26,11 +26,11 @@ public interface MessageOutboxMapper extends BaseMapper<MessageOutboxDO> {
     int sent(@Param("id") long id, @Param("version") long version);
 
     int failed(
-        @Param("id") long id,
-        @Param("version") long version,
-        @Param("status") String status,
-        @Param("delay") int delay,
-        @Param("error") String error);
+            @Param("id") long id,
+            @Param("version") long version,
+            @Param("status") String status,
+            @Param("delay") int delay,
+            @Param("error") String error);
 
     int retryFailed(@Param("eventNo") String eventNo);
 }

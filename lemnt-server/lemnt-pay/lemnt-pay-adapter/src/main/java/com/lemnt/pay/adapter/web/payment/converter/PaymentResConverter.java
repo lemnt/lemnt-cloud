@@ -8,21 +8,20 @@ import com.lemnt.pay.application.payment.dto.PaymentDTO;
  * 支付管理应用结果与接口响应转换。
  */
 public final class PaymentResConverter {
-    private PaymentResConverter() {
-    }
+    private PaymentResConverter() {}
 
     /**
      * 转换分页记录响应。
      */
     public static PaymentPageRes page(PaymentDTO value) {
         return new PaymentPageRes(
-            value.id(),
-            value.paymentNo(),
-            value.orderNo(),
-            value.channel(),
-            value.channelTradeNo(),
-            value.amount(),
-            value.status());
+                value.id(),
+                value.paymentNo(),
+                value.orderNo(),
+                value.channel(),
+                value.channelTradeNo(),
+                value.amount(),
+                value.status());
     }
 
     /**

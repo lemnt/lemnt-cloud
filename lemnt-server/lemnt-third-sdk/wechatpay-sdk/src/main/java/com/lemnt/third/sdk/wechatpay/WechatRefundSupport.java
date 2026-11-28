@@ -20,13 +20,14 @@ final class WechatRefundSupport {
      * 微信对不存在的退款单返回的业务错误码，表示渠道尚未受理。
      */
     private static final Set<String> NOT_FOUND_CODES =
-        Set.of("RESOURCE_NOT_EXISTS", "ORDER_NOT_EXIST", "ORDERNOTEXIST");
+            Set.of("RESOURCE_NOT_EXISTS", "ORDER_NOT_EXIST", "ORDERNOTEXIST");
+
     private static final int MAX_REASON_LENGTH = 80;
 
-    private WechatRefundSupport() {
-    }
+    private WechatRefundSupport() {}
 
-    static WechatRefundResult create(RefundService service, WechatRefundCommand command, String notifyUrl) {
+    static WechatRefundResult create(
+            RefundService service, WechatRefundCommand command, String notifyUrl) {
         CreateRequest request = new CreateRequest();
         request.setOutTradeNo(command.outTradeNo());
         request.setOutRefundNo(command.outRefundNo());
@@ -63,26 +64,41 @@ final class WechatRefundSupport {
         if (value == null) {
             throw new IllegalStateException("微信退款未返回结果");
         }
-        return result(value.getOutRefundNo(), value.getRefundId(), value.getOutTradeNo(),
-            value.getAmount(), value.getStatus());
+        return result(
+                value.getOutRefundNo(),
+                value.getRefundId(),
+                value.getOutTradeNo(),
+                value.getAmount(),
+                value.getStatus());
     }
 
     static WechatRefundResult notification(RefundNotification value) {
         if (value == null || value.getRefundStatus() == null) {
             throw new IllegalStateException("微信退款通知缺少状态");
         }
-        return result(value.getOutRefundNo(), value.getRefundId(), value.getOutTradeNo(),
-            value.getAmount(), value.getRefundStatus());
+        return result(
+                value.getOutRefundNo(),
+                value.getRefundId(),
+                value.getOutTradeNo(),
+                value.getAmount(),
+                value.getRefundStatus());
     }
 
-    private static WechatRefundResult result(String outRefundNo, String refundId, String outTradeNo,
-            Amount amount, Status status) {
-        if (amount == null || amount.getRefund() == null || amount.getRefund() <= 0
-                || (amount.getCurrency() != null && !WechatPrepaySupport.CURRENCY.equals(amount.getCurrency()))) {
+    private static WechatRefundResult result(
+            String outRefundNo, String refundId, String outTradeNo, Amount amount, Status status) {
+        if (amount == null
+                || amount.getRefund() == null
+                || amount.getRefund() <= 0
+                || (amount.getCurrency() != null
+                        && !WechatPrepaySupport.CURRENCY.equals(amount.getCurrency()))) {
             throw new IllegalStateException("微信退款金额或币种不合法");
         }
-        return new WechatRefundResult(outRefundNo, refundId, outTradeNo,
-            WechatPrepaySupport.yuan(amount.getRefund()), status(status));
+        return new WechatRefundResult(
+                outRefundNo,
+                refundId,
+                outTradeNo,
+                WechatPrepaySupport.yuan(amount.getRefund()),
+                status(status));
     }
 
     private static WechatRefundStatus status(Status status) {
@@ -100,8 +116,6 @@ final class WechatRefundSupport {
         if (value == null || value.isBlank()) {
             return null;
         }
-        return value.length() <= MAX_REASON_LENGTH
-            ? value
-            : value.substring(0, MAX_REASON_LENGTH);
+        return value.length() <= MAX_REASON_LENGTH ? value : value.substring(0, MAX_REASON_LENGTH);
     }
 }

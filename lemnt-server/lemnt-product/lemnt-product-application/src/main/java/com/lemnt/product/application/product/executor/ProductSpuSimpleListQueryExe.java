@@ -28,11 +28,11 @@ public class ProductSpuSimpleListQueryExe {
             throw new IllegalArgumentException("选择条数须为1至100");
         }
         String name =
-            qry.name() == null || qry.name().isBlank()
-                ? null
-                : ProductCatalogValidation.text(qry.name(), 200, "名称");
+                qry.name() == null || qry.name().isBlank()
+                        ? null
+                        : ProductCatalogValidation.text(qry.name(), 200, "名称");
         return productSpuGateway.simpleList(name, qry.limit()).stream()
-            .map(ProductCatalogDTOConverter::spu)
-            .toList();
+                .map(ProductCatalogDTOConverter::spu)
+                .toList();
     }
 }

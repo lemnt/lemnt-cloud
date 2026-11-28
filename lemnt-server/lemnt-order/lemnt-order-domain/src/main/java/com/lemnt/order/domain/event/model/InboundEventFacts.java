@@ -7,20 +7,20 @@ public final class InboundEventFacts {
     private InboundEventFacts() {}
 
     public record PaymentSucceeded(
-        String paymentNo,
-        String orderNo,
-        Long memberId,
-        String channel,
-        BigDecimal amount,
-        String channelTradeNo) {}
+            String paymentNo,
+            String orderNo,
+            Long memberId,
+            String channel,
+            BigDecimal amount,
+            String channelTradeNo) {}
 
     public record RefundSucceeded(
-        String refundNo,
-        String afterSaleNo,
-        String paymentNo,
-        String orderNo,
-        Long memberId,
-        String channel,
-        BigDecimal amount,
-        String channelRefundNo) {}
+            String refundNo,
+            String afterSaleNo,
+            String paymentNo,
+            String orderNo,
+            Long memberId,
+            String channel,
+            BigDecimal amount,
+            String channelRefundNo) {}
 }

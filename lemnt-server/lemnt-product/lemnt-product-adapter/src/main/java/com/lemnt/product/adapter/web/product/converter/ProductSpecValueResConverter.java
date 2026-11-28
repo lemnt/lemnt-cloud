@@ -11,15 +11,14 @@ import com.lemnt.product.application.product.dto.ProductSpecValueDTO;
  * 规格字典独立接口响应转换。
  */
 public final class ProductSpecValueResConverter {
-    private ProductSpecValueResConverter() {
-    }
+    private ProductSpecValueResConverter() {}
 
     /**
      * 转换新增接口响应。
      */
     public static ProductSpecValueCreateRes create(ProductSpecValueDTO value) {
         return new ProductSpecValueCreateRes(
-            value.id(), value.specId(), value.name(), value.remark());
+                value.id(), value.specId(), value.name(), value.remark());
     }
 
     /**
@@ -27,7 +26,7 @@ public final class ProductSpecValueResConverter {
      */
     public static ProductSpecValueUpdateRes update(ProductSpecValueDTO value) {
         return new ProductSpecValueUpdateRes(
-            value.id(), value.specId(), value.name(), value.remark());
+                value.id(), value.specId(), value.name(), value.remark());
     }
 
     /**
@@ -35,7 +34,7 @@ public final class ProductSpecValueResConverter {
      */
     public static ProductSpecValueDetailRes detail(ProductSpecValueDTO value) {
         return new ProductSpecValueDetailRes(
-            value.id(), value.specId(), value.name(), value.remark(), value.createTime());
+                value.id(), value.specId(), value.name(), value.remark(), value.createTime());
     }
 
     /**
@@ -43,7 +42,7 @@ public final class ProductSpecValueResConverter {
      */
     public static ProductSpecValuePageRes page(ProductSpecValueDTO value) {
         return new ProductSpecValuePageRes(
-            value.id(), value.specId(), value.name(), value.remark(), value.createTime());
+                value.id(), value.specId(), value.name(), value.remark(), value.createTime());
     }
 
     /**

@@ -52,7 +52,7 @@ public class DiyPageController {
     public R<DiyPageRes> page(@Valid @ModelAttribute DiyPagePageReq req) {
         var result = page.execute(DiyConverter.page(req));
         return R.page(
-            result.getRecords().stream().map(DiyConverter::page).toList(), result.getTotal());
+                result.getRecords().stream().map(DiyConverter::page).toList(), result.getTotal());
     }
 
     @GetMapping("/{id}")

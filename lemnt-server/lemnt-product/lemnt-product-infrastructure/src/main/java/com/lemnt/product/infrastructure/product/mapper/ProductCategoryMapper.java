@@ -11,5 +11,4 @@ import java.util.List;
  * ProductCategory 表数据访问接口。
  */
 @Mapper
-public interface ProductCategoryMapper extends BaseMapper<ProductCategoryDO> {
-}
+public interface ProductCategoryMapper extends BaseMapper<ProductCategoryDO> {}
