@@ -22,7 +22,7 @@
 | C014 | pay/notify | 1 | lemnt-pay | 有 pay_notify_task / pay_notify_log 表与 PaymentNotifyController、PayNotifyTaskController | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C015 | pay/order | 2 | lemnt-pay | 有 pay_payment / pay_payment_order 两级单；源侧 pay_order_extension 无对应表 | 实施：部分落地；真实验收：未执行 |
 | C016 | pay/refund | 1 | lemnt-pay | 有 pay_payment_refund 表与 PaymentRefundController、原路退款链路 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
-| C017 | pay/transfer | 2 | lemnt-pay | 有 pay_wallet_transfer 表与 WalletBizType.TRANSFER（钱包层转账）；渠道侧“转账到零钱”未见适配器实现 | 实施：部分落地；真实验收：未执行 |
+| C017 | pay/transfer | 2 | lemnt-pay | **2026-11-28 决策：渠道“转账到零钱”不迁移**，与支付宝同类按范围排除，不计缺口。现有 `pay_wallet_transfer` 是钱包↔钱包内部划转（from_wallet_id/to_wallet_id，status 恒为 SUCCESS），与源侧 `pay_transfer`（商家转账到零钱、待用户确认、需对账）不是同一能力；`AbstractChannelAdapter` 只有 payment/paymentCallback/paymentQuery/refund/refundQuery/close，无 transfer。源侧 `PayTransferSyncJob` 因此也无对应物。分销提现走 `WalletClient.creditBrokerageWithdrawal` 余额入账，不出渠道 | 实施：钱包内划转已落地；渠道转账按决策不做 |
 | C018 | pay/wallet | 8 | lemnt-pay | 有 pay_wallet / pay_wallet_recharge / pay_wallet_transaction / pay_recharge_package 四表与充值-退款链路 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C019 | product/brand | 1 | lemnt-product | 有 product_brand 表与 ProductBrandController | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C020 | product/category | 2 | lemnt-product | 有 product_category 表与分类树/前台分类接口 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
@@ -36,7 +36,7 @@
 | C028 | promotion/banner | 2 | lemnt-promotion | 有 promotion_banner 表与轮播管理 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C029 | promotion/bargain | 6 | lemnt-promotion | 有 promotion_bargain_activity / _record / _help 三表，BargainActivityController、BargainRecordController、AppBargainController；ActivityOrderPricingService:121 存在 BARGAIN 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C030 | promotion/combination | 4 | lemnt-promotion | 有 promotion_combination_activity / _product / _record 与 admin/app Controller；ActivityOrderPricingService:109 存在 COMBINATION 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
-| C031 | promotion/coupon | 4 | lemnt-promotion | 有 promotion_coupon_template / promotion_coupon（含 member_id 与状态，即领取记录）；叠加与相对有效期、退款退回需逐链核对 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C031 | promotion/coupon | 4 | lemnt-promotion | 有 promotion_coupon_template / promotion_coupon（含 member_id 与状态即领取记录）。**相对有效期已实现且与源侧逐行等价**：模板列 `validity_type`(DATE/TERM)+`fixed_start_term`(领取后延迟生效天数)+`fixed_end_term`(生效后有效天数)，`CouponRules.snapshot` 取 `now.plusDays(fixedStartTerm)` 为起点、再 `plusDays(fixedEndTerm)` 为终点，与源侧 `CouponConvert` 一致，且额外校验 TERM 的 start>=0/end>0、DATE 的 until>from。退款退回有 `order_promotion_refund` 表；叠加无显式开关，靠 `order_item_promotion.order_promotion_id` 行级多行承载，与源侧同构，但叠加行为是否等价未运行时核对 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C032 | promotion/discount | 1 | lemnt-promotion | 有 promotion_discount_activity 与 SKU 级折扣接入报价 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C033 | promotion/diy | 4 | lemnt-promotion | 有 promotion_diy_template / promotion_diy_page 表与模板页面管理（实现体量大于源侧） | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C034 | promotion/kefu | 3 | lemnt-promotion | 有 promotion_kefu_conversation / promotion_kefu_message 表与会话/消息接口 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
@@ -191,8 +191,10 @@
 - 范围决策（用户 2026-11-27 明确）：
   - **支付宝不迁移**，微信 + 沙箱为承接范围；C012 不按缺口计。
   - **会员社交已按源侧补齐（2026-11-27 执行完毕）**：`member_social_user` 替换 `member_wechat`，`AppSocialUserController` 提供 bind/unbind/get/wxa-qrcode/get-subscribe-template-list；源侧 `yudao-module-system` 的 `SocialUserController` 按决策不迁移。
-- 仍存在的实际缺口：member 社交（待补）、统计域 C040 商品与 C041 交易（无 Controller、五模块 SQL 无 statistics 表）、
-  支付 demo C013、`pay_order_extension` 表、渠道侧“转账到零钱”C017、支付宝渠道注释误导（见 C012 遗留问题）。
+- 仍存在的实际缺口：统计域 C040 商品与 C041 交易（无 Controller、五模块 SQL 无 statistics 表）、
+  支付 demo C013、`pay_order_extension` 表、会员公众号 `wechat_mp` 绑定无授权换取通道（bind 明确拒绝）、
+  支付宝渠道在 `PaymentChannel` 枚举与三处 `@Schema` 中仍被宣称支持（见 C012 遗留问题）。
+  **渠道转账与支付宝均按决策不迁移**，见 C017、C012。
 - **验收限制（务必连同本表阅读）**：本次回刷只做了静态代码核对。“实施：代码已落地”不等于行为等价或可用。
   `真实验收` 列全为未执行：本轮已删除 248 个 JUnit 测试类（见 `lemnt-server/AGENTS.md` 测试约定），当前仓库
   **零自动化验证**，且未启动服务打接口。要判定任一行为 `local_runtime_passed`，需按测试约定用临时脚本或 curl
