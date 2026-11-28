@@ -27,6 +27,15 @@ export const pages: Record<string, ComponentType> = {
       default: m.PickUpVerifyPage,
     })),
   ),
+  'trade/statistics/index': lazy(
+    () => import('../modules/trade/statistics/pages/TradeStatisticsPage'),
+  ),
+  'trade/statistics/product/index': lazy(
+    () => import('../modules/trade/statistics/pages/ProductSalesPage'),
+  ),
+  'trade/statistics/pay/index': lazy(
+    () => import('../modules/trade/statistics/pages/PayStatisticsPage'),
+  ),
   'trade/brokerage/index': lazy(() =>
     import('../modules/trade/brokerage/pages/BrokeragePage').then((m) => ({
       default: m.BrokeragePage,

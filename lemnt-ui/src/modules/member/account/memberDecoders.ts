@@ -220,3 +220,20 @@ export function confirmed(raw: unknown): boolean {
   if (raw !== true) throw Error('操作未确认成功，请刷新核验');
   return true;
 }
+/** 会员规模与增长：人数非负，增长率可为负数；上期新增为 0 时后端返回空，此处保持空值。 */
+export function decodeGrowth(raw: unknown) {
+  const result = object(raw);
+  function count(v: unknown) {
+    const n = integer(v);
+    if (n < 0) throw Error('会员统计人数不能为负');
+    return n;
+  }
+  return {
+    totalCount: count(result.totalCount),
+    newCount: count(result.newCount),
+    activeCount: count(result.activeCount),
+    todayCount: count(result.todayCount),
+    previousNewCount: count(result.previousNewCount),
+    newCountGrowth: result.newCountGrowth == null ? null : integer(result.newCountGrowth),
+  };
+}

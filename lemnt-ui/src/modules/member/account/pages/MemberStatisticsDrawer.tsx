@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Drawer, Form, Input, Space, Table } from 'antd';
+import { Alert, Button, Card, Col, Drawer, Form, Input, Row, Space, Statistic, Table } from 'antd';
 import type { AreaNode } from '@/modules/system/area/api/areaApi';
 import {
+  getMemberGrowth,
   getMemberStatistics,
   type MemberDistribution,
   type MemberStatisticsRange,
@@ -51,6 +52,11 @@ export default function MemberStatisticsDrawer({
     queryFn: () => getMemberStatistics(range!),
     enabled: open && !!range,
   });
+  const growth = useQuery({
+    queryKey: ['member', 'growth', range],
+    queryFn: () => getMemberGrowth(range!),
+    enabled: open && !!range,
+  });
 
   return (
     <Drawer title="会员统计" open={open} onClose={onClose} width={720}>
@@ -82,6 +88,39 @@ export default function MemberStatisticsDrawer({
             action={<Button onClick={() => void stats.refetch()}>重试</Button>}
           />
         )}
+        {growth.data && (
+          <Row gutter={16}>
+            <Col span={6}>
+              <Card size="small">
+                <Statistic title="会员总数" value={growth.data.totalCount} />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card size="small">
+                <Statistic title="区间新增" value={growth.data.newCount} />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card size="small">
+                <Statistic
+                  title="区间活跃"
+                  value={growth.data.activeCount}
+                  suffix={
+                    growth.data.newCountGrowth === null
+                      ? undefined
+                      : `${growth.data.newCountGrowth > 0 ? '+' : ''}${growth.data.newCountGrowth}%`
+                  }
+                />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card size="small">
+                <Statistic title="今日新增" value={growth.data.todayCount} />
+              </Card>
+            </Col>
+          </Row>
+        )}
+
         {stats.data && (
           <>
             <Table

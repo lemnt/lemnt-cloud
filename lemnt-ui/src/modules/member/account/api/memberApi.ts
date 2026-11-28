@@ -3,6 +3,7 @@ import {
   memberId,
   decodeProfile,
   decodeStatistics,
+  decodeGrowth,
   decodePage,
   decodeMetadata,
   decodeAddress,
@@ -36,6 +37,13 @@ export interface MemberStatisticsRange {
 export interface MemberDistribution {
   value: number | null;
   count: number;
+}
+
+/** 会员规模与增长：区间新增按创建时间、活跃按登录时间，今日新增与区间无关。 */
+export async function getMemberGrowth(params: MemberStatisticsRange) {
+  return decodeGrowth(
+    (await request<unknown>({ url: '/member/member-users/statistics/growth', params })).data,
+  );
 }
 
 /** 统计使用服务端全量计数，日期只作用于注册趋势。 */
