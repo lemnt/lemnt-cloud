@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.order.infrastructure.order.mapper.ProductSalesStatisticsMapper">
+    <resultMap id="SummaryMap" type="com.lemnt.order.domain.order.model.ProductSalesStatistics$Summary">
+        <constructor>
+            <arg column="spu_count" javaType="_long"/>
+            <arg column="sku_count" javaType="_long"/>
+            <arg column="sale_quantity" javaType="_long"/>
+            <arg column="sale_amount" javaType="java.math.BigDecimal"/>
+            <arg column="refund_quantity" javaType="_long"/>
+            <arg column="refund_amount" javaType="java.math.BigDecimal"/>
+            <arg column="order_count" javaType="_long"/>
+        </constructor>
+    </resultMap>
+    <resultMap id="DayMap" type="com.lemnt.order.domain.order.model.ProductSalesStatistics$Day">
+        <constructor>
+            <arg column="stat_day" javaType="java.time.LocalDate"/>
+            <arg column="order_count" javaType="_long"/>
+            <arg column="sale_quantity" javaType="_long"/>
+            <arg column="sale_amount" javaType="java.math.BigDecimal"/>
+            <arg column="refund_quantity" javaType="_long"/>
+        </constructor>
+    </resultMap>
+    <resultMap id="RankMap" type="com.lemnt.order.domain.order.model.ProductSalesStatistics$Rank">
+        <constructor>
+            <arg column="spu_id" javaType="java.lang.Long"/>
+            <arg column="spu_name" javaType="java.lang.String"/>
+            <arg column="sale_quantity" javaType="_long"/>
+            <arg column="sale_amount" javaType="java.math.BigDecimal"/>
+            <arg column="order_count" javaType="_long"/>
+        </constructor>
+    </resultMap>
+    <!--
+      已支付口径与交易统计一致，含 REFUNDED 表示曾支付成功。
+      退款金额按售后完成时间单独统计，与 sales 的创建时间归期不同轴，不做净额抵扣。
+    -->
+    <sql id="paidOrders">
+        o.status IN ('PAID','SHIPPED','COMPLETED','REFUNDED')
+        AND o.create_time &gt;= #{from} AND o.create_time &lt; #{until}
+    </sql>
+    <select id="summary" resultMap="SummaryMap">
+        SELECT COUNT(DISTINCT i.spu_id) AS spu_count,
+               COUNT(DISTINCT i.sku_id) AS sku_count,
+               COALESCE(SUM(i.quantity),0) AS sale_quantity,
+               COALESCE(SUM(i.pay_amount),0) AS sale_amount,
+               COALESCE(SUM(i.refunded_quantity),0) AS refund_quantity,
+               (SELECT COALESCE(SUM(os.amount),0) FROM order_after_sale os
+                 WHERE os.deleted = FALSE AND os.refund_time IS NOT NULL
+                   AND os.refund_time &gt;= #{from} AND os.refund_time &lt; #{until}) AS refund_amount,
+               COUNT(DISTINCT i.order_id) AS order_count
+        FROM order_item i
+        JOIN order_info o ON o.id = i.order_id
+        WHERE <include refid="paidOrders"/>
+    </select>
+    <select id="days" resultMap="DayMap">
+        SELECT CAST(o.create_time AS DATE) AS stat_day,
+               COUNT(DISTINCT i.order_id) AS order_count,
+               COALESCE(SUM(i.quantity),0) AS sale_quantity,
+               COALESCE(SUM(i.pay_amount),0) AS sale_amount,
+               COALESCE(SUM(i.refunded_quantity),0) AS refund_quantity
+        FROM order_item i
+        JOIN order_info o ON o.id = i.order_id
+        WHERE <include refid="paidOrders"/>
+        GROUP BY CAST(o.create_time AS DATE)
+        ORDER BY stat_day
+    </select>
+    <select id="rankPage" resultMap="RankMap">
+        SELECT i.spu_id AS spu_id,
+               MAX(i.spu_name) AS spu_name,
+               COALESCE(SUM(i.quantity),0) AS sale_quantity,
+               COALESCE(SUM(i.pay_amount),0) AS sale_amount,
+               COUNT(DISTINCT i.order_id) AS order_count
+        FROM order_item i
+        JOIN order_info o ON o.id = i.order_id
+        WHERE <include refid="paidOrders"/>
+        GROUP BY i.spu_id
+        <!-- 排序维度取枚举白名单，不拼接任何入参字符串 -->
+        <choose>
+            <when test="sort.name() == 'AMOUNT'">ORDER BY sale_amount DESC, i.spu_id ASC</when>
+            <otherwise>ORDER BY sale_quantity DESC, i.spu_id ASC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="rankCount" resultType="long">
+        SELECT COUNT(DISTINCT i.spu_id)
+        FROM order_item i
+        JOIN order_info o ON o.id = i.order_id
+        WHERE <include refid="paidOrders"/>
+    </select>
+</mapper>

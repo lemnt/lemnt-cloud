@@ -4,7 +4,9 @@ import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.member.adapter.web.user.converter.MemberStatisticsConverter;
 import com.lemnt.member.adapter.web.user.req.MemberStatisticsReq;
+import com.lemnt.member.adapter.web.user.res.MemberGrowthRes;
 import com.lemnt.member.adapter.web.user.res.MemberStatisticsRes;
+import com.lemnt.member.application.user.executor.MemberGrowthQueryExe;
 import com.lemnt.member.application.user.executor.MemberStatisticsQueryExe;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +27,7 @@ import jakarta.validation.Valid;
 @RequiredArgsConstructor
 public class MemberStatisticsController {
     private final MemberStatisticsQueryExe query;
+    private final MemberGrowthQueryExe growth;
 
     /** 查询日新增注册人数及当前会员档案分布。 */
     @GetMapping
@@ -34,5 +37,15 @@ public class MemberStatisticsController {
         return R.ok(
                 MemberStatisticsConverter.toRes(
                         query.execute(MemberStatisticsConverter.toQry(req))));
+    }
+
+    /** 合并源侧概览与新增对比；活跃按登录时间归期，与新增不可相加。 */
+    @GetMapping("/growth")
+    @Operation(summary = "会员规模与增长")
+    @RequiresPermissions("member:user:query")
+    public R<MemberGrowthRes> growthRes(@Valid @ModelAttribute MemberStatisticsReq req) {
+        return R.ok(
+                MemberStatisticsConverter.toGrowthRes(
+                        growth.execute(MemberStatisticsConverter.toQry(req))));
     }
 }

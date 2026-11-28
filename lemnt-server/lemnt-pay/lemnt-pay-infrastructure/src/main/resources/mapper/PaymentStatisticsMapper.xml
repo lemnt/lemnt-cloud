@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.pay.infrastructure.payment.mapper.PaymentStatisticsMapper">
+    <resultMap id="SummaryMap" type="com.lemnt.pay.domain.payment.model.PaymentStatistics$Summary">
+        <constructor>
+            <arg column="pay_count" javaType="_long"/>
+            <arg column="pay_amount" javaType="java.math.BigDecimal"/>
+            <arg column="refund_count" javaType="_long"/>
+            <arg column="refund_amount" javaType="java.math.BigDecimal"/>
+            <arg column="wallet_balance" javaType="java.math.BigDecimal"/>
+            <arg column="wallet_recharge" javaType="java.math.BigDecimal"/>
+            <arg column="wallet_expense" javaType="java.math.BigDecimal"/>
+        </constructor>
+    </resultMap>
+    <!--
+      支付与退款按创建时间归期，状态取 CHECK 约束允许的 SUCCESS；
+      钱包三项为全量快照，与区间无关，标量子查询避免与聚合行笛卡尔相乘。
+    -->
+    <select id="summary" resultMap="SummaryMap">
+        SELECT (SELECT COUNT(*) FROM pay_payment WHERE status = 'SUCCESS'
+                  AND create_time &gt;= #{from} AND create_time &lt; #{until}) AS pay_count,
+               (SELECT COALESCE(SUM(amount),0) FROM pay_payment WHERE status = 'SUCCESS'
+                  AND create_time &gt;= #{from} AND create_time &lt; #{until}) AS pay_amount,
+               (SELECT COUNT(*) FROM pay_payment_refund WHERE status = 'SUCCESS'
+                  AND create_time &gt;= #{from} AND create_time &lt; #{until}) AS refund_count,
+               (SELECT COALESCE(SUM(amount),0) FROM pay_payment_refund WHERE status = 'SUCCESS'
+                  AND create_time &gt;= #{from} AND create_time &lt; #{until}) AS refund_amount,
+               (SELECT COALESCE(SUM(balance),0) FROM pay_wallet) AS wallet_balance,
+               (SELECT COALESCE(SUM(total_recharge),0) FROM pay_wallet) AS wallet_recharge,
+               (SELECT COALESCE(SUM(total_expense),0) FROM pay_wallet) AS wallet_expense
+    </select>
+</mapper>

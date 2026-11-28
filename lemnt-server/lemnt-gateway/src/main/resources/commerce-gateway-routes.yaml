@@ -62,22 +62,28 @@ spring:
                     _genkey_27: /trade/admin/shipments
                     _genkey_28: /trade/admin/shipments/{orderNo}
                     _genkey_29: /trade/admin/shipments/{orderNo}/tracks
-                    _genkey_30: /trade/app/after-sales
-                    _genkey_31: /trade/app/after-sales/{no}
-                    _genkey_32: /trade/app/after-sales/{no}/promotions
-                    _genkey_33: /trade/app/brokerage/records
-                    _genkey_34: /trade/app/brokerage/user
-                    _genkey_35: /trade/app/brokerage/withdraws
-                    _genkey_36: /trade/app/delivery/expresses
-                    _genkey_37: /trade/app/delivery/pick-up-stores
-                    _genkey_38: /trade/app/orders
-                    _genkey_39: /trade/app/orders/status-counts
-                    _genkey_40: /trade/app/orders/{orderNo}
-                    _genkey_41: /trade/app/orders/{orderNo}/after-sale-items
-                    _genkey_42: /trade/app/orders/{orderNo}/promotions
-                    _genkey_43: /trade/app/orders/{orderNo}/tracks
-                    _genkey_44: /trade/app/brokerage/product-commission
-                    _genkey_45: /trade/admin/orders/workload
+                    _genkey_30: /trade/admin/statistics/list
+                    _genkey_31: /trade/admin/statistics/order-comparison
+                    _genkey_32: /trade/admin/statistics/products/analyse
+                    _genkey_33: /trade/admin/statistics/products/list
+                    _genkey_34: /trade/admin/statistics/products/rank-page
+                    _genkey_35: /trade/admin/statistics/summary
+                    _genkey_36: /trade/app/after-sales
+                    _genkey_37: /trade/app/after-sales/{no}
+                    _genkey_38: /trade/app/after-sales/{no}/promotions
+                    _genkey_39: /trade/app/brokerage/records
+                    _genkey_40: /trade/app/brokerage/user
+                    _genkey_41: /trade/app/brokerage/withdraws
+                    _genkey_42: /trade/app/delivery/expresses
+                    _genkey_43: /trade/app/delivery/pick-up-stores
+                    _genkey_44: /trade/app/orders
+                    _genkey_45: /trade/app/orders/status-counts
+                    _genkey_46: /trade/app/orders/{orderNo}
+                    _genkey_47: /trade/app/orders/{orderNo}/after-sale-items
+                    _genkey_48: /trade/app/orders/{orderNo}/promotions
+                    _genkey_49: /trade/app/orders/{orderNo}/tracks
+                    _genkey_50: /trade/app/brokerage/product-commission
+                    _genkey_51: /trade/admin/orders/workload
             - id: commerce-order-options
               uri: lb://lemnt-order
               order: -8
@@ -143,29 +149,35 @@ spring:
                     _genkey_53: /trade/admin/shipments
                     _genkey_54: /trade/admin/shipments/{orderNo}
                     _genkey_55: /trade/admin/shipments/{orderNo}/tracks
-                    _genkey_56: /trade/app/after-sales
-                    _genkey_57: /trade/app/after-sales/{no}
-                    _genkey_58: /trade/app/after-sales/{no}/cancel
-                    _genkey_59: /trade/app/after-sales/{no}/promotions
-                    _genkey_60: /trade/app/after-sales/{no}/return
-                    _genkey_61: /trade/app/brokerage/bind
-                    _genkey_62: /trade/app/brokerage/records
-                    _genkey_63: /trade/app/brokerage/user
-                    _genkey_64: /trade/app/brokerage/withdraws
-                    _genkey_65: /trade/app/delivery/expresses
-                    _genkey_66: /trade/app/delivery/pick-up-stores
-                    _genkey_67: /trade/app/orders
-                    _genkey_68: /trade/app/orders/status-counts
-                    _genkey_69: /trade/app/orders/{orderNo}
-                    _genkey_70: /trade/app/orders/{orderNo}/after-sale-items
-                    _genkey_71: /trade/app/orders/{orderNo}/after-sales
-                    _genkey_72: /trade/app/orders/{orderNo}/cancel
-                    _genkey_73: /trade/app/orders/{orderNo}/promotions
-                    _genkey_74: /trade/app/orders/{orderNo}/receive
-                    _genkey_75: /trade/app/orders/{orderNo}/tracks
-                    _genkey_76: /mall/app/comments
-                    _genkey_77: /trade/app/brokerage/product-commission
-                    _genkey_78: /trade/admin/orders/workload
+                    _genkey_56: /trade/admin/statistics/list
+                    _genkey_57: /trade/admin/statistics/order-comparison
+                    _genkey_58: /trade/admin/statistics/products/analyse
+                    _genkey_59: /trade/admin/statistics/products/list
+                    _genkey_60: /trade/admin/statistics/products/rank-page
+                    _genkey_61: /trade/admin/statistics/summary
+                    _genkey_62: /trade/app/after-sales
+                    _genkey_63: /trade/app/after-sales/{no}
+                    _genkey_64: /trade/app/after-sales/{no}/cancel
+                    _genkey_65: /trade/app/after-sales/{no}/promotions
+                    _genkey_66: /trade/app/after-sales/{no}/return
+                    _genkey_67: /trade/app/brokerage/bind
+                    _genkey_68: /trade/app/brokerage/records
+                    _genkey_69: /trade/app/brokerage/user
+                    _genkey_70: /trade/app/brokerage/withdraws
+                    _genkey_71: /trade/app/delivery/expresses
+                    _genkey_72: /trade/app/delivery/pick-up-stores
+                    _genkey_73: /trade/app/orders
+                    _genkey_74: /trade/app/orders/status-counts
+                    _genkey_75: /trade/app/orders/{orderNo}
+                    _genkey_76: /trade/app/orders/{orderNo}/after-sale-items
+                    _genkey_77: /trade/app/orders/{orderNo}/after-sales
+                    _genkey_78: /trade/app/orders/{orderNo}/cancel
+                    _genkey_79: /trade/app/orders/{orderNo}/promotions
+                    _genkey_80: /trade/app/orders/{orderNo}/receive
+                    _genkey_81: /trade/app/orders/{orderNo}/tracks
+                    _genkey_82: /mall/app/comments
+                    _genkey_83: /trade/app/brokerage/product-commission
+                    _genkey_84: /trade/admin/orders/workload
             - id: commerce-order-post
               uri: lb://lemnt-order
               order: -8
@@ -259,24 +271,25 @@ spring:
                     _genkey_8: /trade/admin/payment-refunds
                     _genkey_9: /trade/admin/payment-refunds/{no}
                     _genkey_10: /trade/admin/payments
-                    _genkey_11: /trade/admin/payments/{no}
-                    _genkey_12: /trade/admin/recharge-packages
-                    _genkey_13: /trade/admin/recharge-packages/{id}
-                    _genkey_14: /trade/admin/wallet-recharges
-                    _genkey_15: /trade/admin/wallet-recharges/{rechargeNo}
-                    _genkey_16: /trade/admin/wallet-transfers
-                    _genkey_17: /trade/admin/wallet-transfers/{transferNo}
-                    _genkey_18: /trade/admin/wallets
-                    _genkey_19: /trade/admin/wallets/{memberId}
-                    _genkey_20: /trade/admin/wallets/{memberId}/transactions
-                    _genkey_21: /trade/app/orders/{orderNo}/payment
-                    _genkey_22: /trade/app/payment-channels
-                    _genkey_23: /trade/app/recharge-packages
-                    _genkey_24: /trade/app/wallet
-                    _genkey_25: /trade/app/wallet/recharges
-                    _genkey_26: /trade/app/wallet/transactions
-                    _genkey_27: /trade/app/wallet/transfers
-                    _genkey_28: /trade/admin/payments/trend
+                    _genkey_11: /trade/admin/payments/summary
+                    _genkey_12: /trade/admin/payments/{no}
+                    _genkey_13: /trade/admin/recharge-packages
+                    _genkey_14: /trade/admin/recharge-packages/{id}
+                    _genkey_15: /trade/admin/wallet-recharges
+                    _genkey_16: /trade/admin/wallet-recharges/{rechargeNo}
+                    _genkey_17: /trade/admin/wallet-transfers
+                    _genkey_18: /trade/admin/wallet-transfers/{transferNo}
+                    _genkey_19: /trade/admin/wallets
+                    _genkey_20: /trade/admin/wallets/{memberId}
+                    _genkey_21: /trade/admin/wallets/{memberId}/transactions
+                    _genkey_22: /trade/app/orders/{orderNo}/payment
+                    _genkey_23: /trade/app/payment-channels
+                    _genkey_24: /trade/app/recharge-packages
+                    _genkey_25: /trade/app/wallet
+                    _genkey_26: /trade/app/wallet/recharges
+                    _genkey_27: /trade/app/wallet/transactions
+                    _genkey_28: /trade/app/wallet/transfers
+                    _genkey_29: /trade/admin/payments/trend
             - id: commerce-pay-options
               uri: lb://lemnt-pay
               order: -8
@@ -299,31 +312,32 @@ spring:
                     _genkey_10: /trade/admin/payment-refunds
                     _genkey_11: /trade/admin/payment-refunds/{no}
                     _genkey_12: /trade/admin/payments
-                    _genkey_13: /trade/admin/payments/{no}
-                    _genkey_14: /trade/admin/recharge-packages
-                    _genkey_15: /trade/admin/recharge-packages/{id}
-                    _genkey_16: /trade/admin/wallet-recharges
-                    _genkey_17: /trade/admin/wallet-recharges/{rechargeNo}
-                    _genkey_18: /trade/admin/wallet-recharges/{rechargeNo}/confirm
-                    _genkey_19: /trade/admin/wallet-recharges/{rechargeNo}/refund
-                    _genkey_20: /trade/admin/wallet-transfers
-                    _genkey_21: /trade/admin/wallet-transfers/{transferNo}
-                    _genkey_22: /trade/admin/wallets
-                    _genkey_23: /trade/admin/wallets/{memberId}
-                    _genkey_24: /trade/admin/wallets/{memberId}/adjust
-                    _genkey_25: /trade/admin/wallets/{memberId}/transactions
-                    _genkey_26: /trade/app/orders/{orderNo}/payment
-                    _genkey_27: /trade/app/payment-channels
-                    _genkey_28: /trade/app/payments/{paymentNo}/sandbox-pay
-                    _genkey_29: /trade/app/recharge-packages
-                    _genkey_30: /trade/app/wallet
-                    _genkey_31: /trade/app/wallet/recharges
-                    _genkey_32: /trade/app/wallet/transactions
-                    _genkey_33: /trade/app/wallet/transfers
-                    _genkey_34: /trade/payment/notify/{appKey}/{channel}
-                    _genkey_35: /trade/admin/payments/trend
-                    _genkey_36: /trade/payment/notify/{appKey}/{channel}/refund
-                    _genkey_37: /trade/app/wallet/recharges/{rechargeNo}/payment
+                    _genkey_13: /trade/admin/payments/summary
+                    _genkey_14: /trade/admin/payments/{no}
+                    _genkey_15: /trade/admin/recharge-packages
+                    _genkey_16: /trade/admin/recharge-packages/{id}
+                    _genkey_17: /trade/admin/wallet-recharges
+                    _genkey_18: /trade/admin/wallet-recharges/{rechargeNo}
+                    _genkey_19: /trade/admin/wallet-recharges/{rechargeNo}/confirm
+                    _genkey_20: /trade/admin/wallet-recharges/{rechargeNo}/refund
+                    _genkey_21: /trade/admin/wallet-transfers
+                    _genkey_22: /trade/admin/wallet-transfers/{transferNo}
+                    _genkey_23: /trade/admin/wallets
+                    _genkey_24: /trade/admin/wallets/{memberId}
+                    _genkey_25: /trade/admin/wallets/{memberId}/adjust
+                    _genkey_26: /trade/admin/wallets/{memberId}/transactions
+                    _genkey_27: /trade/app/orders/{orderNo}/payment
+                    _genkey_28: /trade/app/payment-channels
+                    _genkey_29: /trade/app/payments/{paymentNo}/sandbox-pay
+                    _genkey_30: /trade/app/recharge-packages
+                    _genkey_31: /trade/app/wallet
+                    _genkey_32: /trade/app/wallet/recharges
+                    _genkey_33: /trade/app/wallet/transactions
+                    _genkey_34: /trade/app/wallet/transfers
+                    _genkey_35: /trade/payment/notify/{appKey}/{channel}
+                    _genkey_36: /trade/admin/payments/trend
+                    _genkey_37: /trade/payment/notify/{appKey}/{channel}/refund
+                    _genkey_38: /trade/app/wallet/recharges/{rechargeNo}/payment
             - id: commerce-pay-post
               uri: lb://lemnt-pay
               order: -8

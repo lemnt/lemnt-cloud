@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.order.infrastructure.order.mapper.TradeStatisticsMapper">
+    <resultMap id="SummaryMap" type="com.lemnt.order.domain.order.model.TradeStatistics$Summary">
+        <constructor>
+            <arg column="order_count" javaType="_long"/>
+            <arg column="paid_order_count" javaType="_long"/>
+            <arg column="buyer_count" javaType="_long"/>
+            <arg column="order_price" javaType="java.math.BigDecimal"/>
+            <arg column="paid_price" javaType="java.math.BigDecimal"/>
+            <arg column="discount_price" javaType="java.math.BigDecimal"/>
+            <arg column="delivery_price" javaType="java.math.BigDecimal"/>
+            <arg column="adjustment_price" javaType="java.math.BigDecimal"/>
+            <arg column="use_point" javaType="_long"/>
+            <arg column="give_point" javaType="_long"/>
+            <arg column="refund_count" javaType="_long"/>
+            <arg column="refund_price" javaType="java.math.BigDecimal"/>
+        </constructor>
+    </resultMap>
+    <resultMap id="DayMap" type="com.lemnt.order.domain.order.model.TradeStatistics$Day">
+        <constructor>
+            <arg column="stat_day" javaType="java.time.LocalDate"/>
+            <arg column="order_count" javaType="_long"/>
+            <arg column="paid_order_count" javaType="_long"/>
+            <arg column="order_price" javaType="java.math.BigDecimal"/>
+            <arg column="paid_price" javaType="java.math.BigDecimal"/>
+            <arg column="refund_price" javaType="java.math.BigDecimal"/>
+        </constructor>
+    </resultMap>
+    <!--
+      已支付口径包含 REFUNDED，表示曾支付成功；退款笔数与金额按售后完成时间单独统计，
+      不从已支付金额中扣减，避免与退款金额重复扣除。退款用区间标量子查询，
+      因一个订单可能有多条售后单，JOIN 后聚合会重复计数。
+      order_info 无逻辑删除列，故订单侧不加 deleted 条件；售后单有，仍需过滤。
+    -->
+    <select id="summary" resultMap="SummaryMap">
+        SELECT COUNT(*) AS order_count,
+               COALESCE(SUM(CASE WHEN o.status IN ('PAID','SHIPPED','COMPLETED','REFUNDED') THEN 1 ELSE 0 END),0) AS paid_order_count,
+               COUNT(DISTINCT o.member_id) AS buyer_count,
+               COALESCE(SUM(o.total_amount),0) AS order_price,
+               COALESCE(SUM(CASE WHEN o.status IN ('PAID','SHIPPED','COMPLETED','REFUNDED') THEN o.total_amount ELSE 0 END),0) AS paid_price,
+               COALESCE(SUM(o.discount_amount),0) AS discount_price,
+               COALESCE(SUM(o.delivery_price),0) AS delivery_price,
+               COALESCE(SUM(o.adjustment_amount),0) AS adjustment_price,
+               COALESCE(SUM(o.use_point),0) AS use_point,
+               COALESCE(SUM(o.give_point),0) AS give_point,
+               (SELECT COUNT(*) FROM order_after_sale os
+                 WHERE os.deleted = FALSE AND os.refund_time IS NOT NULL
+                   AND os.refund_time &gt;= #{from} AND os.refund_time &lt; #{until}) AS refund_count,
+               (SELECT COALESCE(SUM(os.amount),0) FROM order_after_sale os
+                 WHERE os.deleted = FALSE AND os.refund_time IS NOT NULL
+                   AND os.refund_time &gt;= #{from} AND os.refund_time &lt; #{until}) AS refund_price
+        FROM order_info o
+        WHERE o.create_time &gt;= #{from} AND o.create_time &lt; #{until}
+    </select>
+    <!-- 订单按创建日归期、退款按完成日归期，两段 UNION 后再按日合并。 -->
+    <select id="days" resultMap="DayMap">
+        SELECT stat_day,
+               SUM(order_count) AS order_count,
+               SUM(paid_order_count) AS paid_order_count,
+               SUM(order_price) AS order_price,
+               SUM(paid_price) AS paid_price,
+               SUM(refund_price) AS refund_price
+        FROM (
+            SELECT CAST(o.create_time AS DATE) AS stat_day, COUNT(*) AS order_count,
+                   COALESCE(SUM(CASE WHEN o.status IN ('PAID','SHIPPED','COMPLETED','REFUNDED') THEN 1 ELSE 0 END),0) AS paid_order_count,
+                   COALESCE(SUM(o.total_amount),0) AS order_price,
+                   COALESCE(SUM(CASE WHEN o.status IN ('PAID','SHIPPED','COMPLETED','REFUNDED') THEN o.total_amount ELSE 0 END),0) AS paid_price,
+                   0.00 AS refund_price
+            FROM order_info o
+            WHERE o.create_time &gt;= #{from} AND o.create_time &lt; #{until}
+            GROUP BY CAST(o.create_time AS DATE)
+            UNION ALL
+            SELECT CAST(os.refund_time AS DATE) AS stat_day, 0 AS order_count, 0 AS paid_order_count,
+                   0.00 AS order_price, 0.00 AS paid_price, SUM(os.amount) AS refund_price
+            FROM order_after_sale os
+            WHERE os.deleted = FALSE AND os.refund_time IS NOT NULL
+              AND os.refund_time &gt;= #{from} AND os.refund_time &lt; #{until}
+            GROUP BY CAST(os.refund_time AS DATE)
+        ) daily
+        GROUP BY stat_day
+        ORDER BY stat_day
+    </select>
+</mapper>

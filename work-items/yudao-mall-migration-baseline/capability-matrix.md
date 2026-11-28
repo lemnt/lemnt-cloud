@@ -43,10 +43,10 @@
 | C035 | promotion/point | 2 | lemnt-promotion | 有 promotion_point_activity / promotion_point_product 与 App 侧下单入口；ActivityOrderPricingService:130 存在 POINT 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C036 | promotion/reward | 2 | lemnt-promotion | 有 promotion_reward_activity 表与满减送计价 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C037 | promotion/seckill | 4 | lemnt-promotion | 有 promotion_seckill_activity / _config / _product 三表，SeckillActivityController、SeckillConfigController、AppSeckillController；ActivityOrderPricingService:102 存在 SECKILL 计价分支 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
-| C038 | statistics/member | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 statistics-server 有 MemberStatisticsController 7 端点；本项目仅 MemberStatisticsController 2 端点，指标口径未逐项核对 | 实施：部分落地；真实验收：未执行 |
-| C039 | statistics/pay | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 PayStatisticsController 1 端点；本项目仅 PaymentTrendController 提供到账趋势 | 实施：部分落地；真实验收：未执行 |
-| C040 | statistics/product | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 ProductStatisticsController 4 端点并有 product_statistics 表；本项目无对应 Controller 与表 | 实施：未迁移；真实验收：不适用 |
-| C041 | statistics/trade | 1 | 既有上下文只读聚合（归属待逐项定） | 源侧 TradeStatisticsController 7 端点并有 trade_statistics 表；本项目无对应 Controller 与表 | 实施：未迁移；真实验收：不适用 |
+| C038 | statistics/member | 7 | lemnt-member | **2026-11-28 补齐**：既有 `/member-users/statistics` 返回注册趋势、性别分布、地区分布（覆盖源侧 register-count-list、sex-list、area-list，源侧 sex 与 area 是独立端点，本项目合并为一次查询）；新增 `/member-users/statistics/growth` 合并源侧 summary 与 user-count-comparison，复用 MemberPageFilter 的创建与登录时间区间计数，未新增聚合 SQL。**terminal-statistics-list 无法实现**：member_user 无终端字段且 member_login_* 表已按认证决议删除。 | 实施：代码已落地（静态核对与编译通过）；真实验收：未执行（无库无服务） |
+| C039 | statistics/pay | 1 | lemnt-pay | **2026-11-28 补齐**：新增 `/trade/admin/payments/summary`，返回区间支付成功笔数与金额、退款成功笔数与金额，以及钱包余额、累计充值、累计支出全量快照；实时聚合在 PaymentStatisticsMapper.xml，状态取 CHECK 约束允许的 SUCCESS。既有 `/trade/admin/payments/trend` 保留。 | 实施：代码已落地（静态核对与编译通过）；真实验收：未执行（无库无服务） |
+| C040 | statistics/product | 4 | **lemnt-order（归属调整）** | **2026-11-28 补齐，按决策落在交易上下文**：销售事实（件数、实付金额、退货）在 order_item 与 order_after_sale，商品服务不能跨库查交易表，故新增 `/trade/admin/statistics/products/analyse`、`/list`、`/rank-page` 而非源侧 `/statistics/product/*`。排行用计数加 LIMIT-OFFSET（MyBatis-Plus 的 Page 在 GROUP BY 下 count 不可靠），排序走 ProductSalesSort 枚举白名单，不拼接入参。**源侧 export-excel 未实现。** | 实施：代码已落地（静态核对与编译通过）；真实验收：未执行（无库无服务） |
+| C041 | statistics/trade | 7 | lemnt-order | **2026-11-28 补齐**：新增 `/trade/admin/statistics/summary`、`/list`、`/order-comparison`，实时聚合 order_info 与 order_after_sale；已支付口径含 REFUNDED 表示曾支付成功，退款按 refund_time 单独统计不做净额抵扣。既有 `/trade/admin/orders/summary` 单号四项与 workload 待办保留。**源侧 export-excel 未实现**；物化表 trade_statistics 与统计 Job 按实时聚合方案不引入。 | 实施：代码已落地（静态核对与编译通过）；真实验收：未执行（无库无服务） |
 | C042 | trade/aftersale | 3 | lemnt-order | 有 order_after_sale / order_after_sale_log / order_promotion_refund 表与售后链路（含按数量部分退款） | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C043 | trade/brokerage | 6 | lemnt-order | 有 order_brokerage_user / _record / _line / _withdraw 四表、BrokerageWithdrawService 与 AppBrokerageController；订单行独立佣金与佣金预估已落地 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 | C044 | trade/cart | 1 | lemnt-order | **2026-11-27 已从促销域迁至订单域**：domain/application/infrastructure/adapter 四层 cart 包全部移入 lemnt-order，表 `promotion_cart` 更名为 `order_cart`（DDL 从 lemnt-server/lemnt-promotion/sql/lemnt_promotion.sql 移入 lemnt-server/lemnt-order/sql/lemnt_order.sql，促销 25→24 张、订单 24→25 张）；促销侧 `CartClient`/`CartConsumeBo`/`CartSnapshotDTO`/`CartClientImpl` 已删除，order 的 `CartSnapshotGateway` 接口与两个调用方保持不变、实现改为本地 `CartGateway` + `MessageInboxGateway`（幂等命名空间沿用 `promotion.cart.consume.v1` 以保持键语义）；网关 5 条 cart 路由已从 commerce-promotion-* 块移入 commerce-order-* 块 | 实施：已迁域，编译通过；真实验收：未执行 |
@@ -191,9 +191,10 @@
 - 范围决策（用户 2026-11-27 明确）：
   - **支付宝不迁移**，微信 + 沙箱为承接范围；C012 不按缺口计。
   - **会员社交已按源侧补齐（2026-11-27 执行完毕）**：`member_social_user` 替换 `member_wechat`，`AppSocialUserController` 提供 bind/unbind/get/wxa-qrcode/get-subscribe-template-list；源侧 `yudao-module-system` 的 `SocialUserController` 按决策不迁移。
-- 仍存在的实际缺口：统计域 C040 商品与 C041 交易（无 Controller、五模块 SQL 无 statistics 表）、
-  支付 demo C013、`pay_order_extension` 表、会员公众号 `wechat_mp` 绑定无授权换取通道（bind 明确拒绝）、
-  支付宝渠道在 `PaymentChannel` 枚举与三处 `@Schema` 中仍被宣称支持（见 C012 遗留问题）。
+- 仍存在的实际缺口（2026-11-28 更新）：统计域**已补齐**（见 C038–C041），剩余为 C038 的终端统计（无数据来源）、
+  C040/C041 的 Excel 导出端点（源侧各 1 个，属另一类能力未纳入）、支付 demo C013（沙箱替代）、
+  `pay_order_extension` 表、会员公众号 `wechat_mp` 绑定无授权换取通道，以及 `PaymentChannel` 枚举与
+  三处 `@Schema` 仍宣称支持 ALIPAY 的误导描述（见 C012）。
   **渠道转账与支付宝均按决策不迁移**，见 C017、C012。
 - **验收限制（务必连同本表阅读）**：本次回刷只做了静态代码核对。“实施：代码已落地”不等于行为等价或可用。
   `真实验收` 列全为未执行：本轮已删除 248 个 JUnit 测试类（见 `lemnt-server/AGENTS.md` 测试约定），当前仓库

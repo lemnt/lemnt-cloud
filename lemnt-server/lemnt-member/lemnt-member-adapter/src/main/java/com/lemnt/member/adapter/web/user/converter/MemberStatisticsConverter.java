@@ -1,7 +1,9 @@
 package com.lemnt.member.adapter.web.user.converter;
 
 import com.lemnt.member.adapter.web.user.req.MemberStatisticsReq;
+import com.lemnt.member.adapter.web.user.res.MemberGrowthRes;
 import com.lemnt.member.adapter.web.user.res.MemberStatisticsRes;
+import com.lemnt.member.application.user.dto.MemberGrowthDTO;
 import com.lemnt.member.application.user.dto.MemberStatisticsDTO;
 import com.lemnt.member.application.user.qry.MemberStatisticsQry;
 import com.lemnt.member.domain.user.model.MemberStatistics.Distribution;
@@ -26,6 +28,17 @@ public final class MemberStatisticsConverter {
                         .toList(),
                 result.sexes().stream().map(MemberStatisticsConverter::distribution).toList(),
                 result.areas().stream().map(MemberStatisticsConverter::distribution).toList());
+    }
+
+    /** 将会员规模与增长计数转换为公开响应，增长率原样透传。 */
+    public static MemberGrowthRes toGrowthRes(MemberGrowthDTO result) {
+        return new MemberGrowthRes(
+                result.totalCount(),
+                result.newCount(),
+                result.activeCount(),
+                result.todayCount(),
+                result.previousNewCount(),
+                result.newCountGrowth());
     }
 
     private static MemberStatisticsRes.Distribution distribution(Distribution row) {

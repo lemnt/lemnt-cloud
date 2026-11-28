@@ -2670,5 +2670,61 @@
     "permissions": "trade:wallet-recharge:list",
     "source": "lemnt-server/lemnt-pay/lemnt-pay-adapter/src/main/java/com/lemnt/pay/adapter/web/recharge/WalletRechargeController.java",
     "sourceLine": 44
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/statistics/summary",
+    "owner": "order",
+    "permissions": "trade:statistics:query",
+    "source": "lemnt-server/lemnt-order/lemnt-order-adapter/src/main/java/com/lemnt/order/adapter/web/statistics/TradeStatisticsController.java",
+    "sourceLine": 39
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/statistics/list",
+    "owner": "order",
+    "permissions": "trade:statistics:query",
+    "source": "lemnt-server/lemnt-order/lemnt-order-adapter/src/main/java/com/lemnt/order/adapter/web/statistics/TradeStatisticsController.java",
+    "sourceLine": 49
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/statistics/order-comparison",
+    "owner": "order",
+    "permissions": "trade:statistics:query",
+    "source": "lemnt-server/lemnt-order/lemnt-order-adapter/src/main/java/com/lemnt/order/adapter/web/statistics/TradeStatisticsController.java",
+    "sourceLine": 59
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/statistics/products/analyse",
+    "owner": "order",
+    "permissions": "trade:statistics:query",
+    "source": "lemnt-server/lemnt-order/lemnt-order-adapter/src/main/java/com/lemnt/order/adapter/web/statistics/ProductSalesStatisticsController.java",
+    "sourceLine": 43
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/statistics/products/list",
+    "owner": "order",
+    "permissions": "trade:statistics:query",
+    "source": "lemnt-server/lemnt-order/lemnt-order-adapter/src/main/java/com/lemnt/order/adapter/web/statistics/ProductSalesStatisticsController.java",
+    "sourceLine": 53
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/statistics/products/rank-page",
+    "owner": "order",
+    "permissions": "trade:statistics:query",
+    "source": "lemnt-server/lemnt-order/lemnt-order-adapter/src/main/java/com/lemnt/order/adapter/web/statistics/ProductSalesStatisticsController.java",
+    "sourceLine": 64
+  },
+  {
+    "method": "GET",
+    "path": "/trade/admin/payments/summary",
+    "owner": "pay",
+    "permissions": "trade:payment-statistics:query",
+    "source": "lemnt-server/lemnt-pay/lemnt-pay-adapter/src/main/java/com/lemnt/pay/adapter/web/payment/PaymentStatisticsController.java",
+    "sourceLine": 35
   }
 ]
