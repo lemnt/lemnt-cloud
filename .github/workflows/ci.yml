@@ -1,0 +1,70 @@
+name: CI
+
+# 本仓库不含 JUnit 测试（见 lemnt-server/AGENTS.md 测试约定），因此这条流水线只做两件事：
+# 1) 架构与持久化门禁脚本；2) 三段式 Maven 构建与 Java 格式检查。
+# 业务正确性仍需按测试约定用临时脚本或 curl 打本地启动的服务验证。
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates-and-build:
+    name: 架构门禁与构建
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 缓存 Maven 本地仓库
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 分层、POM 与持久化门禁
+        run: |
+          python3 scripts/check_architecture.py
+          python3 scripts/check_module_split.py
+
+      - name: 门禁脚本自测
+        run: |
+          python3 scripts/test_architecture.py
+          python3 scripts/test_module_split.py
+
+      - name: 三段式构建
+        run: |
+          mvn -B -f lemnt-dependencies/pom.xml clean install
+          mvn -B -f lemnt-common/pom.xml clean install
+          mvn -B -f lemnt-server/pom.xml clean package
+
+      - name: Java 格式检查
+        run: |
+          curl -sSfL -o /tmp/google-java-format.jar \
+            https://repo1.maven.org/maven2/com/google/googlejavaformat/google-java-format/1.25.2/google-java-format-1.25.2-all-deps.jar
+          # 校验和由 format_java.py 自己比对，不匹配即失败退出
+          python3 scripts/format_java.py --jar /tmp/google-java-format.jar
