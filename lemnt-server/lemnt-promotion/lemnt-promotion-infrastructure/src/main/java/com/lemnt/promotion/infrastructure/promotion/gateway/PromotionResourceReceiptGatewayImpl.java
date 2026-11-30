@@ -49,10 +49,10 @@ public class PromotionResourceReceiptGatewayImpl implements PromotionResourceRec
     @Override
     public boolean exists(String orderNo, String bizKey, String action) {
         return resourceActionMapper.selectCount(
-                Wrappers.<ResourceActionDO>lambdaQuery()
-                        .eq(ResourceActionDO::getOrderNo, orderNo)
-                        .eq(ResourceActionDO::getBizKey, bizKey)
-                        .eq(ResourceActionDO::getAction, action))
+                        Wrappers.<ResourceActionDO>lambdaQuery()
+                                .eq(ResourceActionDO::getOrderNo, orderNo)
+                                .eq(ResourceActionDO::getBizKey, bizKey)
+                                .eq(ResourceActionDO::getAction, action))
                 > 0;
     }
 
@@ -73,9 +73,9 @@ public class PromotionResourceReceiptGatewayImpl implements PromotionResourceRec
     @Override
     public boolean existsByBizKey(String bizKey, String action) {
         return resourceActionMapper.selectCount(
-                Wrappers.<ResourceActionDO>lambdaQuery()
-                        .eq(ResourceActionDO::getBizKey, bizKey)
-                        .eq(ResourceActionDO::getAction, action))
+                        Wrappers.<ResourceActionDO>lambdaQuery()
+                                .eq(ResourceActionDO::getBizKey, bizKey)
+                                .eq(ResourceActionDO::getAction, action))
                 > 0;
     }
 
@@ -89,7 +89,8 @@ public class PromotionResourceReceiptGatewayImpl implements PromotionResourceRec
         }
     }
 
-    private void requireSameHash(String orderNo, String bizKey, String action, String snapshotHash) {
+    private void requireSameHash(
+            String orderNo, String bizKey, String action, String snapshotHash) {
         var row =
                 resourceActionMapper.selectOne(
                         Wrappers.<ResourceActionDO>lambdaQuery()

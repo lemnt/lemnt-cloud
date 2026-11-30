@@ -382,19 +382,6 @@ CREATE TABLE IF NOT EXISTS promotion_bargain_help (
     CONSTRAINT chk_bargain_help_price CHECK(reduce_price>0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '砍价助力记录';
 
-CREATE TABLE IF NOT EXISTS promotion_message_inbox (
-    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
-    consumer_key VARCHAR(80) NOT NULL COMMENT '稳定消费处理器标识',
-    event_no VARCHAR(64) NOT NULL COMMENT '已处理事件编号',
-    event_type VARCHAR(40) NOT NULL COMMENT '事件类型',
-    business_key VARCHAR(128) NOT NULL COMMENT '本处理器业务幂等键',
-    payload_hash CHAR(64) NOT NULL COMMENT '载荷SHA256，同键不同内容拒绝',
-    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '消费成功时间，与业务同事务',
-    PRIMARY KEY (id),
-    UNIQUE KEY uk_consumer_event (consumer_key, event_no),
-    UNIQUE KEY uk_consumer_business (consumer_key, event_type, business_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='本地事务消息消费幂等记录';
-
 CREATE TABLE IF NOT EXISTS promotion_article_category (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '文章分类编号',
     name VARCHAR(100) NOT NULL COMMENT '分类名称',

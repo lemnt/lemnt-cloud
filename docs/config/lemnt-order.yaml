@@ -42,8 +42,6 @@ lemnt:
     recovery:
       enabled: ${ORDER_RECOVERY_ENABLED:false}
       interval-ms: ${ORDER_RECOVERY_INTERVAL_MS:5000}
-    legacy-rollback:
-      enabled: false
   # 历史配置键保留，归属已迁到order；不得让旧trade调度器同时执行。
   trade:
     scheduler:

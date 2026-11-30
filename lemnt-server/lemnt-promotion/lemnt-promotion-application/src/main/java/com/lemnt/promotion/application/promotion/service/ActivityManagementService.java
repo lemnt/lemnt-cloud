@@ -8,7 +8,6 @@ import com.lemnt.promotion.application.promotion.cmd.RewardActivityCreateCmd;
 import com.lemnt.promotion.application.promotion.cmd.RewardActivityUpdateCmd;
 import com.lemnt.promotion.application.promotion.dto.DiscountActivityDTO;
 import com.lemnt.promotion.application.promotion.dto.RewardActivityDTO;
-import com.lemnt.promotion.domain.event.gateway.MessageInboxGateway;
 import com.lemnt.promotion.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.promotion.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.promotion.domain.promotion.gateway.DiscountActivityGateway;
@@ -43,7 +42,6 @@ public class ActivityManagementService {
     private final DiscountProductGateway products;
     private final ProductSkuGateway skus;
     private final ProductSpuGateway spus;
-    private final MessageInboxGateway resourceMutex;
 
     /**
      * 活动起止时间及名称是两类活动共同的业务约束。
@@ -168,7 +166,7 @@ public class ActivityManagementService {
     }
 
     /**
-     * 营销库内按SKU升序锁定稳定凭证，避免远程商品锁失效及活动并发穿透。
+     * 折扣商品校验：SKU 合法且不重复、折扣取值合法，并与已开启活动的商品范围互斥。
      */
     private void validateProducts(Long activityId, List<DiscountProduct> values) {
         require(values != null && !values.isEmpty(), "折扣商品不能为空");
@@ -177,16 +175,6 @@ public class ActivityManagementService {
                 ids.stream().allMatch(id -> id != null && id > 0)
                         && ids.stream().distinct().count() == ids.size(),
                 "SKU 编号重复或不合法");
-        ids.stream()
-                .sorted()
-                .forEach(
-                        id ->
-                                resourceMutex.begin(
-                                        "promotion.discount.sku.mutex.v1",
-                                        String.valueOf(id),
-                                        "DISCOUNT_SKU_MUTEX",
-                                        String.valueOf(id),
-                                        "{}"));
         for (var value : values) {
             var sku = skus.catalogSku(value.skuId());
             require(sku != null && Objects.equals(sku.spuId(), value.spuId()), "SKU 与商品不匹配");
@@ -214,6 +202,7 @@ public class ActivityManagementService {
                         .filter(a -> !Objects.equals(a.id(), activityId))
                         .map(DiscountActivity::id)
                         .toList();
+        // 与源侧一致只做查询校验，不建互斥台账：并发编辑同一 SKU 的两个活动可能同时通过。
         require(
                 products.byActivities(others).stream().noneMatch(p -> ids.contains(p.skuId())),
                 "商品已参加其他开启的折扣活动");

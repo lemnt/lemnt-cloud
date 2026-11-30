@@ -13,7 +13,7 @@ P5-00/P5-01只交付源码、配置模板与自动化证据，不执行建库、
 
 源模板位于docs/config/，每服务显式设置`URL`、`USERNAME`、`PASSWORD`。账号只授权所属库，迁入的数据仍按`work-items/module-split-migration/table-mapping.md`保留原编号及冻结字段。初始化SQL只用于空库，不可直接应用到现有业务库；本批没有执行数据库命令。
 
-product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml`、`commerce-mq.yaml` 和本服务 Data ID。promotion、order、pay 走 `NACOS_SERVER_ADDR`、`NACOS_NAMESPACE`、`NACOS_GROUP`，其 discovery 地址复用同一个 Nacos 地址。product、member 走 `NACOS_HOST`、`NACOS_PORT`、构建 profile 命名空间与 `DEFAULT_GROUP`。部署时将两套入口指向同一实例、命名空间和组。
+product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml` 和本服务 Data ID。promotion、order、pay 走 `NACOS_SERVER_ADDR`、`NACOS_NAMESPACE`、`NACOS_GROUP`，其 discovery 地址复用同一个 Nacos 地址。product、member 走 `NACOS_HOST`、`NACOS_PORT`、构建 profile 命名空间与 `DEFAULT_GROUP`。部署时将两套入口指向同一实例、命名空间和组。
 
 `lemnt-common.yaml`继续提供Redis、认证、指标等公共组件配置；本批不改system配置、菜单或sys_config键。新服务本地模板覆盖独立数据源和Dubbo注册信息；不复制已有默认凭据。Dubbo提供者使用新Client全类名；消费者通过所属Infrastructure Gateway调用，写操作框架重试为0，结果未知按原业务号查询/恢复。
 
@@ -27,30 +27,24 @@ product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml
 
 现有Sentinel源、阈值和窗口未修改；导出基线中的auth/system规则保持。若部署环境另外按旧商城/交易routeId定义过规则，应在发布前按原规则审核新的`commerce-{服务}-{方法}`资源归属，保留原阈值/窗口，不能因新routeId绕过原限制；不在不了解实际规则时编造阈值。
 
-## 消息与副作用开关
+## 跨域副作用与开关
 
-共享 `commerce-mq.yaml` 使用 `ROCKETMQ_NAME_SERVER`，生产者组为 `${spring.application.name}-commerce-producer-v1`。订单服务发送 `ORDER_PAID`、`AFTER_SALE_COMPLETED` 和 `ORDER_CLOSED`。订单服务也继续接收在途 `PAY_SUCCESS` 和 `PAY_REFUND_SUCCESS`。Topic 和消费者组由代码常量与注解定义。消费者最多重试 16 次，耗尽后由 Broker 保存死信。部署时核对 Broker 重试和死信权限、告警及原信封重放。
+订单生命周期对商品、营销、会员的副作用已于 2026-11-30 由「事务发件箱 + RocketMQ」改为**订单本地事务内的同步
+Dubbo 调用**（`OrderEffectGateway.paid/closed/afterSaleCompleted`，顺序固定营销 → 商品 → 会员）。商城域不再有
+生产者、消费者、Topic 与开关：`commerce-mq.yaml`、`COMMERCE_MQ_ENABLED`、`COMMERCE_OUTBOX_ENABLED`、
+`order_message_outbox` 与五个服务的 `*_message_inbox` 均已删除，`lemnt-{member,product,promotion,order,pay}.yaml`
+模板不再 import 消息配置，pom 不再依赖 `lemnt-common-mq`/`rocketmq-spring-boot-starter`。
 
-| Topic | 消费服务 | Consumer Group |
-|---|---|---|
-| AFTER_SALE_COMPLETED | member | lemnt-member-refunded-v1 |
-| AFTER_SALE_COMPLETED | product | lemnt-product-refunded-v1 |
-| AFTER_SALE_COMPLETED | promotion | lemnt-promotion-after-sale-completed-v1 |
-| ORDER_CLOSED | member | lemnt-member-closed-v1 |
-| ORDER_CLOSED | pay | lemnt-pay-order-closed-v1 |
-| ORDER_CLOSED | product | lemnt-product-closed-v1 |
-| ORDER_CLOSED | promotion | lemnt-promotion-order-closed-v1 |
-| ORDER_PAID | member | lemnt-member-paid-v1 |
-| ORDER_PAID | product | lemnt-product-paid-v1 |
-| ORDER_PAID | promotion | lemnt-promotion-order-paid-v1 |
-| PAY_REFUND_SUCCESS（在途兼容） | order | lemnt-order-pay-refund-success-v1 |
-| PAY_SUCCESS（在途兼容） | order | lemnt-order-pay-success-v1 |
+调用失败即整体回滚，不引入补偿表与重试任务。重复调用不会双计：去重锚点是各域业务事实——
+`order_info.payment_prepared_amount`、`order_info.confirmed_payment_no`、预占行 `sales_recorded`、
+`promotion_resource_action` 与 `member_benefit_action`。已接受的代价：远程调用生效后本地事务回滚不会撤销远端，
+这与源侧同库事务的行为不同，详见 `lemnt-server/AGENTS.md` 的「与源侧（芋道）的有意偏差」。
 
-`COMMERCE_MQ_ENABLED`默认false，控制全部 12 个正式消费者；`COMMERCE_OUTBOX_ENABLED`默认false，控制订单服务的 Relay。配置缺失或显式false都不装配这些副作用组件。启用后按原Outbox记录发送，不重建事件编号或载荷。商品预占由商品库本地事务提交。新版订单中继只领取表中仍有正式消费者的订单消息，历史发货和订单完成记录留供审计。升级时同步停用旧的三条生产与消费链，已有 Broker 记录留供核对。
+切流核验改为按这些业务列对账，不再有 Broker 重试、死信与信封重放项。
 
-支付与现金退款在资金事务中登记 `pay_notify_task`，提交后异步经内部 Dubbo 通知订单服务，收到订单提交结果才标为成功。通知调度由 `PAY_NOTIFY_ENABLED` 控制，默认开启。存量未完成出站记录按[迁移脚本](../lemnt-server/sql/upgrade/migrate_pay_outbox_to_notify_task.sql)核对和迁入，旧 Broker 在途消息由订单兼容消费者处理。
+支付与现金退款在资金事务中登记 `pay_notify_task`，提交后异步经内部 Dubbo 通知订单服务，收到订单提交结果才标为成功。通知调度由 `PayNotifyScheduler`（`lemnt.trade.pay-notify.enabled`）控制，默认开启。存量未完成出站记录按[迁移脚本](../lemnt-server/sql/upgrade/migrate_pay_outbox_to_notify_task.sql)核对和迁入。该机制不属于已删除的商城事件链。
 
-其他开关均默认关闭：`PROMOTION_SCHEDULER_ENABLED`、`ORDER_SCHEDULER_ENABLED`、`ORDER_AUTO_RECEIVE_ENABLED`、`ORDER_AUTO_COMMENT_ENABLED`、`ORDER_RECOVERY_ENABLED`。既有`lemnt.mall.scheduler.*`与`lemnt.trade.*`配置键保持兼容，分别只在新的实际归属服务配置。order旧补偿Topic入口`lemnt.order.legacy-rollback.enabled`固定false；没有审核过历史未决任务时不得随意开启。
+其他开关均默认关闭：`PROMOTION_SCHEDULER_ENABLED`、`ORDER_SCHEDULER_ENABLED`、`ORDER_AUTO_RECEIVE_ENABLED`、`ORDER_AUTO_COMMENT_ENABLED`、`ORDER_RECOVERY_ENABLED`。既有`lemnt.mall.scheduler.*`与`lemnt.trade.*`配置键保持兼容，分别只在新的实际归属服务配置。
 
 ## 实际切流前的检查顺序（本批未执行）
 
@@ -64,4 +58,4 @@ product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml
 
 ## 回滚边界
 
-切换前可保持旧版本继续运行。新服务产生写入或发布事件后，先停止新写入、消费者与调度，再按原业务编号对账并制定反向数据同步；不能直接把旧服务重新指向滞后库，也不能以删除Outbox/Inbox消除未决事实。路由回退、数据库恢复和历史任务处置须形成单独审核记录，本文件不执行这些操作。
+切换前可保持旧版本继续运行。新服务产生写入或发布事件后，先停止新写入、消费者与调度，再按原业务编号对账并制定反向数据同步；不能直接把旧服务重新指向滞后库，也不能以删除幂等台账消除未决事实；原 Outbox/Inbox 表已随同步链路改造删除，未决事实改由订单业务列与各域流水表核对。路由回退、数据库恢复和历史任务处置须形成单独审核记录，本文件不执行这些操作。

@@ -9,5 +9,4 @@ import org.apache.ibatis.annotations.Mapper;
  * promotion_resource_action 表数据访问接口。
  */
 @Mapper
-public interface ResourceActionMapper extends BaseMapper<ResourceActionDO> {
-}
+public interface ResourceActionMapper extends BaseMapper<ResourceActionDO> {}

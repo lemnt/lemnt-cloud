@@ -3,7 +3,6 @@ package com.lemnt.order.application.event.service;
 import com.lemnt.order.application.order.service.OrderLogService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
-import com.lemnt.order.domain.event.gateway.MessageInboxGateway;
 import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOperator;
@@ -27,7 +26,6 @@ import java.util.Set;
 @Component
 @RequiredArgsConstructor
 public class PaySuccessEventHandler {
-    private final MessageInboxGateway inbox;
     private final OrderPersistenceService persistence;
     private final TradeOrderGateway orders;
     private final TradePaymentGateway payments;
@@ -49,10 +47,7 @@ public class PaySuccessEventHandler {
     private void confirm(TradeOrder order, PaymentRecord payment) {
         if (Set.of("PAID", "SHIPPED", "COMPLETED", "REFUNDED").contains(order.status())) {
             var confirmed = orders.confirmedPaymentNo(order.orderNo());
-            if (Objects.equals(confirmed, payment.paymentNo())
-                    || (confirmed == null
-                            && inbox.has(
-                                    "order.pay_success.v1", "PAY_SUCCESS", payment.paymentNo()))) {
+            if (Objects.equals(confirmed, payment.paymentNo())) {
                 return;
             }
             throw new IllegalStateException("订单已支付但缺少一致的资金确认事实，请对账");

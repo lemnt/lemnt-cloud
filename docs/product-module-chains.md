@@ -1,6 +1,6 @@
 # 商品模块链路总览（lemnt-product [9140]）
 
-按当前代码整理，覆盖 HTTP / Dubbo / MQ / 定时四类入口到数据库表的完整链路。
+按当前代码整理，覆盖 HTTP / Dubbo 两类入口到数据库表的完整链路（商品域无定时任务；原 MQ 入向链已于 2026-11-30 删除）。
 分层模板统一为：`Controller → ReqConverter → Cmd/Qry → Executor →（Application Service）→ Gateway(域接口) → GatewayImpl → Mapper/BaseMapper → 表`；application 层不触碰 Mapper，远程调用与持久化细节全部隔离在 GatewayImpl。
 
 ## 1. 入口盘点
@@ -9,8 +9,8 @@
 |---|---|---|
 | 管理端 HTTP（裸路径，无 `/mall` 前缀） | 8 个 Controller / 44 端点 | `adapter/web/product`，端点契约 product57 部分 |
 | 商城 App HTTP `/app/**` | 5 个 Controller / 13 端点 | `adapter/app/product`；`/app` 前缀已归 product；**评价投稿 POST 已迁往 order 服务**（`/mall/app/comments`） |
-| Dubbo 入向契约 | `ProductCatalogClientImpl` 13 方法、`ProductCommentClientImpl` 2 方法 | 契约在 `lemnt-product-client`，调用方为 order、promotion |
-| RocketMQ 消费者 | 3 个（`OrderPaidConsumer`/`OrderClosedConsumer`/`AfterSaleCompletedConsumer`） | 均受 `commerce.mq.enabled=true` 开关控制，默认关闭 |
+| Dubbo 入向契约 | `ProductCatalogClientImpl` 16 方法、`ProductCommentClientImpl` 2 方法 | 契约在 `lemnt-product-client`，调用方为 order、promotion |
+| 库存回确认入向 | `confirmSales`/`cancelReservation`/`returnStock` | 由 order 在本地事务内同步调用（`OrderEffectGateway`），无 MQ 消费者、无开关 |
 | 库存预占 | `ProductInventoryService.reserveStock` | 商品库本地事务扣减并登记预占 |
 
 ## 2. 管理端链路（裸路径，无服务前缀）
@@ -69,20 +69,20 @@ order 结算/下单
       → 同事务提交，响应丢失时按原预占号重试
   └─ 订单后续失败时按原预占号释放库存及营销资源。
 
-回确认（MQ 入向，commerce.mq.enabled 开关）：
+回确认（2026-11-30 起为订单事务内的同步 Dubbo 调用，MQ 入向链已删除）：
   注意时序：stock 的物理扣减发生在预占本地事务，confirmStock 仅推进台账
   RESERVED→CONFIRMED 不再扣减；CONFIRMED 不可释放，只能经售后 returnStock 回补。
   预占独立提交、与调用方事务解耦：order 建单后续失败必须显式 cancelReservation 补偿。
-  ORDER_PAID            → OrderStockEventHandler.paid    → 库存确认、预占行销量标记及 SKU/SPU 销量同事务
-                          重放按预占行销量标记幂等，历史支付回执沿用原载荷核验。
+  支付成功 → OrderEffectGateway.paid → ProductCatalogClient.confirmSales(orderNo, 行件数)
+                          → 库存确认、预占行销量标记及 SKU/SPU 销量同事务
+                          重放按预占行 sales_recorded 幂等，不再依赖消费台账。
                           销量按支付确认件数累计，售后回补不冲减。
                           支付确认先按SPU编号锁主体，再按SKU编号锁库存，与后台编辑保持同一锁序。
                           历史独立 SKU 仍累计本 SKU 销量，SPU 汇总使用已保存的归属。
-  ORDER_CLOSED          → OrderStockEventHandler.closed  → 核验已关闭订单的会员及原 SKU 数量 → cancelReservation
+  订单关闭 → OrderEffectGateway.closed → 按 SKU 逐行 cancelReservation
                           已释放预占幂等返回，尚未预占写入 CANCELLED 以拦截迟到的预占。
-                          历史关单回执继续核验原载荷。
-  AFTER_SALE_COMPLETED  → OrderStockEventHandler.refunded→ 核验销量已入账或历史支付回执 → returnStock
-                          售后消费回执与回补同事务保存。
+  售后完成 → OrderEffectGateway.afterSaleCompleted → returnStock
+                          按审核冻结的件数回补，已入账销量不冲减。
 ```
 
 ## 6. 评价链路
@@ -104,7 +104,7 @@ legacyForLink XML：存量评价绑定检查（读取 deleted 事实但不对外
 
 ## 7. 表 → Mapper → SQL 来源
 
-11 张表归属 product（`check_module_split.py` 口径；`product_message_outbox` 已随事务消息改造删除），Mapper 均继承 `BaseMapper<DO>`，简单条件走 GatewayImpl Lambda，以下 XML 承载复杂/锁 SQL：
+10 张表归属 product（`check_module_split.py` 口径；`product_message_outbox`、`product_message_inbox` 已随事务消息改造删除），Mapper 均继承 `BaseMapper<DO>`，简单条件走 GatewayImpl Lambda，以下 XML 承载复杂/锁 SQL：
 
 | 表 | Mapper | XML 语句（★=FOR UPDATE 行锁，useCache=false/flushCache=true） |
 |---|---|---|
@@ -118,7 +118,6 @@ legacyForLink XML：存量评价绑定检查（读取 deleted 事实但不对外
 | product_stock_reservation | ProductStockReservationMapper | lock★ |
 | product_favorite | ProductFavoriteMapper | 无自定义 SQL |
 | product_browse_history | ProductBrowseHistoryMapper | 无自定义 SQL |
-| product_message_inbox | MessageInboxMapper | lockEvent★、lockBusiness★ |
 
 所有 XML 均已使用 `<sql id="baseColumn">` 显式列清单与 `autoMapping="false"` 全列 resultMap，无 `SELECT *`。
 
@@ -128,10 +127,10 @@ legacyForLink XML：存量评价绑定检查（读取 deleted 事实但不对外
 |---|---|
 | 数据库行锁 | 上表 ★ 语句；扣减库存、锁台账、锁评价 |
 | CAS 版本/条件 | product_sku.reserveStock（stock>=qty）、台账状态机（RESERVED→CONFIRMED/RELEASED） |
-| 业务幂等 UK | product_stock_reservation(reservation_no, product_id)；尚在使用的 Inbox 按事件编号和业务键去重 |
+| 业务幂等 UK | product_stock_reservation(reservation_no, product_id)；销量入账由同一行的 sales_recorded 去重 |
 | Redis 锁 | MemberLockGatewayImpl（LockTemplate）：收藏创建/删除、浏览历史写入的会员维度串行化 |
-| 消费开关 | `commerce.mq.enabled`（3 个商品消费者默认关闭） |
-| 事务边界 | SPU 创建/更新、事件 Handler 均 `@Transactional`；预占在商品库短事务独立提交，调用方失败经补偿释放，行锁在事务内真实执行 |
+| 副作用触发 | 无开关：跨域影响在订单本地事务内同步发起，任一失败整体回滚 |
+| 事务边界 | SPU 创建/更新、销量确认与售后回补均 `@Transactional`；预占在商品库短事务独立提交，调用方失败经补偿释放，行锁在事务内真实执行 |
 
 ## 9. 备注（整理中发现，未改动）
 

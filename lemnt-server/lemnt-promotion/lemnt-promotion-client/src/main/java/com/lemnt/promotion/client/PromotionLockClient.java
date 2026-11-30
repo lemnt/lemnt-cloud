@@ -30,6 +30,7 @@ public interface PromotionLockClient {
      * @param full 是否整单已退完
      */
     void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full);
+
     /**
      * 支付成功后按原订单冻结的营销事实发放赠送券。
      *

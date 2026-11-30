@@ -1,7 +1,7 @@
 package com.lemnt.member.application.dubbo;
 
 import com.lemnt.member.client.MemberOrderBenefitsClient;
-import com.lemnt.member.domain.event.gateway.MessageInboxGateway;
+import com.lemnt.member.domain.member.gateway.MemberBenefitReceiptGateway;
 
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,13 +15,13 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(rollbackFor = Exception.class)
 public class MemberOrderBenefitsClientImpl implements MemberOrderBenefitsClient {
-    private final MessageInboxGateway inbox;
+    private final MemberBenefitReceiptGateway receipts;
 
     public boolean paidApplied(String no) {
-        return inbox.has("member.order_paid.v1", "ORDER_PAID", no);
+        return receipts.exists(no, "PAID");
     }
 
     public boolean refundApplied(String no) {
-        return inbox.has("member.after_sale_completed.v1", "AFTER_SALE_COMPLETED", no);
+        return receipts.exists(no, "AFTER_SALE");
     }
 }

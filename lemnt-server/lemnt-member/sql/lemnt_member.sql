@@ -187,19 +187,6 @@ CREATE TABLE IF NOT EXISTS member_experience_record (
     FOREIGN KEY(user_id) REFERENCES member_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员经验变更流水';
 
-CREATE TABLE IF NOT EXISTS member_message_inbox (
-    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
-    consumer_key VARCHAR(80) NOT NULL COMMENT '稳定消费处理器标识',
-    event_no VARCHAR(64) NOT NULL COMMENT '已处理事件编号',
-    event_type VARCHAR(40) NOT NULL COMMENT '事件类型',
-    business_key VARCHAR(128) NOT NULL COMMENT '本处理器业务幂等键',
-    payload_hash CHAR(64) NOT NULL COMMENT '载荷SHA256，同键不同内容拒绝',
-    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '消费成功时间，与业务同事务',
-    PRIMARY KEY (id),
-    UNIQUE KEY uk_consumer_event (consumer_key, event_no),
-    UNIQUE KEY uk_consumer_business (consumer_key, event_type, business_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='本地事务消息消费幂等记录';
-
 CREATE TABLE IF NOT EXISTS member_social_user (
     member_id BIGINT NOT NULL COMMENT '会员编号',
     social_type VARCHAR(32) NOT NULL COMMENT '社交类型：wechat_mini微信小程序、wechat_mp微信公众号',
@@ -214,3 +201,15 @@ CREATE TABLE IF NOT EXISTS member_social_user (
     UNIQUE KEY uk_member_social_open_id(social_type,open_id),
     FOREIGN KEY(member_id) REFERENCES member_user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员社交账号绑定，替换原 member_wechat；登录链取 wechat_mini 类型'
+
+CREATE TABLE IF NOT EXISTS member_benefit_action (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
+    order_no VARCHAR(64) NOT NULL COMMENT '交易订单业务编号',
+    biz_key VARCHAR(64) NOT NULL COMMENT '动作业务键，支付动作为订单号，售后动作为售后单号',
+    action VARCHAR(16) NOT NULL COMMENT '权益动作：PAID发放、AFTER_SALE售后冲减',
+    snapshot_hash CHAR(64) NOT NULL COMMENT '请求内容规范化SHA256，同号不同内容拒绝',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录时间',
+    UNIQUE KEY uk_member_benefit_action(order_no,biz_key,action),
+    KEY idx_member_benefit_order(order_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单会员权益处理流水；替代通用消息收件箱承担权益幂等与探针'
+

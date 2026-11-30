@@ -24,6 +24,13 @@ public interface TradePaymentGateway {
     /** 读取业务支付主单，用于支付详情及收银台核对。 */
     PaymentOrder findPaymentOrder(String orderNo);
 
+    /**
+     * 锁定订单的支付主单，主单不存在时先建立，供创建支付单在渠道冲突检查前串行化。
+     *
+     * <p>必须在调用方事务内使用：行锁随事务提交释放，与关单收口互斥。
+     */
+    PaymentOrder lockPaymentOrder(String orderNo, Long memberId, BigDecimal amount);
+
     /** 只在原业务已关闭后收口主单，保留已收款和待对账事实。 */
     void closePaymentOrder(String orderNo);
 

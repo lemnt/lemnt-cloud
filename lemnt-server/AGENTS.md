@@ -598,7 +598,7 @@ Bean。 **密钥缺失或不足 64 字节时应用启动直接失败**（HS512 �
 
 各服务 `-start`（网关为 `lemnt-gateway/src/main/resources`）的 `application.yaml` 只保留端口、Nacos 接入、
 Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.import` 从 Nacos 下发：9 个服务都 import
-`lemnt-common.yaml`，五个商城服务额外 import `commerce-mq.yaml` 与各自的 `lemnt-{服务}.yaml`。
+`lemnt-common.yaml`，五个商城服务额外 import 各自的 `lemnt-{服务}.yaml`（2026-11-30 起不再 import 已删除的 `commerce-mq.yaml`）。
 
 配置模板在 [docs/config](../docs/config)，**但它不是全集**：
 
@@ -686,7 +686,8 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 | 机制 | 源侧做法 | 本项目 | 存在原因 |
 |---|---|---|---|
 | 跨域副作用调用方式 | 同事务直接调用其他模块 API，mall 全域无 MQ | **同为事务内同步 Dubbo 调用**（`OrderEffectGateway`） | 2026-11-30 已移除事务发件箱与 RocketMQ 事件链，与源侧对齐 |
-| `*_message_inbox`（五个服务） | 无 | 通用幂等台账（非 MQ 专用） | 同步路径复用：支付单准备 `order.payment.prepare.v1`、支付结果 `order.pay_success.v1`、销量与权益标记等 |
+| `promotion_resource_action` | 无 | 营销资源动作流水（冻结/核销/回退/退款/赠券，带快照哈希） | 秒杀与积分库存没有按订单号可查的落点，删除通用台账后由本表承担去重与快照围栏 |
+| `member_benefit_action` | 无 | 会员权益动作流水（支付发放、售后冲减） | 零资产订单不产生资产行，无法从业务表推导该订单是否已处理 |
 | `product_stock_reservation` | 直接扣库存 | 预占台账 | 兼作支付销量单次入账的去重键 |
 | `order_inventory_confirmation` | 无 | 库存确认记录 | 预占到实扣的确认事实 |
 | `order_brokerage_line` 行级佣金 | `BrokerageRecordDO` 无 `orderItemId` | 订单行独立佣金 | 按行比例退款扣回 |
@@ -698,13 +699,18 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 **已移除（2026-11-30）**：`order_message_outbox` 表、`OutboxRelayScheduler`、`OutboxRelayService`、
 `MessageOutboxGateway`、`EventPublishGateway`、五个服务的 `application/event` 处理器与 13 个 MQ 消费者、
 共享契约 `CommerceEventEnvelope`/`CommerceEventTopics`、`commerce-mq.yaml` 配置与五个服务对 `lemnt-common-mq`/
-`rocketmq-spring-boot-starter` 的依赖。原因：`commerce.mq.enabled` 与 `commerce.outbox.enabled` 默认均为 false，
+`rocketmq-spring-boot-starter` 的依赖；同日同步删除五个服务的 `*_message_inbox` 表与 `MessageInboxGateway`
+全家（Gateway/GatewayImpl/DO/Mapper/XML，共 37 个文件）——可推导的事实改由业务表承担：支付准备状态用
+`order_info.payment_prepared_amount`、支付确认用 `order_info.confirmed_payment_no`、销量用预占行
+`sales_recorded`、购物车消费用按版本删除本身、支付单业务关闭用 `pay_payment.status='CLOSED'`；
+不可推导的两处补领域流水表（见上表）。限时折扣的「按 SKU 互斥台账」一并移除，与源侧一致只做查询校验，
+并发编辑同一 SKU 的两个活动可能同时通过，属已接受风险。原因：`commerce.mq.enabled` 与 `commerce.outbox.enabled` 默认均为 false，
 事件处理器从不运行，支付后的积分、销量、券核销实际从不发生；改为事务内同步调用后该链路才通。
 `lemnt-system` 的 `OperLogConsumer`（操作日志管道）不属于商城事件链，**保留**。
 
 **同步调用已接受的代价**：远程调用生效后本地事务回滚不会撤销远端，可能出现"订单未支付但积分已发放"。
-源侧同库无此问题。重复保护由被调方业务键承担——会员 `assetRequest(orderNo)`、商品预占行 `sales_recorded`、
-营销围栏 `has("paid"/"lock"/"rollback", orderNo)`，因此重复调用不会双计。
+源侧同库无此问题。重复保护由被调方业务键承担——会员 `assetRequest(orderNo)` 与 `member_benefit_action`、商品预占行
+`sales_recorded`、营销 `promotion_resource_action` 的动作行与快照哈希，因此重复调用不会双计。
 
 配置键遗留（待统一，非机制问题）：`lemnt.trade.scheduler.enabled`、`lemnt.trade.auto-receive.enabled`、
 `lemnt.trade.auto-comment.enabled`（lemnt-order 内，模块已改名 order）、`lemnt.mall.scheduler.enabled`

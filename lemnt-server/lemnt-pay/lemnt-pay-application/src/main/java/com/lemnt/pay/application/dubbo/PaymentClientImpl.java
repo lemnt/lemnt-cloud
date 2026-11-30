@@ -69,6 +69,7 @@ public class PaymentClientImpl implements PaymentClient {
                 result.status(),
                 result.channelRefundNo());
     }
+
     @Override
     public void close(String orderNo) {
         payments.closePaymentOrder(orderNo);

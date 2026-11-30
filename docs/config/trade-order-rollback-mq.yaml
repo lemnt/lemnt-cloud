@@ -1,4 +1,4 @@
 # 历史trade补偿配置记录，不再作为新模块配置源，也未自动发布。
-# 正式8Topic及生产者配置见commerce-mq.yaml和../module-split-cutover.md。
-# 历史未决补偿须按原业务号审核，新旧消费者不得同时处理同一业务副作用。
-# order兼容入口lemnt.order.legacy-rollback.enabled默认关闭。
+# 2026-11-30：商城 MQ 事件链（commerce-mq.yaml、全部消费者与事务发件箱）已删除，
+# 跨域副作用改为订单本地事务内的同步 Dubbo 调用（OrderEffectGateway）；本文件仅作历史留档，
+# 其中 rocketmq 与 lemnt.order.legacy-rollback 配置键已无任何代码读取。

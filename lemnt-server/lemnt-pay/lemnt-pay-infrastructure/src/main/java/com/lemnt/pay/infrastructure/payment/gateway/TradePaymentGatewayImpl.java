@@ -17,6 +17,7 @@ import com.lemnt.pay.infrastructure.payment.mapper.TradePaymentMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
@@ -49,13 +50,22 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     public PaymentRecord lockForConfirmation(String orderNo, String paymentNo) {
         var attempt = tradePaymentMapper.findByPaymentNo(paymentNo);
         if (attempt == null || !orderNo.equals(attempt.getOrderNo())) return null;
-        lockPaymentOrder(orderNo, attempt.getMemberId(), attempt.getAmount());
+        lockFundingOrder(orderNo, attempt.getMemberId(), attempt.getAmount());
         return lockByPaymentNo(paymentNo);
     }
 
     @Override
     public PaymentOrder findPaymentOrder(String orderNo) {
-        var order = orderMapper.selectById(orderNo);
+        return toOrder(orderMapper.selectById(orderNo));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
+    public PaymentOrder lockPaymentOrder(String orderNo, Long memberId, BigDecimal amount) {
+        return toOrder(lockFundingOrder(orderNo, memberId, amount));
+    }
+
+    private PaymentOrder toOrder(PaymentOrderDO order) {
         return order == null
                 ? null
                 : new PaymentOrder(
@@ -76,7 +86,7 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
         }
     }
 
-    private PaymentOrderDO lockPaymentOrder(String orderNo, Long memberId, BigDecimal amount) {
+    private PaymentOrderDO lockFundingOrder(String orderNo, Long memberId, BigDecimal amount) {
         // 用唯一业务单号锁定主单；并发首次创建共用同一条原记录。
         orderMapper.createIfAbsent(
                 new PaymentOrderDO()
@@ -133,7 +143,7 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
             String channel,
             String appKey,
             BigDecimal amount) {
-        var master = lockPaymentOrder(orderNo, memberId, amount);
+        var master = lockFundingOrder(orderNo, memberId, amount);
         if (master.getAmount() == null
                 || master.getAmount().compareTo(amount) != 0
                 || (master.getMemberId() != null
@@ -187,7 +197,7 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
         var attempt = tradePaymentMapper.findByPaymentNo(notification.paymentNo());
         if (attempt == null || !notification.orderNo().equals(attempt.getOrderNo())) return false;
         var master =
-                lockPaymentOrder(attempt.getOrderNo(), attempt.getMemberId(), attempt.getAmount());
+                lockFundingOrder(attempt.getOrderNo(), attempt.getMemberId(), attempt.getAmount());
         var payment = toRecord(attempt);
         BigDecimal feeRate = feeRate(payment);
         BigDecimal fee =

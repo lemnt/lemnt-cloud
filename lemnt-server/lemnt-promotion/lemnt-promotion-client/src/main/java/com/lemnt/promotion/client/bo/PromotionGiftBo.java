@@ -11,5 +11,4 @@ import java.util.Map;
  * @param templateCounts 模板编号到赠送张数，来自订单创建时冻结的营销事实
  */
 public record PromotionGiftBo(Long memberId, String orderNo, Map<Long, Integer> templateCounts)
-        implements Serializable {
-}
+        implements Serializable {}

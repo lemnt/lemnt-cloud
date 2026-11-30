@@ -12,6 +12,7 @@ public interface PaymentClient {
     PaymentPrepayResultDTO prepay(PaymentPrepayBo input);
 
     PaymentRefundResultDTO refund(PaymentRefundBo input);
+
     /**
      * 订单关闭时终止该订单下仍在等待的支付单。
      *

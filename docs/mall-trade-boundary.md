@@ -29,7 +29,7 @@
 - consumer group：`trade-order-rollback-consumer-group`
 - 消息内容：orderNo；按订单号顺序发送。
 
-交易消费者校验订单为 CLOSED，再调用商城的单一补偿远程接口。商城在一个本地事务里依次取消/回滚所有 SKU 预占、释放对应优惠券。任一步失败则整个商城补偿事务回滚；消费异常直接抛给 RocketMQ 容器，复用其重试与死信能力，不吞异常，也不再落本地消息表。
+订单关单在订单本地事务内直接调用 `OrderEffectGateway.closed`，依次释放营销资源、取消各 SKU 预占、返还积分并关闭支付单。任一步失败则订单事务整体回滚；不使用消息队列，也不落补偿表（2026-11-30 由 RocketMQ 补偿消费者改为同步调用）。
 
 MQ 发送失败向原关单/下单请求抛错，原请求可幂等重试。数据库提交与 MQ 发送之间没有新增分布式事务保证。无需为补偿重新实现数据库投递状态、租约、退避或重放调度。
 
@@ -47,12 +47,12 @@ MQ 发送失败向原关单/下单请求抛错，原请求可幂等重试。数�
 - 17 张既有购物/促销表（已移除仅用于行锁的账户技术表）归商城库，迁移模板为 `lemnt-server/sql/migrations/mall-shopping-data-move.sql.template`，保留全部业务主键，去除跨库外键/JOIN，不自动删除源数据。
 - 权限升级 `V20261027__mall_shopping_ownership.sql` 保留菜单 ID 与角色关联；新安装使用 mall_checkout_menu、mall_promotion_permissions 种子。
 - 停止旧 Outbox 调度器并核对旧事件后，旧表清理脚本为 `lemnt-server/lemnt-trade/sql/upgrade/remove_outbox.sql`；没有自动执行 DROP。
-- trade 使用项目现有 `rocketmq.name-server`、`rocketmq.producer.group` 配置，需要部署可用的 broker、topic 和消费者。配置示例见 `docs/config/trade-order-rollback-mq.yaml`，未写入实际 Nacos。
+- 交易域不再需要 broker、topic 与消费者：`rocketmq.name-server`/`producer.group` 配置、`lemnt-common-mq` 依赖与 `docs/config/commerce-mq.yaml` 已于 2026-11-30 移除。`docs/config/trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 引用，仅存历史说明。
 - 旧版 15 分钟预览缓存需重新预览；客户端未决 settlementId/requestNo 保留，以便找回原请求。
 
 ## 验证层次
 
-回归使用两个独立 H2 MySQL 模式数据库、真实 Mapper/服务/事务代理、真实订单 RPC 提供者/消费者测试桥，验证同步库存和核券、未知响应重试、支付核销、异步补偿原子性及重复投递。MQ 消费者使用真实消息序列化验证异常会向容器传播；测试中的消息队列仅替代传输，不代表真实 RocketMQ 验收。没有实际 Redis/MySQL/Dubbo/Nacos/支付渠道端到端验收。
+仓库不保留 JUnit 测试类（2026-11-27 全部删除）。验收方式为接口链路测试：本地启动网关与各服务，由 AI 编码助手在验证当次生成脚本或 curl 命令直接调用对外接口，断言响应、落库结果与跨服务链路行为，用例覆盖正常流程、参数校验、鉴权越权、幂等重放、并发与超时。上述历史 H2 与 MQ 序列化验证描述已失效。
 
 ## 后台支付管理补充（2026-10-27）
 

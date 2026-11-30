@@ -102,7 +102,7 @@ member、product、promotion、order、pay各有一个空库初始化文件，�
 
 ### 3. 导入 Nacos 配置
 
-四个拆分服务的配置源为`docs/config/lemnt-{product,promotion,order,pay}.yaml`和共享`commerce-mq.yaml`。仅交付模板，未自动发布；副作用开关默认关闭，P5-01网关内置313端点映射已实现，在线切流尚未执行。旧服务尚在运行时不能直接启用新写入方。
+四个拆分服务的配置源为`docs/config/lemnt-{product,promotion,order,pay}.yaml`（共享`commerce-mq.yaml`已随 2026-11-30 删除 MQ 事件链一并移除）。仅交付模板，未自动发布；P5-01网关内置313端点映射已实现，在线切流尚未执行。旧服务尚在运行时不能直接启用新写入方。
 
 配置包位于 [nacos_config_export.zip](lemnt-server/sql/nacos/nacos_config_export.zip)。导入前检查并替换数据库、Redis、文件存储、消息服务等环境地址及凭据。
 

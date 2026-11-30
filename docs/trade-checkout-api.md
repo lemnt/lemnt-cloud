@@ -539,7 +539,7 @@ All placement interfaces execute synchronously: validate/lock the coupon in mall
 
 Payment success is committed locally, then stock confirmation and coupon use are synchronous remote calls. Failure is returned to the caller and the original notification may retry; actual paid state is retained.
 
-Only compensation is asynchronous. CLOSED orders publish one OrderRollbackEvent via existing RocketMQ infrastructure; mall rolls stock and coupon back together in one local transaction. Consumer exceptions propagate for broker retry. There is no local Outbox table, poller, lease or replay API. See [current service boundary](mall-trade-boundary.md).
+Compensation is synchronous too. On order close, `OrderEffectGateway.closed` releases promotions, cancels each SKU reservation and closes the payment order inside the order's own transaction; any failure rolls the whole thing back. The RocketMQ rollback topic, its consumer and the local Outbox table, poller, lease and replay API were all removed on 2026-11-30. See [current service boundary](mall-trade-boundary.md).
 
 ## Legacy order creation compatibility change
 Existing `POST /mall/orders` remains admin permission `mall:order:create`. Its request now optionally includes `requestNo` (<=64 characters) and owned `couponId`. It delegates to the same synchronous reservation flow and **returns PENDING_PAYMENT after synchronous reservation**, not immediate PENDING_PAYMENT. Clients must query order state and must not attempt payment during RESERVING. Omitting requestNo generates a legacy key and therefore cannot make independent HTTP retries idempotent. Existing order/item IDs and normal order detail shapes are preserved.
@@ -549,7 +549,7 @@ Bean Validation/MVC rejects malformed request fields, missing quoteToken, invali
 
 ## Setup and recovery
 
-Use [the current service boundary](mall-trade-boundary.md) for schema/menu migration and RocketMQ configuration. The former Outbox schema, lease migration and replay endpoints were removed. Only the optional order-expiry scheduler remains; synchronous remote failures require retry with the original request. MQ handles rollback-consumer failures through its existing retry mechanism. Deployment and target MySQL/broker verification have not been performed.
+Use [the current service boundary](mall-trade-boundary.md) for schema/menu migration. The former Outbox and Inbox schemas, lease migration and replay endpoints were removed together with the RocketMQ dependency. Only the optional order-expiry scheduler remains; a failed synchronous remote call rolls back the order transaction, so the client retries with the original request identity. Deployment and target MySQL verification have not been performed.
 
 ## Deliberate remaining scope
 Zero-payable orders, product-scoped/relative-validity coupons, repeated per-template claims, coupon return on refunds, member address book, carrier integration, split shipments, after-sales/refund execution, real provider prepay/query/signature adapters, and member/trade analytics remain pending. Lists above 1000 coupon instances/templates require paging rather than silent truncation. New UI monetary inputs are bounded to 99,999,999,999.99 yuan for numeric editing; server-side amounts remain exact strings.
