@@ -422,3 +422,15 @@ CREATE TABLE IF NOT EXISTS promotion_article (
     CONSTRAINT fk_promotion_article_category FOREIGN KEY(category_id) REFERENCES promotion_article_category(id),
     CONSTRAINT chk_promotion_article_status CHECK(status IN(0,1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商城文章';
+
+CREATE TABLE IF NOT EXISTS promotion_resource_action (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
+    order_no VARCHAR(64) NOT NULL COMMENT '交易订单业务编号',
+    biz_key VARCHAR(64) NOT NULL COMMENT '动作业务键；订单级动作取订单号，售后动作取售后单号',
+    action VARCHAR(16) NOT NULL COMMENT '资源动作：LOCK锁定、PAID核销、ROLLBACK释放、AFTER_SALE售后返还',
+    snapshot_hash CHAR(64) NOT NULL COMMENT '资源快照规范化SHA256，同号不同内容视为迟到或篡改请求',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录时间',
+    UNIQUE KEY uk_promotion_resource_action(order_no,action,biz_key),
+    KEY idx_promotion_resource_order(order_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单营销资源动作流水；替代原通用消息收件箱在本域的幂等与状态职责'
+

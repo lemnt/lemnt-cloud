@@ -8,10 +8,10 @@ import com.lemnt.promotion.client.dto.PromotionLockDTO;
 import com.lemnt.promotion.domain.coupon.gateway.CouponGateway;
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
 import com.lemnt.promotion.domain.coupon.model.CouponOrderReference;
-import com.lemnt.promotion.domain.event.gateway.MessageInboxGateway;
 import com.lemnt.promotion.domain.order.gateway.PromotionOrderGateway;
 import com.lemnt.promotion.domain.order.model.PromotionOrderResources;
 import com.lemnt.promotion.domain.promotion.gateway.CombinationRecordGateway;
+import com.lemnt.promotion.domain.promotion.gateway.PromotionResourceReceiptGateway;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
@@ -29,7 +29,7 @@ import java.util.*;
 @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
 public class PromotionResourceService {
     private final PromotionOrderGateway orders;
-    private final MessageInboxGateway receipts;
+    private final PromotionResourceReceiptGateway receipts;
     private final CouponGateway coupons;
     private final CouponTemplateGateway templates;
     private final CouponLifecycleService couponLifecycle;
@@ -121,8 +121,8 @@ public class PromotionResourceService {
         action("rollback", plan);
     }
 
-    public boolean refundApplied(String no) {
-        return receipts.has("promotion.after_sale_completed.v1", "AFTER_SALE_COMPLETED", no);
+    public boolean refundApplied(String afterSaleNo) {
+        return receipts.existsByBizKey(afterSaleNo, "AFTER_SALE");
     }
 
     public PromotionLockDTO query(String no) {
@@ -138,12 +138,15 @@ public class PromotionResourceService {
         var plan = plan(no);
         fence(plan);
         if (!has("paid", no)) throw new IllegalStateException("原支付权益尚未处理，请重试售后事件");
+        // 同一售后单重复调用只回补一次，动作键为售后单号。
+        if (receipts.existsByBizKey(afterSaleNo, "AFTER_SALE")) return;
         if (quantity < 1
                 || plan.lines().stream()
                         .noneMatch(l -> skuId.equals(l.skuId()) && quantity <= l.quantity()))
             throw new IllegalArgumentException("售后行不属于原资源计划");
         restore(plan.activityType(), plan.activityId(), skuId, quantity);
         if (full) couponLifecycle.returnUsedCoupon(no);
+        receipts.record(no, afterSaleNo, "AFTER_SALE", snapshot(plan));
     }
 
     public PromotionOrderResources plan(String no) {
@@ -172,29 +175,24 @@ public class PromotionResourceService {
                         .toList());
     }
 
+    /**
+     * 以已有动作的资源快照校验本次请求，拦截订单事实变化后到达的迟到锁定或核销。
+     */
     private void fence(PromotionOrderResources plan) {
-        receipts.begin(
-                "promotion.resource.fence.v1",
-                plan.orderNo(),
-                "RESOURCE_FENCE",
-                plan.orderNo(),
-                JsonUtils.toJsonStr(frozen(plan)));
+        receipts.matchSnapshot(plan.orderNo(), snapshot(plan));
+    }
+
+    private String snapshot(PromotionOrderResources plan) {
+        return JsonUtils.toJsonStr(frozen(plan));
     }
 
     private boolean has(String action, String no) {
-        return receipts.has(
-                "promotion.resource." + action + ".v1",
-                "RESOURCE_" + action.toUpperCase(Locale.ROOT),
-                no);
+        return receipts.exists(no, no, action.toUpperCase(Locale.ROOT));
     }
 
     private void action(String action, PromotionOrderResources plan) {
-        receipts.begin(
-                "promotion.resource." + action + ".v1",
-                plan.orderNo(),
-                "RESOURCE_" + action.toUpperCase(Locale.ROOT),
-                plan.orderNo(),
-                JsonUtils.toJsonStr(frozen(plan)));
+        receipts.record(
+                plan.orderNo(), plan.orderNo(), action.toUpperCase(Locale.ROOT), snapshot(plan));
     }
 
     private PromotionLockDTO state(PromotionOrderResources plan) {
