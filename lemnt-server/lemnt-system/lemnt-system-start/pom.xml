@@ -42,6 +42,11 @@
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-sql</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
     </dependencies>
 

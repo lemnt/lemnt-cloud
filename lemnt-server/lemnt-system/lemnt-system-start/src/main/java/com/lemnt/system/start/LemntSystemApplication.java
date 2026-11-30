@@ -1,5 +1,6 @@
 package com.lemnt.system.start;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -11,6 +12,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
  *
  * @author wangxx
  */
+@Slf4j
 @EnableAsync
 @EnableDubbo(scanBasePackages = "com.lemnt.system")
 @SpringBootApplication(scanBasePackages = "com.lemnt.system")
@@ -19,6 +21,6 @@ public class LemntSystemApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(LemntSystemApplication.class, args);
-        System.out.println("(♥◠‿◠)ﾉﾞ  系统模块启动成功   ლ(´ڡ`ლ)ﾞ  \n");
+        log.info("(♥◠‿◠)ﾉﾞ  系统模块启动成功   ლ(´ڡ`ლ)ﾞ  \n");
     }
 }
