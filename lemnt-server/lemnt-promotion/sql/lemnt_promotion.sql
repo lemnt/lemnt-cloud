@@ -419,5 +419,5 @@ CREATE TABLE IF NOT EXISTS promotion_resource_action (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录时间',
     UNIQUE KEY uk_promotion_resource_action(order_no,action,biz_key),
     KEY idx_promotion_resource_order(order_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单营销资源动作流水；替代原通用消息收件箱在本域的幂等与状态职责'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单营销资源动作流水；替代原通用消息收件箱在本域的幂等与状态职责';
 

@@ -200,7 +200,7 @@ CREATE TABLE IF NOT EXISTS member_social_user (
     PRIMARY KEY(member_id,social_type),
     UNIQUE KEY uk_member_social_open_id(social_type,open_id),
     FOREIGN KEY(member_id) REFERENCES member_user(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员社交账号绑定，替换原 member_wechat；登录链取 wechat_mini 类型'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员社交账号绑定，替换原 member_wechat；登录链取 wechat_mini 类型';
 
 CREATE TABLE IF NOT EXISTS member_benefit_action (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
@@ -211,5 +211,5 @@ CREATE TABLE IF NOT EXISTS member_benefit_action (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录时间',
     UNIQUE KEY uk_member_benefit_action(order_no,biz_key,action),
     KEY idx_member_benefit_order(order_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单会员权益处理流水；替代通用消息收件箱承担权益幂等与探针'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单会员权益处理流水；替代通用消息收件箱承担权益幂等与探针';
 

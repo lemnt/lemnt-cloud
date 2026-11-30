@@ -13,7 +13,7 @@ P5-00/P5-01只交付源码、配置模板与自动化证据，不执行建库、
 
 源模板位于docs/config/，每服务显式设置`URL`、`USERNAME`、`PASSWORD`。账号只授权所属库，迁入的数据仍按`work-items/module-split-migration/table-mapping.md`保留原编号及冻结字段。初始化SQL只用于空库，不可直接应用到现有业务库；本批没有执行数据库命令。
 
-product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml` 和本服务 Data ID。promotion、order、pay 走 `NACOS_SERVER_ADDR`、`NACOS_NAMESPACE`、`NACOS_GROUP`，其 discovery 地址复用同一个 Nacos 地址。product、member 走 `NACOS_HOST`、`NACOS_PORT`、构建 profile 命名空间与 `DEFAULT_GROUP`。部署时将两套入口指向同一实例、命名空间和组。
+product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml` 和本服务 Data ID。2026-11-30 起九个服务统一走 `NACOS_HOST`/`NACOS_PORT` 定位实例、命名空间取构建 profile（`@profile.active@`）、组固定 `DEFAULT_GROUP`，`dubbo.registry` 同样由各服务 `-start` 的本地 yaml 提供；原 promotion/order/pay 的 `NACOS_SERVER_ADDR`、`NACOS_NAMESPACE`、`NACOS_GROUP` 入口与 `SPRING_PROFILES_ACTIVE` 读取已并入该约定。
 
 `lemnt-common.yaml`继续提供Redis、认证、指标等公共组件配置；本批不改system配置、菜单或sys_config键。新服务本地模板覆盖独立数据源和Dubbo注册信息；不复制已有默认凭据。Dubbo提供者使用新Client全类名；消费者通过所属Infrastructure Gateway调用，写操作框架重试为0，结果未知按原业务号查询/恢复。
 
