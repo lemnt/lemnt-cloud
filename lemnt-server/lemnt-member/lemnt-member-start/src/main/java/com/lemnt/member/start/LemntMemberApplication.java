@@ -14,10 +14,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = "com.lemnt.member")
 public class LemntMemberApplication {
 
-    /**
-     * 主。
-     */
     public static void main(String[] args) {
         SpringApplication.run(LemntMemberApplication.class, args);
+        System.out.println("(♥◠‿◠)ﾉﾞ  会员模块启动成功   ლ(´ڡ`ლ)ﾞ ");
     }
 }

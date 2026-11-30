@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Lemnt商城应用启动。
+ * 促销应用启动。
  */
 @EnableScheduling
 @EnableDubbo(scanBasePackages = "com.lemnt.promotion")
@@ -16,10 +16,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication(scanBasePackages = "com.lemnt.promotion")
 public class LemntPromotionApplication {
 
-    /**
-     * 主。
-     */
     public static void main(String[] args) {
         SpringApplication.run(LemntPromotionApplication.class, args);
+        System.out.println("(♥◠‿◠)ﾉﾞ  促销模块启动成功   ლ(´ڡ`ლ)ﾞ ");
     }
 }

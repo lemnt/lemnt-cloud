@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Lemnt交易应用启动。
+ * 交易应用启动。
  */
 @EnableAsync
 @EnableScheduling
@@ -18,10 +18,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication(scanBasePackages = "com.lemnt.pay")
 public class LemntPayApplication {
 
-    /**
-     * 主。
-     */
     public static void main(String[] args) {
         SpringApplication.run(LemntPayApplication.class, args);
+        System.out.println("(♥◠‿◠)ﾉﾞ  交易模块启动成功   ლ(´ڡ`ლ)ﾞ ");
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Lemnt交易应用启动。
+ * 订单应用启动。
  */
 @EnableScheduling
 @EnableDubbo(scanBasePackages = "com.lemnt.order")
@@ -16,10 +16,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication(scanBasePackages = "com.lemnt.order")
 public class LemntOrderApplication {
 
-    /**
-     * 主。
-     */
     public static void main(String[] args) {
         SpringApplication.run(LemntOrderApplication.class, args);
+        System.out.println("(♥◠‿◠)ﾉﾞ  订单模块启动成功   ლ(´ڡ`ლ)ﾞ ");
     }
 }
