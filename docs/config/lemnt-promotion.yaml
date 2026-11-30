@@ -16,12 +16,14 @@ spring:
 dubbo:
   application:
     name: ${spring.application.name}
+  # 各服务 -start 的本地 yaml 已按构建 profile 提供同一条 registry；本段只在部署需要覆盖时生效，
+  # 覆盖时 namespace 必须与制品的构建 profile 一致，否则 Dubbo 注册空间会与服务发现空间错开。
   registry:
-    address: nacos://${NACOS_SERVER_ADDR:127.0.0.1:8848}
-    username: ${NACOS_USERNAME:}
-    password: ${NACOS_PASSWORD:}
+    address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+    username: ${NACOS_USERNAME:nacos}
+    password: ${NACOS_PASSWORD:123456}
     parameters:
-      namespace: ${NACOS_NAMESPACE:}
+      namespace: ${NACOS_NAMESPACE:dev}
       group: ${NACOS_GROUP:DEFAULT_GROUP}
   protocol:
     name: dubbo
