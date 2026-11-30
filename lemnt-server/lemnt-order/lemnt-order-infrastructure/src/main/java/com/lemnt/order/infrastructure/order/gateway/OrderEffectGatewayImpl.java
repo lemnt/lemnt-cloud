@@ -7,6 +7,7 @@ import com.lemnt.order.domain.member.model.MemberTradeChange;
 import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.PromotionResourceGateway;
 import com.lemnt.order.domain.order.model.TradeOrder;
+import com.lemnt.order.domain.payment.gateway.PaymentGateway;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -36,6 +37,7 @@ public class OrderEffectGatewayImpl implements OrderEffectGateway {
     private final PromotionResourceGateway promotion;
     private final InventoryGateway inventory;
     private final MemberTradeGateway members;
+    private final PaymentGateway payments;
 
     @Override
     public void paid(TradeOrder order) {
@@ -54,6 +56,8 @@ public class OrderEffectGatewayImpl implements OrderEffectGateway {
                         0,
                         false,
                         0));
+        // 支付赠送券按原订单冻结事实发放，被调方以唯一键幂等，重复通知不会重复发券。
+        promotion.giftIssue(order.memberId(), order.orderNo(), order.giveCouponTemplateCounts());
     }
 
     @Override
@@ -74,6 +78,8 @@ public class OrderEffectGatewayImpl implements OrderEffectGateway {
                         0,
                         false,
                         0));
+        // 关闭交易侧支付单，避免关单后仍能完成旧支付单；已成功的支付单由退款流程处理。
+        payments.close(order.orderNo());
     }
 
     @Override

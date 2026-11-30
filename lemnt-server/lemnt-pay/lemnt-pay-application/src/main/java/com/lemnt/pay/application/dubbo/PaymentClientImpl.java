@@ -9,6 +9,7 @@ import com.lemnt.pay.client.bo.PaymentRefundBo;
 import com.lemnt.pay.client.dto.PaymentPrepayResultDTO;
 import com.lemnt.pay.client.dto.PaymentRefundResultDTO;
 import com.lemnt.pay.domain.order.gateway.OrderPaymentGateway;
+import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 
 import org.apache.dubbo.config.annotation.DubboService;
 
@@ -25,6 +26,7 @@ public class PaymentClientImpl implements PaymentClient {
     private final PaymentPrepayCmdExe prepay;
     private final PaymentRefundCreateCmdExe refunds;
     private final OrderPaymentGateway orders;
+    private final TradePaymentGateway payments;
 
     @Override
     public PaymentPrepayResultDTO prepay(PaymentPrepayBo input) {
@@ -66,5 +68,9 @@ public class PaymentClientImpl implements PaymentClient {
                 result.amount(),
                 result.status(),
                 result.channelRefundNo());
+    }
+    @Override
+    public void close(String orderNo) {
+        payments.closePaymentOrder(orderNo);
     }
 }

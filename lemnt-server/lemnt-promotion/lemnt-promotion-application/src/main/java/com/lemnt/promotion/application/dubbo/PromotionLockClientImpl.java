@@ -1,7 +1,9 @@
 package com.lemnt.promotion.application.dubbo;
 
 import com.lemnt.promotion.application.promotion.service.PromotionResourceService;
+import com.lemnt.promotion.application.promotion.service.RewardGiftService;
 import com.lemnt.promotion.client.PromotionLockClient;
+import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
 import com.lemnt.promotion.client.dto.PromotionLockDTO;
 
@@ -16,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PromotionLockClientImpl implements PromotionLockClient {
     private final PromotionResourceService service;
+    private final RewardGiftService gifts;
 
     public boolean refundApplied(String no) {
         return service.refundApplied(no);
@@ -40,5 +43,11 @@ public class PromotionLockClientImpl implements PromotionLockClient {
     @Override
     public void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full) {
         service.refund(orderNo, afterSaleNo, skuId, quantity, full);
+    }
+
+    @Override
+    public void issueGifts(PromotionGiftBo input) {
+        if (input == null) throw new IllegalArgumentException("赠送券请求不能为空");
+        gifts.issuePaid(input.memberId(), input.orderNo(), input.templateCounts());
     }
 }

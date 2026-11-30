@@ -2,6 +2,8 @@ package com.lemnt.order.domain.order.gateway;
 
 import com.lemnt.order.domain.order.model.OrderResourcePlan;
 
+import java.util.Map;
+
 /**
  * 营销冻结与结果探测，订单只传保存的原资源标识。
  */
@@ -24,4 +26,9 @@ public interface PromotionResourceGateway {
      * 售后完成返还该商品行占用的资源，按售后编号幂等。
      */
     void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full);
+
+    /**
+     * 按原订单冻结的营销事实发放赠送券，被调方以唯一键幂等。
+     */
+    void giftIssue(Long memberId, String orderNo, Map<Long, Integer> templateCounts);
 }

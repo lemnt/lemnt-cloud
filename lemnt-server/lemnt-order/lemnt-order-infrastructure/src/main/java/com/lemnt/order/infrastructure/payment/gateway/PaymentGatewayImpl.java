@@ -39,4 +39,9 @@ public class PaymentGatewayImpl implements PaymentGateway {
                 v.status(),
                 v.channelRefundNo());
     }
+
+    @Override
+    public void close(String orderNo) {
+        client.close(orderNo);
+    }
 }

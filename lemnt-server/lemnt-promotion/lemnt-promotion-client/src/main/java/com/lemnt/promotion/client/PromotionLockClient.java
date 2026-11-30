@@ -1,5 +1,6 @@
 package com.lemnt.promotion.client;
 
+import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
 import com.lemnt.promotion.client.dto.PromotionLockDTO;
 
@@ -29,4 +30,13 @@ public interface PromotionLockClient {
      * @param full 是否整单已退完
      */
     void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full);
+    /**
+     * 支付成功后按原订单冻结的营销事实发放赠送券。
+     *
+     * <p>幂等：唯一键 (source_order_no, template_id, member_id, gift_seq) 保证重复调用不会重复发券；
+     * 空发放表直接返回，不视为异常。
+     *
+     * @param input 会员、订单与模板张数
+     */
+    void issueGifts(PromotionGiftBo input);
 }

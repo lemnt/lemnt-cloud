@@ -8,4 +8,9 @@ import com.lemnt.order.domain.paymentrefund.model.PaymentRefund;
  */
 public interface PaymentGateway {
     PaymentRefund refund(AfterSale frozen);
+
+    /**
+     * 订单关闭后终止仍在等待的支付单。
+     */
+    void close(String orderNo);
 }
