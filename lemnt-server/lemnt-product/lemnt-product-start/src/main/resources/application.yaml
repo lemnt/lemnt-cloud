@@ -22,5 +22,5 @@ spring:
         refresh-enabled: true
   config:
     import:
-      - optional:nacos:lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP=@profile.active@&group=DEFAULT_GROUP
+      - optional:nacos:lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
       - optional:nacos:lemnt-product.yaml?namespace=@profile.active@&group=DEFAULT_GROUP

@@ -28,3 +28,11 @@ spring:
     import:
       - optional:nacos:lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
       - optional:nacos:lemnt-system.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
+
+# registry 与 auth/member/open 一样由本地提供：公共配置里只有 dubbo.application 与 protocol，
+# 缺少 registry 地址时 Dubbo 无法从注册中心派生元数据中心，metadataType=remote 会直接启动失败。
+dubbo:
+  application:
+    name: ${spring.application.name}-provider
+  registry:
+    address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=${NACOS_USERNAME:nacos}&password=${NACOS_PASSWORD:123456}
