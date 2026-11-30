@@ -1,5 +1,6 @@
 package com.lemnt.product.application.dubbo;
 
+import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.product.application.product.service.ProductInventoryService;
 import com.lemnt.product.client.ProductCatalogClient;
 import com.lemnt.product.client.bo.StockReservationQueryBo;
@@ -10,6 +11,7 @@ import com.lemnt.product.client.dto.ProductSkuBriefDTO;
 import com.lemnt.product.client.dto.ProductSnapshotDTO;
 import com.lemnt.product.client.dto.ProductSpuBriefDTO;
 import com.lemnt.product.client.dto.StockReservationDTO;
+import com.lemnt.product.domain.event.gateway.MessageInboxGateway;
 import com.lemnt.product.domain.product.gateway.ProductCatalogGateway;
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
@@ -38,6 +40,7 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
     private final ProductInventoryService productInventoryService;
     private final ProductSkuGateway skuGateway;
     private final ProductSpuGateway spuGateway;
+    private final MessageInboxGateway inbox;
 
     @Override
     public ProductSkuBriefDTO catalogSku(Long id) {
@@ -221,6 +224,15 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
     public void confirmSales(String orderNo, List<ProductSaleLineDTO> lines) {
         if (orderNo == null || orderNo.isBlank() || lines == null || lines.isEmpty()) {
             throw new IllegalArgumentException("销量确认参数不合法");
+        }
+        // 与事件处理器同名占位；占不到说明该订单销量已确认过。
+        if (!inbox.begin(
+                "product.order_paid.v1",
+                orderNo,
+                "ORDER_PAID",
+                orderNo,
+                JsonUtils.toJsonStr(lines))) {
+            return;
         }
         Map<Long, Integer> quantities = new TreeMap<>();
         for (var line : lines) {

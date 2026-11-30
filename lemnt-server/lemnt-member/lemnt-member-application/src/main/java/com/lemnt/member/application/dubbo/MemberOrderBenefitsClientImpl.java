@@ -1,6 +1,5 @@
 package com.lemnt.member.application.dubbo;
 
-import com.lemnt.common.client.event.CommerceEventTopics;
 import com.lemnt.member.client.MemberOrderBenefitsClient;
 import com.lemnt.member.domain.event.gateway.MessageInboxGateway;
 
@@ -19,11 +18,10 @@ public class MemberOrderBenefitsClientImpl implements MemberOrderBenefitsClient 
     private final MessageInboxGateway inbox;
 
     public boolean paidApplied(String no) {
-        return inbox.has("member.order_paid.v1", CommerceEventTopics.ORDER_PAID, no);
+        return inbox.has("member.order_paid.v1", "ORDER_PAID", no);
     }
 
     public boolean refundApplied(String no) {
-        return inbox.has(
-                "member.after_sale_completed.v1", CommerceEventTopics.AFTER_SALE_COMPLETED, no);
+        return inbox.has("member.after_sale_completed.v1", "AFTER_SALE_COMPLETED", no);
     }
 }

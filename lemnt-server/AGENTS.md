@@ -602,7 +602,7 @@ Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.impo
 
 配置模板在 [docs/config](../docs/config)，**但它不是全集**：
 
-- 有模板：`lemnt-{order,pay,product,promotion}.yaml`、`commerce-mq.yaml`，**纯运维交付物**，人工导入 Nacos；
+- 有模板：`lemnt-{order,pay,product,promotion}.yaml`，**纯运维交付物**，人工导入 Nacos；
   自 2026-11 起不再被任何 pom 引用。
 - **无模板**：`lemnt-common.yaml`、`lemnt-{auth,system,member,open,gateway}.yaml` 只存在于 Nacos；导出包
   `sql/nacos/nacos_config_export.zip`（2026-10-24）不含商城配置。
@@ -685,16 +685,26 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 
 | 机制 | 源侧做法 | 本项目 | 存在原因 |
 |---|---|---|---|
-| `order_message_outbox` + `OutboxRelayScheduler` | 同事务直接调用其他模块 API，mall 全域无 MQ | 事务发件箱 + RocketMQ 事件 | 已拆为 5 服务 5 库，无法共享事务 |
-| `*_message_inbox`（五个服务） | 无 | 消费端幂等收件箱 | 事件重投需去重与载荷防篡改 |
-| `payload_hash` / `execute_version` / `lease_until` | 无 | 租约与执行版本隔离 | 多实例领取与过期工作线程防护 |
+| 跨域副作用调用方式 | 同事务直接调用其他模块 API，mall 全域无 MQ | **同为事务内同步 Dubbo 调用**（`OrderEffectGateway`） | 2026-11-30 已移除事务发件箱与 RocketMQ 事件链，与源侧对齐 |
+| `*_message_inbox`（五个服务） | 无 | 通用幂等台账（非 MQ 专用） | 同步路径复用：支付单准备 `order.payment.prepare.v1`、支付结果 `order.pay_success.v1`、销量与权益标记等 |
 | `product_stock_reservation` | 直接扣库存 | 预占台账 | 兼作支付销量单次入账的去重键 |
 | `order_inventory_confirmation` | 无 | 库存确认记录 | 预占到实扣的确认事实 |
 | `order_brokerage_line` 行级佣金 | `BrokerageRecordDO` 无 `orderItemId` | 订单行独立佣金 | 按行比例退款扣回 |
 | `BargainExpireScheduler` | 无砍价过期 Job | 进行中记录统一失败 | 源侧无其他处理路径 |
 | 统计实时聚合 | 物化统计表 + 统计 Job | 不落表 | 避免回填与最终一致负担 |
 
-**约束**：新增业务能力时**优先沿用源侧的做法与数据结构**，不因为"更优雅"引入新的自研机制；确需引入必须先说明它解决的是哪一处跨库或跨服务约束，并登记到本节。已列出的机制**未经运行验证不得随意移除**——移除等价于把跨库副作用改回同事务直调，前提在本项目不成立。
+**约束**：新增业务能力时**优先沿用源侧的做法与数据结构**，不因为"更优雅"引入新的自研机制；确需引入必须先说明它解决的是哪一处跨库或跨服务约束，并登记到本节。
+
+**已移除（2026-11-30）**：`order_message_outbox` 表、`OutboxRelayScheduler`、`OutboxRelayService`、
+`MessageOutboxGateway`、`EventPublishGateway`、五个服务的 `application/event` 处理器与 13 个 MQ 消费者、
+共享契约 `CommerceEventEnvelope`/`CommerceEventTopics`、`commerce-mq.yaml` 配置与五个服务对 `lemnt-common-mq`/
+`rocketmq-spring-boot-starter` 的依赖。原因：`commerce.mq.enabled` 与 `commerce.outbox.enabled` 默认均为 false，
+事件处理器从不运行，支付后的积分、销量、券核销实际从不发生；改为事务内同步调用后该链路才通。
+`lemnt-system` 的 `OperLogConsumer`（操作日志管道）不属于商城事件链，**保留**。
+
+**同步调用已接受的代价**：远程调用生效后本地事务回滚不会撤销远端，可能出现"订单未支付但积分已发放"。
+源侧同库无此问题。重复保护由被调方业务键承担——会员 `assetRequest(orderNo)`、商品预占行 `sales_recorded`、
+营销围栏 `has("paid"/"lock"/"rollback", orderNo)`，因此重复调用不会双计。
 
 配置键遗留（待统一，非机制问题）：`lemnt.trade.scheduler.enabled`、`lemnt.trade.auto-receive.enabled`、
 `lemnt.trade.auto-comment.enabled`（lemnt-order 内，模块已改名 order）、`lemnt.mall.scheduler.enabled`

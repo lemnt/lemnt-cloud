@@ -8,7 +8,6 @@ spring:
   config:
     import:
       - optional:nacos:lemnt-common.yaml
-      - optional:nacos:commerce-mq.yaml
       - optional:nacos:lemnt-pay.yaml
   cloud:
     nacos:

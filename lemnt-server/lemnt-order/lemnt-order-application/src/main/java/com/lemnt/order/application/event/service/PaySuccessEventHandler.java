@@ -1,11 +1,8 @@
 package com.lemnt.order.application.event.service;
 
-import com.lemnt.common.client.event.CommerceEventEnvelope;
-import com.lemnt.common.client.event.CommerceEventTopics;
 import com.lemnt.order.application.order.service.OrderLogService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
-import com.lemnt.order.domain.event.gateway.InboundEventGateway;
 import com.lemnt.order.domain.event.gateway.MessageInboxGateway;
 import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
@@ -37,31 +34,6 @@ public class PaySuccessEventHandler {
     private final OrderLogService logs;
     private final ActivityOrderLifecycleService activities;
     private final OrderEffectGateway effects;
-    private final InboundEventGateway inboundEvents;
-
-    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
-    public void execute(CommerceEventEnvelope envelope) {
-        envelope.requireType(CommerceEventTopics.PAY_SUCCESS);
-        var v = inboundEvents.paymentSucceededFacts(envelope.payload());
-        if (v == null
-                || !envelope.aggregateNo().equals(v.orderNo())
-                || !envelope.businessKey().equals(v.paymentNo()))
-            throw new IllegalArgumentException("支付事件标识不一致");
-        var order = persistence.findByOrderNoForUpdate(v.orderNo());
-        var paid = successfulPayments(v.orderNo());
-        if (order == null
-                || !order.memberId().equals(v.memberId())
-                || v.amount() == null
-                || v.amount().signum() <= 0
-                || v.amount().compareTo(order.totalAmount()) != 0
-                || paid.size() != 1
-                || !paid.get(0).paymentNo().equals(v.paymentNo())
-                || !Objects.equals(paid.get(0).channel(), v.channel())
-                || !Objects.equals(paid.get(0).channelTradeNo(), v.channelTradeNo())
-                || paid.get(0).amount().compareTo(v.amount()) != 0)
-            throw new IllegalStateException("资金事实与原订单不一致，请先对账");
-        confirm(order, paid.get(0));
-    }
 
     /** 以原支付事实处理可重试通知，已确认的同一笔资金幂等返回。 */
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)

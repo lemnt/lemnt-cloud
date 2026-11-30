@@ -52,7 +52,7 @@
 | C044 | trade/cart | 1 | lemnt-order | **2026-11-27 已从促销域迁至订单域**：domain/application/infrastructure/adapter 四层 cart 包全部移入 lemnt-order，表 `promotion_cart` 更名为 `order_cart`（DDL 从 lemnt-server/lemnt-promotion/sql/lemnt_promotion.sql 移入 lemnt-server/lemnt-order/sql/lemnt_order.sql，促销 25→24 张、订单 24→25 张）；促销侧 `CartClient`/`CartConsumeBo`/`CartSnapshotDTO`/`CartClientImpl` 已删除，order 的 `CartSnapshotGateway` 接口与两个调用方保持不变、实现改为本地 `CartGateway` + `MessageInboxGateway`（幂等命名空间沿用 `promotion.cart.consume.v1` 以保持键语义）；网关 5 条 cart 路由已从 commerce-promotion-* 块移入 commerce-order-* 块 | 实施：已迁域，编译通过；真实验收：未执行 |
 | C045 | trade/config | 2 | lemnt-order | 交易配置同样按 key 存 system 的 sys_config（`trade.config`），无 trade_config 表；与会员配置同类，2026-11-27 确认**属期望设计**，不是待解耦项 | 实施：已落地；真实验收：未执行 |
 | C046 | trade/delivery | 5 | lemnt-order | 有 order_delivery_express / _template / _template_charge / _template_free / _pick_up_store 与自提订单接口（源侧 PickUp 命名一致，此前检索因大小写漏判） | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
-| C047 | trade/order | 2 | lemnt-order | 有 order_info / order_item / order_item_promotion / order_promotion / order_activity / order_log / order_shipment / order_inventory_confirmation 与 outbox/inbox；结算→下单→支付回调→发货→收货→关单→售后主链齐备 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
+| C047 | trade/order | 2 | lemnt-order | 有 order_info / order_item / order_item_promotion / order_promotion / order_activity / order_log / order_shipment / order_inventory_confirmation 与 inbox 幂等台账（outbox 已于 2026-11-30 移除）；结算→下单→支付回调→发货→收货→关单→售后主链齐备 | 实施：代码已落地（静态核对，未逐方法验收）；真实验收：未执行 |
 
 ## 可追溯的源入口
 
@@ -196,6 +196,12 @@
   `pay_order_extension` 表、会员公众号 `wechat_mp` 绑定无授权换取通道，以及 `PaymentChannel` 枚举与
   三处 `@Schema` 仍宣称支持 ALIPAY 的误导描述（见 C012）。
   **渠道转账与支付宝均按决策不迁移**，见 C017、C012。
+- **跨域副作用改为同步远程调用（2026-11-30 执行完毕）**：新增 `OrderEffectGateway.paid/closed/afterSaleCompleted`，
+  在订单本地事务内依次调用营销、商品、会员；删除 `order_message_outbox`、`OutboxRelayScheduler`、
+  五个服务的 `application/event` 处理器与 13 个 MQ 消费者、共享事件契约、`commerce-mq.yaml` 与 MQ 依赖。
+  此前这些副作用因 MQ 默认关闭而从不发生。`*_message_inbox` **保留**，已被同步路径当作通用幂等台账使用
+  （支付单准备、支付结果、销量与权益标记）。`lemnt-system` 的 `OperLogConsumer` 属框架操作日志管道，保留。
+  接受的代价：事务内远程调用在本地回滚时不会撤销远端；重复保护由被调方业务键承担，不会双计。
 - **验收限制（务必连同本表阅读）**：本次回刷只做了静态代码核对。“实施：代码已落地”不等于行为等价或可用。
   `真实验收` 列全为未执行：本轮已删除 248 个 JUnit 测试类（见 `lemnt-server/AGENTS.md` 测试约定），当前仓库
   **零自动化验证**，且未启动服务打接口。要判定任一行为 `local_runtime_passed`，需按测试约定用临时脚本或 curl
@@ -207,7 +213,7 @@
   会员账户表全部在 member 库，因此**该项已满足，无需改造**。曾按误解新建 `member_config` 表与对应 DO/Mapper，
   已完整回滚。地区名称经 `RemoteAreaService` 读取 `system_area` 同理保留。见 C003、C045。
 - **购物车已从促销域迁回订单域（2026-11-27 执行完毕）**：cart 的 domain/application/infrastructure/adapter 四层代码移入
-  lemnt-order，表 `promotion_cart` 更名 `order_cart` 并移入 `lemnt-order/sql/lemnt_order.sql`（促销 25→24 张、订单 24→25 张）；
+  lemnt-order，表 `promotion_cart` 更名 `order_cart` 并移入 `lemnt-order/sql/lemnt_order.sql`（促销 25→24 张、订单 24→25 张；outbox 表移除后订单 24 张）；
   促销侧 `CartClient`/`CartConsumeBo`/`CartSnapshotDTO`/`CartClientImpl` 已删除；order 的 `CartSnapshotGateway` 接口与两个调用方
   保持不变，实现改为本地 `CartGateway` + `MessageInboxGateway`，幂等命名空间沿用 `promotion.cart.consume.v1` 以保持键语义；
   网关 5 条 cart 路由从 commerce-promotion-* 块移入 commerce-order-* 块。URL 未变，前端与小程序无需改动。
