@@ -11,11 +11,11 @@ spring:
       username: ${NACOS_USERNAME:nacos}
       password: ${NACOS_PASSWORD:123456}
       discovery:
-        server-addr: ${NACOS_HOST:nacos-server}:${NACOS_PORT:8848}
+        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
         namespace: @profile.active@
         group: DEFAULT_GROUP
       config:
-        server-addr: ${NACOS_HOST:nacos-server}:${NACOS_PORT:8848}
+        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
         namespace: @profile.active@
         group: DEFAULT_GROUP
         file-extension: yaml
@@ -27,6 +27,6 @@ spring:
 
 dubbo:
   application:
-    name: ${spring.application.name}-provider
+    name: ${spring.application.name}
   registry:
-    address: nacos://${NACOS_HOST:nacos-server}:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=${NACOS_USERNAME:nacos}&password=${NACOS_PASSWORD:123456}
+    address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=${NACOS_USERNAME:nacos}&password=${NACOS_PASSWORD:123456}
