@@ -2,10 +2,10 @@ package com.lemnt.order.application.order.service;
 
 import com.lemnt.order.application.settlement.service.SettlementRecordService;
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
-import com.lemnt.order.domain.event.gateway.OrderEventGateway;
 import com.lemnt.order.domain.member.gateway.MemberTradeGateway;
 import com.lemnt.order.domain.member.model.MemberTradeChange;
 import com.lemnt.order.domain.order.gateway.OrderBenefitsGateway;
+import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.OrderResourceGateway;
 import com.lemnt.order.domain.order.gateway.PromotionResourceGateway;
 import com.lemnt.order.domain.order.model.OrderRefundBenefits;
@@ -21,7 +21,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 下单同步冻结；支付、关单和售后权益只由已提交的订单事件驱动。
+ * 订单生命周期对其他域的同步处理：下单冻结与支付、关单、售后返还均在本地事务内远程调用完成。
  */
 @Component
 @RequiredArgsConstructor
@@ -32,7 +32,7 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
     private final MemberTradeGateway members;
     private final SettlementRecordService records;
     private final AfterSaleGateway afterSales;
-    private final OrderEventGateway events;
+    private final OrderEffectGateway effects;
 
     public void verify(String no) {
         var order = orders.findByOrderNo(no);
@@ -74,7 +74,7 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
     public void closed(String no) {
         var o = orders.findByOrderNoForUpdate(no);
         if (o == null || !"CLOSED".equals(o.status())) throw new IllegalStateException("订单未关闭");
-        events.closed(o);
+        effects.closed(o);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -91,8 +91,7 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
                 || !Objects.equals(v.deductGivePoint(), af.deductGivePoint())
                 || !Objects.equals(v.ruleVersion(), af.refundRuleVersion()))
             throw new IllegalStateException("售后冻结事实不一致");
-        if (!events.replayAfterSale(af.refundNo()))
-            throw new IllegalStateException("原售后事件不存在或仍在发送，请核对迁移");
+        // 售后资源已在退款成功事务内经 OrderEffectGateway 同步落地，此处仅复核冻结事实一致。
     }
 
     public void refunded(String no, String af, Map<Long, Integer> quantities, BigDecimal amount) {

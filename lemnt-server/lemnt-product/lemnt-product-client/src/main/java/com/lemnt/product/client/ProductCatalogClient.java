@@ -3,6 +3,7 @@ package com.lemnt.product.client;
 import com.lemnt.product.client.bo.StockReservationQueryBo;
 import com.lemnt.product.client.dto.ProductBrokeragePriceDTO;
 import com.lemnt.product.client.dto.ProductFixedCommissionDTO;
+import com.lemnt.product.client.dto.ProductSaleLineDTO;
 import com.lemnt.product.client.dto.ProductSkuBriefDTO;
 import com.lemnt.product.client.dto.ProductSnapshotDTO;
 import com.lemnt.product.client.dto.ProductSpuBriefDTO;
@@ -72,4 +73,16 @@ public interface ProductCatalogClient {
      * 确认库存。
      */
     void confirmStock(String reservationNo, Long productId);
+
+    /**
+     * 支付成功后确认销量：按 SKU 累加销量并归集到所属 SPU。
+     *
+     * <p>幂等：以预占行的 {@code sales_recorded} 标记为去重键，重复调用不会重复计数；
+     * 调用方必须传原订单号作为预占键，与 {@link #reserveStock} 使用同一编号。
+     * 历史无 SPU 归属的独立 SKU 只确认库存不补造销量主体。
+     *
+     * @param orderNo 订单业务编号，同时作为预占键
+     * @param lines 支付事实中的商品行
+     */
+    void confirmSales(String orderNo, List<ProductSaleLineDTO> lines);
 }

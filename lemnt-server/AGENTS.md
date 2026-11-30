@@ -617,8 +617,6 @@ Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.impo
   `docs/config` 或 `work-items/`。`work-items/` 是过程档案与验收证据目录，会被批次覆盖或清理，禁止作为构建输入。
 - `docs/config` 剩余的 `mall-gateway-route.yaml`、`member-gateway-route.yaml`、`trade-gateway-route.yaml`、
   `trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 代码引用（已 grep 确认），不是构建输入，改动不影响运行。
-- `docs/config` 剩余的 `mall-gateway-route.yaml`、`member-gateway-route.yaml`、`trade-gateway-route.yaml`、
-  `trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 代码引用（已 grep 确认），不是构建输入，改动不影响运行。
 
 ### 数据库脚本（sql 目录）
 
@@ -680,6 +678,29 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 `yarn test`（vitest）；`lemnt-miniapp` 只有 `yarn test`（`node --test tests/*.test.cjs`），无 lint 与类型检查。
 
 ---
+
+## 与源侧（芋道）的有意偏差
+
+本项目业务面复刻芋道商城，以下为**架构差异导致的既有自研机制**，不是新增功能设计：
+
+| 机制 | 源侧做法 | 本项目 | 存在原因 |
+|---|---|---|---|
+| `order_message_outbox` + `OutboxRelayScheduler` | 同事务直接调用其他模块 API，mall 全域无 MQ | 事务发件箱 + RocketMQ 事件 | 已拆为 5 服务 5 库，无法共享事务 |
+| `*_message_inbox`（五个服务） | 无 | 消费端幂等收件箱 | 事件重投需去重与载荷防篡改 |
+| `payload_hash` / `execute_version` / `lease_until` | 无 | 租约与执行版本隔离 | 多实例领取与过期工作线程防护 |
+| `product_stock_reservation` | 直接扣库存 | 预占台账 | 兼作支付销量单次入账的去重键 |
+| `order_inventory_confirmation` | 无 | 库存确认记录 | 预占到实扣的确认事实 |
+| `order_brokerage_line` 行级佣金 | `BrokerageRecordDO` 无 `orderItemId` | 订单行独立佣金 | 按行比例退款扣回 |
+| `BargainExpireScheduler` | 无砍价过期 Job | 进行中记录统一失败 | 源侧无其他处理路径 |
+| 统计实时聚合 | 物化统计表 + 统计 Job | 不落表 | 避免回填与最终一致负担 |
+
+**约束**：新增业务能力时**优先沿用源侧的做法与数据结构**，不因为"更优雅"引入新的自研机制；确需引入必须先说明它解决的是哪一处跨库或跨服务约束，并登记到本节。已列出的机制**未经运行验证不得随意移除**——移除等价于把跨库副作用改回同事务直调，前提在本项目不成立。
+
+配置键遗留（待统一，非机制问题）：`lemnt.trade.scheduler.enabled`、`lemnt.trade.auto-receive.enabled`、
+`lemnt.trade.auto-comment.enabled`（lemnt-order 内，模块已改名 order）、`lemnt.mall.scheduler.enabled`
+（lemnt-promotion 内，模块已删除）。这些键与类、包路径不一致，改动需同步 `docs/config` 模板，且线上
+Nacos 若已配旧键，改名会静默退回默认 false，须先确认真实环境。
+
 
 ## 禁止事项
 

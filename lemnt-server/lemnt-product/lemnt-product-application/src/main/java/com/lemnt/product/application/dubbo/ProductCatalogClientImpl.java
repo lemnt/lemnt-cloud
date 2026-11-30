@@ -5,6 +5,7 @@ import com.lemnt.product.client.ProductCatalogClient;
 import com.lemnt.product.client.bo.StockReservationQueryBo;
 import com.lemnt.product.client.dto.ProductBrokeragePriceDTO;
 import com.lemnt.product.client.dto.ProductFixedCommissionDTO;
+import com.lemnt.product.client.dto.ProductSaleLineDTO;
 import com.lemnt.product.client.dto.ProductSkuBriefDTO;
 import com.lemnt.product.client.dto.ProductSnapshotDTO;
 import com.lemnt.product.client.dto.ProductSpuBriefDTO;
@@ -17,11 +18,15 @@ import com.lemnt.product.domain.product.model.ProductSnapshot;
 import com.lemnt.product.domain.product.model.ProductSpu;
 
 import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 /**
  * 商品目录客户端实现。
@@ -202,5 +207,43 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
     @Override
     public void confirmStock(String reservationNo, Long id) {
         productInventoryService.confirmStock(reservationNo, id);
+    }
+
+    /**
+     * 支付成功确认销量。
+     *
+     * <p>锁序与后台编辑一致：按 SKU 编号升序处理，再由库存服务按行加锁，避免并发支付互相等待。
+     * 幂等由预占行的 sales_recorded 标记保证，重复调用不会重复累加；
+     * 历史无 SPU 归属的独立 SKU 只确认库存与 SKU 销量，不补造 SPU 销量主体。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
+    public void confirmSales(String orderNo, List<ProductSaleLineDTO> lines) {
+        if (orderNo == null || orderNo.isBlank() || lines == null || lines.isEmpty()) {
+            throw new IllegalArgumentException("销量确认参数不合法");
+        }
+        Map<Long, Integer> quantities = new TreeMap<>();
+        for (var line : lines) {
+            if (line == null
+                    || line.skuId() == null
+                    || line.skuId() <= 0
+                    || line.quantity() == null
+                    || line.quantity() <= 0) {
+                throw new IllegalArgumentException("销量确认行不合法");
+            }
+            quantities.merge(line.skuId(), line.quantity(), Math::addExact);
+        }
+        Map<Long, Integer> salesBySpu = new TreeMap<>();
+        for (var entry : quantities.entrySet()) {
+            var sku = skuGateway.catalogSku(entry.getKey());
+            if (sku == null) throw new IllegalStateException("支付事实对应的商品SKU不存在");
+            if (productInventoryService.confirmSale(orderNo, entry.getKey(), entry.getValue())) {
+                skuGateway.addSales(entry.getKey(), entry.getValue());
+                if (sku.spuId() != null) {
+                    salesBySpu.merge(sku.spuId(), entry.getValue(), Math::addExact);
+                }
+            }
+        }
+        salesBySpu.forEach(spuGateway::addSales);
     }
 }

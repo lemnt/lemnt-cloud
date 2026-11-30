@@ -7,7 +7,7 @@ import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
 import com.lemnt.order.domain.event.gateway.InboundEventGateway;
 import com.lemnt.order.domain.event.gateway.MessageInboxGateway;
-import com.lemnt.order.domain.event.gateway.OrderEventGateway;
+import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOperator;
 import com.lemnt.order.domain.order.model.TradeOrder;
@@ -36,7 +36,7 @@ public class PaySuccessEventHandler {
     private final TradePaymentGateway payments;
     private final OrderLogService logs;
     private final ActivityOrderLifecycleService activities;
-    private final OrderEventGateway events;
+    private final OrderEffectGateway effects;
     private final InboundEventGateway inboundEvents;
 
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
@@ -131,7 +131,7 @@ public class PaySuccessEventHandler {
         if (!orders.confirmPayment(order.orderNo(), payment.paymentNo(), payment.amount()))
             throw new IllegalStateException("订单支付状态冲突");
         activities.paid(order.orderNo());
-        events.paid(order);
+        effects.paid(order);
         logs.record(order, "PENDING_PAYMENT", "PAID", 10, TradeOperator.system(), "原支付资金已核验");
     }
 }

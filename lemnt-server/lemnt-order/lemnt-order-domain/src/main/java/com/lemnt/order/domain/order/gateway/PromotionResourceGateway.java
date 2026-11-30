@@ -9,4 +9,19 @@ public interface PromotionResourceGateway {
     void lock(OrderResourcePlan plan);
 
     Long paidRecord(String orderNo);
+
+    /**
+     * 支付成功确认券与活动资源消耗。
+     */
+    void confirm(String orderNo);
+
+    /**
+     * 订单关闭释放冻结的券与活动资源。
+     */
+    void rollback(String orderNo);
+
+    /**
+     * 售后完成返还该商品行占用的资源，按售后编号幂等。
+     */
+    void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full);
 }

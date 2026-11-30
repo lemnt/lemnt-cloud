@@ -2,7 +2,7 @@ package com.lemnt.order.application.order.service;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
-import com.lemnt.order.domain.event.gateway.OrderEventGateway;
+import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOperator;
 import com.lemnt.order.domain.order.model.TradeOrder;
@@ -25,7 +25,7 @@ public class OrderCloseService {
     private final OrderPersistenceService orderPersistenceService;
     private final TradeOrderGateway tradeOrderGateway;
     private final TradePaymentGateway payments;
-    private final OrderEventGateway events;
+    private final OrderEffectGateway effects;
     private final ActivityOrderLifecycleService activities;
     private final OrderLogService logs;
     private final WalletOrderLockGateway walletLock;
@@ -74,7 +74,7 @@ public class OrderCloseService {
                 operator,
                 operator.userType() == 1 ? "用户取消订单" : "系统取消未支付订单");
         activities.closed(orderNo);
-        events.closed(order);
+        effects.closed(order);
         return true;
     }
 }

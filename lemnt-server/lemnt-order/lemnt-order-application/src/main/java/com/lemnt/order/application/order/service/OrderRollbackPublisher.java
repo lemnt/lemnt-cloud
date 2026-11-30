@@ -1,6 +1,6 @@
 package com.lemnt.order.application.order.service;
 
-import com.lemnt.order.domain.event.gateway.OrderEventGateway;
+import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.OrderRollbackGateway;
 
 import org.springframework.stereotype.Component;
@@ -15,12 +15,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class OrderRollbackPublisher implements OrderRollbackGateway {
     private final OrderPersistenceService orders;
-    private final OrderEventGateway events;
+    private final OrderEffectGateway effects;
 
     @Transactional(rollbackFor = Exception.class)
     public void publish(String no) {
         var o = orders.findByOrderNoForUpdate(no);
         if (o == null || !"CLOSED".equals(o.status())) throw new IllegalStateException("订单未关闭");
-        events.closed(o);
+        effects.closed(o);
     }
 }

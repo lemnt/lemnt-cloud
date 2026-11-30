@@ -39,4 +39,19 @@ public class PromotionResourceGatewayImpl implements PromotionResourceGateway {
         var v = client.query(no);
         return v == null ? null : v.activityRecordId();
     }
+
+    @Override
+    public void confirm(String orderNo) {
+        client.confirm(orderNo);
+    }
+
+    @Override
+    public void rollback(String orderNo) {
+        client.rollback(orderNo);
+    }
+
+    @Override
+    public void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full) {
+        client.refund(orderNo, afterSaleNo, skuId, quantity, full);
+    }
 }

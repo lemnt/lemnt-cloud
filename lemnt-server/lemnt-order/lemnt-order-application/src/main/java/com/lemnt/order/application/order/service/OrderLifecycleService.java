@@ -1,8 +1,8 @@
 package com.lemnt.order.application.order.service;
 
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
-import com.lemnt.order.domain.event.gateway.OrderEventGateway;
 import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
+import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOperator;
 import com.lemnt.order.domain.payment.gateway.TradePaymentGateway;
@@ -25,7 +25,7 @@ public class OrderLifecycleService {
     private final OrderPersistenceService orderPersistenceService;
     private final TradeOrderGateway tradeOrderGateway;
     private final OrderLogService logs;
-    private final OrderEventGateway events;
+    private final OrderEffectGateway effects;
     private final ActivityOrderLifecycleService activities;
     private final WalletOrderLockGateway walletLock;
     private final TradePaymentGateway payments;
@@ -64,7 +64,7 @@ public class OrderLifecycleService {
             throw new IllegalStateException("订单状态冲突");
         }
         activities.closed(orderNo);
-        events.closed(order);
+        effects.closed(order);
         logs.record(order, "RESERVING", "CLOSED", 41, TradeOperator.system(), "库存预占失败，系统取消订单");
     }
 
@@ -87,7 +87,7 @@ public class OrderLifecycleService {
             throw new IllegalStateException("订单状态冲突");
         }
         activities.closed(orderNo);
-        events.closed(order);
+        effects.closed(order);
         logs.record(
                 order, "PENDING_PAYMENT", "CLOSED", 41, TradeOperator.system(), "商城预占回调失败，系统取消订单");
         return true;
@@ -113,7 +113,7 @@ public class OrderLifecycleService {
             throw new IllegalStateException("订单状态冲突");
         }
         activities.paid(orderNo);
-        events.paid(order);
+        effects.paid(order);
         logs.record(order, "PENDING_PAYMENT", "PAID", 42, TradeOperator.system(), "零元订单自动支付");
     }
 

@@ -36,4 +36,9 @@ public class PromotionLockClientImpl implements PromotionLockClient {
     public PromotionLockDTO query(String no) {
         return service.query(no);
     }
+
+    @Override
+    public void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full) {
+        service.refund(orderNo, afterSaleNo, skuId, quantity, full);
+    }
 }

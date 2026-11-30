@@ -2,11 +2,14 @@ package com.lemnt.order.infrastructure.inventory.gateway;
 
 import com.lemnt.order.domain.inventory.gateway.InventoryGateway;
 import com.lemnt.product.client.ProductCatalogClient;
+import com.lemnt.product.client.dto.ProductSaleLineDTO;
 
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
+
+import java.util.Map;
 
 /**
  * 商城库存同步远程接口实现。
@@ -25,5 +28,24 @@ public class InventoryGatewayImpl implements InventoryGateway {
     @Override
     public void confirmStock(String reservationNo, Long productId) {
         client.confirmStock(reservationNo, productId);
+    }
+
+    @Override
+    public void cancelReservation(String reservationNo, Long productId, Integer quantity) {
+        client.cancelReservation(reservationNo, productId, quantity);
+    }
+
+    @Override
+    public void confirmSales(String orderNo, Map<Long, Integer> quantityBySku) {
+        client.confirmSales(
+                orderNo,
+                quantityBySku.entrySet().stream()
+                        .map(e -> new ProductSaleLineDTO(e.getKey(), e.getValue()))
+                        .toList());
+    }
+
+    @Override
+    public void returnStock(String orderNo, String afterSaleNo, Long skuId, Integer quantity) {
+        client.returnStock(orderNo, afterSaleNo, skuId, quantity);
     }
 }

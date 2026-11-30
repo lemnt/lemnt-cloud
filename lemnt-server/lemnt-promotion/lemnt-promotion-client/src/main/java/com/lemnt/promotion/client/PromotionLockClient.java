@@ -16,4 +16,17 @@ public interface PromotionLockClient {
     void rollback(String orderNo);
 
     PromotionLockDTO query(String orderNo);
+
+    /**
+     * 售后完成后返还该商品行占用的券与活动资源。
+     *
+     * <p>按 {@code afterSaleNo} 幂等，重复调用不会二次返还；数量与SKU必须来自原售后冻结事实。
+     *
+     * @param orderNo 原订单编号
+     * @param afterSaleNo 售后业务编号，幂等键
+     * @param skuId 退款商品SKU编号
+     * @param quantity 退款件数
+     * @param full 是否整单已退完
+     */
+    void refund(String orderNo, String afterSaleNo, Long skuId, int quantity, boolean full);
 }
