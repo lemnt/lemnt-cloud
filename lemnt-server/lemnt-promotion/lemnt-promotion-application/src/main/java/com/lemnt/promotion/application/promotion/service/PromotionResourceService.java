@@ -75,9 +75,9 @@ public class PromotionResourceService {
         var plan = plan(no);
         fence(plan);
         if (has("paid", no)) return state(plan);
-        if (has("rollback", no)
-                || !has("lock", no)
-                || !Set.of("PAID", "SHIPPED", "COMPLETED", "REFUNDED").contains(plan.status()))
+        // 只拒已关闭：调用点在订单自身事务内，营销侧经 Dubbo 回读看不到未提交的 PAID 状态，
+        // 按旧的状态白名单判断会让支付确认必然失败。是否重复由 LOCK/PAID/ROLLBACK 流水承担。
+        if (has("rollback", no) || !has("lock", no) || "CLOSED".equals(plan.status()))
             throw new IllegalStateException("支付资源前置状态未完成或订单已关闭");
         if (plan.couponId() != null) {
             var coupon = coupons.byOrderNo(no);
@@ -108,8 +108,9 @@ public class PromotionResourceService {
     public void rollback(String no) {
         var plan = plan(no);
         fence(plan);
-        if (!"CLOSED".equals(plan.status()) || has("paid", no))
-            throw new IllegalStateException("只有未支付关单可以释放资源");
+        // 只拒已核销：关单调用点在订单自身事务内，营销侧经 Dubbo 回读看不到未提交的 CLOSED 状态。
+        // 释放动作本身按 ROLLBACK 流水幂等，重复调用直接返回。
+        if (has("paid", no)) throw new IllegalStateException("订单已核销支付资源，不能按关单释放");
         if (has("rollback", no)) return;
         if (has("lock", no)) {
             for (var line : plan.lines())
