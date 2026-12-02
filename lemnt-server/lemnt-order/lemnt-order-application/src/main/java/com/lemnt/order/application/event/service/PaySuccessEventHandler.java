@@ -1,6 +1,7 @@
 package com.lemnt.order.application.event.service;
 
 import com.lemnt.order.application.order.service.OrderLogService;
+import com.lemnt.order.application.order.service.OrderRemoteService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
 import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
@@ -32,6 +33,7 @@ public class PaySuccessEventHandler {
     private final OrderLogService logs;
     private final ActivityOrderLifecycleService activities;
     private final OrderEffectGateway effects;
+    private final OrderRemoteService remotes;
 
     /** 以原支付事实处理可重试通知，已确认的同一笔资金幂等返回。 */
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
@@ -99,6 +101,10 @@ public class PaySuccessEventHandler {
             throw new IllegalStateException("订单支付状态冲突");
         activities.paid(order.orderNo());
         effects.paid(order);
+        // 三项远程效果落地后立即推进支付完成度（写库存确认、绑定活动、计佣）：
+        // MQ 事件链删除后原触发入口 CheckoutLifecycleClient 已无调用方，普通订单否则永远停在未确认，
+        // 发货、售后与分佣都会被判「库存确认未完成」。零元单走 OrderRemoteService.zeroPay 同一方法。
+        remotes.paid(order.orderNo());
         logs.record(order, "PENDING_PAYMENT", "PAID", 10, TradeOperator.system(), "原支付资金已核验");
     }
 }
