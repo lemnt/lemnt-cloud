@@ -38,12 +38,16 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         String msg;
 
         if (ex instanceof NotFoundException) {
-            code = HttpStatus.SERVICE_UNAVAILABLE.value();
-            msg = "服务暂不可用，请稍后重试";
+            // 没有匹配到任何路由属于客户端请求问题，按 404 返回；后端无实例的情况由其他分支表达。
+            code = HttpStatus.NOT_FOUND.value();
+            msg = "请求的接口不存在";
         } else if (ex instanceof ResponseStatusException responseStatusException) {
             code = responseStatusException.getStatusCode().value();
             msg = responseStatusException.getReason();
-            if (msg == null) {
+            // 框架自带的 reason 含资源名且是英文，不对外透出。
+            if (code == HttpStatus.NOT_FOUND.value()) {
+                msg = "请求的接口不存在";
+            } else if (msg == null) {
                 msg = "请求失败";
             }
         } else if (ex instanceof IOException) {

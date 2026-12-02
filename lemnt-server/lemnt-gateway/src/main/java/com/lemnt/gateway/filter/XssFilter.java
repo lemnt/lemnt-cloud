@@ -78,8 +78,8 @@ public class XssFilter implements GlobalFilter, Ordered {
                 .defaultIfEmpty(new byte[0])
                 .flatMap(
                         bytes -> {
-                            if (XSS_PATTERN.matcher(new String(bytes, StandardCharsets.UTF_8))
-                                    .find()) {
+                            String text = new String(bytes, StandardCharsets.UTF_8);
+                            if (XSS_PATTERN.matcher(text).find()) {
                                 return Mono.error(
                                         new ResponseStatusException(
                                                 HttpStatus.BAD_REQUEST, "请求包含不安全内容"));

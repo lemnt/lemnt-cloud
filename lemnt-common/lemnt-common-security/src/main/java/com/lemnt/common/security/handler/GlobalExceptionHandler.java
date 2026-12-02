@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -140,6 +142,45 @@ public class GlobalExceptionHandler {
     /**
      * 拦截未知的运行时异常
      */
+    /**
+     * 业务状态冲突：本项目业务代码抛出的 IllegalStateException 消息面向调用方，按 409 返回，
+     * 不再与真正的系统故障混在 500 里。
+     *
+     * <p>框架层也会抛 IllegalStateException（如 Dubbo 无可用提供者、注册中心初始化失败），
+     * 因此只在抛出点属于本项目包时才按业务冲突处理，其余仍归系统异常。
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public Object handleIllegalStateException(IllegalStateException e, HttpServletRequest request) {
+        StackTraceElement[] trace = e.getStackTrace();
+        if (trace.length == 0 || !trace[0].getClassName().startsWith("com.lemnt.")) {
+            log.error("运行时异常 uri={}", request.getRequestURI(), e);
+            return respond(
+                    request,
+                    HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                    "INTERNAL_ERROR",
+                    "服务器内部错误",
+                    "系统繁忙，请稍后重试");
+        }
+        log.warn("业务状态冲突 uri={}, message={}", request.getRequestURI(), e.getMessage());
+        return respond(request, HttpStatus.CONFLICT.value(), "CONFLICT", "业务状态冲突", e.getMessage());
+    }
+
+    /** 请求体缺失或不是合法 JSON，属于客户端错误，返回 400。 */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public Object handleHttpMessageNotReadable(
+            HttpMessageNotReadableException e, HttpServletRequest request) {
+        log.warn("请求体不可读 uri={}, message={}", request.getRequestURI(), e.getMessage());
+        return respond(
+                request, HttpStatus.BAD_REQUEST.value(), "BAD_REQUEST", "请求体错误", "请求体缺失或格式不正确");
+    }
+
+    /** 未匹配到任何处理器的路径返回 404，不再被兜底成 500「系统异常」。 */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public Object handleNoResourceFound(NoResourceFoundException e, HttpServletRequest request) {
+        log.warn("资源不存在 uri={}", request.getRequestURI());
+        return respond(request, HttpStatus.NOT_FOUND.value(), "NOT_FOUND", "资源不存在", "请求的接口不存在");
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public Object handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         log.error("运行时异常 uri={}", request.getRequestURI(), e);
