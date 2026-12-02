@@ -64,17 +64,28 @@ public class XssFilter implements GlobalFilter, Ordered {
         if (StringUtils.matches(url, xss.getExcludeUrls())) {
             return chain.filter(exchange);
         }
+        // 空请求体时 DataBufferUtils.join 返回空 Mono，flatMap 不会执行，chain.filter 也就永远不会被调用，
+        // 无 body 的 POST/PUT 会被静默丢弃：客户端只收到 200 空响应，下游服务根本没收到请求。
+        // 这里先取出字节并给空体补哨兵，无请求体的直接按原请求放行。
         return DataBufferUtils.join(request.getBody())
-                .flatMap(
+                .map(
                         buffer -> {
-                            byte[] bytes = new byte[buffer.readableByteCount()];
-                            buffer.read(bytes);
+                            byte[] read = new byte[buffer.readableByteCount()];
+                            buffer.read(read);
                             DataBufferUtils.release(buffer);
-                            String body = new String(bytes, StandardCharsets.UTF_8);
-                            if (XSS_PATTERN.matcher(body).find()) {
+                            return read;
+                        })
+                .defaultIfEmpty(new byte[0])
+                .flatMap(
+                        bytes -> {
+                            if (XSS_PATTERN.matcher(new String(bytes, StandardCharsets.UTF_8))
+                                    .find()) {
                                 return Mono.error(
                                         new ResponseStatusException(
                                                 HttpStatus.BAD_REQUEST, "请求包含不安全内容"));
+                            }
+                            if (bytes.length == 0) {
+                                return chain.filter(exchange);
                             }
                             ServerHttpRequestDecorator decorator =
                                     new ServerHttpRequestDecorator(request) {

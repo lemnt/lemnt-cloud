@@ -71,7 +71,10 @@ public class CaptchaFilter implements GlobalFilter, Ordered {
      */
     private Mono<Void> readBody(
             ServerWebExchange exchange, BiFunction<String, ServerWebExchange, Mono<Void>> handler) {
+        // 空请求体时 join 返回空 Mono，flatMap 不会执行、chain 也不会被调用，请求会被静默丢弃；
+        // 这里用零字节缓冲区补位，保证无 body 的请求也能继续走下去并得到正常的参数校验响应。
         return DataBufferUtils.join(exchange.getRequest().getBody())
+                .defaultIfEmpty(exchange.getResponse().bufferFactory().wrap(new byte[0]))
                 .flatMap(
                         dataBuffer -> {
                             byte[] bytes = new byte[dataBuffer.readableByteCount()];
