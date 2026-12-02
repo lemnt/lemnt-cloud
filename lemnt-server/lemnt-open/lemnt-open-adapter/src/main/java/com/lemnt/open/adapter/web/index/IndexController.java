@@ -15,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @Tag(name = "开放平台")
 @RestController
-@RequestMapping("/open")
+@RequestMapping
 @RequiredArgsConstructor
 public class IndexController {
     private final IndexDetailQueryExe indexDetailQueryExe;

@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @EnableAsync
 @EnableDubbo
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.lemnt.open")
 public class LemntOpenApplication {
 
     public static void main(String[] args) {
