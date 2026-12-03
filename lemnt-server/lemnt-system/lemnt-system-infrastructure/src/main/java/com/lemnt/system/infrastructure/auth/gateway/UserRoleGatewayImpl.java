@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * UserRole 持久化实现。
@@ -28,14 +29,60 @@ public class UserRoleGatewayImpl implements UserRoleGateway {
         if (CollUtil.isEmpty(roleIds)) {
             return;
         }
+        // 先取出已有绑定再过滤，避免重复授权触发 (user_id, role_id) 主键冲突使整批插入失败。
+        var bound =
+                userRoleMapper
+                        .selectList(
+                                Wrappers.<UserRoleDO>lambdaQuery()
+                                        .select(UserRoleDO::getRoleId)
+                                        .eq(UserRoleDO::getUserId, userId))
+                        .stream()
+                        .map(UserRoleDO::getRoleId)
+                        .collect(Collectors.toSet());
         List<UserRoleDO> list = new ArrayList<>();
         for (Long roleId : roleIds) {
+            if (bound.contains(roleId)) {
+                continue;
+            }
             UserRoleDO ur = new UserRoleDO();
             ur.setUserId(userId);
             ur.setRoleId(roleId);
             list.add(ur);
         }
-        userRoleMapper.insert(list);
+        if (!list.isEmpty()) {
+            userRoleMapper.insert(list);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void insertRoleUsers(Long roleId, List<Long> userIds) {
+        if (CollUtil.isEmpty(userIds)) {
+            return;
+        }
+        // 与 insertUserRoles 同理：跳过该角色下已绑定的用户，避免主键冲突使整批失败。
+        var bound =
+                userRoleMapper
+                        .selectList(
+                                Wrappers.<UserRoleDO>lambdaQuery()
+                                        .select(UserRoleDO::getUserId)
+                                        .eq(UserRoleDO::getRoleId, roleId))
+                        .stream()
+                        .map(UserRoleDO::getUserId)
+                        .collect(Collectors.toSet());
+        List<UserRoleDO> list = new ArrayList<>();
+        for (Long userId : userIds) {
+            if (bound.contains(userId)) {
+                continue;
+            }
+            UserRoleDO ur = new UserRoleDO();
+            ur.setUserId(userId);
+            ur.setRoleId(roleId);
+            list.add(ur);
+        }
+        if (!list.isEmpty()) {
+            userRoleMapper.insert(list);
+        }
     }
 
     @Override

@@ -23,7 +23,7 @@ public class RoleAuthBatchCmdExe {
     @Transactional(rollbackFor = Exception.class)
     public Boolean execute(RoleAuthCmd cmd) {
         roleDomainService.checkRoleDataScope(cmd.roleId());
-        userRoleGateway.insertUserRoles(cmd.roleId(), cmd.userIds());
+        userRoleGateway.insertRoleUsers(cmd.roleId(), cmd.userIds());
         return true;
     }
 }

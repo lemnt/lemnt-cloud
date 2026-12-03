@@ -15,6 +15,14 @@ public interface UserRoleGateway {
     void insertUserRoles(Long userId, List<Long> roleIds);
 
     /**
+     * 按角色批量授权用户：写入 (user_id, role_id) 时以 roleId 为角色侧，已绑定的用户跳过。
+     *
+     * @param roleId  角色ID
+     * @param userIds 用户ID数组
+     */
+    void insertRoleUsers(Long roleId, List<Long> userIds);
+
+    /**
      * 删除用户角色关联
      *
      * @param userId 用户ID

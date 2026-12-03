@@ -32,7 +32,9 @@ public class MemberLevelListQueryExe {
             throw new ServiceException("等级状态不合法", 400);
         }
         var name = qry.name() == null || qry.name().isBlank() ? null : qry.name().trim();
-        return memberLevelGateway.levels(name, qry.enabledOnly() ? 1 : qry.status()).stream()
+        // enabledOnly 是可空 Boolean，直接三目会拆箱出 NPE；未显式要求"仅启用"时按 status 过滤。
+        var status = Boolean.TRUE.equals(qry.enabledOnly()) ? Integer.valueOf(1) : qry.status();
+        return memberLevelGateway.levels(name, status).stream()
                 .map(MemberGrowthDTOConverter::toLevelDTO)
                 .toList();
     }
