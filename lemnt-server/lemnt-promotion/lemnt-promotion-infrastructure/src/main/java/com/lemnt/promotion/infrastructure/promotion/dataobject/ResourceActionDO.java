@@ -26,7 +26,7 @@ public class ResourceActionDO {
     /** 动作业务键；订单级动作为订单号，售后动作为售后单号。 */
     private String bizKey;
 
-    /** 资源动作：LOCK、PAID、ROLLBACK、AFTER_SALE。 */
+    /** 资源动作：FENCE（订单资源锁）、LOCK、PAID、ROLLBACK、AFTER_SALE。 */
     private String action;
 
     /** 资源快照规范化SHA256。 */

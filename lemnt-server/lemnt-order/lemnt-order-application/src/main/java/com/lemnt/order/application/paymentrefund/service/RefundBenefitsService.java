@@ -29,6 +29,6 @@ public class RefundBenefitsService {
         var af = afterSales.afterSale(no);
         if (af == null || !"REFUNDED".equals(af.status()))
             throw new IllegalStateException("售后尚未完成");
-        // 效果已随退款成功事务同步落地；本入口只做状态复核，重复通知由被调方按业务编号幂等吸收。
+        // 权益由退款事务消息处理，本入口仅确认售后事实。
     }
 }

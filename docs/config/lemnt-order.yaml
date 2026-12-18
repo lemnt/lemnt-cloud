@@ -1,6 +1,6 @@
 # Nacos Data ID: lemnt-order.yaml，组/命名空间与本服务启动配置保持一致。
 # 仅配置源；先核对迁移与旧写入方，再部署。连接信息必须由环境注入。
-# Redis、认证、指标等公共配置沿用lemnt-common.yaml，保留旧结算恢复键与锁命名空间。
+# Redis、认证、指标等公共配置沿用lemnt-common.yaml，保留锁命名空间。
 spring:
   datasource:
     dynamic:
@@ -33,16 +33,4 @@ dubbo:
     retries: 0
     timeout: ${DUBBO_TIMEOUT_MS:10000}
 
-lemnt:
-  order:
-    recovery:
-      enabled: ${ORDER_RECOVERY_ENABLED:false}
-      interval-ms: ${ORDER_RECOVERY_INTERVAL_MS:5000}
-  # 历史配置键保留，归属已迁到order；不得让旧trade调度器同时执行。
-  trade:
-    scheduler:
-      enabled: ${ORDER_SCHEDULER_ENABLED:false}
-    auto-receive:
-      enabled: ${ORDER_AUTO_RECEIVE_ENABLED:false}
-    auto-comment:
-      enabled: ${ORDER_AUTO_COMMENT_ENABLED:false}
+# 周期任务由 XXL-JOB 管理，执行器配置见服务 application.yaml 和 docs/trade-rocketmq.md。

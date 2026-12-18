@@ -12,6 +12,9 @@ import java.util.List;
 public interface PaymentQueryClient {
     PaymentRefundTotalDTO refundTotal(String orderNo);
 
+    /** 回查与通知统一核验支付主单的成功流水，待对账资金不允许推进履约。 */
+    boolean confirmed(String orderNo, String paymentNo);
+
     List<PaymentResultDTO> findByOrderNo(String orderNo);
 
     PaymentResultDTO find(String paymentNo);

@@ -2,9 +2,11 @@ package com.lemnt.order.application.order.service;
 
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
 import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
-import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
+import com.lemnt.order.domain.order.gateway.OrderEventGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
+import com.lemnt.order.domain.order.model.OrderEvent;
 import com.lemnt.order.domain.order.model.TradeOperator;
+import com.lemnt.order.domain.payment.gateway.PaymentGateway;
 import com.lemnt.order.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.order.domain.payment.gateway.WalletOrderLockGateway;
 
@@ -25,10 +27,11 @@ public class OrderLifecycleService {
     private final OrderPersistenceService orderPersistenceService;
     private final TradeOrderGateway tradeOrderGateway;
     private final OrderLogService logs;
-    private final OrderEffectGateway effects;
+    private final OrderEventGateway events;
     private final ActivityOrderLifecycleService activities;
     private final WalletOrderLockGateway walletLock;
     private final TradePaymentGateway payments;
+    private final PaymentGateway paymentOrders;
 
     /**
      * 库存预留成功。
@@ -64,7 +67,7 @@ public class OrderLifecycleService {
             throw new IllegalStateException("订单状态冲突");
         }
         activities.closed(orderNo);
-        effects.closed(order);
+        events.send(OrderEvent.closed(orderNo));
         logs.record(order, "RESERVING", "CLOSED", 41, TradeOperator.system(), "库存预占失败，系统取消订单");
     }
 
@@ -78,16 +81,19 @@ public class OrderLifecycleService {
         if (order == null) {
             throw new IllegalArgumentException("订单不存在");
         }
-        if (!"PENDING_PAYMENT".equals(order.status())
-                || payments.findByOrderNo(orderNo).stream()
-                        .anyMatch(payment -> "SUCCESS".equals(payment.status()))) {
+        if (!"PENDING_PAYMENT".equals(order.status())) return false;
+        var attempts = payments.findByOrderNo(orderNo);
+        if (attempts.stream().anyMatch(payment -> "SUCCESS".equals(payment.status()))) {
             return false;
         }
         if (!tradeOrderGateway.transitionStatus(orderNo, "PENDING_PAYMENT", "CLOSED")) {
             throw new IllegalStateException("订单状态冲突");
         }
         activities.closed(orderNo);
-        effects.closed(order);
+        events.send(OrderEvent.closed(orderNo));
+        // 兼容历史未冻结金额的支付尝试，已准备但尚未建单时也要封住迟到请求。
+        if (!attempts.isEmpty() || tradeOrderGateway.paymentPreparedAmount(orderNo) != null)
+            paymentOrders.close(orderNo);
         logs.record(
                 order, "PENDING_PAYMENT", "CLOSED", 41, TradeOperator.system(), "商城预占回调失败，系统取消订单");
         return true;
@@ -113,7 +119,7 @@ public class OrderLifecycleService {
             throw new IllegalStateException("订单状态冲突");
         }
         activities.paid(orderNo);
-        effects.paid(order);
+        events.send(OrderEvent.paid(order.orderNo()));
         logs.record(order, "PENDING_PAYMENT", "PAID", 42, TradeOperator.system(), "零元订单自动支付");
     }
 

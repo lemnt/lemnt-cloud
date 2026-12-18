@@ -2,10 +2,10 @@ package com.lemnt.order.application.event.service;
 
 import com.lemnt.order.application.order.service.OrderLogService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
-import com.lemnt.order.application.order.service.OrderRemoteService;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
-import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
+import com.lemnt.order.domain.order.gateway.OrderEventGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
+import com.lemnt.order.domain.order.model.OrderEvent;
 import com.lemnt.order.domain.order.model.TradeOperator;
 import com.lemnt.order.domain.order.model.TradeOrder;
 import com.lemnt.order.domain.payment.gateway.TradePaymentGateway;
@@ -32,8 +32,7 @@ public class PaySuccessEventHandler {
     private final TradePaymentGateway payments;
     private final OrderLogService logs;
     private final ActivityOrderLifecycleService activities;
-    private final OrderEffectGateway effects;
-    private final OrderRemoteService remotes;
+    private final OrderEventGateway events;
 
     /** 以原支付事实处理可重试通知，已确认的同一笔资金幂等返回。 */
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
@@ -97,14 +96,12 @@ public class PaySuccessEventHandler {
                 || payment.amount().compareTo(order.totalAmount()) != 0) {
             throw new IllegalStateException("资金事实与原订单不一致，请先对账");
         }
+        if (!payments.confirmed(order.orderNo(), payment.paymentNo()))
+            throw new IllegalStateException("支付主单未确认该笔资金，请先对账");
         if (!orders.confirmPayment(order.orderNo(), payment.paymentNo(), payment.amount()))
             throw new IllegalStateException("订单支付状态冲突");
         activities.paid(order.orderNo());
-        effects.paid(order);
-        // 三项远程效果落地后立即推进支付完成度（写库存确认、绑定活动、计佣）：
-        // MQ 事件链删除后原触发入口 CheckoutLifecycleClient 已无调用方，普通订单否则永远停在未确认，
-        // 发货、售后与分佣都会被判「库存确认未完成」。零元单走 OrderRemoteService.zeroPay 同一方法。
-        remotes.paid(order.orderNo());
+        events.send(OrderEvent.paid(order.orderNo()));
         logs.record(order, "PENDING_PAYMENT", "PAID", 10, TradeOperator.system(), "原支付资金已核验");
     }
 }

@@ -28,6 +28,11 @@ public class PromotionResourceReceiptGatewayImpl implements PromotionResourceRec
     private final ResourceActionMapper resourceActionMapper;
 
     @Override
+    public void lockOrder(String orderNo, String snapshot) {
+        resourceActionMapper.lockOrder(orderNo, digest(snapshot));
+    }
+
+    @Override
     public void record(String orderNo, String bizKey, String action, String snapshot) {
         String snapshotHash = digest(snapshot);
         if (exists(orderNo, bizKey, action)) {

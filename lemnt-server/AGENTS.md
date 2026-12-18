@@ -685,7 +685,7 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 
 | 机制 | 源侧做法 | 本项目 | 存在原因 |
 |---|---|---|---|
-| 跨域副作用调用方式 | 同事务直接调用其他模块 API，mall 全域无 MQ | **同为事务内同步 Dubbo 调用**（`OrderEffectGateway`） | 2026-11-30 已移除事务发件箱与 RocketMQ 事件链，与源侧对齐 |
+| 跨域副作用调用方式 | 同事务直接调用其他模块 API，mall 全域无 MQ | 订单事务发送 RocketMQ 半消息，提交后由订单消费者调用各域 | 解决异库先提交、本地回滚造成的权益错发，不新增消息表 |
 | `promotion_resource_action` | 无 | 营销资源动作流水（冻结/核销/回退/退款/赠券，带快照哈希） | 秒杀与积分库存没有按订单号可查的落点，删除通用台账后由本表承担去重与快照围栏 |
 | `member_benefit_action` | 无 | 会员权益动作流水（支付发放、售后冲减） | 零资产订单不产生资产行，无法从业务表推导该订单是否已处理 |
 | `product_stock_reservation` | 直接扣库存 | 预占台账 | 兼作支付销量单次入账的去重键 |
@@ -708,15 +708,10 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 事件处理器从不运行，支付后的积分、销量、券核销实际从不发生；改为事务内同步调用后该链路才通。
 `lemnt-system` 的 `OperLogConsumer`（操作日志管道）不属于商城事件链，**保留**。
 
-**同步调用已接受的代价**：远程调用生效后本地事务回滚不会撤销远端，可能出现"订单未支付但积分已发放"。
-源侧同库无此问题。重复保护由被调方业务键承担——会员 `assetRequest(orderNo)` 与 `member_benefit_action`、商品预占行
-`sales_recorded`、营销 `promotion_resource_action` 的动作行与快照哈希，因此重复调用不会双计。
-
-配置键遗留（待统一，非机制问题）：`lemnt.trade.scheduler.enabled`、`lemnt.trade.auto-receive.enabled`、
-`lemnt.trade.auto-comment.enabled`（lemnt-order 内，模块已改名 order）、`lemnt.mall.scheduler.enabled`
-（lemnt-promotion 内，模块已删除）。这些键与类、包路径不一致，改动需同步 `docs/config` 模板，且线上
-Nacos 若已配旧键，改名会静默退回默认 false，须先确认真实环境。
-
+**交易事件与调度（2026-12-18）**：支付、关单、售后退款在订单本地事务中发送 RocketMQ 5 事务消息。
+由订单服务回查订单及售后事实，提交后再调用营销、商品、会员。下单预占和资金安全关单仍同步。
+同一订单营销动作先在已有 `promotion_resource_action` 上获取 FENCE 行锁，再检查幂等和操作资源。
+订单、支付、营销的周期任务由 XXL-JOB 触发，旧 Spring 调度开关停用。部署及验收见[交易消息与调度](../docs/trade-rocketmq.md)。
 
 ## 禁止事项
 

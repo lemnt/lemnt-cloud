@@ -5,11 +5,10 @@ import com.lemnt.order.domain.fulfillment.gateway.ShipmentGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOperator;
 
+import com.xxl.job.core.handler.annotation.XxlJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -18,7 +17,6 @@ import java.time.Duration;
  * 超期未收货订单自动确认收货，逐单隔离失败。
  */
 @Component
-@ConditionalOnProperty(name = "lemnt.trade.auto-receive.enabled", havingValue = "true")
 public class TradeOrderAutoReceiveScheduler {
     private static final Logger LOG = LoggerFactory.getLogger(TradeOrderAutoReceiveScheduler.class);
     private final ShipmentGateway shipments;
@@ -40,7 +38,7 @@ public class TradeOrderAutoReceiveScheduler {
         this.expiry = expiry;
     }
 
-    @Scheduled(fixedDelayString = "${lemnt.trade.auto-receive.delay-ms:60000}")
+    @XxlJob("tradeOrderAutoReceive")
     public void execute() {
         var cutoff = orders.databaseNow().minus(expiry);
         for (String orderNo : shipments.shippedBefore(cutoff, 50)) {

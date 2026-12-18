@@ -3,20 +3,18 @@ package com.lemnt.order.start;
 import com.lemnt.order.application.order.service.OrderCommentService;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 
+import com.xxl.job.core.handler.annotation.XxlJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
 /**
- * 到期评价调度，沿用项目Spring调度器，逐单事务且隔离失败。
+ * 到期评价调度，由 XXL-JOB 触发，逐单事务且隔离失败。
  */
 @Component
-@ConditionalOnProperty(name = "lemnt.trade.auto-comment.enabled", havingValue = "true")
 public class TradeOrderAutoCommentScheduler {
     private static final Logger LOG = LoggerFactory.getLogger(TradeOrderAutoCommentScheduler.class);
     private final TradeOrderGateway orders;
@@ -38,7 +36,7 @@ public class TradeOrderAutoCommentScheduler {
     /**
      * 使用数据库时间，不以应用节点时间推断订单是否超期。
      */
-    @Scheduled(fixedDelayString = "${lemnt.trade.auto-comment.delay-ms:60000}")
+    @XxlJob("tradeOrderAutoComment")
     public void execute() {
         var cutoff = orders.databaseNow().minus(expiry);
         for (var no : orders.commentExpired(cutoff, 50)) {

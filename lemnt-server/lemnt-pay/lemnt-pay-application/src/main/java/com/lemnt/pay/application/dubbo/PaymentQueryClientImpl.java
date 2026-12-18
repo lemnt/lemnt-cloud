@@ -29,6 +29,16 @@ public class PaymentQueryClientImpl implements PaymentQueryClient {
         return new PaymentRefundTotalDTO(value.refundCount(), value.refundAmount());
     }
 
+    /** 主单明确选定的唯一成功支付才允许订单确认。 */
+    @Override
+    public boolean confirmed(String orderNo, String paymentNo) {
+        var master = payments.findPaymentOrder(orderNo);
+        return master != null
+                && "SUCCESS".equals(master.status())
+                && paymentNo != null
+                && paymentNo.equals(master.paidPaymentNo());
+    }
+
     @Override
     public List<PaymentResultDTO> findByOrderNo(String no) {
         return payments.findByOrderNo(no).stream().map(this::from).toList();

@@ -2,8 +2,7 @@ package com.lemnt.promotion.start;
 
 import com.lemnt.promotion.application.promotion.executor.CombinationExpireCmdExe;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.Scheduled;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
@@ -15,11 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "lemnt.mall.scheduler.enabled", havingValue = "true")
 public class CombinationExpireScheduler {
     private final CombinationExpireCmdExe expire;
 
-    @Scheduled(fixedDelayString = "${lemnt.mall.scheduler.combination-expire-delay-ms:60000}")
+    @XxlJob("promotionExpireCombinations")
     public void expireCombinations() {
         try {
             var count = expire.execute();

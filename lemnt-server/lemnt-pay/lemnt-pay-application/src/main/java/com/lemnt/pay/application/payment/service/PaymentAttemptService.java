@@ -4,6 +4,8 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelCloseGateway;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
+import com.lemnt.pay.domain.channel.model.PaymentChannel;
+import com.lemnt.pay.domain.order.model.OrderPaymentSnapshot;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PaymentPrepay;
 import com.lemnt.pay.domain.payment.model.PaymentRecord;
@@ -47,6 +49,28 @@ public class PaymentAttemptService {
                 && closeChannel.closeUnpaid(current)) {
             payments.markClosed(paymentNo);
         }
+    }
+
+    /** 与预支付、回调共用主单锁。渠道未确认关闭时不允许提交订单的资源释放消息。 */
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
+    public void closeForOrder(OrderPaymentSnapshot order) {
+        if (order == null || order.totalAmount() == null || order.totalAmount().signum() <= 0)
+            throw new IllegalStateException("待关闭订单的资金事实缺失");
+        var master =
+                payments.lockPaymentOrder(order.orderNo(), order.memberId(), order.totalAmount());
+        if (!"WAITING".equals(master.status()) && !"CLOSED".equals(master.status()))
+            throw new IllegalStateException("支付主单已收款或待对账，不能释放订单资源");
+        for (var attempt : payments.findByOrderNo(order.orderNo())) {
+            var current = payments.lockByPaymentNo(attempt.paymentNo());
+            if ("CLOSED".equals(current.status())) continue;
+            if (!"WAITING".equals(current.status())
+                    || (!PaymentChannel.WALLET.name().equals(current.channel())
+                            && !closeChannel.closeUnpaid(current))
+                    || !payments.markClosed(current.paymentNo())) {
+                throw new IllegalStateException("渠道支付尚未确认关闭，请稍后重试");
+            }
+        }
+        payments.closePaymentOrder(order.orderNo());
     }
 
     private boolean expired(PaymentRecord payment) {

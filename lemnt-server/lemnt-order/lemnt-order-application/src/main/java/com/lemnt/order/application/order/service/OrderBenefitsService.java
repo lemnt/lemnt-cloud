@@ -5,9 +5,10 @@ import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
 import com.lemnt.order.domain.member.gateway.MemberTradeGateway;
 import com.lemnt.order.domain.member.model.MemberTradeChange;
 import com.lemnt.order.domain.order.gateway.OrderBenefitsGateway;
-import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
+import com.lemnt.order.domain.order.gateway.OrderEventGateway;
 import com.lemnt.order.domain.order.gateway.OrderResourceGateway;
 import com.lemnt.order.domain.order.gateway.PromotionResourceGateway;
+import com.lemnt.order.domain.order.model.OrderEvent;
 import com.lemnt.order.domain.order.model.OrderRefundBenefits;
 
 import org.springframework.stereotype.Component;
@@ -21,7 +22,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 订单生命周期对其他域的同步处理：下单冻结与支付、关单、售后返还均在本地事务内远程调用完成。
+ * 下单同步冻结资源，关单补偿通过事务消息发起。
  */
 @Component
 @RequiredArgsConstructor
@@ -32,7 +33,7 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
     private final MemberTradeGateway members;
     private final SettlementRecordService records;
     private final AfterSaleGateway afterSales;
-    private final OrderEffectGateway effects;
+    private final OrderEventGateway events;
 
     public void verify(String no) {
         var order = orders.findByOrderNo(no);
@@ -74,7 +75,7 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
     public void closed(String no) {
         var o = orders.findByOrderNoForUpdate(no);
         if (o == null || !"CLOSED".equals(o.status())) throw new IllegalStateException("订单未关闭");
-        effects.closed(o);
+        events.send(OrderEvent.closed(no));
     }
 
     @Transactional(rollbackFor = Exception.class)

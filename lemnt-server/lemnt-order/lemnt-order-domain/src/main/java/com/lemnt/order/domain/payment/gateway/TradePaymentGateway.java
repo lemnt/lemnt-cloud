@@ -11,4 +11,7 @@ public interface TradePaymentGateway {
     List<PaymentRecord> findByOrderNo(String orderNo);
 
     PaymentRecord findByPaymentNo(String paymentNo);
+
+    /** 校验主单选定的支付流水，拒绝待对账资金。 */
+    boolean confirmed(String orderNo, String paymentNo);
 }

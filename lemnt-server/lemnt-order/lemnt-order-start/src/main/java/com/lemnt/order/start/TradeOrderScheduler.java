@@ -3,10 +3,9 @@ package com.lemnt.order.start;
 import com.lemnt.order.application.order.executor.TradeOrderCloseCmdExe;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 
+import com.xxl.job.core.handler.annotation.XxlJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -16,7 +15,6 @@ import java.util.stream.Stream;
  * 订单超时关单任务，不负责消息投递或重试。
  */
 @Component
-@ConditionalOnProperty(name = "lemnt.trade.scheduler.enabled", havingValue = "true")
 public class TradeOrderScheduler {
     private static final Logger LOG = LoggerFactory.getLogger(TradeOrderScheduler.class);
     private final TradeOrderCloseCmdExe tradeOrderCloseCmdExe;
@@ -34,7 +32,7 @@ public class TradeOrderScheduler {
     /**
      * 关闭已过期记录。
      */
-    @Scheduled(fixedDelayString = "${lemnt.trade.scheduler.close-delay-ms:60000}")
+    @XxlJob("orderCloseExpired")
     public void closeExpired() {
         LocalDateTime cutoff = tradeOrderGateway.databaseNow().minusMinutes(30);
         for (var order :

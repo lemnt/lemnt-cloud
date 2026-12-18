@@ -1,6 +1,6 @@
 # Nacos Data ID: lemnt-promotion.yaml，组/命名空间与本服务启动配置保持一致。
 # 仅配置源；先核对迁移与旧写入方，再部署。连接信息必须由环境注入。
-# Redis、认证、指标等公共配置沿用lemnt-common.yaml，保留旧结算恢复键与锁命名空间。
+# Redis、认证、指标等公共配置沿用lemnt-common.yaml，保留锁命名空间。
 spring:
   datasource:
     dynamic:
@@ -33,8 +33,4 @@ dubbo:
     retries: 0
     timeout: ${DUBBO_TIMEOUT_MS:10000}
 
-# 保留原活动调度配置键；旧mall停写后才允许新promotion执行。
-lemnt:
-  mall:
-    scheduler:
-      enabled: ${PROMOTION_SCHEDULER_ENABLED:false}
+# 周期任务由 XXL-JOB 管理，执行器配置见服务 application.yaml 和 docs/trade-rocketmq.md。

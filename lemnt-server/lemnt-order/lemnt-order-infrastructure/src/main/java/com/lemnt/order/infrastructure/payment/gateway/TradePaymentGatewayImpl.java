@@ -40,4 +40,10 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         v.status(),
                         null);
     }
+
+    /** 通知与定时恢复均以支付主单为准。 */
+    @Override
+    public boolean confirmed(String orderNo, String paymentNo) {
+        return client.confirmed(orderNo, paymentNo);
+    }
 }

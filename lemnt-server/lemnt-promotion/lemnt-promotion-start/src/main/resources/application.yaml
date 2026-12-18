@@ -27,3 +27,16 @@ dubbo:
     name: ${spring.application.name}-provider
   registry:
     address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=${NACOS_USERNAME:nacos}&password=${NACOS_PASSWORD:123456}
+
+xxl:
+  job:
+    admin:
+      addresses: ${XXL_JOB_ADMIN_ADDRESSES:http://127.0.0.1:9900}
+      access-token: ${XXL_JOB_ACCESS_TOKEN:}
+    executor:
+      enabled: ${XXL_JOB_ENABLED:true}
+      appname: ${spring.application.name}
+      address: ${XXL_JOB_EXECUTOR_ADDRESS:}
+      port: ${XXL_JOB_EXECUTOR_PORT:19150}
+      logpath: ${XXL_JOB_LOG_PATH:logs/${spring.application.name}/xxl-job}
+      logretentiondays: 30

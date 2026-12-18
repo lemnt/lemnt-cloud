@@ -9,6 +9,9 @@ package com.lemnt.promotion.domain.promotion.gateway;
  */
 public interface PromotionResourceReceiptGateway {
 
+    /** 以订单号串行化首次冻结、迟到释放和重复消费，持锁至本地事务结束。 */
+    void lockOrder(String orderNo, String snapshot);
+
     /**
      * 记录一次资源动作；已存在且内容一致时静默返回，内容不一致时抛异常。
      *

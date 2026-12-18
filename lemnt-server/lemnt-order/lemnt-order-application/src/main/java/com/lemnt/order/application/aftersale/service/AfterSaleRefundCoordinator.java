@@ -6,9 +6,10 @@ import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleServi
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
 import com.lemnt.order.domain.aftersale.model.AfterSale;
 import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
-import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
+import com.lemnt.order.domain.order.gateway.OrderEventGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderItemGateway;
+import com.lemnt.order.domain.order.model.OrderEvent;
 import com.lemnt.order.domain.order.model.OrderRules;
 import com.lemnt.order.domain.order.model.TradeOperator;
 import com.lemnt.order.domain.order.model.TradeOrder;
@@ -40,7 +41,7 @@ public class AfterSaleRefundCoordinator {
     private final InventoryConfirmationGateway inventory;
     private final OrderLogService logs;
     private final AfterSaleLogService afterSaleLogs;
-    private final OrderEffectGateway effects;
+    private final OrderEventGateway events;
     private final ActivityOrderLifecycleService activities;
     private final BrokerageService brokerage;
 
@@ -217,7 +218,7 @@ public class AfterSaleRefundCoordinator {
             logs.record(order, order.status(), "REFUNDED", 43, operator, "订单商品全部售后");
         }
         activities.refunded(order.orderNo(), af.refundNo(), af.skuId(), af.quantity(), full);
-        effects.afterSaleCompleted(af, order, full);
+        events.send(OrderEvent.refunded(af.orderNo(), af.refundNo(), full));
         if (full) brokerage.cancelOrderCommission(order.orderNo());
         else brokerage.recallOrderCommission(order, history, cash);
         afterSaleLogs.record(

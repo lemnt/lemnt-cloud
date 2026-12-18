@@ -1,8 +1,10 @@
 package com.lemnt.order.application.order.service;
 
+import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
 import com.lemnt.order.domain.inventory.gateway.InventoryGateway;
 import com.lemnt.order.domain.order.gateway.OrderBenefitsGateway;
 import com.lemnt.order.domain.order.gateway.OrderBenefitsProgressGateway;
+import com.lemnt.order.domain.order.gateway.OrderEffectGateway;
 import com.lemnt.order.domain.order.gateway.PromotionResourceGateway;
 
 import org.springframework.stereotype.Component;
@@ -13,7 +15,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * 本地订单事务结束后同步调用商城，只有库存与券回滚异步发送。
+ * 下单同步预占，支付后通过消息驱动权益确认。
  */
 @Component
 @RequiredArgsConstructor
@@ -25,6 +27,8 @@ public class OrderRemoteService {
     private final OrderBenefitsProgressGateway progress;
     private final PromotionResourceGateway promotions;
     private final OrderPaidCompletionService completion;
+    private final InventoryConfirmationGateway confirmations;
+    private final OrderEffectGateway effects;
 
     /**
      * 同步预占全部库存，原订单重试不会重复扣减。
@@ -38,7 +42,6 @@ public class OrderRemoteService {
             return;
         }
         if ("CLOSED".equals(order.status())) {
-            closed(orderNo);
             throw new IllegalStateException("订单已关闭，请查询原订单结果");
         }
         benefits.verify(orderNo);
@@ -52,7 +55,6 @@ public class OrderRemoteService {
             for (var item : quantities.entrySet()) {
                 if (!inventory.reserveStock(orderNo, item.getKey(), item.getValue())) {
                     lifecycle.reservationFailed(orderNo);
-                    closed(orderNo);
                     throw new IllegalStateException("预占库存失败，已提交库存与券回滚补偿");
                 }
             }
@@ -62,19 +64,14 @@ public class OrderRemoteService {
         if (current == null
                 || !Set.of("PENDING_PAYMENT", "PAID", "SHIPPED", "COMPLETED")
                         .contains(current.status())) {
-            if (current != null && "CLOSED".equals(current.status())) {
-                closed(orderNo);
-            }
             throw new IllegalStateException("订单状态已变化，不能完成下单");
         }
         try {
             benefits.reserved(orderNo);
         } catch (RuntimeException exception) {
             var latest = orders.findByOrderNo(orderNo);
-            if (latest != null
-                    && "PENDING_PAYMENT".equals(latest.status())
-                    && lifecycle.reservationCallbackFailed(orderNo)) {
-                closed(orderNo);
+            if (latest != null && "PENDING_PAYMENT".equals(latest.status())) {
+                lifecycle.reservationCallbackFailed(orderNo);
             }
             throw exception;
         }
@@ -95,14 +92,10 @@ public class OrderRemoteService {
         if ("PENDING_PAYMENT".equals(order.status())) {
             lifecycle.zeroPay(orderNo);
         }
-        var current = orders.findByOrderNo(orderNo);
-        if (current != null && "PAID".equals(current.status())) {
-            paid(orderNo);
-        }
     }
 
     /**
-     * 已支付状态先提交，再同步确认库存及核券；调用失败由原支付通知重试。
+     * 支付消息与 XXL-JOB 恢复共用入口，所有远端写入成功后才能放行履约。
      */
     public void paid(String orderNo) {
         var order = orders.findByOrderNo(orderNo);
@@ -115,7 +108,10 @@ public class OrderRemoteService {
                 || order.items().isEmpty()) {
             throw new IllegalStateException("订单尚未支付或没有明细");
         }
-        if (progress.paid(orderNo)) completion.finish(orderNo, promotions.paidRecord(orderNo));
+        if (confirmations.inventoryConfirmed(orderNo)) return;
+        effects.paid(order);
+        if (!progress.paid(orderNo)) throw new IllegalStateException("支付权益尚未全部确认");
+        completion.finish(orderNo, promotions.paidRecord(orderNo));
     }
 
     /**

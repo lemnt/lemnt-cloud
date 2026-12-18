@@ -89,6 +89,11 @@ public class SeckillStockService {
      */
     public void increaseStock(Long activityId, Long skuId, Integer count) {
         require(count != null && count > 0, "恢复数量不合法");
+        // 扣减与返还统一按活动、活动商品的顺序加锁。
+        if (activities.lockById(activityId) == null) {
+            log.warn("秒杀活动不存在，跳过库存恢复, activityId={}", activityId);
+            return;
+        }
         if (!products.increaseStock(activityId, skuId, count)) {
             log.warn("秒杀商品不存在，跳过库存恢复, activityId={}, skuId={}", activityId, skuId);
             return;

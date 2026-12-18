@@ -6,7 +6,6 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.scheduling.annotation.EnableScheduling;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -15,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @EnableAsync
-@EnableScheduling
 @EnableDubbo(scanBasePackages = "com.lemnt.pay")
 @MapperScan(basePackages = "com.lemnt.pay.infrastructure", annotationClass = Mapper.class)
 @SpringBootApplication(scanBasePackages = "com.lemnt.pay")

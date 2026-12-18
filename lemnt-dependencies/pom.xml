@@ -37,7 +37,7 @@
         <springdoc.version>3.1.1</springdoc.version>
         <swagger.version>2.2.54</swagger.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
-        <xxl-job.version>3.4.2</xxl-job.version>
+        <xxl-job.version>3.5.0</xxl-job.version>
         <lock4j.version>2.2.7</lock4j.version>
         <redisson.version>4.7.0</redisson.version>
         <dynamic-ds.version>4.5.0</dynamic-ds.version>
