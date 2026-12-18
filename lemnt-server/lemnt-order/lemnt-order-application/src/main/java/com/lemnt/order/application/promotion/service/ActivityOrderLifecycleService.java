@@ -2,11 +2,9 @@ package com.lemnt.order.application.promotion.service;
 
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderItemGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 

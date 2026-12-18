@@ -6,10 +6,8 @@ import com.lemnt.order.domain.cart.gateway.CartGateway;
 import com.lemnt.order.domain.cart.model.CartLine;
 import com.lemnt.order.domain.cart.model.CartRules;
 import com.lemnt.order.domain.product.gateway.ProductCatalogGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

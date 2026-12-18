@@ -3,7 +3,6 @@ package com.lemnt.member.infrastructure.growth.gateway;
 import com.lemnt.member.domain.growth.gateway.OrderBenefitsSnapshotGateway;
 import com.lemnt.member.domain.growth.model.OrderBenefitsSnapshot;
 import com.lemnt.order.client.OrderSnapshotClient;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

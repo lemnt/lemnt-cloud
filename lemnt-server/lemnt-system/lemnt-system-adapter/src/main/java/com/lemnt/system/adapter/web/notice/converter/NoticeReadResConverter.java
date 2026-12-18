@@ -1,7 +1,6 @@
 package com.lemnt.system.adapter.web.notice.converter;
 
 import com.lemnt.system.adapter.web.notice.res.NoticeReadUserRes;
-import com.lemnt.system.application.notice.dto.NoticeDTO;
 import com.lemnt.system.application.notice.dto.NoticeReadUserDTO;
 
 import java.util.ArrayList;

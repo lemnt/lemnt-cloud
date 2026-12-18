@@ -2,11 +2,9 @@ package com.lemnt.promotion.application.coupon.executor;
 
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
 import com.lemnt.promotion.domain.coupon.model.CouponRules;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 删除模板保留已发券权益。

@@ -1,8 +1,7 @@
 package com.lemnt.member.infrastructure.address.mapper;
 
-import com.lemnt.member.infrastructure.address.dataobject.AddressDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.member.infrastructure.address.dataobject.AddressDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

@@ -4,10 +4,8 @@ import com.lemnt.member.application.growth.converter.MemberGrowthDTOConverter;
 import com.lemnt.member.application.growth.dto.ConfigDTO;
 import com.lemnt.member.application.growth.qry.ConfigDetailQry;
 import com.lemnt.member.domain.growth.gateway.MemberConfigGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 配置查询执行器。

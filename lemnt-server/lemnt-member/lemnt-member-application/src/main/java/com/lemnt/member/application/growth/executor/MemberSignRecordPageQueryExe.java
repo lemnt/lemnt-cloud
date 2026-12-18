@@ -6,10 +6,8 @@ import com.lemnt.member.application.growth.dto.SignRecordDTO;
 import com.lemnt.member.application.growth.qry.SignRecordPageQry;
 import com.lemnt.member.domain.growth.gateway.MemberSignRecordGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 查询签到记录分页查询执行器。

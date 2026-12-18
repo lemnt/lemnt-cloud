@@ -6,11 +6,9 @@ import com.lemnt.product.application.product.dto.ProductBrandDTO;
 import com.lemnt.product.domain.product.gateway.ProductBrandGateway;
 import com.lemnt.product.domain.product.model.ProductBrand;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 品牌保存命令执行器。

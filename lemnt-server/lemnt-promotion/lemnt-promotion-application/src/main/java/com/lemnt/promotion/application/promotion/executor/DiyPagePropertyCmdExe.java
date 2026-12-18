@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.cmd.DiyPropertyCmd;
 import com.lemnt.promotion.application.promotion.service.DiyDecorationService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 装修页面属性更新执行器。

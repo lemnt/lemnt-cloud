@@ -1,9 +1,9 @@
 package com.lemnt.system.adapter.web.file.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**

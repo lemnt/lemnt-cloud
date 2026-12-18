@@ -1,7 +1,6 @@
 package com.lemnt.pay.infrastructure.payment.mapper;
 
 import com.lemnt.pay.domain.payment.model.PaymentTrendDay;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

@@ -1,9 +1,8 @@
 package com.lemnt.order.infrastructure.delivery.converter;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.order.domain.delivery.model.DeliveryExpressTemplateCharge;
 import com.lemnt.order.infrastructure.delivery.dataobject.DeliveryExpressTemplateChargeDO;
-
-import com.alibaba.fastjson2.JSON;
 
 /**
  * 运费计费规则 与表字段转换。

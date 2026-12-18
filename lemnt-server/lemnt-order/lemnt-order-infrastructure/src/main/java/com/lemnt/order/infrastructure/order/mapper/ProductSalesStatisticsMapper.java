@@ -2,7 +2,6 @@ package com.lemnt.order.infrastructure.order.mapper;
 
 import com.lemnt.order.domain.order.model.ProductSalesSort;
 import com.lemnt.order.domain.order.model.ProductSalesStatistics;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

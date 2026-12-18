@@ -25,13 +25,10 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-
         <dependency>
             <groupId>com.github.wechatpay-apiv3</groupId>
             <artifactId>wechatpay-java</artifactId>
             <version>${wechatpay-version}</version>
         </dependency>
-
     </dependencies>
-
 </project>

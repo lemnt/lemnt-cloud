@@ -4,10 +4,8 @@ import com.lemnt.promotion.application.coupon.dto.CouponPageDTO;
 import com.lemnt.promotion.application.coupon.qry.CouponOffersPageQry;
 import com.lemnt.promotion.application.coupon.qry.CouponPageQry;
 import com.lemnt.promotion.application.coupon.service.CouponService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 营销查询执行器。

@@ -9,7 +9,6 @@ import com.lemnt.order.infrastructure.promotion.converter.PromotionQuoteConverte
 import com.lemnt.promotion.client.PromotionCalcClient;
 import com.lemnt.promotion.client.bo.ActivityPriceBo;
 import com.lemnt.promotion.client.bo.PromotionCalculateBo;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

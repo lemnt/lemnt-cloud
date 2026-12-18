@@ -3,10 +3,8 @@ package com.lemnt.member.application.user.executor;
 import com.lemnt.member.application.user.cmd.GroupSaveCmd;
 import com.lemnt.member.application.user.service.MemberUserService;
 import com.lemnt.member.domain.user.model.Group;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分组保存命令执行器。

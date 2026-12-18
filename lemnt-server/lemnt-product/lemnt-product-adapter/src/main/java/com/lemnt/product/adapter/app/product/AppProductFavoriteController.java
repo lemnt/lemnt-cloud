@@ -7,33 +7,15 @@ import com.lemnt.product.adapter.app.product.converter.ProductFavoriteResConvert
 import com.lemnt.product.adapter.app.product.req.AppProductFavoriteCreateReq;
 import com.lemnt.product.adapter.app.product.req.AppProductFavoriteExistsReq;
 import com.lemnt.product.adapter.app.product.req.AppProductFavoritePageReq;
-import com.lemnt.product.adapter.app.product.res.AppProductFavoriteCountRes;
-import com.lemnt.product.adapter.app.product.res.AppProductFavoriteCreateRes;
-import com.lemnt.product.adapter.app.product.res.AppProductFavoriteDeleteRes;
-import com.lemnt.product.adapter.app.product.res.AppProductFavoriteExistsRes;
-import com.lemnt.product.adapter.app.product.res.AppProductFavoritePageRes;
+import com.lemnt.product.adapter.app.product.res.*;
 import com.lemnt.product.application.product.cmd.ProductFavoriteDeleteCmd;
-import com.lemnt.product.application.product.executor.ProductFavoriteCountQueryExe;
-import com.lemnt.product.application.product.executor.ProductFavoriteCreateCmdExe;
-import com.lemnt.product.application.product.executor.ProductFavoriteDeleteCmdExe;
-import com.lemnt.product.application.product.executor.ProductFavoriteExistsQueryExe;
-import com.lemnt.product.application.product.executor.ProductFavoritePageQueryExe;
+import com.lemnt.product.application.product.executor.*;
 import com.lemnt.product.application.product.qry.ProductFavoriteCountQry;
 import com.lemnt.product.application.product.qry.ProductFavoriteExistsQry;
-
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 当前会员商品收藏

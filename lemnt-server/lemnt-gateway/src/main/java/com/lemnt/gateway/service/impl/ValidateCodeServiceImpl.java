@@ -1,5 +1,7 @@
 package com.lemnt.gateway.service.impl;
 
+import cn.hutool.core.codec.Base64;
+import com.google.code.kaptcha.Producer;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.core.constant.Constants;
 import com.lemnt.common.core.domain.R;
@@ -9,20 +11,16 @@ import com.lemnt.common.security.exception.CaptchaException;
 import com.lemnt.common.snowflake.utils.SnowflakeUtils;
 import com.lemnt.gateway.config.properties.CaptchaProperties;
 import com.lemnt.gateway.service.ValidateCodeService;
-
-import com.google.code.kaptcha.Producer;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FastByteArrayOutputStream;
 
-import cn.hutool.core.codec.Base64;
-
-import jakarta.annotation.Resource;
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import javax.imageio.ImageIO;
 
 /**
  * 验证码实现处理

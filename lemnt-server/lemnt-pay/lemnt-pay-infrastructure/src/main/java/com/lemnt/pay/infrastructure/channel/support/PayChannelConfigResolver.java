@@ -4,10 +4,8 @@ import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayApp;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 按支付单归属解析渠道配置：应用启停、渠道启停与唯一性由同一处判定。

@@ -3,10 +3,8 @@ package com.lemnt.member.application.user.executor;
 import com.lemnt.member.application.user.dto.MemberDTO;
 import com.lemnt.member.application.user.qry.MemberDetailQry;
 import com.lemnt.member.application.user.service.MemberUserRelationQueryService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

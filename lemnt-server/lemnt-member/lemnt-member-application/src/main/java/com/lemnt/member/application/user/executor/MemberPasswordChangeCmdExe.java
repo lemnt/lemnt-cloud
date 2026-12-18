@@ -5,11 +5,9 @@ import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.member.application.user.cmd.PasswordChangeCmd;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 会员密码修改命令执行器。

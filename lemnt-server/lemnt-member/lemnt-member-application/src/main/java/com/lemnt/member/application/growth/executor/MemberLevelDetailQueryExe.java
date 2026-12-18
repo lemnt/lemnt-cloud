@@ -5,10 +5,8 @@ import com.lemnt.member.application.growth.dto.LevelDTO;
 import com.lemnt.member.application.growth.qry.LevelDetailQry;
 import com.lemnt.member.domain.growth.gateway.MemberLevelGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 等级详情查询执行器。

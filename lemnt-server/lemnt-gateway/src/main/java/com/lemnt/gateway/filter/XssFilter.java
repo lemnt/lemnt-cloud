@@ -2,7 +2,7 @@ package com.lemnt.gateway.filter;
 
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.gateway.config.properties.XssProperties;
-
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.Strings;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -22,7 +22,6 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import jakarta.annotation.Resource;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 

@@ -4,10 +4,8 @@ import com.lemnt.member.application.growth.cmd.SignCreateCmd;
 import com.lemnt.member.application.growth.converter.MemberGrowthDTOConverter;
 import com.lemnt.member.application.growth.dto.SignRecordDTO;
 import com.lemnt.member.application.growth.service.MemberGrowthService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 签到创建命令执行器。

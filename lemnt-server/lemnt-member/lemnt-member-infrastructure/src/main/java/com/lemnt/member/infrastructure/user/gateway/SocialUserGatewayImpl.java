@@ -1,16 +1,14 @@
 package com.lemnt.member.infrastructure.user.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.model.SocialType;
 import com.lemnt.member.domain.user.model.SocialUser;
 import com.lemnt.member.infrastructure.user.dataobject.SocialUserDO;
 import com.lemnt.member.infrastructure.user.mapper.SocialUserMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * member_social_user 按 (会员, 社交类型) 逐条存储，openid 在同一类型内全库唯一。

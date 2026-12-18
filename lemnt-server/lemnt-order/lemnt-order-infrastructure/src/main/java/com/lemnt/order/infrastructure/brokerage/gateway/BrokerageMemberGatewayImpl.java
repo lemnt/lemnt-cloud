@@ -3,7 +3,6 @@ package com.lemnt.order.infrastructure.brokerage.gateway;
 import com.lemnt.member.client.MemberUserClient;
 import com.lemnt.order.domain.brokerage.gateway.BrokerageMemberGateway;
 import com.lemnt.order.domain.brokerage.model.BrokerageMemberInfo;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

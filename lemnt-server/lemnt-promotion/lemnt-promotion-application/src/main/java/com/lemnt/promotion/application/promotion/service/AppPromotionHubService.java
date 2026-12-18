@@ -5,22 +5,10 @@ import com.lemnt.promotion.application.promotion.dto.AppDiscountActivityDTO;
 import com.lemnt.promotion.application.promotion.dto.AppPromotionItemDTO;
 import com.lemnt.promotion.application.promotion.dto.AppPromotionSectionDTO;
 import com.lemnt.promotion.application.promotion.dto.AppRewardActivityDTO;
-import com.lemnt.promotion.domain.promotion.gateway.BargainActivityGateway;
-import com.lemnt.promotion.domain.promotion.gateway.CombinationActivityGateway;
-import com.lemnt.promotion.domain.promotion.gateway.DiscountActivityGateway;
-import com.lemnt.promotion.domain.promotion.gateway.DiscountProductGateway;
-import com.lemnt.promotion.domain.promotion.gateway.PointActivityGateway;
-import com.lemnt.promotion.domain.promotion.gateway.RewardActivityGateway;
-import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
-import com.lemnt.promotion.domain.promotion.model.BargainActivity;
-import com.lemnt.promotion.domain.promotion.model.CombinationActivity;
-import com.lemnt.promotion.domain.promotion.model.DiscountActivity;
-import com.lemnt.promotion.domain.promotion.model.RewardActivity;
-import com.lemnt.promotion.domain.promotion.model.SeckillActivity;
-
-import org.springframework.stereotype.Component;
-
+import com.lemnt.promotion.domain.promotion.gateway.*;
+import com.lemnt.promotion.domain.promotion.model.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

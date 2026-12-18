@@ -11,11 +11,9 @@ import com.lemnt.product.domain.product.model.ProductCatalogValidation;
 import com.lemnt.product.domain.product.model.ProductSpec;
 import com.lemnt.product.domain.product.model.ProductSpecFilter;
 import com.lemnt.product.domain.product.model.ProductSpecValue;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 规格字典维护，同步当前SKU名称，原订单快照保持不变。

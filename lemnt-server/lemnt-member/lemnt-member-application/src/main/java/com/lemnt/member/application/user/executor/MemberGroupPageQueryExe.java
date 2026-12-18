@@ -8,10 +8,8 @@ import com.lemnt.member.application.user.qry.GroupPageQry;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberGroupGateway;
 import com.lemnt.member.domain.user.model.GroupPageFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 会员分组分页执行器。

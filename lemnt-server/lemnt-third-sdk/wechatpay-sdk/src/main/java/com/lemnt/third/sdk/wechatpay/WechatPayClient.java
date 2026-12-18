@@ -1,7 +1,6 @@
 package com.lemnt.third.sdk.wechatpay;
 
 import com.lemnt.third.sdk.wechatpay.config.WechatPayConfig;
-
 import com.wechat.pay.java.core.RSAPublicKeyConfig;
 import com.wechat.pay.java.core.exception.ServiceException;
 import com.wechat.pay.java.core.notification.NotificationParser;

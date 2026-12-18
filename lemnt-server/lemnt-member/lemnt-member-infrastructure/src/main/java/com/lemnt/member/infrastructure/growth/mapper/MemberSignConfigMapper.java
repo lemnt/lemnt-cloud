@@ -1,8 +1,7 @@
 package com.lemnt.member.infrastructure.growth.mapper;
 
-import com.lemnt.member.infrastructure.growth.dataobject.SignConfigDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.member.infrastructure.growth.dataobject.SignConfigDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

@@ -3,10 +3,8 @@ package com.lemnt.order.application.delivery.executor;
 import com.lemnt.order.application.delivery.converter.DeliveryDTOConverter;
 import com.lemnt.order.application.delivery.dto.DeliveryExpressDTO;
 import com.lemnt.order.domain.delivery.gateway.DeliveryExpressGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 配送详情执行器。

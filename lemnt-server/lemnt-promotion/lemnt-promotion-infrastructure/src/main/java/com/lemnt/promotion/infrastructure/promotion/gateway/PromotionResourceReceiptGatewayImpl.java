@@ -1,14 +1,12 @@
 package com.lemnt.promotion.infrastructure.promotion.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.promotion.domain.promotion.gateway.PromotionResourceReceiptGateway;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.ResourceActionDO;
 import com.lemnt.promotion.infrastructure.promotion.mapper.ResourceActionMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

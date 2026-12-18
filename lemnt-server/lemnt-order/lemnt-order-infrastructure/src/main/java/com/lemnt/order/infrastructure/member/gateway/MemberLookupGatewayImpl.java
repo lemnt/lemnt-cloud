@@ -4,7 +4,6 @@ import com.lemnt.member.client.MemberUserClient;
 import com.lemnt.member.client.dto.MemberUserDTO;
 import com.lemnt.order.domain.member.gateway.MemberLookupGateway;
 import com.lemnt.order.domain.member.model.MemberSnapshot;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

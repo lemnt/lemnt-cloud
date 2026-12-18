@@ -5,11 +5,9 @@ import com.lemnt.pay.domain.payment.gateway.WalletGateway;
 import com.lemnt.pay.domain.payment.model.Wallet;
 import com.lemnt.pay.domain.payment.model.WalletBizType;
 import com.lemnt.pay.domain.payment.model.WalletTransaction;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

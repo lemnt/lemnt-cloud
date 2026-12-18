@@ -8,33 +8,14 @@ import com.lemnt.product.adapter.web.product.req.ProductSpecValueCreateReq;
 import com.lemnt.product.adapter.web.product.req.ProductSpecValuePageReq;
 import com.lemnt.product.adapter.web.product.req.ProductSpecValueSimpleReq;
 import com.lemnt.product.adapter.web.product.req.ProductSpecValueUpdateReq;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueCreateRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueDetailRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValuePageRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueSimpleRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueUpdateRes;
-import com.lemnt.product.application.product.executor.ProductSpecValueCreateCmdExe;
-import com.lemnt.product.application.product.executor.ProductSpecValueDeleteCmdExe;
-import com.lemnt.product.application.product.executor.ProductSpecValueDetailQueryExe;
-import com.lemnt.product.application.product.executor.ProductSpecValuePageQueryExe;
-import com.lemnt.product.application.product.executor.ProductSpecValueSimpleListQueryExe;
-import com.lemnt.product.application.product.executor.ProductSpecValueUpdateCmdExe;
-
+import com.lemnt.product.adapter.web.product.res.*;
+import com.lemnt.product.application.product.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**

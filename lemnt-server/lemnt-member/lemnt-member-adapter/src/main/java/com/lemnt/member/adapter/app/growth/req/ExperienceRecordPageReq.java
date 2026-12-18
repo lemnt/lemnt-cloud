@@ -1,9 +1,9 @@
 package com.lemnt.member.adapter.app.growth.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+
 import java.io.Serializable;
 
 /**

@@ -1,10 +1,8 @@
 package com.lemnt.member.application.user.executor;
 
 import com.lemnt.member.domain.user.gateway.WechatSocialGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

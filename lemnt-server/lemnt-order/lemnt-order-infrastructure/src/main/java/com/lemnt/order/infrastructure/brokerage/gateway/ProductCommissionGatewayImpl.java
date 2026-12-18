@@ -5,7 +5,6 @@ import com.lemnt.order.domain.brokerage.model.BrokeragePrice;
 import com.lemnt.order.domain.brokerage.model.FixedCommission;
 import com.lemnt.product.client.ProductCatalogClient;
 import com.lemnt.product.client.dto.ProductFixedCommissionDTO;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

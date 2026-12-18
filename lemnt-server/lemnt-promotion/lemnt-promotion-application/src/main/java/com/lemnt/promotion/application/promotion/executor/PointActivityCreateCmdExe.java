@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.cmd.PointActivityCreateCmd;
 import com.lemnt.promotion.application.promotion.service.PointActivityManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 积分商城活动新增执行器。

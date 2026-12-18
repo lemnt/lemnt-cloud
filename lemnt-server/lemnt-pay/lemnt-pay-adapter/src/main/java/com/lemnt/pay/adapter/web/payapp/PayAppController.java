@@ -9,28 +9,12 @@ import com.lemnt.pay.adapter.web.payapp.req.PayAppPageReq;
 import com.lemnt.pay.adapter.web.payapp.req.PayAppStatusUpdateReq;
 import com.lemnt.pay.adapter.web.payapp.req.PayAppUpdateReq;
 import com.lemnt.pay.adapter.web.payapp.res.PayAppRes;
-import com.lemnt.pay.application.payment.executor.PayAppCreateCmdExe;
-import com.lemnt.pay.application.payment.executor.PayAppDeleteCmdExe;
-import com.lemnt.pay.application.payment.executor.PayAppDetailQueryExe;
-import com.lemnt.pay.application.payment.executor.PayAppPageQueryExe;
-import com.lemnt.pay.application.payment.executor.PayAppStatusUpdateCmdExe;
-import com.lemnt.pay.application.payment.executor.PayAppUpdateCmdExe;
-
+import com.lemnt.pay.application.payment.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 支付应用管理接口。

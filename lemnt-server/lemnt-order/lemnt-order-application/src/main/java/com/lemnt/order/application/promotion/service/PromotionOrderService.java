@@ -6,11 +6,9 @@ import com.lemnt.order.application.settlement.service.SettlementOrderService;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderGateway;
 import com.lemnt.order.domain.promotion.model.PromotionOrder;
 import com.lemnt.order.domain.settlement.model.SettlementOrder;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 活动下单只编排原请求与订单快照，库存和权益由所属服务处理。

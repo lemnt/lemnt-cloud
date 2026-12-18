@@ -3,10 +3,8 @@ package com.lemnt.promotion.application.promotion.executor;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.promotion.application.promotion.dto.BargainActivityDTO;
 import com.lemnt.promotion.application.promotion.service.BargainActivityManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * App 砍价活动分页执行器。

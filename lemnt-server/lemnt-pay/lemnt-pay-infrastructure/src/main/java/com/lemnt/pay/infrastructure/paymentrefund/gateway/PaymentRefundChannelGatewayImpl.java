@@ -9,10 +9,8 @@ import com.lemnt.pay.domain.paymentrefund.model.PaymentRefundResult;
 import com.lemnt.pay.infrastructure.channel.adapter.AbstractChannelAdapter;
 import com.lemnt.pay.infrastructure.channel.factory.PaymentChannelFactory;
 import com.lemnt.pay.infrastructure.channel.support.PayChannelConfigResolver;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 退款渠道网关：先按原退款单号查渠道，查不到才提交新退款。

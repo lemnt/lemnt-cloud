@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.order.application.brokerage.dto.BrokerageWithdrawDTO;
 import com.lemnt.order.application.brokerage.qry.BrokerageWithdrawPageQry;
 import com.lemnt.order.application.brokerage.service.BrokerageWithdrawService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 提现单分页执行器。

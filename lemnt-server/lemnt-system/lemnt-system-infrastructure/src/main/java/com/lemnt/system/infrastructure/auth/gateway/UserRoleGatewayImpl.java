@@ -1,15 +1,13 @@
 package com.lemnt.system.infrastructure.auth.gateway;
 
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.system.domain.auth.gateway.UserRoleGateway;
 import com.lemnt.system.infrastructure.auth.dataobject.UserRoleDO;
 import com.lemnt.system.infrastructure.auth.mapper.UserRoleMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import cn.hutool.core.collection.CollUtil;
-import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,13 +1,12 @@
 package com.lemnt.order.infrastructure.config.gateway;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.order.domain.config.gateway.TradeConfigGateway;
 import com.lemnt.order.domain.config.model.TradeConfig;
 import com.lemnt.system.api.BusinessConfigKeys;
 import com.lemnt.system.api.RemoteConfigService;
 import com.lemnt.system.api.bo.BusinessConfigSaveBo;
-
-import com.alibaba.fastjson2.JSON;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

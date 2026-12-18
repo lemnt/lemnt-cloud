@@ -1,10 +1,8 @@
 package com.lemnt.order.application.delivery.executor;
 
 import com.lemnt.order.application.delivery.service.DeliveryManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 配送删除执行器。

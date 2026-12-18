@@ -2,10 +2,8 @@ package com.lemnt.member.application.address.executor;
 
 import com.lemnt.member.application.address.cmd.AddressDeleteCmd;
 import com.lemnt.member.application.address.service.MemberAddressService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 地址删除命令执行器。

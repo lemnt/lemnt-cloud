@@ -1,9 +1,9 @@
 package com.lemnt.member.adapter.web.user.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import java.io.Serializable;
 import java.util.List;
 

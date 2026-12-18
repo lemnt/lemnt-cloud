@@ -1,14 +1,12 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.product.domain.product.gateway.ProductStockReservationGateway;
 import com.lemnt.product.domain.product.model.ProductStockReservation;
 import com.lemnt.product.infrastructure.product.dataobject.ProductStockReservationDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductStockReservationMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * ProductStockReservation 表持久化实现。

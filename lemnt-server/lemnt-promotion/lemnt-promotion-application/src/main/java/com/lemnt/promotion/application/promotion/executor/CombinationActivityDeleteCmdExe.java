@@ -1,10 +1,8 @@
 package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.service.CombinationActivityManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 拼团活动删除执行器。

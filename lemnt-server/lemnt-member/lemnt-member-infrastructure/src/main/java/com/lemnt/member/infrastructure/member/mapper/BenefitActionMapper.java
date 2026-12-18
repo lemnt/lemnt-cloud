@@ -1,8 +1,7 @@
 package com.lemnt.member.infrastructure.member.mapper;
 
-import com.lemnt.member.infrastructure.member.dataobject.BenefitActionDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.member.infrastructure.member.dataobject.BenefitActionDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

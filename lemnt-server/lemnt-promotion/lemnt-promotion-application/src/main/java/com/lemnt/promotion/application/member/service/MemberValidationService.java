@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.member.service;
 
 import com.lemnt.promotion.domain.member.gateway.MemberLookupGateway;
 import com.lemnt.promotion.domain.member.model.MemberSnapshot;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 结算会员服务。

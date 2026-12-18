@@ -4,12 +4,7 @@ import com.lemnt.order.application.settlement.dto.SettlementDeliveryDTO;
 import com.lemnt.order.application.settlement.dto.SettlementItemDTO;
 import com.lemnt.order.application.settlement.dto.SettlementQuoteDTO;
 import com.lemnt.order.application.settlement.dto.SettlementReceiptDTO;
-import com.lemnt.order.domain.settlement.model.SettlementDelivery;
-import com.lemnt.order.domain.settlement.model.SettlementItem;
-import com.lemnt.order.domain.settlement.model.SettlementOrder;
-import com.lemnt.order.domain.settlement.model.SettlementQuote;
-import com.lemnt.order.domain.settlement.model.SettlementRecord;
-import com.lemnt.order.domain.settlement.model.SettlementRules;
+import com.lemnt.order.domain.settlement.model.*;
 
 /**
  * 按业务域转换接口与应用数据。

@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.promotion.mapper;
 
-import com.lemnt.order.infrastructure.promotion.dataobject.PromotionOrderRefundDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.promotion.dataobject.PromotionOrderRefundDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

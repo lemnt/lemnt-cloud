@@ -11,10 +11,8 @@ import com.lemnt.promotion.application.article.qry.ArticlePageQry;
 import com.lemnt.promotion.domain.article.gateway.ArticleGateway;
 import com.lemnt.promotion.domain.article.model.Article;
 import com.lemnt.promotion.domain.article.model.ArticleCategory;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

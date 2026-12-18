@@ -3,10 +3,8 @@ package com.lemnt.product.application.product.service;
 import com.lemnt.product.domain.product.gateway.ProductBrandGateway;
 import com.lemnt.product.domain.product.gateway.ProductCategoryGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 目录校验服务。

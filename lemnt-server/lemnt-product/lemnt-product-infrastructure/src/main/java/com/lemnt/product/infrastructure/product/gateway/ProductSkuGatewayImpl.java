@@ -1,24 +1,16 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
-import com.lemnt.common.domain.model.PageResult;
-import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
-import com.lemnt.product.domain.product.model.Product;
-import com.lemnt.product.domain.product.model.ProductBrokeragePrice;
-import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-import com.lemnt.product.domain.product.model.ProductFixedCommission;
-import com.lemnt.product.domain.product.model.ProductSku;
-import com.lemnt.product.domain.product.model.ProductSkuFilter;
-import com.lemnt.product.domain.product.model.ProductSkuSpec;
-import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
-import com.lemnt.product.infrastructure.product.dataobject.ProductSkuDO;
-import com.lemnt.product.infrastructure.product.mapper.ProductSkuMapper;
-
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
+import com.lemnt.common.domain.model.PageResult;
+import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
+import com.lemnt.product.domain.product.model.*;
+import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
+import com.lemnt.product.infrastructure.product.dataobject.ProductSkuDO;
+import com.lemnt.product.infrastructure.product.mapper.ProductSkuMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.function.Predicate;

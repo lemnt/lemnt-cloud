@@ -1,9 +1,8 @@
 package com.lemnt.system.infrastructure.auth.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.lemnt.system.domain.auth.model.Menu;
 import com.lemnt.system.infrastructure.auth.dataobject.MenuDO;
-
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

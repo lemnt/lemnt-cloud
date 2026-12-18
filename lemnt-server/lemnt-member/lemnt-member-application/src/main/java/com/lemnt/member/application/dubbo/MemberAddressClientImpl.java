@@ -3,10 +3,8 @@ package com.lemnt.member.application.dubbo;
 import com.lemnt.member.client.MemberAddressClient;
 import com.lemnt.member.client.dto.MemberAddressDTO;
 import com.lemnt.member.domain.address.gateway.MemberAddressGateway;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * 地址查询在会员服务内按会员归属过滤。

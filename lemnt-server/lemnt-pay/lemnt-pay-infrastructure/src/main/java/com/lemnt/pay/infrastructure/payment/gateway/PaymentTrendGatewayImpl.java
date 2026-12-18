@@ -3,10 +3,8 @@ package com.lemnt.pay.infrastructure.payment.gateway;
 import com.lemnt.pay.domain.payment.gateway.PaymentTrendGateway;
 import com.lemnt.pay.domain.payment.model.PaymentTrendDay;
 import com.lemnt.pay.infrastructure.payment.mapper.PaymentTrendMapper;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;

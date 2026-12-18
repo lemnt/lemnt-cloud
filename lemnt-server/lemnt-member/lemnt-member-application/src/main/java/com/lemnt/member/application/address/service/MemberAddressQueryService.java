@@ -4,10 +4,8 @@ import com.lemnt.member.application.address.converter.MemberAddressDTOConverter;
 import com.lemnt.member.application.address.dto.AddressDTO;
 import com.lemnt.member.domain.address.gateway.MemberAddressAreaGateway;
 import com.lemnt.member.domain.address.model.Address;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

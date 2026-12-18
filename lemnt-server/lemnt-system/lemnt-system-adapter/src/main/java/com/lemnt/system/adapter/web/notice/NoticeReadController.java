@@ -6,16 +6,17 @@ import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.system.adapter.web.notice.converter.NoticeReadResConverter;
 import com.lemnt.system.adapter.web.notice.converter.NoticeReqConverter;
-import com.lemnt.system.adapter.web.notice.req.*;
+import com.lemnt.system.adapter.web.notice.req.NoticeMarkReadAllReq;
+import com.lemnt.system.adapter.web.notice.req.NoticeReadUsersPageReq;
 import com.lemnt.system.adapter.web.notice.res.NoticeReadUserRes;
 import com.lemnt.system.application.notice.dto.NoticeReadUserDTO;
-import com.lemnt.system.application.notice.executor.*;
-
+import com.lemnt.system.application.notice.executor.NoticeMarkReadAllCmdExe;
+import com.lemnt.system.application.notice.executor.NoticeMarkReadCmdExe;
+import com.lemnt.system.application.notice.executor.NoticeReadUserPageQueryExe;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.*;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 公告阅读接口。

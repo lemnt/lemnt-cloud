@@ -1,17 +1,11 @@
 package com.lemnt.product.infrastructure.product.converter;
 
-import com.lemnt.product.domain.product.model.ProductBrand;
-import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-import com.lemnt.product.domain.product.model.ProductCategory;
-import com.lemnt.product.domain.product.model.ProductSku;
-import com.lemnt.product.domain.product.model.ProductSkuSpec;
-import com.lemnt.product.domain.product.model.ProductSpu;
+import com.alibaba.fastjson2.JSON;
+import com.lemnt.product.domain.product.model.*;
 import com.lemnt.product.infrastructure.product.dataobject.ProductBrandDO;
 import com.lemnt.product.infrastructure.product.dataobject.ProductCategoryDO;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSkuDO;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
-
-import com.alibaba.fastjson2.JSON;
 
 import java.util.List;
 

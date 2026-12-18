@@ -3,14 +3,12 @@ package com.lemnt.order.adapter.app.fulfillment;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.order.adapter.app.fulfillment.res.AppDeliveryExpressRes;
 import com.lemnt.order.application.fulfillment.executor.AppDeliveryExpressListQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 

@@ -3,7 +3,6 @@ package com.lemnt.system.domain.auth.service;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.system.domain.auth.gateway.RoleGateway;
 import com.lemnt.system.domain.auth.model.Role;
-
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;

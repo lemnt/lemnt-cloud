@@ -1,14 +1,7 @@
 package com.lemnt.system.adapter.web.auth.converter;
 
 import com.lemnt.system.adapter.web.auth.req.*;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserCancelAuthUserAllReq;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserCancelAuthUserReq;
-import com.lemnt.system.application.auth.cmd.RoleAddCmd;
-import com.lemnt.system.application.auth.cmd.RoleAuthCancelCmd;
-import com.lemnt.system.application.auth.cmd.RoleAuthCmd;
-import com.lemnt.system.application.auth.cmd.RoleDataScopeUpdateCmd;
-import com.lemnt.system.application.auth.cmd.RoleStatusUpdateCmd;
-import com.lemnt.system.application.auth.cmd.RoleUpdateCmd;
+import com.lemnt.system.application.auth.cmd.*;
 import com.lemnt.system.application.auth.qry.RolePageQry;
 
 /**

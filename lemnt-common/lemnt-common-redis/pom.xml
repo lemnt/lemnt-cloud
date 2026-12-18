@@ -10,7 +10,6 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-common-redis</artifactId>
-
     <description>缓存服务</description>
 
     <dependencies>
@@ -19,23 +18,19 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-
         <!-- SpringBoot Boot Redis -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
-
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
         </dependency>
-
         <!-- lemnt Common Core-->
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-core</artifactId>
         </dependency>
-
     </dependencies>
 </project>

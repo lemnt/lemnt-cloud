@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.cmd.AppKefuMessageSendCmd;
 import com.lemnt.promotion.application.promotion.service.KefuChatService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 小程序客服消息发送执行器。

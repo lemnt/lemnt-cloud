@@ -2,11 +2,9 @@ package com.lemnt.promotion.application.coupon.executor;
 
 import com.lemnt.promotion.domain.coupon.gateway.CouponGateway;
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 到期任务仅更新未使用且没有订单锁定的券。

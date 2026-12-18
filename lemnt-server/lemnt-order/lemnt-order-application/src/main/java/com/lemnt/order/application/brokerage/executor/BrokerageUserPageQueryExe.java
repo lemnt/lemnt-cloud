@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.order.application.brokerage.dto.BrokerageUserDTO;
 import com.lemnt.order.application.brokerage.qry.BrokerageUserPageQry;
 import com.lemnt.order.application.brokerage.service.BrokerageService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销用户分页执行器。

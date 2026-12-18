@@ -13,11 +13,9 @@ import com.lemnt.promotion.domain.promotion.gateway.BargainActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.BargainRecordGateway;
 import com.lemnt.promotion.domain.promotion.model.BargainActivity;
 import com.lemnt.promotion.domain.promotion.model.BargainFilter;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

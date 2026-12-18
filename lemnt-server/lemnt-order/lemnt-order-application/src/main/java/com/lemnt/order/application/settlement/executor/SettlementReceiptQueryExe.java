@@ -5,10 +5,8 @@ import com.lemnt.order.application.settlement.dto.SettlementReceiptDTO;
 import com.lemnt.order.application.settlement.service.SettlementOrderService;
 import com.lemnt.order.application.settlement.service.SettlementRecordService;
 import com.lemnt.order.domain.settlement.model.SettlementRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 结算回执查询执行器。

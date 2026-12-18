@@ -8,33 +8,14 @@ import com.lemnt.product.adapter.web.product.req.ProductSpecCreateReq;
 import com.lemnt.product.adapter.web.product.req.ProductSpecPageReq;
 import com.lemnt.product.adapter.web.product.req.ProductSpecSimpleReq;
 import com.lemnt.product.adapter.web.product.req.ProductSpecUpdateReq;
-import com.lemnt.product.adapter.web.product.res.ProductSpecCreateRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecDetailRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecPageRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecSimpleRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecUpdateRes;
-import com.lemnt.product.application.product.executor.ProductSpecCreateCmdExe;
-import com.lemnt.product.application.product.executor.ProductSpecDeleteCmdExe;
-import com.lemnt.product.application.product.executor.ProductSpecDetailQueryExe;
-import com.lemnt.product.application.product.executor.ProductSpecPageQueryExe;
-import com.lemnt.product.application.product.executor.ProductSpecSimpleListQueryExe;
-import com.lemnt.product.application.product.executor.ProductSpecUpdateCmdExe;
-
+import com.lemnt.product.adapter.web.product.res.*;
+import com.lemnt.product.application.product.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**

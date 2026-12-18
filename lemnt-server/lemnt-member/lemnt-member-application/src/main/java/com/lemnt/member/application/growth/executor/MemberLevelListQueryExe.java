@@ -5,10 +5,8 @@ import com.lemnt.member.application.growth.converter.MemberGrowthDTOConverter;
 import com.lemnt.member.application.growth.dto.LevelDTO;
 import com.lemnt.member.application.growth.qry.LevelListQry;
 import com.lemnt.member.domain.growth.gateway.MemberLevelGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

@@ -2,10 +2,8 @@ package com.lemnt.order.application.brokerage.executor;
 
 import com.lemnt.order.application.brokerage.cmd.BrokerageWithdrawCreateCmd;
 import com.lemnt.order.application.brokerage.service.BrokerageWithdrawService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 佣金提现申请执行器。

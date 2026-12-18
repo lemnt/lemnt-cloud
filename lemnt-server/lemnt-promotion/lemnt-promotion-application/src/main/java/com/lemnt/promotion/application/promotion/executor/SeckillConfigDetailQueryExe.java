@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.dto.SeckillConfigDTO;
 import com.lemnt.promotion.application.promotion.service.SeckillConfigManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 秒杀时段详情执行器。

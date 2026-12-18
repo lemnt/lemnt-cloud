@@ -5,10 +5,8 @@ import com.lemnt.order.application.promotion.dto.OrderPromotionDetailDTO;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.OrderRules;
 import com.lemnt.order.domain.promotion.gateway.OrderPromotionGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单优惠查询只读trade快照，会员入口严格校验归属。

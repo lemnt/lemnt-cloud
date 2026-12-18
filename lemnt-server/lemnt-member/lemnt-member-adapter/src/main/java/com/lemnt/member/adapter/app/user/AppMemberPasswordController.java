@@ -5,17 +5,14 @@ import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.member.adapter.app.user.converter.MemberUserReqConverter;
 import com.lemnt.member.adapter.app.user.req.PasswordChangeReq;
 import com.lemnt.member.application.user.executor.MemberPasswordChangeCmdExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 
 /**
  * 小程序会员密码接口。

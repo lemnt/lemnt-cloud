@@ -6,10 +6,8 @@ import com.lemnt.product.application.product.qry.ProductSpecSimpleListQry;
 import com.lemnt.product.domain.product.gateway.ProductSpecGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
 import com.lemnt.product.domain.product.model.ProductSpecFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

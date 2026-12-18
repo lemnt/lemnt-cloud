@@ -3,7 +3,6 @@ package com.lemnt.gateway.filter;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.snowflake.utils.SnowflakeUtils;
-
 import org.jspecify.annotations.NonNull;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;

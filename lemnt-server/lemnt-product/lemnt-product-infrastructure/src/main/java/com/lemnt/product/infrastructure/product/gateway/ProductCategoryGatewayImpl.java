@@ -1,16 +1,14 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.product.domain.product.gateway.ProductCategoryGateway;
 import com.lemnt.product.domain.product.model.ProductCategory;
 import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductCategoryDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductCategoryMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 

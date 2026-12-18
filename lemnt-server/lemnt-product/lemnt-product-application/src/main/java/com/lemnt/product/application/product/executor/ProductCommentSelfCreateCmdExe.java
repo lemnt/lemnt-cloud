@@ -2,12 +2,12 @@ package com.lemnt.product.application.product.executor;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.product.application.product.cmd.ProductCommentSelfCreateCmd;
-import com.lemnt.product.domain.product.gateway.*;
+import com.lemnt.product.domain.product.gateway.ProductCommentGateway;
+import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
+import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductComment;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

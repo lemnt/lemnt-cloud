@@ -3,10 +3,8 @@ package com.lemnt.order.infrastructure.order.gateway;
 import com.lemnt.order.domain.order.gateway.TradeStatisticsGateway;
 import com.lemnt.order.domain.order.model.TradeStatistics;
 import com.lemnt.order.infrastructure.order.mapper.TradeStatisticsMapper;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;

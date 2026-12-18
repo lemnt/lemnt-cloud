@@ -10,7 +10,6 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-common-application</artifactId>
-
     <description>应用层模块</description>
 
     <dependencies>
@@ -19,6 +18,5 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-
     </dependencies>
 </project>

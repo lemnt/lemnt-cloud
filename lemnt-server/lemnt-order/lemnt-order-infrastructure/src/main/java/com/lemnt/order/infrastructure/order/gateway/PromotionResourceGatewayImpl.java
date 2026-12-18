@@ -5,7 +5,6 @@ import com.lemnt.order.domain.order.model.OrderResourcePlan;
 import com.lemnt.promotion.client.PromotionLockClient;
 import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.member.application.user.dto.MemberDTO;
 import com.lemnt.member.application.user.qry.MemberPageQry;
 import com.lemnt.member.application.user.service.MemberUserRelationQueryService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 后台会员分页专用返显，不改基础查询的App契约。

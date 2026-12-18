@@ -6,17 +6,14 @@ import com.lemnt.product.adapter.app.product.converter.ProductCommentResConverte
 import com.lemnt.product.adapter.app.product.req.ProductCommentPageReq;
 import com.lemnt.product.adapter.app.product.res.ProductCommentPageRes;
 import com.lemnt.product.application.product.executor.ProductCommentPublicPageQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 
 /**
  * 会员商品评价公开查询入口；投稿入口在交易服务（评价资格属订单事实）。

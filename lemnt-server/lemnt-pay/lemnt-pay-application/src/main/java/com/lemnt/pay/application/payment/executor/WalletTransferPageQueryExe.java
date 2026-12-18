@@ -7,10 +7,8 @@ import com.lemnt.pay.application.payment.qry.WalletTransferPageQry;
 import com.lemnt.pay.application.payment.support.PayConfigRules;
 import com.lemnt.pay.domain.payment.gateway.WalletTransferGateway;
 import com.lemnt.pay.domain.payment.model.WalletTransferFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 钱包转账分页查询。

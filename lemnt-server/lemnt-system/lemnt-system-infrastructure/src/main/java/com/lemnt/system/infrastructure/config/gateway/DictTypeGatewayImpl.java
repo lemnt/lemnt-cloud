@@ -1,5 +1,8 @@
 package com.lemnt.system.infrastructure.config.gateway;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.domain.model.PageQry;
 import com.lemnt.common.domain.model.PageResult;
@@ -9,16 +12,10 @@ import com.lemnt.system.domain.config.model.DictType;
 import com.lemnt.system.infrastructure.config.converter.DictTypeConverter;
 import com.lemnt.system.infrastructure.config.dataobject.DictTypeDO;
 import com.lemnt.system.infrastructure.config.mapper.DictTypeMapper;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
-
-import java.util.*;
 import java.util.List;
 
 /**

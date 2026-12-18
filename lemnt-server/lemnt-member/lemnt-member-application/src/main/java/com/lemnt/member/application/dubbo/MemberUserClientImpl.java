@@ -9,11 +9,9 @@ import com.lemnt.member.domain.user.gateway.MemberUserGateway;
 import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.model.Member;
 import com.lemnt.member.domain.user.model.SocialType;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.net.InetAddress;
 

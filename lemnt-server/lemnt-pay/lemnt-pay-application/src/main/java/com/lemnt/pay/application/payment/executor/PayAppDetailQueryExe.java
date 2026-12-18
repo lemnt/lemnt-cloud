@@ -3,10 +3,8 @@ package com.lemnt.pay.application.payment.executor;
 import com.lemnt.pay.application.payment.converter.PayConfigDTOConverter;
 import com.lemnt.pay.application.payment.dto.PayAppDTO;
 import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 支付应用详情查询。

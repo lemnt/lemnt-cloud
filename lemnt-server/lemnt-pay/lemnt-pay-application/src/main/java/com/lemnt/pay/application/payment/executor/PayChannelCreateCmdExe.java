@@ -7,11 +7,9 @@ import com.lemnt.pay.application.payment.support.PayConfigRules;
 import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 新增支付渠道配置。

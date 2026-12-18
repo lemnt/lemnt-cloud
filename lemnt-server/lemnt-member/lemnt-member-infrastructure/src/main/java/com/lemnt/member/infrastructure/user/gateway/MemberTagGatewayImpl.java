@@ -1,5 +1,8 @@
 package com.lemnt.member.infrastructure.user.gateway;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.domain.user.gateway.MemberTagGateway;
 import com.lemnt.member.domain.user.model.Tag;
@@ -7,14 +10,9 @@ import com.lemnt.member.domain.user.model.TagPageFilter;
 import com.lemnt.member.infrastructure.user.converter.TagConverter;
 import com.lemnt.member.infrastructure.user.dataobject.TagDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberTagMapper;
-
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.Collection;
 import java.util.List;

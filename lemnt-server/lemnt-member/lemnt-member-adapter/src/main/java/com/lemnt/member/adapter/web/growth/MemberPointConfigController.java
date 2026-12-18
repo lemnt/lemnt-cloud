@@ -9,18 +9,11 @@ import com.lemnt.member.adapter.web.growth.res.ConfigRes;
 import com.lemnt.member.application.growth.executor.MemberConfigDetailQueryExe;
 import com.lemnt.member.application.growth.executor.MemberConfigSaveCmdExe;
 import com.lemnt.member.application.growth.qry.ConfigDetailQry;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 后台会员签到及积分配置。

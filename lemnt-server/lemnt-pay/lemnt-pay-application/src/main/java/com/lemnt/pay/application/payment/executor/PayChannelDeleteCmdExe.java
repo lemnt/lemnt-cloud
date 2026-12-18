@@ -1,11 +1,9 @@
 package com.lemnt.pay.application.payment.executor;
 
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 删除支付渠道配置。

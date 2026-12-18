@@ -7,22 +7,16 @@ import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.system.adapter.web.auth.converter.RoleResConverter;
 import com.lemnt.system.adapter.web.auth.converter.UserReqConverter;
 import com.lemnt.system.adapter.web.auth.converter.UserResConverter;
-import com.lemnt.system.adapter.web.auth.req.*;
-import com.lemnt.system.adapter.web.auth.res.*;
+import com.lemnt.system.adapter.web.auth.req.UserRoleAuthReq;
+import com.lemnt.system.adapter.web.auth.res.UserAuthRoleRes;
 import com.lemnt.system.application.auth.dto.RoleDTO;
 import com.lemnt.system.application.auth.dto.UserDTO;
-import com.lemnt.system.application.auth.executor.*;
-
+import com.lemnt.system.application.auth.executor.UserRoleAuthCmdExe;
+import com.lemnt.system.application.auth.executor.UserRoleAuthQueryExe;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;

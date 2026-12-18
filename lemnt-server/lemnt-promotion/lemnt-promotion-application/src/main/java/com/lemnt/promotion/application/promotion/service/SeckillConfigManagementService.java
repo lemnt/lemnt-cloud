@@ -10,11 +10,9 @@ import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillConfigGateway;
 import com.lemnt.promotion.domain.promotion.model.SeckillConfig;
 import com.lemnt.promotion.domain.promotion.model.SeckillConfigFilter;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.time.LocalTime;
 import java.util.List;

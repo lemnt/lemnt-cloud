@@ -1,5 +1,7 @@
 package com.lemnt.order.infrastructure.fulfillment.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.order.domain.fulfillment.gateway.ShipmentGateway;
 import com.lemnt.order.domain.fulfillment.model.Shipment;
@@ -7,12 +9,8 @@ import com.lemnt.order.domain.fulfillment.model.ShipmentFilter;
 import com.lemnt.order.infrastructure.fulfillment.converter.FulfillmentConverter;
 import com.lemnt.order.infrastructure.fulfillment.dataobject.ShipmentDO;
 import com.lemnt.order.infrastructure.fulfillment.mapper.ShipmentMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;

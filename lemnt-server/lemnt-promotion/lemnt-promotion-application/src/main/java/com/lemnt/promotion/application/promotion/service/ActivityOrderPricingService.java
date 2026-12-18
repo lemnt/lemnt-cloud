@@ -16,16 +16,13 @@ import com.lemnt.promotion.domain.settlement.model.SettlementItem;
 import com.lemnt.promotion.domain.settlement.model.SettlementItemPromotion;
 import com.lemnt.promotion.domain.settlement.model.SettlementPromotion;
 import com.lemnt.promotion.domain.settlement.model.SettlementQuote;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 

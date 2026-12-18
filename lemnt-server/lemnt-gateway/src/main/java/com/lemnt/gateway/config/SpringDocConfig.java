@@ -1,11 +1,11 @@
 package com.lemnt.gateway.config;
 
-import com.lemnt.common.core.utils.StringUtils;
-
 import com.alibaba.nacos.client.naming.event.InstancesChangeEvent;
 import com.alibaba.nacos.common.notify.Event;
 import com.alibaba.nacos.common.notify.NotifyCenter;
 import com.alibaba.nacos.common.notify.listener.Subscriber;
+import com.lemnt.common.core.utils.StringUtils;
+import jakarta.annotation.Resource;
 import org.springdoc.core.properties.AbstractSwaggerUiConfigProperties;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springframework.beans.factory.InitializingBean;
@@ -14,7 +14,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.context.annotation.Configuration;
 
-import jakarta.annotation.Resource;
 import java.util.Set;
 import java.util.stream.Collectors;
 

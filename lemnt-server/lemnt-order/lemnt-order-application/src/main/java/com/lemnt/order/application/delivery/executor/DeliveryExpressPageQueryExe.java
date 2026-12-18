@@ -7,10 +7,8 @@ import com.lemnt.order.application.delivery.dto.DeliveryExpressDTO;
 import com.lemnt.order.application.delivery.qry.DeliveryExpressPageQry;
 import com.lemnt.order.domain.delivery.gateway.DeliveryExpressGateway;
 import com.lemnt.order.domain.delivery.model.DeliveryExpressFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 配送分页执行器。

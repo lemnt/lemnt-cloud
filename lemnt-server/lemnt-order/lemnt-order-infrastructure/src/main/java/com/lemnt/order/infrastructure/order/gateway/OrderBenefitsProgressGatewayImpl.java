@@ -7,11 +7,9 @@ import com.lemnt.order.domain.order.gateway.OrderResourceGateway;
 import com.lemnt.product.client.ProductCatalogClient;
 import com.lemnt.product.client.bo.StockReservationQueryBo;
 import com.lemnt.promotion.client.PromotionLockClient;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.LinkedHashMap;
 

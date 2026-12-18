@@ -8,10 +8,8 @@ import com.lemnt.member.application.user.qry.MemberPageQry;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
 import com.lemnt.member.domain.user.model.MemberPageFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

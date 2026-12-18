@@ -6,10 +6,8 @@ import com.lemnt.pay.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.infrastructure.channel.adapter.AbstractChannelAdapter;
 import com.lemnt.pay.infrastructure.channel.factory.PaymentChannelFactory;
 import com.lemnt.pay.infrastructure.channel.support.PayChannelConfigResolver;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 支付渠道关闭网关：按渠道实现与配置确认关闭，未配置一律视为未确认。

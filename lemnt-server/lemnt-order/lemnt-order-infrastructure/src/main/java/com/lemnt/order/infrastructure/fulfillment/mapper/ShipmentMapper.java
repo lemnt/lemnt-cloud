@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.fulfillment.mapper;
 
-import com.lemnt.order.infrastructure.fulfillment.dataobject.ShipmentDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.fulfillment.dataobject.ShipmentDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

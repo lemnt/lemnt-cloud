@@ -1,10 +1,8 @@
 package com.lemnt.promotion.application.coupon.executor;
 
 import com.lemnt.promotion.application.coupon.service.CouponService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

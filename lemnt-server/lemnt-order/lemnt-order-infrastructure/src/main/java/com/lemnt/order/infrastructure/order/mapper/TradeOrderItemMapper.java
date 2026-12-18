@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.order.mapper;
 
-import com.lemnt.order.infrastructure.order.dataobject.TradeOrderItemDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.order.dataobject.TradeOrderItemDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

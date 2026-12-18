@@ -1,16 +1,14 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductFavoriteGateway;
 import com.lemnt.product.domain.product.model.ProductFavorite;
 import com.lemnt.product.infrastructure.product.dataobject.ProductFavoriteDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductFavoriteMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * mall_product_favorite持久化，仅通过BaseMapper与Lambda读写。

@@ -2,11 +2,9 @@ package com.lemnt.member.application.dubbo;
 
 import com.lemnt.member.client.MemberOrderBenefitsClient;
 import com.lemnt.member.domain.member.gateway.MemberBenefitReceiptGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 只有会员本地业务成功提交后，回执才对外可见。

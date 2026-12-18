@@ -7,11 +7,9 @@ import com.lemnt.auth.domain.user.gateway.UserGateway;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 

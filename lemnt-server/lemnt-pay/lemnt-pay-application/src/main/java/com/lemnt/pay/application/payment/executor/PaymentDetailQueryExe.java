@@ -4,10 +4,8 @@ import com.lemnt.pay.application.payment.converter.PaymentDTOConverter;
 import com.lemnt.pay.application.payment.dto.PaymentDTO;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PaymentRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 支付单管理查询执行器。

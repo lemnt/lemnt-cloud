@@ -1,14 +1,12 @@
 package com.lemnt.system.infrastructure.auth.gateway;
 
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.system.domain.auth.gateway.UserPostGateway;
 import com.lemnt.system.infrastructure.auth.dataobject.UserPostDO;
 import com.lemnt.system.infrastructure.auth.mapper.UserPostMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
-import cn.hutool.core.collection.CollUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;

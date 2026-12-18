@@ -4,10 +4,8 @@ import com.lemnt.product.application.product.dto.ProductSpuStatusCountDTO;
 import com.lemnt.product.application.product.qry.ProductSpuCountQry;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品管理状态统计。

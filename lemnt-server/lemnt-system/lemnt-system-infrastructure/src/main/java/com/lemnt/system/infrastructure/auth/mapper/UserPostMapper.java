@@ -1,8 +1,7 @@
 package com.lemnt.system.infrastructure.auth.mapper;
 
-import com.lemnt.system.infrastructure.auth.dataobject.UserPostDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.system.infrastructure.auth.dataobject.UserPostDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

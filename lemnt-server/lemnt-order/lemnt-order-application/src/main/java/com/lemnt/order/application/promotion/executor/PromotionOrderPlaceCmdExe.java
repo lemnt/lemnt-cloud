@@ -3,10 +3,8 @@ package com.lemnt.order.application.promotion.executor;
 import com.lemnt.order.application.promotion.cmd.PromotionOrderCmd;
 import com.lemnt.order.application.promotion.service.PromotionOrderService;
 import com.lemnt.order.domain.settlement.model.SettlementOrder;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 活动订单下单执行器。

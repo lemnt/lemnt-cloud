@@ -1,14 +1,15 @@
 package com.lemnt.common.mq.config;
 
 import com.lemnt.common.mq.producer.TransactionalProducer;
-
 import org.apache.rocketmq.client.core.RocketMQClientTemplate;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 
-/** 连接与监听容器均由 RocketMQ v5 Starter 创建和销毁。 */
+/**
+ * 连接与监听容器均由 RocketMQ v5 Starter 创建和销毁。
+ */
 @Configuration(proxyBeanMethods = false)
 public class CustomMqConfig {
     private final ObjectProvider<TransactionalProducer<?>> producers;
@@ -17,7 +18,9 @@ public class CustomMqConfig {
         this.producers = producers;
     }
 
-    /** Starter 注册回查器后再连接 Broker，禁止多个回查器静默覆盖默认模板。 */
+    /**
+     * Starter 注册回查器后再连接 Broker，禁止多个回查器静默覆盖默认模板。
+     */
     @EventListener
     public void startTransactionChecks(ContextRefreshedEvent event) {
         var producer = producers.getIfAvailable();

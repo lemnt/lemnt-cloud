@@ -1,15 +1,6 @@
 package com.lemnt.member.adapter.web.user.converter;
 
-import com.lemnt.member.adapter.web.user.res.MemberCatalogQueryGroupsPageRes;
-import com.lemnt.member.adapter.web.user.res.MemberCatalogQueryTagsPageRes;
-import com.lemnt.member.adapter.web.user.res.MemberGroupDetailRes;
-import com.lemnt.member.adapter.web.user.res.MemberGroupListRes;
-import com.lemnt.member.adapter.web.user.res.MemberGroupSimpleRes;
-import com.lemnt.member.adapter.web.user.res.MemberTagDetailRes;
-import com.lemnt.member.adapter.web.user.res.MemberTagListRes;
-import com.lemnt.member.adapter.web.user.res.MemberTagSimpleRes;
-import com.lemnt.member.adapter.web.user.res.MemberUserDetailRes;
-import com.lemnt.member.adapter.web.user.res.MemberUserPageRes;
+import com.lemnt.member.adapter.web.user.res.*;
 import com.lemnt.member.application.user.dto.GroupDTO;
 import com.lemnt.member.application.user.dto.MemberDTO;
 import com.lemnt.member.application.user.dto.TagDTO;

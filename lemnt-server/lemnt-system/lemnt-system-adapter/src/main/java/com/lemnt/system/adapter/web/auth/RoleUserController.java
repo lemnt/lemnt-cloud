@@ -5,28 +5,19 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.common.log.annotation.Log;
 import com.lemnt.common.log.enums.BusinessType;
 import com.lemnt.common.security.annotation.RequiresPermissions;
-import com.lemnt.system.adapter.web.auth.converter.*;
+import com.lemnt.system.adapter.web.auth.converter.RoleReqConverter;
+import com.lemnt.system.adapter.web.auth.converter.UserReqConverter;
+import com.lemnt.system.adapter.web.auth.converter.UserResConverter;
 import com.lemnt.system.adapter.web.auth.req.*;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserAllocatedListReq;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserCancelAuthUserAllReq;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserCancelAuthUserReq;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserUnallocatedListReq;
-import com.lemnt.system.adapter.web.auth.res.*;
 import com.lemnt.system.adapter.web.auth.res.SystemRoleUserAllocatedListRes;
 import com.lemnt.system.adapter.web.auth.res.SystemRoleUserUnallocatedListRes;
 import com.lemnt.system.application.auth.dto.UserDTO;
 import com.lemnt.system.application.auth.executor.*;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 角色用户授权接口。

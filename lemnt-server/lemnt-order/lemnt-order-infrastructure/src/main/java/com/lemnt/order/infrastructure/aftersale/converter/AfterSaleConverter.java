@@ -1,10 +1,9 @@
 package com.lemnt.order.infrastructure.aftersale.converter;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.order.domain.aftersale.model.AfterSale;
 import com.lemnt.order.infrastructure.aftersale.dataobject.AfterSaleDO;
 import com.lemnt.order.infrastructure.order.converter.OrderItemConverter;
-
-import com.alibaba.fastjson2.JSON;
 
 import java.util.Set;
 

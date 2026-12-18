@@ -1,6 +1,6 @@
 package com.lemnt.order.domain.product.gateway;
 
-import com.lemnt.order.domain.product.model.*;
+import com.lemnt.order.domain.product.model.ProductSnapshot;
 
 import java.util.List;
 import java.util.Map;

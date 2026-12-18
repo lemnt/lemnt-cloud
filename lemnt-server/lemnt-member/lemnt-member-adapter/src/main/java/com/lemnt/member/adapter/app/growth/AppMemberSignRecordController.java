@@ -13,18 +13,11 @@ import com.lemnt.member.application.growth.executor.MemberSignCreateCmdExe;
 import com.lemnt.member.application.growth.executor.MemberSignRecordPageQueryExe;
 import com.lemnt.member.application.growth.executor.MemberSignSummaryQueryExe;
 import com.lemnt.member.application.growth.qry.SignSummaryQry;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 小程序会员签到接口。

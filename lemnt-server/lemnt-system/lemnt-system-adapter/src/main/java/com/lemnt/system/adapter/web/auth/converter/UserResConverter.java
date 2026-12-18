@@ -1,10 +1,6 @@
 package com.lemnt.system.adapter.web.auth.converter;
 
-import com.lemnt.system.adapter.web.auth.res.SystemRoleUserAllocatedListRes;
-import com.lemnt.system.adapter.web.auth.res.SystemRoleUserUnallocatedListRes;
-import com.lemnt.system.adapter.web.auth.res.SystemUserListRes;
-import com.lemnt.system.adapter.web.auth.res.UserDetailRes;
-import com.lemnt.system.adapter.web.auth.res.UserRes;
+import com.lemnt.system.adapter.web.auth.res.*;
 import com.lemnt.system.adapter.web.org.converter.DeptResConverter;
 import com.lemnt.system.adapter.web.org.converter.PostResConverter;
 import com.lemnt.system.application.auth.dto.UserDTO;

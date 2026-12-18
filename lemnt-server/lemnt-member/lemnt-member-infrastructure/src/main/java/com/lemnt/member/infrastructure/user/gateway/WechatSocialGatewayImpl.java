@@ -4,10 +4,8 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.member.domain.user.gateway.WechatSocialGateway;
 import com.lemnt.member.infrastructure.user.config.MemberWechatProperties;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.net.URI;

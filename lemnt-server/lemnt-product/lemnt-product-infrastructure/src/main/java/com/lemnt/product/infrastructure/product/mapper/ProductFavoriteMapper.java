@@ -1,8 +1,7 @@
 package com.lemnt.product.infrastructure.product.mapper;
 
-import com.lemnt.product.infrastructure.product.dataobject.ProductFavoriteDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.product.infrastructure.product.dataobject.ProductFavoriteDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

@@ -4,10 +4,8 @@ import com.lemnt.product.application.product.converter.ProductCommentDTOConverte
 import com.lemnt.product.application.product.dto.ProductCommentDTO;
 import com.lemnt.product.domain.product.gateway.ProductCommentGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品评价详情查询。

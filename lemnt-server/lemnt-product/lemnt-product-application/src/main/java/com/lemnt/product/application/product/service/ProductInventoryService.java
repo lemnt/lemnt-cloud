@@ -3,12 +3,10 @@ package com.lemnt.product.application.product.service;
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.gateway.ProductStockReservationGateway;
 import com.lemnt.product.domain.product.model.ProductStockReservation;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * ProductInventoryService 跨表应用编排，保持原有事务和锁顺序。

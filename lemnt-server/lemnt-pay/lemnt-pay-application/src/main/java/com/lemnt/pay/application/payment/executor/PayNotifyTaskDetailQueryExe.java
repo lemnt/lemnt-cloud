@@ -3,10 +3,8 @@ package com.lemnt.pay.application.payment.executor;
 import com.lemnt.pay.application.payment.converter.PayNotifyDTOConverter;
 import com.lemnt.pay.application.payment.dto.PayNotifyTaskDetailDTO;
 import com.lemnt.pay.domain.payment.gateway.PayNotifyTaskGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 派发任务详情与日志查询。

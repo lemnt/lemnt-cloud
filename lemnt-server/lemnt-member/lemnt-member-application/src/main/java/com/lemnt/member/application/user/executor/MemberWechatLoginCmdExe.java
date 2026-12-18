@@ -6,10 +6,8 @@ import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.gateway.WechatLoginGateway;
 import com.lemnt.member.domain.user.model.SocialType;
 import com.lemnt.member.domain.user.model.SocialUser;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 会员微信登录：换取 openid 后绑定到当前会员，供小程序发起微信支付使用。

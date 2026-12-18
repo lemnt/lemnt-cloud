@@ -6,11 +6,9 @@ import com.lemnt.member.domain.address.model.Address;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
 import com.lemnt.member.domain.user.model.Member;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 会员收货地址应用编排，保持默认地址切换的事务一致性。

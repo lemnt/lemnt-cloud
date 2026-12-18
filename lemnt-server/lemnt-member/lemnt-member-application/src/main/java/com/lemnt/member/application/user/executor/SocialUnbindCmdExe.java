@@ -4,10 +4,8 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.application.user.cmd.SocialUnbindCmd;
 import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.model.SocialType;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 解除会员社交账号绑定。

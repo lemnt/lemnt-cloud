@@ -4,7 +4,6 @@ import com.lemnt.order.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.order.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.client.PaymentQueryClient;
 import com.lemnt.pay.client.dto.PaymentResultDTO;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

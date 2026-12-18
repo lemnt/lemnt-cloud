@@ -1,13 +1,12 @@
 package com.lemnt.product.infrastructure.product.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.product.domain.product.model.ProductCatalogFilter;
 import com.lemnt.product.domain.product.model.ProductSkuTotals;
 import com.lemnt.product.domain.product.model.StoreFilter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
 import com.lemnt.product.infrastructure.product.dataobject.StoreProductDO;
-
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

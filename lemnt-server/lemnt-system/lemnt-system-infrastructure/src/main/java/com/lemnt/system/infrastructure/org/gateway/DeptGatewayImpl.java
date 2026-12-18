@@ -1,15 +1,13 @@
 package com.lemnt.system.infrastructure.org.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.system.domain.org.gateway.DeptGateway;
 import com.lemnt.system.domain.org.model.Dept;
 import com.lemnt.system.infrastructure.org.converter.DeptConverter;
 import com.lemnt.system.infrastructure.org.dataobject.DeptDO;
 import com.lemnt.system.infrastructure.org.mapper.DeptMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

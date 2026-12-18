@@ -2,11 +2,7 @@ package com.lemnt.order.domain.order.gateway;
 
 import com.lemnt.order.domain.fulfillment.model.FulfillmentFilter;
 import com.lemnt.order.domain.fulfillment.model.OrderPage;
-import com.lemnt.order.domain.order.model.OrderCommentState;
-import com.lemnt.order.domain.order.model.OrderStatusCount;
-import com.lemnt.order.domain.order.model.OrderTotal;
-import com.lemnt.order.domain.order.model.OrderWorkload;
-import com.lemnt.order.domain.order.model.TradeOrder;
+import com.lemnt.order.domain.order.model.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

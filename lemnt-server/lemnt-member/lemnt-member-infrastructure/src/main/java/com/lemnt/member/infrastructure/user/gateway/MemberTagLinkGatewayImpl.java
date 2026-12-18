@@ -1,13 +1,11 @@
 package com.lemnt.member.infrastructure.user.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.member.domain.user.gateway.MemberTagLinkGateway;
 import com.lemnt.member.infrastructure.user.dataobject.MemberTagLinkDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberTagLinkMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.List;

@@ -4,10 +4,8 @@ import com.lemnt.product.application.product.cmd.ProductCommentSaveCmd;
 import com.lemnt.product.application.product.service.ProductCommentService;
 import com.lemnt.product.client.ProductCommentClient;
 import com.lemnt.product.client.bo.ProductCommentSaveBo;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * 只接收交易已验证的购买事实，不在私有保存时回查交易订单。

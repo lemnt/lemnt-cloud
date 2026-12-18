@@ -17,12 +17,10 @@ import com.lemnt.promotion.domain.promotion.model.ActivityFilter;
 import com.lemnt.promotion.domain.promotion.model.DiscountActivity;
 import com.lemnt.promotion.domain.promotion.model.DiscountProduct;
 import com.lemnt.promotion.domain.promotion.model.RewardActivity;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

@@ -2,10 +2,8 @@ package com.lemnt.member.application.growth.executor;
 
 import com.lemnt.member.application.growth.cmd.LevelAssignCmd;
 import com.lemnt.member.application.growth.service.MemberGrowthService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 等级分配命令执行器。

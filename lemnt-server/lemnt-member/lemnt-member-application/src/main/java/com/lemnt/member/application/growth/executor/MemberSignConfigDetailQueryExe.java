@@ -5,10 +5,8 @@ import com.lemnt.member.application.growth.dto.SignConfigDTO;
 import com.lemnt.member.application.growth.qry.SignConfigDetailQry;
 import com.lemnt.member.domain.growth.gateway.MemberSignConfigGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 签到配置详情查询执行器。

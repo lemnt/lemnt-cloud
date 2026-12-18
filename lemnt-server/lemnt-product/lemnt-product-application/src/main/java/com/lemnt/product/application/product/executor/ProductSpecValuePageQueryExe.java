@@ -7,10 +7,8 @@ import com.lemnt.product.application.product.qry.ProductSpecValuePageQry;
 import com.lemnt.product.domain.product.gateway.ProductSpecValueGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
 import com.lemnt.product.domain.product.model.ProductSpecFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 规格字典分页查询。

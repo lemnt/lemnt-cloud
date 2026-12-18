@@ -3,25 +3,17 @@ package com.lemnt.product.application.dubbo;
 import com.lemnt.product.application.product.service.ProductInventoryService;
 import com.lemnt.product.client.ProductCatalogClient;
 import com.lemnt.product.client.bo.StockReservationQueryBo;
-import com.lemnt.product.client.dto.ProductBrokeragePriceDTO;
-import com.lemnt.product.client.dto.ProductFixedCommissionDTO;
-import com.lemnt.product.client.dto.ProductSaleLineDTO;
-import com.lemnt.product.client.dto.ProductSkuBriefDTO;
-import com.lemnt.product.client.dto.ProductSnapshotDTO;
-import com.lemnt.product.client.dto.ProductSpuBriefDTO;
-import com.lemnt.product.client.dto.StockReservationDTO;
+import com.lemnt.product.client.dto.*;
 import com.lemnt.product.domain.product.gateway.ProductCatalogGateway;
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSnapshot;
 import com.lemnt.product.domain.product.model.ProductSpu;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;

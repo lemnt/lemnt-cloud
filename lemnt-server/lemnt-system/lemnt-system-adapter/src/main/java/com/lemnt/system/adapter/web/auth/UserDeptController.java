@@ -7,15 +7,13 @@ import com.lemnt.system.adapter.web.auth.res.UserDeptTreeRes;
 import com.lemnt.system.adapter.web.org.converter.DeptReqConverter;
 import com.lemnt.system.adapter.web.org.req.DeptListReq;
 import com.lemnt.system.application.org.executor.DeptTreeQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 

@@ -1,11 +1,10 @@
 package com.lemnt.member.infrastructure.user.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.lemnt.member.domain.user.model.MemberPageFilter;
 import com.lemnt.member.domain.user.model.MemberStatistics.Distribution;
 import com.lemnt.member.domain.user.model.MemberStatistics.Registration;
 import com.lemnt.member.infrastructure.user.dataobject.MemberDO;
-
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

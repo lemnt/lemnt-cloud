@@ -6,18 +6,10 @@ import com.lemnt.promotion.adapter.web.article.req.ArticlePageReq;
 import com.lemnt.promotion.adapter.web.article.res.ArticleCategoryRes;
 import com.lemnt.promotion.adapter.web.article.res.ArticleRes;
 import com.lemnt.promotion.application.article.service.ArticleService;
-
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /** 公开文章阅读与推荐，不透出停用内容。 */

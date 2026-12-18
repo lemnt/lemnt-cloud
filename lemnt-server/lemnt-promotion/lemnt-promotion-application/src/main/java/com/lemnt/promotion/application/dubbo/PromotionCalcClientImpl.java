@@ -13,10 +13,8 @@ import com.lemnt.promotion.client.dto.ActivityQuoteDTO;
 import com.lemnt.promotion.client.dto.PromotionQuoteDTO;
 import com.lemnt.promotion.domain.coupon.gateway.CouponGateway;
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * 私有报价入口，不信任调用方传入会员折扣/积分余额，不读取订单库。

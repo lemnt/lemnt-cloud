@@ -2,7 +2,6 @@ package com.lemnt.order.application.order.service;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.order.application.order.qry.TradeStatisticsQry;
-
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;

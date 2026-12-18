@@ -1,10 +1,8 @@
 package com.lemnt.order.application.aftersale.executor;
 
 import com.lemnt.order.application.aftersale.service.AfterSaleService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 本人取消售后申请。

@@ -1,16 +1,14 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductBrowseHistoryGateway;
 import com.lemnt.product.domain.product.model.ProductBrowseHistory;
 import com.lemnt.product.infrastructure.product.dataobject.ProductBrowseHistoryDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductBrowseHistoryMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

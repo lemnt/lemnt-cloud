@@ -1,13 +1,7 @@
 package com.lemnt.product.client;
 
 import com.lemnt.product.client.bo.StockReservationQueryBo;
-import com.lemnt.product.client.dto.ProductBrokeragePriceDTO;
-import com.lemnt.product.client.dto.ProductFixedCommissionDTO;
-import com.lemnt.product.client.dto.ProductSaleLineDTO;
-import com.lemnt.product.client.dto.ProductSkuBriefDTO;
-import com.lemnt.product.client.dto.ProductSnapshotDTO;
-import com.lemnt.product.client.dto.ProductSpuBriefDTO;
-import com.lemnt.product.client.dto.StockReservationDTO;
+import com.lemnt.product.client.dto.*;
 
 import java.util.List;
 

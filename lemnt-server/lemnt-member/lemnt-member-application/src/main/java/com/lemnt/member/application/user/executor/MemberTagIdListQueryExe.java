@@ -3,10 +3,8 @@ package com.lemnt.member.application.user.executor;
 import com.lemnt.member.application.user.qry.MemberTagIdListQry;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberTagLinkGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

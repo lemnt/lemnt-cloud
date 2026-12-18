@@ -1,28 +1,13 @@
 package com.lemnt.product.application.product.service;
 
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
-import com.lemnt.product.domain.product.gateway.ProductSpecGateway;
-import com.lemnt.product.domain.product.gateway.ProductSpecValueGateway;
-import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
-import com.lemnt.product.domain.product.gateway.ProductStockReservationGateway;
-import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-import com.lemnt.product.domain.product.model.ProductSku;
-import com.lemnt.product.domain.product.model.ProductSkuSpec;
-import com.lemnt.product.domain.product.model.ProductSpec;
-import com.lemnt.product.domain.product.model.ProductSpecValue;
-import com.lemnt.product.domain.product.model.ProductSpu;
-
+import com.lemnt.product.domain.product.gateway.*;
+import com.lemnt.product.domain.product.model.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.TreeSet;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**

@@ -5,12 +5,10 @@ import com.lemnt.promotion.application.promotion.dto.SeckillJoinDTO;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillConfigGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillProductGateway;
-
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;

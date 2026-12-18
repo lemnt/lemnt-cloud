@@ -1,5 +1,7 @@
 package com.lemnt.pay.infrastructure.channel.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
@@ -7,12 +9,8 @@ import com.lemnt.pay.domain.channel.model.PayChannelFilter;
 import com.lemnt.pay.infrastructure.channel.converter.PayChannelConfigConverter;
 import com.lemnt.pay.infrastructure.channel.dataobject.PayChannelConfigDO;
 import com.lemnt.pay.infrastructure.channel.mapper.PayChannelConfigMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

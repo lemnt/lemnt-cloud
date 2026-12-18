@@ -3,10 +3,8 @@ package com.lemnt.order.application.dubbo;
 import com.lemnt.order.application.event.service.PayRefundSuccessEventHandler;
 import com.lemnt.order.application.event.service.PaySuccessEventHandler;
 import com.lemnt.order.client.OrderPaymentResultClient;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /** 通知返回时订单或售后事务已提交。 */
 @DubboService

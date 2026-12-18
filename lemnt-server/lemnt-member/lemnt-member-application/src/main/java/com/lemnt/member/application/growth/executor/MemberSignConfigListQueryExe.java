@@ -4,10 +4,8 @@ import com.lemnt.member.application.growth.converter.MemberGrowthDTOConverter;
 import com.lemnt.member.application.growth.dto.SignConfigDTO;
 import com.lemnt.member.application.growth.qry.SignConfigListQry;
 import com.lemnt.member.domain.growth.gateway.MemberSignConfigGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

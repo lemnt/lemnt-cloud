@@ -4,10 +4,8 @@ import com.lemnt.product.application.product.cmd.ProductCommentReplyCmd;
 import com.lemnt.product.application.product.converter.ProductCommentDTOConverter;
 import com.lemnt.product.application.product.dto.ProductCommentDTO;
 import com.lemnt.product.application.product.service.ProductCommentService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商家回复执行器。

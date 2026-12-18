@@ -1,5 +1,7 @@
 package com.lemnt.system.infrastructure.auth.gateway;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageQry;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.system.domain.auth.gateway.RoleGateway;
@@ -7,12 +9,8 @@ import com.lemnt.system.domain.auth.model.Role;
 import com.lemnt.system.infrastructure.auth.converter.RoleConverter;
 import com.lemnt.system.infrastructure.auth.dataobject.RoleDO;
 import com.lemnt.system.infrastructure.auth.mapper.RoleMapper;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 

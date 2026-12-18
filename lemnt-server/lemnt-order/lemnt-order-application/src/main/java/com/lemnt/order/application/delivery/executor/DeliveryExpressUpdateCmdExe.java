@@ -2,10 +2,8 @@ package com.lemnt.order.application.delivery.executor;
 
 import com.lemnt.order.application.delivery.cmd.DeliveryExpressUpdateCmd;
 import com.lemnt.order.application.delivery.service.DeliveryManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 配送修改执行器。

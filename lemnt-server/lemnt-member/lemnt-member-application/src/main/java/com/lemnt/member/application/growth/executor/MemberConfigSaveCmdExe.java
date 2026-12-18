@@ -3,10 +3,8 @@ package com.lemnt.member.application.growth.executor;
 import com.lemnt.member.application.growth.cmd.ConfigSaveCmd;
 import com.lemnt.member.application.growth.service.MemberGrowthService;
 import com.lemnt.member.domain.growth.model.Config;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 配置保存命令执行器。

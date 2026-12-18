@@ -7,10 +7,8 @@ import com.lemnt.order.domain.order.gateway.OrderBenefitsProgressGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.OrderRules;
 import com.lemnt.order.domain.promotion.gateway.OrderPromotionGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;

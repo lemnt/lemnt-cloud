@@ -4,10 +4,8 @@ import com.lemnt.system.domain.auth.gateway.MenuGateway;
 import com.lemnt.system.domain.auth.model.Menu;
 import com.lemnt.system.infrastructure.auth.converter.MenuConverter;
 import com.lemnt.system.infrastructure.auth.mapper.MenuMapper;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

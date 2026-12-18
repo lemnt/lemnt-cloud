@@ -1,10 +1,6 @@
 package com.lemnt.order.client;
 
-import com.lemnt.order.client.dto.BrokerageWithdrawalDTO;
-import com.lemnt.order.client.dto.FrozenRefundDTO;
-import com.lemnt.order.client.dto.OrderBenefitsSnapshotDTO;
-import com.lemnt.order.client.dto.OrderPaymentSnapshotDTO;
-import com.lemnt.order.client.dto.OrderPromotionResourcesDTO;
+import com.lemnt.order.client.dto.*;
 
 /**
  * 可信内部支付/退款快照，写入协调始终由订单上下文拥有。

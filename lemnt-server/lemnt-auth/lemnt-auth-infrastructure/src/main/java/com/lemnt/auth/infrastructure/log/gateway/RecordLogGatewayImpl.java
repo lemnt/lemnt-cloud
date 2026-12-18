@@ -8,7 +8,6 @@ import com.lemnt.system.api.RemoteLogService;
 import com.lemnt.system.api.RemoteUserService;
 import com.lemnt.system.api.domain.bo.LogininforBo;
 import com.lemnt.system.api.domain.bo.UserBo;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Service;
 

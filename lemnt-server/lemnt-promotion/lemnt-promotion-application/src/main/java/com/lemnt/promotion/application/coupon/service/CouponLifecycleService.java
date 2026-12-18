@@ -3,11 +3,9 @@ package com.lemnt.promotion.application.coupon.service;
 import com.lemnt.promotion.domain.coupon.gateway.CouponGateway;
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
 import com.lemnt.promotion.domain.coupon.model.CouponOrderReference;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 原订单券的核销和整单退回仅在营销库执行，与本库事件消费同事务。

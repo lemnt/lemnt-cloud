@@ -1,16 +1,7 @@
 package com.lemnt.system.adapter.web.auth.converter;
 
 import com.lemnt.system.adapter.web.auth.req.*;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserAllocatedListReq;
-import com.lemnt.system.adapter.web.auth.req.SystemRoleUserUnallocatedListReq;
-import com.lemnt.system.adapter.web.auth.req.SystemUserListReq;
-import com.lemnt.system.application.auth.cmd.UserAddCmd;
-import com.lemnt.system.application.auth.cmd.UserProfileUpdateCmd;
-import com.lemnt.system.application.auth.cmd.UserPwdResetCmd;
-import com.lemnt.system.application.auth.cmd.UserPwdUpdateCmd;
-import com.lemnt.system.application.auth.cmd.UserRoleAuthCmd;
-import com.lemnt.system.application.auth.cmd.UserStatusUpdateCmd;
-import com.lemnt.system.application.auth.cmd.UserUpdateCmd;
+import com.lemnt.system.application.auth.cmd.*;
 import com.lemnt.system.application.auth.qry.UserPageQry;
 
 /**

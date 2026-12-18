@@ -14,26 +14,12 @@ import com.lemnt.order.adapter.web.order.res.OrderStatisticsRes;
 import com.lemnt.order.adapter.web.order.res.OrderWorkloadRes;
 import com.lemnt.order.application.order.cmd.OrderAdjustAddressCmd;
 import com.lemnt.order.application.order.cmd.OrderAdjustPriceCmd;
-import com.lemnt.order.application.order.executor.OrderAdjustAddressCmdExe;
-import com.lemnt.order.application.order.executor.OrderAdjustPriceCmdExe;
-import com.lemnt.order.application.order.executor.OrderRemarkDetailQueryExe;
-import com.lemnt.order.application.order.executor.OrderRemarkUpdateCmdExe;
-import com.lemnt.order.application.order.executor.OrderStatisticsQueryExe;
-
+import com.lemnt.order.application.order.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 订单后台统计与备注管理。

@@ -3,10 +3,8 @@ package com.lemnt.promotion.application.coupon.executor;
 import com.lemnt.promotion.application.coupon.converter.CouponDTOConverter;
 import com.lemnt.promotion.application.coupon.dto.CouponTemplateDTO;
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

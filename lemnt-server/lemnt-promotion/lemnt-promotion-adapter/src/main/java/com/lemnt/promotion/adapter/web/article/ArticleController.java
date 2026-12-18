@@ -7,20 +7,9 @@ import com.lemnt.promotion.adapter.web.article.req.ArticlePageReq;
 import com.lemnt.promotion.adapter.web.article.req.ArticleSaveReq;
 import com.lemnt.promotion.adapter.web.article.res.ArticleRes;
 import com.lemnt.promotion.application.article.service.ArticleService;
-
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /** 商城后台文章内容管理。 */
 @RestController

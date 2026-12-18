@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.promotion.application.promotion.dto.SeckillConfigDTO;
 import com.lemnt.promotion.application.promotion.qry.SeckillConfigPageQry;
 import com.lemnt.promotion.application.promotion.service.SeckillConfigManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 秒杀时段分页执行器。

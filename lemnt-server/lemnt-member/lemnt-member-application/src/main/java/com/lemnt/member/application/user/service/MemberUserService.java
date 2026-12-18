@@ -3,19 +3,13 @@ package com.lemnt.member.application.user.service;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.application.user.cmd.MemberUserUpdateCmd;
 import com.lemnt.member.domain.shared.model.MemberRules;
-import com.lemnt.member.domain.user.gateway.MemberAuthGateway;
-import com.lemnt.member.domain.user.gateway.MemberGroupGateway;
-import com.lemnt.member.domain.user.gateway.MemberTagGateway;
-import com.lemnt.member.domain.user.gateway.MemberTagLinkGateway;
-import com.lemnt.member.domain.user.gateway.MemberUserGateway;
+import com.lemnt.member.domain.user.gateway.*;
 import com.lemnt.member.domain.user.model.Group;
 import com.lemnt.member.domain.user.model.Member;
 import com.lemnt.member.domain.user.model.Tag;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -1,5 +1,10 @@
 package com.lemnt.system.infrastructure.config.gateway;
 
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.common.core.utils.StringUtils;
@@ -11,19 +16,11 @@ import com.lemnt.system.domain.config.model.DictData;
 import com.lemnt.system.infrastructure.config.converter.DictDataConverter;
 import com.lemnt.system.infrastructure.config.dataobject.DictDataDO;
 import com.lemnt.system.infrastructure.config.mapper.DictDataMapper;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import cn.hutool.core.collection.CollUtil;
-import lombok.RequiredArgsConstructor;
-
-import jakarta.annotation.PostConstruct;
 import java.util.*;
-import java.util.List;
 import java.util.stream.Collectors;
 
 /**

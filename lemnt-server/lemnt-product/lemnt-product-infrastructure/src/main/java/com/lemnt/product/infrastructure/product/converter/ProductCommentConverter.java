@@ -2,7 +2,6 @@ package com.lemnt.product.infrastructure.product.converter;
 
 import com.lemnt.product.domain.product.model.ProductComment;
 import com.lemnt.product.infrastructure.product.dataobject.ProductCommentDO;
-
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 

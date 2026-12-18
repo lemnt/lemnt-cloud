@@ -5,10 +5,8 @@ import com.lemnt.auth.domain.member.gateway.MemberTokenGateway;
 import com.lemnt.auth.domain.member.model.MemberToken;
 import com.lemnt.auth.domain.user.gateway.LoginSecurityGateway;
 import com.lemnt.auth.domain.user.gateway.PasswordEncoderGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 

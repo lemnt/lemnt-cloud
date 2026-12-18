@@ -5,14 +5,12 @@ import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.promotion.adapter.app.coupon.converter.CouponResConverter;
 import com.lemnt.promotion.adapter.app.coupon.res.MallAppCouponCouponsRes;
 import com.lemnt.promotion.application.coupon.executor.CouponListQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 

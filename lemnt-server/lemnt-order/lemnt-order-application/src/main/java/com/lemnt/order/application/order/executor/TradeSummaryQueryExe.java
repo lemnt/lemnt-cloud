@@ -5,10 +5,8 @@ import com.lemnt.order.application.order.dto.TradeSummaryDTO;
 import com.lemnt.order.application.order.qry.TradeStatisticsQry;
 import com.lemnt.order.application.order.service.TradeStatisticsRangeService;
 import com.lemnt.order.domain.order.gateway.TradeStatisticsGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 交易统计汇总查询。

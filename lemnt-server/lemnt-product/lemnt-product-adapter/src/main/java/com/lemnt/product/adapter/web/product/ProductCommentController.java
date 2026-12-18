@@ -10,32 +10,14 @@ import com.lemnt.product.adapter.web.product.req.ProductCommentPageReq;
 import com.lemnt.product.adapter.web.product.req.ProductCommentReplyReq;
 import com.lemnt.product.adapter.web.product.req.ProductCommentSelfCreateReq;
 import com.lemnt.product.adapter.web.product.req.ProductCommentVisibleReq;
-import com.lemnt.product.adapter.web.product.res.ProductCommentDetailRes;
-import com.lemnt.product.adapter.web.product.res.ProductCommentPageRes;
-import com.lemnt.product.adapter.web.product.res.ProductCommentReplyRes;
-import com.lemnt.product.adapter.web.product.res.ProductCommentSelfCreateRes;
-import com.lemnt.product.adapter.web.product.res.ProductCommentVisibleRes;
+import com.lemnt.product.adapter.web.product.res.*;
 import com.lemnt.product.application.product.cmd.ProductCommentSelfCreateCmd;
-import com.lemnt.product.application.product.executor.ProductCommentDetailQueryExe;
-import com.lemnt.product.application.product.executor.ProductCommentPageQueryExe;
-import com.lemnt.product.application.product.executor.ProductCommentReplyCmdExe;
-import com.lemnt.product.application.product.executor.ProductCommentSelfCreateCmdExe;
-import com.lemnt.product.application.product.executor.ProductCommentVisibleCmdExe;
-
+import com.lemnt.product.application.product.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 后台商品评价管理。

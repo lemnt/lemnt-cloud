@@ -1,5 +1,6 @@
 package com.lemnt.member.infrastructure.user.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
 import com.lemnt.member.domain.user.model.Member;
@@ -9,12 +10,9 @@ import com.lemnt.member.domain.user.model.MemberStatistics.Registration;
 import com.lemnt.member.infrastructure.user.converter.MemberConverter;
 import com.lemnt.member.infrastructure.user.dataobject.MemberDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberUserMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;

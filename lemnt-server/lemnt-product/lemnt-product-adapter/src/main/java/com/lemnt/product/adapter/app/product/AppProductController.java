@@ -9,18 +9,11 @@ import com.lemnt.product.adapter.app.product.res.StoreDetailRes;
 import com.lemnt.product.adapter.app.product.res.StoreProductRes;
 import com.lemnt.product.application.product.executor.StoreProductDetailQueryExe;
 import com.lemnt.product.application.product.executor.StoreProductPageQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 小程序商品浏览接口。

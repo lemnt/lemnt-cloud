@@ -1,10 +1,8 @@
 package com.lemnt.pay.application.payment.executor;
 
 import com.lemnt.pay.application.payment.service.PayNotifyTaskService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 后台人工重发派发任务。

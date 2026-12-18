@@ -2,7 +2,6 @@ package com.lemnt.order.start;
 
 import com.lemnt.order.application.order.service.OrderCommentService;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
-
 import com.xxl.job.core.handler.annotation.XxlJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

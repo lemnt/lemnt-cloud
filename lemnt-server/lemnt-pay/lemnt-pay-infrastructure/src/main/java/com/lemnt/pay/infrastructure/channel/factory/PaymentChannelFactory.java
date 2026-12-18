@@ -1,7 +1,6 @@
 package com.lemnt.pay.infrastructure.channel.factory;
 
 import com.lemnt.pay.infrastructure.channel.adapter.AbstractChannelAdapter;
-
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;

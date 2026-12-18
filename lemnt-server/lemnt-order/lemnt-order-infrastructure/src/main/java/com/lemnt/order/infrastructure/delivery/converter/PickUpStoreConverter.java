@@ -1,9 +1,8 @@
 package com.lemnt.order.infrastructure.delivery.converter;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.order.domain.delivery.model.PickUpStore;
 import com.lemnt.order.infrastructure.delivery.dataobject.PickUpStoreDO;
-
-import com.alibaba.fastjson2.JSON;
 
 import java.util.List;
 

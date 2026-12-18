@@ -3,10 +3,8 @@ package com.lemnt.order.application.settlement.executor;
 import com.lemnt.order.application.settlement.cmd.SettlementAbandonCmd;
 import com.lemnt.order.application.settlement.dto.SettlementAbandonDTO;
 import com.lemnt.order.application.settlement.service.SettlementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * SettlementAbandonCmdExe，由应用服务保持结算事务和幂等语义。

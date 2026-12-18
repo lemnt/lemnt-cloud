@@ -442,6 +442,12 @@
 
             <dependency>
                 <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-auth-client</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
                 <artifactId>lemnt-system-client</artifactId>
                 <version>${lemnt.version}</version>
             </dependency>
@@ -473,6 +479,12 @@
             <dependency>
                 <groupId>com.lemnt</groupId>
                 <artifactId>lemnt-pay-client</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>wechatpay-sdk</artifactId>
                 <version>${lemnt.version}</version>
             </dependency>
 

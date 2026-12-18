@@ -4,10 +4,8 @@ import com.lemnt.product.application.product.converter.ProductCatalogDTOConverte
 import com.lemnt.product.application.product.dto.ProductSpuDTO;
 import com.lemnt.product.application.product.service.ProductCatalogService;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品SPU详情查询执行器。

@@ -6,11 +6,9 @@ import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
 import com.lemnt.promotion.domain.coupon.model.Coupon;
 import com.lemnt.promotion.domain.coupon.model.CouponRules;
 import com.lemnt.promotion.domain.member.gateway.MemberLockGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 优惠券签发编排。

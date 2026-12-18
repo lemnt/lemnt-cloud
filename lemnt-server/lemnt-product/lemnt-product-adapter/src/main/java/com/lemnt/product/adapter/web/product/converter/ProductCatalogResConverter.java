@@ -1,17 +1,6 @@
 package com.lemnt.product.adapter.web.product.converter;
 
-import com.lemnt.product.adapter.web.product.res.MallBrandCreateRes;
-import com.lemnt.product.adapter.web.product.res.MallBrandDetailRes;
-import com.lemnt.product.adapter.web.product.res.MallBrandListRes;
-import com.lemnt.product.adapter.web.product.res.MallBrandUpdateRes;
-import com.lemnt.product.adapter.web.product.res.MallCategoryCreateRes;
-import com.lemnt.product.adapter.web.product.res.MallCategoryDetailRes;
-import com.lemnt.product.adapter.web.product.res.MallCategoryListRes;
-import com.lemnt.product.adapter.web.product.res.MallCategoryUpdateRes;
-import com.lemnt.product.adapter.web.product.res.ProductSkuRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuCreateRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuDetailRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuPageRes;
+import com.lemnt.product.adapter.web.product.res.*;
 import com.lemnt.product.application.product.dto.ProductBrandDTO;
 import com.lemnt.product.application.product.dto.ProductCategoryDTO;
 import com.lemnt.product.application.product.dto.ProductSkuDTO;

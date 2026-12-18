@@ -17,11 +17,9 @@ import com.lemnt.promotion.domain.promotion.gateway.SeckillProductGateway;
 import com.lemnt.promotion.domain.promotion.model.SeckillActivity;
 import com.lemnt.promotion.domain.promotion.model.SeckillConfig;
 import com.lemnt.promotion.domain.promotion.model.SeckillProduct;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

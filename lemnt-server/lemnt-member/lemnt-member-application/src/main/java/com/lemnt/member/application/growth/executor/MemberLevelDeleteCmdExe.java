@@ -2,10 +2,8 @@ package com.lemnt.member.application.growth.executor;
 
 import com.lemnt.member.application.growth.cmd.LevelDeleteCmd;
 import com.lemnt.member.application.growth.service.MemberGrowthService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 等级删除命令执行器。

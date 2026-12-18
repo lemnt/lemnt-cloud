@@ -17,12 +17,10 @@ import com.lemnt.promotion.domain.promotion.model.CombinationActivity;
 import com.lemnt.promotion.domain.promotion.model.CombinationProduct;
 import com.lemnt.promotion.domain.promotion.model.CombinationRecord;
 import com.lemnt.promotion.domain.promotion.model.CombinationRecordFilter;
-
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

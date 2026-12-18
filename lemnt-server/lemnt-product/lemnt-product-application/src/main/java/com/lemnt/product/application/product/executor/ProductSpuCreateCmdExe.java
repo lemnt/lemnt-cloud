@@ -8,11 +8,9 @@ import com.lemnt.product.application.product.service.ProductValidationService;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSkuSpec;
 import com.lemnt.product.domain.product.model.ProductSpu;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.Objects;
 

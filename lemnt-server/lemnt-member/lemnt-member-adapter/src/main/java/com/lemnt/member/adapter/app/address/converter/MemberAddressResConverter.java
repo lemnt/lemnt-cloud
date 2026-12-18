@@ -1,10 +1,6 @@
 package com.lemnt.member.adapter.app.address.converter;
 
-import com.lemnt.member.adapter.app.address.res.AppMemberAddressCreateRes;
-import com.lemnt.member.adapter.app.address.res.AppMemberAddressDefaultAddressRes;
-import com.lemnt.member.adapter.app.address.res.AppMemberAddressDetailRes;
-import com.lemnt.member.adapter.app.address.res.AppMemberAddressListRes;
-import com.lemnt.member.adapter.app.address.res.AppMemberAddressUpdateRes;
+import com.lemnt.member.adapter.app.address.res.*;
 import com.lemnt.member.application.address.dto.AddressDTO;
 
 /**

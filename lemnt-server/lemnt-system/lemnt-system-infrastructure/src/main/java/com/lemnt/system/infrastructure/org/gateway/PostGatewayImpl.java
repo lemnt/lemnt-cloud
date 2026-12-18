@@ -1,5 +1,9 @@
 package com.lemnt.system.infrastructure.org.gateway;
 
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageQry;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.system.domain.org.gateway.PostGateway;
@@ -7,14 +11,8 @@ import com.lemnt.system.domain.org.model.Post;
 import com.lemnt.system.infrastructure.org.converter.PostConverter;
 import com.lemnt.system.infrastructure.org.dataobject.PostDO;
 import com.lemnt.system.infrastructure.org.mapper.PostMapper;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
-import cn.hutool.core.collection.CollUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

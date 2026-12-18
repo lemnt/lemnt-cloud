@@ -7,10 +7,8 @@ import com.lemnt.product.application.product.service.ProductBrowseHistoryService
 import com.lemnt.product.application.product.service.ProductCatalogService;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

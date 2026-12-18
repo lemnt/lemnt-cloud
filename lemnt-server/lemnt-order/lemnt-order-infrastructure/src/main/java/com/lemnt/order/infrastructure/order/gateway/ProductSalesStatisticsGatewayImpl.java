@@ -5,10 +5,8 @@ import com.lemnt.order.domain.order.gateway.ProductSalesStatisticsGateway;
 import com.lemnt.order.domain.order.model.ProductSalesSort;
 import com.lemnt.order.domain.order.model.ProductSalesStatistics;
 import com.lemnt.order.infrastructure.order.mapper.ProductSalesStatisticsMapper;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;

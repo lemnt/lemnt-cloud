@@ -3,7 +3,6 @@ package com.lemnt.pay.infrastructure.payment.gateway;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.pay.domain.payment.gateway.PayAppNotifyGateway;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 

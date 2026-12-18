@@ -1,10 +1,8 @@
 package com.lemnt.product.application.product.executor;
 
 import com.lemnt.product.application.product.service.ProductManagementService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品恢复执行器。

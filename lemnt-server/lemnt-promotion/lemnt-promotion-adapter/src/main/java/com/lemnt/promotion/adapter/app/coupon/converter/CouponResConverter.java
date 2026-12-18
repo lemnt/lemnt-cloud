@@ -1,10 +1,6 @@
 package com.lemnt.promotion.adapter.app.coupon.converter;
 
-import com.lemnt.promotion.adapter.app.coupon.res.CouponTemplateRes;
-import com.lemnt.promotion.adapter.app.coupon.res.MallAppCouponCenterClaimRes;
-import com.lemnt.promotion.adapter.app.coupon.res.MallAppCouponCenterOffersRes;
-import com.lemnt.promotion.adapter.app.coupon.res.MallAppCouponCenterWalletRes;
-import com.lemnt.promotion.adapter.app.coupon.res.MallAppCouponCouponsRes;
+import com.lemnt.promotion.adapter.app.coupon.res.*;
 import com.lemnt.promotion.application.coupon.dto.CouponDTO;
 import com.lemnt.promotion.application.coupon.dto.CouponOfferDTO;
 import com.lemnt.promotion.application.coupon.dto.CouponTemplateDTO;

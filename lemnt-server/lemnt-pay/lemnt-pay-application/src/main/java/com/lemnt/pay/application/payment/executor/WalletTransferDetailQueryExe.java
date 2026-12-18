@@ -4,10 +4,8 @@ import com.lemnt.pay.application.payment.converter.WalletTransferDTOConverter;
 import com.lemnt.pay.application.payment.dto.WalletTransferDTO;
 import com.lemnt.pay.domain.payment.gateway.WalletTransferGateway;
 import com.lemnt.pay.domain.payment.model.PaymentRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 钱包转账详情。

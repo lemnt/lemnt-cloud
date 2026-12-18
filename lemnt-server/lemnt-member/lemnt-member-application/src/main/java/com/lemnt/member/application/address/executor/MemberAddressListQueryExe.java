@@ -5,10 +5,8 @@ import com.lemnt.member.application.address.qry.AddressListQry;
 import com.lemnt.member.application.address.service.MemberAddressQueryService;
 import com.lemnt.member.domain.address.gateway.MemberAddressGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

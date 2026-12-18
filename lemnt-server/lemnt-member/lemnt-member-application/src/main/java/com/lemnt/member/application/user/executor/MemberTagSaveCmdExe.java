@@ -3,10 +3,8 @@ package com.lemnt.member.application.user.executor;
 import com.lemnt.member.application.user.cmd.TagSaveCmd;
 import com.lemnt.member.application.user.service.MemberUserService;
 import com.lemnt.member.domain.user.model.Tag;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 标签保存命令执行器。

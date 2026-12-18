@@ -2,10 +2,8 @@ package com.lemnt.order.application.brokerage.executor;
 
 import com.lemnt.order.application.brokerage.dto.BrokerageUserDTO;
 import com.lemnt.order.application.brokerage.service.BrokerageService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 会员自身分销信息查询执行器。

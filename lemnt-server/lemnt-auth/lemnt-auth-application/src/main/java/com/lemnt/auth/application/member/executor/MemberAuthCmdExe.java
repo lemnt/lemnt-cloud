@@ -6,10 +6,8 @@ import com.lemnt.auth.application.member.cmd.AuthRefreshCmd;
 import com.lemnt.auth.application.member.dto.MemberTokenDTO;
 import com.lemnt.auth.application.member.service.MemberAuthenticationService;
 import com.lemnt.auth.domain.member.model.MemberToken;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 小程序认证命令入口，直接调用认证中心本地服务。

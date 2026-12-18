@@ -1,9 +1,7 @@
 package com.lemnt.member.infrastructure.user.dataobject;
 
-import com.lemnt.common.infrastructure.domain.BaseDO;
-
 import com.baomidou.mybatisplus.annotation.TableName;
-
+import com.lemnt.common.infrastructure.domain.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;

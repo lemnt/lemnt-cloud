@@ -1,10 +1,6 @@
 package com.lemnt.product.adapter.web.product.converter;
 
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueCreateRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueDetailRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValuePageRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueSimpleRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpecValueUpdateRes;
+import com.lemnt.product.adapter.web.product.res.*;
 import com.lemnt.product.application.product.dto.ProductSpecValueDTO;
 
 /**

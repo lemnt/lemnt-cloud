@@ -7,10 +7,8 @@ import com.lemnt.product.application.product.qry.ProductBrandPageQry;
 import com.lemnt.product.domain.product.gateway.ProductBrandGateway;
 import com.lemnt.product.domain.product.model.ProductBrandFilter;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 品牌分页管理。

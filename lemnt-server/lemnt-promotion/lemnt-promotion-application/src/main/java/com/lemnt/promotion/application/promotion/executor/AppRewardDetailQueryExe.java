@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.dto.AppRewardActivityDTO;
 import com.lemnt.promotion.application.promotion.service.AppPromotionHubService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 小程序满减送详情执行器。

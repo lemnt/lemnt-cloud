@@ -5,17 +5,10 @@ import com.lemnt.promotion.adapter.app.promotion.converter.AppBannerConverter;
 import com.lemnt.promotion.adapter.app.promotion.res.AppBannerRes;
 import com.lemnt.promotion.application.promotion.executor.AppBannerListQueryExe;
 import com.lemnt.promotion.application.promotion.executor.BannerBrowseCmdExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 

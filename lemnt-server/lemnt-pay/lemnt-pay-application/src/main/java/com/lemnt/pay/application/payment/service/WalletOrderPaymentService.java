@@ -8,12 +8,10 @@ import com.lemnt.pay.domain.payment.gateway.WalletOrderLockGateway;
 import com.lemnt.pay.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.domain.payment.model.VerifiedPaymentNotification;
 import com.lemnt.pay.domain.payment.model.WalletBizType;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 /** 钱包扣款、支付事实与通知任务在同一支付库事务提交。 */
 @Component

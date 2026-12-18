@@ -8,10 +8,8 @@ import com.lemnt.pay.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.domain.payment.model.VerifiedPaymentNotification;
 import com.lemnt.pay.infrastructure.channel.factory.PaymentChannelFactory;
 import com.lemnt.pay.infrastructure.channel.support.PayChannelConfigResolver;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 支付渠道网关：只做领域接口到渠道实现的转发，渠道路由由工厂负责。

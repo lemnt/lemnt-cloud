@@ -13,52 +13,42 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-pay-client</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-lock</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-system-client</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-pay-domain</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-order-client</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-member-client</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-infrastructure</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-datasource</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-mybatis</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-dubbo</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -67,7 +57,6 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>wechatpay-sdk</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
         </dependency>
     </dependencies>
 </project>

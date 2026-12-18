@@ -5,17 +5,14 @@ import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.member.adapter.app.user.converter.MemberUserReqConverter;
 import com.lemnt.member.adapter.app.user.req.WechatLoginReq;
 import com.lemnt.member.application.user.executor.MemberWechatLoginCmdExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 
 /**
  * 小程序微信登录接口，登录结果只绑定微信标识，不签发令牌。

@@ -9,10 +9,8 @@ import com.lemnt.order.application.order.qry.TradeStatisticsQry;
 import com.lemnt.order.application.order.service.TradeStatisticsRangeService;
 import com.lemnt.order.domain.order.gateway.ProductSalesStatisticsGateway;
 import com.lemnt.order.domain.order.model.ProductSalesSort;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品销售排行分页查询。

@@ -7,10 +7,8 @@ import com.lemnt.promotion.application.coupon.qry.CouponManagementPageQry;
 import com.lemnt.promotion.domain.coupon.gateway.CouponGateway;
 import com.lemnt.promotion.domain.coupon.model.CouponFilter;
 import com.lemnt.promotion.domain.coupon.model.CouponRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.Set;
 

@@ -7,7 +7,6 @@ import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.service.TokenService;
 import com.lemnt.gateway.config.properties.IgnoreWhiteProperties;
 import com.lemnt.gateway.utils.ServletUtils;
-
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;

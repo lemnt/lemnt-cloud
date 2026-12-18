@@ -4,10 +4,8 @@ import com.lemnt.member.application.user.converter.MemberUserDTOConverter;
 import com.lemnt.member.application.user.dto.TagDTO;
 import com.lemnt.member.application.user.qry.TagListQry;
 import com.lemnt.member.domain.user.gateway.MemberTagGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

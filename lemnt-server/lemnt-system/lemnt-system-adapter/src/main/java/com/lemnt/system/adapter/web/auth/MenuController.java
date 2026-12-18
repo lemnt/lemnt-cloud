@@ -12,27 +12,14 @@ import com.lemnt.system.adapter.web.auth.req.MenuAddReq;
 import com.lemnt.system.adapter.web.auth.req.MenuUpdateReq;
 import com.lemnt.system.adapter.web.auth.req.SystemMenuListReq;
 import com.lemnt.system.adapter.web.auth.req.SystemMenuTreeSelectReq;
-import com.lemnt.system.adapter.web.auth.res.RoleMenuTreeListRes;
-import com.lemnt.system.adapter.web.auth.res.RouterRes;
-import com.lemnt.system.adapter.web.auth.res.SystemMenuGetInfoRes;
-import com.lemnt.system.adapter.web.auth.res.SystemMenuListRes;
-import com.lemnt.system.adapter.web.auth.res.TreeSelectRes;
+import com.lemnt.system.adapter.web.auth.res.*;
 import com.lemnt.system.application.auth.executor.*;
 import com.lemnt.system.domain.auth.model.TreeSelect;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;

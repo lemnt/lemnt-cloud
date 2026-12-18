@@ -4,7 +4,6 @@ import com.lemnt.order.domain.fulfillment.gateway.ShipmentTrackGateway;
 import com.lemnt.order.domain.fulfillment.model.Shipment;
 import com.lemnt.order.domain.fulfillment.model.ShipmentTrack;
 import com.lemnt.order.infrastructure.fulfillment.tracking.ShipmentTrackClient;
-
 import org.springframework.stereotype.Component;
 
 import java.util.List;

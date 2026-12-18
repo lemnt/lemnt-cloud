@@ -7,10 +7,8 @@ import com.lemnt.pay.application.payment.qry.PayChannelPageQry;
 import com.lemnt.pay.application.payment.support.PayConfigRules;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 支付渠道配置分页查询。

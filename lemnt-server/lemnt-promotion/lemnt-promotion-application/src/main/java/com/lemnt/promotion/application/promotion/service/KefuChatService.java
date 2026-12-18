@@ -14,11 +14,9 @@ import com.lemnt.promotion.domain.promotion.gateway.KefuConversationGateway;
 import com.lemnt.promotion.domain.promotion.gateway.KefuMessageGateway;
 import com.lemnt.promotion.domain.promotion.model.KefuConversation;
 import com.lemnt.promotion.domain.promotion.model.KefuMessage;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

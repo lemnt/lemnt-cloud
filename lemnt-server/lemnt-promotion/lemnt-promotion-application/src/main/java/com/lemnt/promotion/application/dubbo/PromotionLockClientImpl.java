@@ -6,10 +6,8 @@ import com.lemnt.promotion.client.PromotionLockClient;
 import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
 import com.lemnt.promotion.client.dto.PromotionLockDTO;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * RPC只转交本地幂等资源编排，不跨库写订单。

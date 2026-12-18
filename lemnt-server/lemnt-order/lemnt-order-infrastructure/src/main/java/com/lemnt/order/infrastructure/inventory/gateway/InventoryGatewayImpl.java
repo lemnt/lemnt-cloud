@@ -3,11 +3,9 @@ package com.lemnt.order.infrastructure.inventory.gateway;
 import com.lemnt.order.domain.inventory.gateway.InventoryGateway;
 import com.lemnt.product.client.ProductCatalogClient;
 import com.lemnt.product.client.dto.ProductSaleLineDTO;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.Map;
 

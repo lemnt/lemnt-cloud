@@ -6,10 +6,8 @@ import com.lemnt.order.application.settlement.service.SettlementDeliveryService;
 import com.lemnt.order.domain.product.gateway.ProductCatalogGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionPricingGateway;
 import com.lemnt.order.domain.promotion.model.ActivityPricingRequest;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 营销提供活动新报价，配送在订单本域计算，随后保存原报价供重试。

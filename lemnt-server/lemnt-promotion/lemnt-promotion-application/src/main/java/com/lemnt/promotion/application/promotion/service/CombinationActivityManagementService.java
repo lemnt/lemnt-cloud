@@ -19,19 +19,13 @@ import com.lemnt.promotion.domain.promotion.gateway.CombinationRecordGateway;
 import com.lemnt.promotion.domain.promotion.model.CombinationActivity;
 import com.lemnt.promotion.domain.promotion.model.CombinationFilter;
 import com.lemnt.promotion.domain.promotion.model.CombinationProduct;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**

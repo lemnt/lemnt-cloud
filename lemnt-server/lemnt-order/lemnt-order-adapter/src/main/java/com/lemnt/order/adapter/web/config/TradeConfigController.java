@@ -8,18 +8,11 @@ import com.lemnt.order.adapter.web.config.req.TradeConfigUpdateReq;
 import com.lemnt.order.adapter.web.config.res.TradeConfigDetailRes;
 import com.lemnt.order.application.config.executor.TradeConfigDetailQueryExe;
 import com.lemnt.order.application.config.executor.TradeConfigUpdateCmdExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 交易基础配置接口。

@@ -2,10 +2,8 @@ package com.lemnt.member.application.user.executor;
 
 import com.lemnt.member.application.user.cmd.GroupAssignCmd;
 import com.lemnt.member.application.user.service.MemberUserService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分组分配命令执行器。

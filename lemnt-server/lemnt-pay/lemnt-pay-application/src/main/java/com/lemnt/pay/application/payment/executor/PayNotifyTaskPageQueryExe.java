@@ -7,10 +7,8 @@ import com.lemnt.pay.application.payment.qry.PayNotifyTaskPageQry;
 import com.lemnt.pay.application.payment.support.PayConfigRules;
 import com.lemnt.pay.domain.payment.gateway.PayNotifyTaskGateway;
 import com.lemnt.pay.domain.payment.model.PayNotifyTaskFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 派发任务分页查询。

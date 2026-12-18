@@ -3,10 +3,8 @@ package com.lemnt.product.application.product.executor;
 import com.lemnt.product.application.product.dto.ProductCategoryTreeDTO;
 import com.lemnt.product.domain.product.gateway.ProductCategoryGateway;
 import com.lemnt.product.domain.product.model.ProductCategory;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;

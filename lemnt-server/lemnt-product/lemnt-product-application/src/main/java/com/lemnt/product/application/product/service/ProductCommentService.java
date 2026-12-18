@@ -8,13 +8,10 @@ import com.lemnt.product.domain.product.gateway.ProductCommentGateway;
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.model.ProductComment;
 import com.lemnt.product.domain.product.model.ProductCommentOrderLink;
-import com.lemnt.product.domain.product.model.ProductCommentOrderRequest;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;

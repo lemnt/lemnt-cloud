@@ -8,28 +8,12 @@ import com.lemnt.order.adapter.web.pickup.req.PickUpStorePageReq;
 import com.lemnt.order.adapter.web.pickup.req.PickUpStoreSaveReq;
 import com.lemnt.order.adapter.web.pickup.res.PickUpStoreRes;
 import com.lemnt.order.application.pickup.cmd.PickUpBindCmd;
-import com.lemnt.order.application.pickup.executor.PickUpStoreBindCmdExe;
-import com.lemnt.order.application.pickup.executor.PickUpStoreCreateCmdExe;
-import com.lemnt.order.application.pickup.executor.PickUpStoreDeleteCmdExe;
-import com.lemnt.order.application.pickup.executor.PickUpStoreDetailQueryExe;
-import com.lemnt.order.application.pickup.executor.PickUpStorePageQueryExe;
-import com.lemnt.order.application.pickup.executor.PickUpStoreUpdateCmdExe;
-
+import com.lemnt.order.application.pickup.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 后台自提门店管理。

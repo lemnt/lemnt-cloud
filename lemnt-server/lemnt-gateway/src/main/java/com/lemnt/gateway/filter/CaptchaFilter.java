@@ -1,11 +1,11 @@
 package com.lemnt.gateway.filter;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.gateway.config.properties.CaptchaProperties;
 import com.lemnt.gateway.service.ValidateCodeService;
 import com.lemnt.gateway.utils.ServletUtils;
-
-import com.alibaba.fastjson2.JSONObject;
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.Strings;
 import org.jspecify.annotations.NonNull;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -21,7 +21,6 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import jakarta.annotation.Resource;
 import java.nio.charset.StandardCharsets;
 import java.util.function.BiFunction;
 

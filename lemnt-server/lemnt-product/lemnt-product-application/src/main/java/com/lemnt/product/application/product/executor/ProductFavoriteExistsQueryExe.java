@@ -2,10 +2,8 @@ package com.lemnt.product.application.product.executor;
 
 import com.lemnt.product.application.product.qry.ProductFavoriteExistsQry;
 import com.lemnt.product.application.product.service.ProductFavoriteService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * exists执行器。

@@ -17,18 +17,12 @@ import com.lemnt.promotion.domain.promotion.gateway.PointProductGateway;
 import com.lemnt.promotion.domain.promotion.model.PointActivity;
 import com.lemnt.promotion.domain.promotion.model.PointFilter;
 import com.lemnt.promotion.domain.promotion.model.PointProduct;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
-
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**

@@ -2,7 +2,6 @@ package com.lemnt.pay.infrastructure.payment.gateway;
 
 import com.lemnt.member.client.MemberUserClient;
 import com.lemnt.pay.domain.payment.gateway.PayerOpenIdGateway;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

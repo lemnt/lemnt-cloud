@@ -9,24 +9,21 @@ import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.service.TokenService;
 import com.lemnt.system.adapter.web.auth.converter.UserReqConverter;
 import com.lemnt.system.adapter.web.auth.converter.UserResConverter;
-import com.lemnt.system.adapter.web.auth.req.*;
-import com.lemnt.system.adapter.web.auth.res.*;
+import com.lemnt.system.adapter.web.auth.req.UserProfileUpdateReq;
+import com.lemnt.system.adapter.web.auth.req.UserPwdUpdateReq;
+import com.lemnt.system.adapter.web.auth.res.UserAvatarRes;
+import com.lemnt.system.adapter.web.auth.res.UserProfileRes;
 import com.lemnt.system.application.auth.converter.UserConverter;
-import com.lemnt.system.application.auth.executor.*;
+import com.lemnt.system.application.auth.executor.UserAvatarUpdateCmdExe;
+import com.lemnt.system.application.auth.executor.UserProfileQueryExe;
+import com.lemnt.system.application.auth.executor.UserUpdateProfileCmdExe;
+import com.lemnt.system.application.auth.executor.UserUpdatePwdCmdExe;
 import com.lemnt.system.domain.auth.model.User;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Map;

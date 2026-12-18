@@ -9,10 +9,8 @@ import com.lemnt.member.domain.user.gateway.MemberTagGateway;
 import com.lemnt.member.domain.user.gateway.MemberTagLinkGateway;
 import com.lemnt.member.domain.user.model.Group;
 import com.lemnt.member.domain.user.model.Tag;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;

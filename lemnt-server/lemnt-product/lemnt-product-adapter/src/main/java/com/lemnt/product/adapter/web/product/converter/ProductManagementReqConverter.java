@@ -1,15 +1,7 @@
 package com.lemnt.product.adapter.web.product.converter;
 
-import com.lemnt.product.adapter.web.product.req.ProductBrandPageReq;
-import com.lemnt.product.adapter.web.product.req.ProductBrandSimpleReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuCountReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuExportReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuSimpleReq;
-import com.lemnt.product.application.product.qry.ProductBrandPageQry;
-import com.lemnt.product.application.product.qry.ProductBrandSimpleListQry;
-import com.lemnt.product.application.product.qry.ProductSpuCountQry;
-import com.lemnt.product.application.product.qry.ProductSpuExportQry;
-import com.lemnt.product.application.product.qry.ProductSpuSimpleListQry;
+import com.lemnt.product.adapter.web.product.req.*;
+import com.lemnt.product.application.product.qry.*;
 
 /**
  * 商品管理新增接口请求转换。

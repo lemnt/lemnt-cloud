@@ -1,21 +1,7 @@
 package com.lemnt.product.adapter.web.product.converter;
 
-import com.lemnt.product.adapter.web.product.res.ProductBrandPageRes;
-import com.lemnt.product.adapter.web.product.res.ProductBrandSimpleRes;
-import com.lemnt.product.adapter.web.product.res.ProductCategoryTreeRes;
-import com.lemnt.product.adapter.web.product.res.ProductSkuAddRes;
-import com.lemnt.product.adapter.web.product.res.ProductSkuDetailRes;
-import com.lemnt.product.adapter.web.product.res.ProductSkuPageRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuBatchRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuBatchSkuRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuCountRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuExportRes;
-import com.lemnt.product.adapter.web.product.res.ProductSpuSimpleRes;
-import com.lemnt.product.application.product.dto.ProductBrandDTO;
-import com.lemnt.product.application.product.dto.ProductCategoryTreeDTO;
-import com.lemnt.product.application.product.dto.ProductSkuDTO;
-import com.lemnt.product.application.product.dto.ProductSpuDTO;
-import com.lemnt.product.application.product.dto.ProductSpuStatusCountDTO;
+import com.lemnt.product.adapter.web.product.res.*;
+import com.lemnt.product.application.product.dto.*;
 
 /**
  * 商品管理接口独立响应转换。

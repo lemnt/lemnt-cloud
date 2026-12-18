@@ -1,7 +1,6 @@
 package com.lemnt.order.infrastructure.order.mapper;
 
 import com.lemnt.order.domain.order.model.PaymentRecoveryCandidate;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

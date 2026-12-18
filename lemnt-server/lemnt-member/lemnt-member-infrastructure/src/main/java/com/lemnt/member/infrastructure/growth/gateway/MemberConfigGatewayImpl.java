@@ -1,13 +1,12 @@
 package com.lemnt.member.infrastructure.growth.gateway;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.member.domain.growth.gateway.MemberConfigGateway;
 import com.lemnt.member.domain.growth.model.Config;
 import com.lemnt.system.api.BusinessConfigKeys;
 import com.lemnt.system.api.RemoteConfigService;
 import com.lemnt.system.api.bo.BusinessConfigSaveBo;
-
-import com.alibaba.fastjson2.JSON;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

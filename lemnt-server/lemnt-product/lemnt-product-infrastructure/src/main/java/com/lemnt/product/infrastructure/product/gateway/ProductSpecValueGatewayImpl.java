@@ -1,5 +1,7 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductSpecValueGateway;
 import com.lemnt.product.domain.product.model.ProductSpecFilter;
@@ -7,12 +9,8 @@ import com.lemnt.product.domain.product.model.ProductSpecValue;
 import com.lemnt.product.infrastructure.product.converter.ProductSpecValueConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpecValueDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductSpecValueMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * mall_product_spec_value表存储实现。

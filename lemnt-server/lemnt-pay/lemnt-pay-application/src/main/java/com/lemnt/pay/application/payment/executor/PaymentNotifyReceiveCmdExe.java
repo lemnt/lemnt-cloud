@@ -11,10 +11,8 @@ import com.lemnt.pay.domain.channel.model.PaymentChannel;
 import com.lemnt.pay.domain.channel.model.PaymentChannelNotification;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PaymentRecord;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 

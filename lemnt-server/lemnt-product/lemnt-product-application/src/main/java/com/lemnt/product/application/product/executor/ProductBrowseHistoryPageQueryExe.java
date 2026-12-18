@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.application.product.dto.ProductBrowseHistoryDTO;
 import com.lemnt.product.application.product.qry.ProductBrowseHistoryPageQry;
 import com.lemnt.product.application.product.service.ProductBrowseHistoryService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * BrowseHistorypage执行器。

@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.brokerage.mapper;
 
-import com.lemnt.order.infrastructure.brokerage.dataobject.BrokerageRecordDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.brokerage.dataobject.BrokerageRecordDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

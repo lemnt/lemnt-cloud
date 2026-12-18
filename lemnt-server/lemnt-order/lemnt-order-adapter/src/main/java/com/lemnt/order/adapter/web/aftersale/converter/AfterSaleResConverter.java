@@ -1,14 +1,6 @@
 package com.lemnt.order.adapter.web.aftersale.converter;
 
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleAgreeRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleCreateRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleDetailRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleItemRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSalePageRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleReceiveRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleRefuseRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleRejectRes;
-import com.lemnt.order.adapter.web.aftersale.res.AfterSaleReturnRes;
+import com.lemnt.order.adapter.web.aftersale.res.*;
 import com.lemnt.order.application.aftersale.dto.AfterSaleDTO;
 import com.lemnt.order.application.aftersale.dto.AfterSaleItemDTO;
 

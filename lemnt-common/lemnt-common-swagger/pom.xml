@@ -10,17 +10,14 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-common-swagger</artifactId>
-
     <description>系统接口</description>
 
     <dependencies>
-
         <!-- SpringBoot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
-
         <!-- SpringDoc webmvc (Spring Boot 3) -->
         <dependency>
             <groupId>org.springdoc</groupId>

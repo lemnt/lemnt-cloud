@@ -2,10 +2,8 @@ package com.lemnt.auth.application.dubbo;
 
 import com.lemnt.auth.api.MemberSessionClient;
 import com.lemnt.auth.application.member.service.MemberAuthenticationService;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * 认证中心会话契约实现，网关不依赖Dubbo。

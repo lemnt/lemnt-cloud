@@ -3,7 +3,6 @@ package com.lemnt.pay.infrastructure.order.gateway;
 import com.lemnt.order.client.OrderSnapshotClient;
 import com.lemnt.pay.domain.order.gateway.BrokerageWithdrawalGateway;
 import com.lemnt.pay.domain.order.model.BrokerageWithdrawalPlan;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

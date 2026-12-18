@@ -1,7 +1,6 @@
 package com.lemnt.product.adapter.app.product;
 
 import com.lemnt.common.core.domain.R;
-import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.product.adapter.app.product.converter.ProductBrowseHistoryReqConverter;
 import com.lemnt.product.adapter.app.product.converter.ProductBrowseHistoryResConverter;
@@ -18,19 +17,10 @@ import com.lemnt.product.application.product.executor.ProductBrowseHistoryClearC
 import com.lemnt.product.application.product.executor.ProductBrowseHistoryCreateCmdExe;
 import com.lemnt.product.application.product.executor.ProductBrowseHistoryDeleteCmdExe;
 import com.lemnt.product.application.product.executor.ProductBrowseHistoryPageQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 当前会员浏览足迹

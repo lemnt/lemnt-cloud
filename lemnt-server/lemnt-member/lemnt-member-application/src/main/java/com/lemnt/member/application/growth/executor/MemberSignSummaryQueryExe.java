@@ -5,10 +5,8 @@ import com.lemnt.member.application.growth.qry.SignSummaryQry;
 import com.lemnt.member.domain.growth.gateway.MemberSignRecordGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 签到汇总查询执行器。

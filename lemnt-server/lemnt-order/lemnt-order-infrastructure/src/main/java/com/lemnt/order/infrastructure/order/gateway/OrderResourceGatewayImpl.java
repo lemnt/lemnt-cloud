@@ -6,10 +6,8 @@ import com.lemnt.order.domain.order.gateway.TradeOrderItemGateway;
 import com.lemnt.order.domain.order.model.OrderResourcePlan;
 import com.lemnt.order.domain.promotion.gateway.OrderPromotionGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 只查询订单库的原始关联，活动结果ID仍保存于扩展表，不混入不可变资源指纹。

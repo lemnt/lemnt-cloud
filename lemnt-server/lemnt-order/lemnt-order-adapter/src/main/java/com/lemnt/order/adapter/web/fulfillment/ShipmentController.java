@@ -7,18 +7,11 @@ import com.lemnt.order.adapter.web.fulfillment.converter.FulfillmentResConverter
 import com.lemnt.order.adapter.web.fulfillment.req.ShipmentCreateReq;
 import com.lemnt.order.adapter.web.fulfillment.res.TradeShipmentShipRes;
 import com.lemnt.order.application.fulfillment.executor.ShipmentCreateCmdExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 订单发货与收货接口。

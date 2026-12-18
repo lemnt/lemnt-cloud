@@ -2,13 +2,17 @@ package com.lemnt.system.infrastructure.area.gateway;
 
 import com.lemnt.system.domain.area.gateway.AreaGateway;
 import com.lemnt.system.domain.area.model.Area;
-
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 启动加载源CSV一次，缓存不可变地区树。

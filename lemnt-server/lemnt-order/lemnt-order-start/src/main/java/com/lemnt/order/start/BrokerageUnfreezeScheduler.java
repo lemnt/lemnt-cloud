@@ -1,18 +1,16 @@
 package com.lemnt.order.start;
 
 import com.lemnt.order.application.brokerage.service.BrokerageService;
-
 import com.xxl.job.core.handler.annotation.XxlJob;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
  * 到期佣金解冻任务，单条失败由下一次调度继续重试。
  */
+@Slf4j
 @Component
 public class BrokerageUnfreezeScheduler {
-    private static final Logger LOG = LoggerFactory.getLogger(BrokerageUnfreezeScheduler.class);
     private final BrokerageService service;
 
     public BrokerageUnfreezeScheduler(BrokerageService service) {
@@ -24,7 +22,7 @@ public class BrokerageUnfreezeScheduler {
         try {
             service.unfreezeDue(50);
         } catch (RuntimeException error) {
-            LOG.error("Failed to unfreeze brokerage records", error);
+            log.error("Failed to unfreeze brokerage records", error);
         }
     }
 }

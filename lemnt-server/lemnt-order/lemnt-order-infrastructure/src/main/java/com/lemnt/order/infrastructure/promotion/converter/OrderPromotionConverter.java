@@ -1,14 +1,13 @@
 package com.lemnt.order.infrastructure.promotion.converter;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.TypeReference;
 import com.lemnt.order.domain.promotion.model.OrderItemPromotion;
 import com.lemnt.order.domain.promotion.model.OrderPromotion;
 import com.lemnt.order.domain.promotion.model.OrderPromotionRefund;
 import com.lemnt.order.infrastructure.promotion.dataobject.OrderItemPromotionDO;
 import com.lemnt.order.infrastructure.promotion.dataobject.OrderPromotionDO;
 import com.lemnt.order.infrastructure.promotion.dataobject.OrderPromotionRefundDO;
-
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.TypeReference;
 
 import java.util.List;
 import java.util.Map;

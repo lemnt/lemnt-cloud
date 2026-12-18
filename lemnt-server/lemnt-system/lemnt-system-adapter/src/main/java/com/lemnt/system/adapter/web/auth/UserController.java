@@ -7,26 +7,19 @@ import com.lemnt.common.log.enums.BusinessType;
 import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.system.adapter.web.auth.converter.UserReqConverter;
 import com.lemnt.system.adapter.web.auth.converter.UserResConverter;
-import com.lemnt.system.adapter.web.auth.req.*;
 import com.lemnt.system.adapter.web.auth.req.SystemUserListReq;
-import com.lemnt.system.adapter.web.auth.res.*;
+import com.lemnt.system.adapter.web.auth.req.UserAddReq;
+import com.lemnt.system.adapter.web.auth.req.UserStatusUpdateReq;
+import com.lemnt.system.adapter.web.auth.req.UserUpdateReq;
 import com.lemnt.system.adapter.web.auth.res.SystemUserListRes;
+import com.lemnt.system.adapter.web.auth.res.UserDetailRes;
 import com.lemnt.system.application.auth.dto.UserDTO;
 import com.lemnt.system.application.auth.executor.*;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 

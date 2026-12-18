@@ -1,5 +1,7 @@
 package com.lemnt.promotion.infrastructure.article.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.promotion.domain.article.gateway.ArticleGateway;
@@ -9,13 +11,9 @@ import com.lemnt.promotion.infrastructure.article.dataobject.ArticleCategoryDO;
 import com.lemnt.promotion.infrastructure.article.dataobject.ArticleDO;
 import com.lemnt.promotion.infrastructure.article.mapper.ArticleCategoryMapper;
 import com.lemnt.promotion.infrastructure.article.mapper.ArticleMapper;
-
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 

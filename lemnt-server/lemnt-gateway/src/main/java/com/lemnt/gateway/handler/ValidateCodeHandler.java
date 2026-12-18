@@ -3,7 +3,6 @@ package com.lemnt.gateway.handler;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.exception.CaptchaException;
 import com.lemnt.gateway.service.ValidateCodeService;
-
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

@@ -4,11 +4,9 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.oss.service.OssFileService;
 import com.lemnt.system.domain.file.gateway.FileGateway;
 import com.lemnt.system.domain.file.model.UploadFile;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 

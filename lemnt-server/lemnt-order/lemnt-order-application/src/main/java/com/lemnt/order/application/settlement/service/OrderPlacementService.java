@@ -7,10 +7,8 @@ import com.lemnt.order.domain.settlement.gateway.SettlementGateway;
 import com.lemnt.order.domain.settlement.model.Settlement;
 import com.lemnt.order.domain.settlement.model.SettlementOrder;
 import com.lemnt.order.domain.settlement.model.SettlementQuote;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 先提交商城本地准备事务，再把服务端缓存快照提交到交易服务。

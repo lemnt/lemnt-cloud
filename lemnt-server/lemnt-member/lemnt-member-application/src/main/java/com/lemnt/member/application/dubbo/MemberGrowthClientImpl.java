@@ -9,10 +9,8 @@ import com.lemnt.member.client.bo.MemberTradeAssetBo;
 import com.lemnt.member.client.dto.MemberPointConfigDTO;
 import com.lemnt.member.domain.growth.gateway.MemberConfigGateway;
 import com.lemnt.member.domain.member.gateway.MemberBenefitReceiptGateway;
-
-import org.apache.dubbo.config.annotation.DubboService;
-
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * 远程契约转换为成长应用命令，不跨服务共享会员事务。

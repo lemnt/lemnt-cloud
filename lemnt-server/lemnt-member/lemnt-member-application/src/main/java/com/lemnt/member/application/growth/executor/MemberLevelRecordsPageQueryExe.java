@@ -6,10 +6,8 @@ import com.lemnt.member.application.growth.dto.LevelRecordDTO;
 import com.lemnt.member.application.growth.qry.LevelRecordsPageQry;
 import com.lemnt.member.domain.growth.gateway.MemberLevelRecordGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 等级记录分页查询执行器。

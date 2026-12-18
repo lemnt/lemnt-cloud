@@ -9,10 +9,8 @@ import com.lemnt.order.client.dto.OrderItemDTO;
 import com.lemnt.order.domain.settlement.model.SettlementDelivery;
 import com.lemnt.order.domain.settlement.model.SettlementItem;
 import com.lemnt.order.domain.settlement.model.SettlementOrder;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 结算与订单已同域，直接注入本地订单Provider，复用既有完整报价转换，不发起Dubbo回环。

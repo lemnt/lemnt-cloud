@@ -4,7 +4,6 @@ import com.lemnt.auth.domain.member.gateway.MemberAccountGateway;
 import com.lemnt.auth.domain.member.model.MemberLoginInfo;
 import com.lemnt.auth.domain.member.model.MemberProfile;
 import com.lemnt.member.client.MemberUserClient;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

@@ -7,17 +7,14 @@ import com.lemnt.member.adapter.web.user.converter.MemberUserResConverter;
 import com.lemnt.member.adapter.web.user.req.MemberCatalogQueryGroupsPageReq;
 import com.lemnt.member.adapter.web.user.res.MemberCatalogQueryGroupsPageRes;
 import com.lemnt.member.application.user.executor.MemberGroupPageQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 
 /**
  * 后台会员记录与分页。

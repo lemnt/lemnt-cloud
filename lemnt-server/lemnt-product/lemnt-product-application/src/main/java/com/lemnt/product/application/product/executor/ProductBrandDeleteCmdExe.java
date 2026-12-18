@@ -2,10 +2,8 @@ package com.lemnt.product.application.product.executor;
 
 import com.lemnt.product.domain.product.gateway.ProductBrandGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 品牌删除命令执行器。

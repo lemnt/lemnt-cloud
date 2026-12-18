@@ -11,18 +11,12 @@ import com.lemnt.promotion.application.promotion.executor.SeckillAppConfigListQu
 import com.lemnt.promotion.application.promotion.executor.SeckillAppDetailQueryExe;
 import com.lemnt.promotion.application.promotion.executor.SeckillAppPageQueryExe;
 import com.lemnt.promotion.application.promotion.executor.SeckillNowQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**

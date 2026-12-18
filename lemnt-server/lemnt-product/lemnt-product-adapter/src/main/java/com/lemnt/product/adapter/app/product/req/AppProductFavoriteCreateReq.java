@@ -1,9 +1,9 @@
 package com.lemnt.product.adapter.app.product.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+
 import java.io.Serializable;
 
 /**

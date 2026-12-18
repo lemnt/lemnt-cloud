@@ -2,10 +2,8 @@ package com.lemnt.member.application.user.executor;
 
 import com.lemnt.member.application.user.cmd.TagDeleteCmd;
 import com.lemnt.member.application.user.service.MemberUserService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 标签删除命令执行器。

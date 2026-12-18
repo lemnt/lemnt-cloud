@@ -1,26 +1,16 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
-import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
-import com.lemnt.product.domain.product.model.ProductCatalogFilter;
-import com.lemnt.product.domain.product.model.ProductCatalogPage;
-import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-import com.lemnt.product.domain.product.model.ProductSkuTotals;
-import com.lemnt.product.domain.product.model.ProductSpu;
-import com.lemnt.product.domain.product.model.ProductSpuStatusCount;
-import com.lemnt.product.domain.product.model.ProductStockStatus;
-import com.lemnt.product.domain.product.model.StoreFilter;
-import com.lemnt.product.domain.product.model.StoreProduct;
-import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
-import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
-import com.lemnt.product.infrastructure.product.mapper.ProductSpuMapper;
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
+import com.lemnt.product.domain.product.model.*;
+import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
+import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
+import com.lemnt.product.infrastructure.product.mapper.ProductSpuMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;

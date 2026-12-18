@@ -5,7 +5,6 @@ import com.lemnt.member.client.bo.MemberTradeAssetBo;
 import com.lemnt.order.domain.member.gateway.MemberTradeGateway;
 import com.lemnt.order.domain.member.model.MemberPointConfig;
 import com.lemnt.order.domain.member.model.MemberTradeChange;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

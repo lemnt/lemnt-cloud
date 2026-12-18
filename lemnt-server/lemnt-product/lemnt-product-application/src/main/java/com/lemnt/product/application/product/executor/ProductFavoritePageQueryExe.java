@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.application.product.dto.ProductFavoriteDTO;
 import com.lemnt.product.application.product.qry.ProductFavoritePageQry;
 import com.lemnt.product.application.product.service.ProductFavoriteService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * Favoritepage执行器。

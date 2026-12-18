@@ -4,10 +4,8 @@ import com.lemnt.product.application.product.converter.ProductCatalogDTOConverte
 import com.lemnt.product.application.product.dto.ProductBrandDTO;
 import com.lemnt.product.domain.product.gateway.ProductBrandGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 品牌详情查询执行器。

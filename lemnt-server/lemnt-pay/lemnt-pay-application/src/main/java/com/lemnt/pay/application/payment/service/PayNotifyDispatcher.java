@@ -6,10 +6,8 @@ import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PayNotifyTask;
 import com.lemnt.pay.domain.payment.model.PayNotifyType;
 import com.lemnt.pay.domain.paymentrefund.gateway.PaymentRefundGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.Map;
 

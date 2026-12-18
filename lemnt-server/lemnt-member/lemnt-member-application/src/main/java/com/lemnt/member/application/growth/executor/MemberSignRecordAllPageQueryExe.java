@@ -8,10 +8,8 @@ import com.lemnt.member.application.growth.qry.SignRecordAllPageQry;
 import com.lemnt.member.domain.growth.gateway.MemberSignRecordGateway;
 import com.lemnt.member.domain.growth.model.SignRecordPageFilter;
 import com.lemnt.member.domain.shared.model.MemberRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 会员签到记录分页执行器。

@@ -7,10 +7,8 @@ import com.lemnt.order.application.brokerage.service.OrderCommissionService;
 import com.lemnt.order.domain.brokerage.gateway.BrokerageUserGateway;
 import com.lemnt.order.domain.brokerage.gateway.ProductCommissionGateway;
 import com.lemnt.order.domain.config.gateway.TradeConfigGateway;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Comparator;

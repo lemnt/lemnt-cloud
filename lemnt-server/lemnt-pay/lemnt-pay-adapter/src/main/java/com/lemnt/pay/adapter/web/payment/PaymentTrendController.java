@@ -6,17 +6,15 @@ import com.lemnt.pay.adapter.web.payment.req.PaymentTrendReq;
 import com.lemnt.pay.adapter.web.payment.res.PaymentTrendDayRes;
 import com.lemnt.pay.application.payment.executor.PaymentTrendQueryExe;
 import com.lemnt.pay.application.payment.qry.PaymentTrendQry;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 import java.util.List;
 
 @Tag(name = "支付到账趋势")

@@ -5,10 +5,8 @@ import com.lemnt.pay.application.payment.dto.PaymentTrendDayDTO;
 import com.lemnt.pay.application.payment.qry.PaymentTrendQry;
 import com.lemnt.pay.domain.payment.gateway.PaymentTrendGateway;
 import com.lemnt.pay.domain.payment.model.PaymentTrendDay;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;

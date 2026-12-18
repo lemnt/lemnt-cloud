@@ -3,10 +3,8 @@ package com.lemnt.promotion.application.coupon.executor;
 import com.lemnt.promotion.application.coupon.cmd.CouponClaimCmd;
 import com.lemnt.promotion.application.coupon.dto.CouponDTO;
 import com.lemnt.promotion.application.coupon.service.CouponService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商城命令执行器。

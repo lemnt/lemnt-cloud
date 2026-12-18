@@ -13,7 +13,7 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-domain</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+
         </dependency>
     </dependencies>
 </project>

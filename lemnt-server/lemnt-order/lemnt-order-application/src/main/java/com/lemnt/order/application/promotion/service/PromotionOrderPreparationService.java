@@ -12,12 +12,10 @@ import com.lemnt.order.domain.promotion.gateway.PromotionOrderGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderItemGateway;
 import com.lemnt.order.domain.promotion.model.PromotionOrder;
 import com.lemnt.order.domain.promotion.model.PromotionOrderItem;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Objects;

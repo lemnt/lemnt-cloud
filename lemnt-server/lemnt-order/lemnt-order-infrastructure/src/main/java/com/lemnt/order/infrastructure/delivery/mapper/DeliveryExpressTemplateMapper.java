@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.delivery.mapper;
 
-import com.lemnt.order.infrastructure.delivery.dataobject.DeliveryExpressTemplateDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.delivery.dataobject.DeliveryExpressTemplateDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

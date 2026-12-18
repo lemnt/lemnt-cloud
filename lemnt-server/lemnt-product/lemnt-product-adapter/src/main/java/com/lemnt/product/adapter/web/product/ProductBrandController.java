@@ -12,14 +12,12 @@ import com.lemnt.product.adapter.web.product.req.ProductBrandPageReq;
 import com.lemnt.product.adapter.web.product.req.ProductBrandSimpleReq;
 import com.lemnt.product.adapter.web.product.res.*;
 import com.lemnt.product.application.product.executor.*;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 import java.util.List;
 
 /**

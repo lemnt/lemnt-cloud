@@ -6,10 +6,8 @@ import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.gateway.WechatLoginGateway;
 import com.lemnt.member.domain.user.model.SocialType;
 import com.lemnt.member.domain.user.model.SocialUser;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 绑定会员社交账号。

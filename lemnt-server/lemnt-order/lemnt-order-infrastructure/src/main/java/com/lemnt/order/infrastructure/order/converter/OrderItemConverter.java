@@ -1,9 +1,8 @@
 package com.lemnt.order.infrastructure.order.converter;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.order.domain.order.model.TradeOrderItem;
 import com.lemnt.order.infrastructure.order.dataobject.TradeOrderItemDO;
-
-import com.alibaba.fastjson2.JSON;
 
 import java.util.List;
 

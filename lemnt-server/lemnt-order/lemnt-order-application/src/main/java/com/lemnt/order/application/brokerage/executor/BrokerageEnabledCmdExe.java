@@ -2,10 +2,8 @@ package com.lemnt.order.application.brokerage.executor;
 
 import com.lemnt.order.application.brokerage.cmd.BrokerageEnabledCmd;
 import com.lemnt.order.application.brokerage.service.BrokerageService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销资格开关执行器。

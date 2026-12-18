@@ -3,10 +3,8 @@ package com.lemnt.member.application.growth.executor;
 import com.lemnt.member.application.growth.cmd.SignConfigUpdateCmd;
 import com.lemnt.member.application.growth.service.MemberGrowthService;
 import com.lemnt.member.domain.growth.model.SignConfig;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 签到配置更新执行器。

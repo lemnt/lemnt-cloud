@@ -1,8 +1,7 @@
 package com.lemnt.pay.infrastructure.channel.mapper;
 
-import com.lemnt.pay.infrastructure.channel.dataobject.PayChannelConfigDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.pay.infrastructure.channel.dataobject.PayChannelConfigDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

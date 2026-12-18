@@ -3,8 +3,6 @@ package com.lemnt.product.adapter.app.product.converter;
 import com.lemnt.product.adapter.app.product.req.ProductCommentPageReq;
 import com.lemnt.product.application.product.qry.ProductCommentPublicPageQry;
 
-import java.util.List;
-
 /**
  * 会员评价请求转换，会员身份来自网关。
  */

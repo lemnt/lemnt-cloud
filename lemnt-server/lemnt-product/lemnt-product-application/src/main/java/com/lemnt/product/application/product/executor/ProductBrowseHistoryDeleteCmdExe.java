@@ -2,10 +2,8 @@ package com.lemnt.product.application.product.executor;
 
 import com.lemnt.product.application.product.cmd.ProductBrowseHistoryDeleteCmd;
 import com.lemnt.product.application.product.service.ProductBrowseHistoryService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * hide执行器。

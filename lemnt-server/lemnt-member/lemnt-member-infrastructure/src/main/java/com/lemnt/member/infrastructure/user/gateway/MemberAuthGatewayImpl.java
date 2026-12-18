@@ -2,7 +2,6 @@ package com.lemnt.member.infrastructure.user.gateway;
 
 import com.lemnt.auth.api.MemberSessionClient;
 import com.lemnt.member.domain.user.gateway.MemberAuthGateway;
-
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 

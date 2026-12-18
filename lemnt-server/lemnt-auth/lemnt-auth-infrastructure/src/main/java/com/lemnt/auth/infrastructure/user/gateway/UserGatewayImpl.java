@@ -5,11 +5,9 @@ import com.lemnt.auth.domain.user.gateway.UserGateway;
 import com.lemnt.auth.infrastructure.user.converter.LoginUserConverter;
 import com.lemnt.system.api.RemoteLogService;
 import com.lemnt.system.api.RemoteUserService;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Service;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 用户网关实现

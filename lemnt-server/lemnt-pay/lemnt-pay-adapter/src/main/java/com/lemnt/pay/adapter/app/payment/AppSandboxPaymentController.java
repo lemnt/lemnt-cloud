@@ -3,16 +3,14 @@ package com.lemnt.pay.adapter.app.payment;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.pay.application.payment.executor.SandboxPaymentCmdExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 沙箱收银台支付确认，仅在 payment.sandbox.enabled=true 时可用。

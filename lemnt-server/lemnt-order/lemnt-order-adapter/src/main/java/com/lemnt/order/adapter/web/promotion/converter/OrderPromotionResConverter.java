@@ -1,7 +1,9 @@
 package com.lemnt.order.adapter.web.promotion.converter;
 
-import com.lemnt.order.adapter.web.promotion.res.*;
-import com.lemnt.order.application.promotion.dto.*;
+import com.lemnt.order.adapter.web.promotion.res.AfterSalePromotionDetailRes;
+import com.lemnt.order.adapter.web.promotion.res.OrderPromotionDetailRes;
+import com.lemnt.order.application.promotion.dto.AfterSalePromotionDetailDTO;
+import com.lemnt.order.application.promotion.dto.OrderPromotionDetailDTO;
 
 /**
  * 优惠应用结果转HTTP响应，金额单位保持元。

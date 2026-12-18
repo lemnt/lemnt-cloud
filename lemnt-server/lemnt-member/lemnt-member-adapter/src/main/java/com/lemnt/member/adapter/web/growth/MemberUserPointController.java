@@ -10,20 +10,11 @@ import com.lemnt.member.adapter.web.growth.res.MemberUserPointsRes;
 import com.lemnt.member.adapter.web.user.req.MemberUserPointsRecordsReq;
 import com.lemnt.member.application.growth.executor.MemberAssetAdjustCmdExe;
 import com.lemnt.member.application.growth.executor.MemberAssetRecordPageQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 会员积分接口。

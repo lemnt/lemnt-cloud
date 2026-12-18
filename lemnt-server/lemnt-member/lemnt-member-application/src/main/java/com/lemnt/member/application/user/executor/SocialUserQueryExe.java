@@ -6,10 +6,8 @@ import com.lemnt.member.application.user.qry.SocialUserQry;
 import com.lemnt.member.domain.user.gateway.SocialUserGateway;
 import com.lemnt.member.domain.user.model.SocialType;
 import com.lemnt.member.domain.user.model.SocialUser;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 查询会员在指定社交类型下的绑定。

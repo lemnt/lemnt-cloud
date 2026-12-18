@@ -1,17 +1,7 @@
 package com.lemnt.member.application.growth.converter;
 
-import com.lemnt.member.application.growth.dto.AssetRecordDTO;
-import com.lemnt.member.application.growth.dto.ConfigDTO;
-import com.lemnt.member.application.growth.dto.LevelDTO;
-import com.lemnt.member.application.growth.dto.LevelRecordDTO;
-import com.lemnt.member.application.growth.dto.SignConfigDTO;
-import com.lemnt.member.application.growth.dto.SignRecordDTO;
-import com.lemnt.member.domain.growth.model.AssetRecord;
-import com.lemnt.member.domain.growth.model.Config;
-import com.lemnt.member.domain.growth.model.Level;
-import com.lemnt.member.domain.growth.model.LevelRecord;
-import com.lemnt.member.domain.growth.model.SignConfig;
-import com.lemnt.member.domain.growth.model.SignRecord;
+import com.lemnt.member.application.growth.dto.*;
+import com.lemnt.member.domain.growth.model.*;
 
 /**
  * 会员成长权益转换器。

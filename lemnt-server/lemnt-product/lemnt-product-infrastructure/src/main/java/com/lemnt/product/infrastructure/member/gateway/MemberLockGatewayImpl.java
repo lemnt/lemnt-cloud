@@ -1,16 +1,14 @@
 package com.lemnt.product.infrastructure.member.gateway;
 
-import com.lemnt.product.domain.member.gateway.MemberLockGateway;
-
 import com.baomidou.lock.LockInfo;
 import com.baomidou.lock.LockTemplate;
 import com.baomidou.lock.executor.RedissonLockExecutor;
+import com.lemnt.product.domain.member.gateway.MemberLockGateway;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * 使用基础锁包的 Redisson 锁，覆盖会员操作的完整数据库事务。

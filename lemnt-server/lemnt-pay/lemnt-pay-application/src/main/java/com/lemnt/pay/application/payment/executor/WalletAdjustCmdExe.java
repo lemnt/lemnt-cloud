@@ -4,10 +4,8 @@ import com.lemnt.pay.application.payment.cmd.WalletAdjustCmd;
 import com.lemnt.pay.application.payment.converter.WalletDTOConverter;
 import com.lemnt.pay.application.payment.dto.WalletDTO;
 import com.lemnt.pay.application.payment.service.WalletService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 后台人工调整钱包余额。

@@ -12,22 +12,15 @@ import com.lemnt.promotion.domain.promotion.gateway.DiscountProductGateway;
 import com.lemnt.promotion.domain.promotion.gateway.RewardActivityGateway;
 import com.lemnt.promotion.domain.promotion.model.RewardActivity;
 import com.lemnt.promotion.domain.settlement.model.SettlementItem;
-import com.lemnt.promotion.domain.settlement.model.SettlementPromotion;
 import com.lemnt.promotion.domain.settlement.model.SettlementQuote;
 import com.lemnt.promotion.domain.settlement.model.SettlementRules;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 按 SKU 折扣、满减、优惠券顺序计算实付，商品原价与行实付分别保留。

@@ -2,10 +2,8 @@ package com.lemnt.order.application.brokerage.executor;
 
 import com.lemnt.order.application.brokerage.cmd.BrokerageAdminBindCmd;
 import com.lemnt.order.application.brokerage.service.BrokerageService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 管理端修改推广员执行器。

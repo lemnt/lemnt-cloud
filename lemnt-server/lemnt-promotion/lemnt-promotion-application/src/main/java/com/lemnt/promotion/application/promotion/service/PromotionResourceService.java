@@ -12,14 +12,14 @@ import com.lemnt.promotion.domain.order.gateway.PromotionOrderGateway;
 import com.lemnt.promotion.domain.order.model.PromotionOrderResources;
 import com.lemnt.promotion.domain.promotion.gateway.CombinationRecordGateway;
 import com.lemnt.promotion.domain.promotion.gateway.PromotionResourceReceiptGateway;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
-
-import java.util.*;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * 资源锚点及各动作凭证与本库券/活动写入同事务，终止凭证防止延迟锁定。

@@ -1,9 +1,8 @@
 package com.lemnt.member.infrastructure.user.config;
 
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
-
-import lombok.Data;
 
 /**
  * 微信小程序应用凭证，只用于 wx.login 的 code 换取 openid。

@@ -2,7 +2,6 @@ package com.lemnt.auth.infrastructure.user.gateway;
 
 import com.lemnt.auth.domain.user.gateway.PasswordEncoderGateway;
 import com.lemnt.common.security.utils.SecurityUtils;
-
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;

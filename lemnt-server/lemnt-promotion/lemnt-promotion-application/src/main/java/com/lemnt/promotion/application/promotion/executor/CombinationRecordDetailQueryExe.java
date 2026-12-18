@@ -2,10 +2,8 @@ package com.lemnt.promotion.application.promotion.executor;
 
 import com.lemnt.promotion.application.promotion.dto.CombinationRecordDetailDTO;
 import com.lemnt.promotion.application.promotion.service.CombinationRecordService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 拼团记录详情执行器。

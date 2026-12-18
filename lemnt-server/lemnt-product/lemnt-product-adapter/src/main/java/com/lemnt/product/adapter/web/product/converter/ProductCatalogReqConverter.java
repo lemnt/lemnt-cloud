@@ -1,20 +1,7 @@
 package com.lemnt.product.adapter.web.product.converter;
 
-import com.lemnt.product.adapter.web.product.req.MallBrandCreateReq;
-import com.lemnt.product.adapter.web.product.req.MallBrandUpdateReq;
-import com.lemnt.product.adapter.web.product.req.MallCategoryCreateReq;
-import com.lemnt.product.adapter.web.product.req.MallCategoryUpdateReq;
-import com.lemnt.product.adapter.web.product.req.ProductBrandSaveReq;
-import com.lemnt.product.adapter.web.product.req.ProductCategorySaveReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuCreateReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuPageReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuShelfReq;
-import com.lemnt.product.adapter.web.product.req.ProductSpuUpdateReq;
-import com.lemnt.product.application.product.cmd.ProductBrandSaveCmd;
-import com.lemnt.product.application.product.cmd.ProductCategorySaveCmd;
-import com.lemnt.product.application.product.cmd.ProductSpuCreateCmd;
-import com.lemnt.product.application.product.cmd.ProductSpuShelfCmd;
-import com.lemnt.product.application.product.cmd.ProductSpuUpdateCmd;
+import com.lemnt.product.adapter.web.product.req.*;
+import com.lemnt.product.application.product.cmd.*;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSkuSpec;

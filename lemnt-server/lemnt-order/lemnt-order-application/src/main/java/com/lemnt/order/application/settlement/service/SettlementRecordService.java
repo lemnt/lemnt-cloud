@@ -5,10 +5,8 @@ import com.lemnt.order.domain.settlement.gateway.SettlementGateway;
 import com.lemnt.order.domain.settlement.model.SettlementOrder;
 import com.lemnt.order.domain.settlement.model.SettlementRecord;
 import com.lemnt.order.domain.settlement.model.SettlementSubmission;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 本域只保存结算恢复上下文，券与活动生命周期由营销服务处理。

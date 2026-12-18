@@ -4,10 +4,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.promotion.application.promotion.dto.BargainHelpDTO;
 import com.lemnt.promotion.application.promotion.qry.BargainHelpPageQry;
 import com.lemnt.promotion.application.promotion.service.BargainRecordService;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 砍价助力分页执行器。

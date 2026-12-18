@@ -3,11 +3,9 @@ package com.lemnt.product.application.product.executor;
 import com.lemnt.product.application.product.dto.ProductSpuDTO;
 import com.lemnt.product.application.product.qry.ProductSpuExportQry;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;

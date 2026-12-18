@@ -7,15 +7,13 @@ import com.lemnt.promotion.adapter.app.promotion.res.AppDiyTemplateRes;
 import com.lemnt.promotion.application.promotion.executor.AppDiyPageQueryExe;
 import com.lemnt.promotion.application.promotion.executor.AppDiyTemplateQueryExe;
 import com.lemnt.promotion.application.promotion.executor.AppDiyUsedTemplateQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
 
 /**
  * 小程序装修模板与页面。

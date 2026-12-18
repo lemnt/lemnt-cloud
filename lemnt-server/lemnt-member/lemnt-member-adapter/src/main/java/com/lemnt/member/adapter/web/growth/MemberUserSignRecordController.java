@@ -7,18 +7,11 @@ import com.lemnt.member.adapter.web.growth.converter.MemberGrowthResConverter;
 import com.lemnt.member.adapter.web.growth.res.MemberUserSignsRes;
 import com.lemnt.member.adapter.web.user.req.MemberUserSignsReq;
 import com.lemnt.member.application.growth.executor.MemberSignRecordPageQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 会员签到记录接口。

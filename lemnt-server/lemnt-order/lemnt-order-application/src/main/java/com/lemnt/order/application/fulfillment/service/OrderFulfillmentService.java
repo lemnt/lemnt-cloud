@@ -12,11 +12,9 @@ import com.lemnt.order.domain.fulfillment.model.Shipment;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.OrderRules;
 import com.lemnt.order.domain.order.model.TradeOperator;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.Set;
 

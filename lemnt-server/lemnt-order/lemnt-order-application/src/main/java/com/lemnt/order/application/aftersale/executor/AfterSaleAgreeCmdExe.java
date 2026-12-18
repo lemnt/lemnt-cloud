@@ -4,10 +4,8 @@ import com.lemnt.order.application.aftersale.converter.AfterSaleDTOConverter;
 import com.lemnt.order.application.aftersale.dto.AfterSaleDTO;
 import com.lemnt.order.application.aftersale.service.AfterSaleService;
 import com.lemnt.order.domain.order.model.TradeOperator;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品售后同意执行器。

@@ -1,30 +1,7 @@
 package com.lemnt.member.adapter.web.growth.converter;
 
-import com.lemnt.member.adapter.web.growth.res.ConfigRes;
-import com.lemnt.member.adapter.web.growth.res.MemberConfigDetailRes;
-import com.lemnt.member.adapter.web.growth.res.MemberConfigListRes;
-import com.lemnt.member.adapter.web.growth.res.MemberLevelDetailRes;
-import com.lemnt.member.adapter.web.growth.res.MemberLevelListRes;
-import com.lemnt.member.adapter.web.growth.res.MemberLevelSimpleRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordExperienceRecordsDetailRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordExperienceRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordLevelRecordsDetailRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordLevelRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordPointRecordsDetailRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordPointRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberRecordSigninRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberUserExperienceRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberUserExperienceRes;
-import com.lemnt.member.adapter.web.growth.res.MemberUserLevelRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberUserPointsRecordsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberUserPointsRes;
-import com.lemnt.member.adapter.web.growth.res.MemberUserSignsRes;
-import com.lemnt.member.application.growth.dto.AssetRecordDTO;
-import com.lemnt.member.application.growth.dto.ConfigDTO;
-import com.lemnt.member.application.growth.dto.LevelDTO;
-import com.lemnt.member.application.growth.dto.LevelRecordDTO;
-import com.lemnt.member.application.growth.dto.SignConfigDTO;
-import com.lemnt.member.application.growth.dto.SignRecordDTO;
+import com.lemnt.member.adapter.web.growth.res.*;
+import com.lemnt.member.application.growth.dto.*;
 
 /**
  * 会员成长权益转换器。

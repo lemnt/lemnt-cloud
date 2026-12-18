@@ -3,10 +3,8 @@ package com.lemnt.order.infrastructure.order.gateway;
 import com.lemnt.order.domain.order.gateway.OrderRecoveryGateway;
 import com.lemnt.order.domain.order.model.PaymentRecoveryCandidate;
 import com.lemnt.order.infrastructure.order.mapper.OrderRecoveryMapper;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 

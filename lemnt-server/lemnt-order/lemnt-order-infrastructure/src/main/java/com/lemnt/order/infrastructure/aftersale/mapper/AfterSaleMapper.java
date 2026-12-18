@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.aftersale.mapper;
 
-import com.lemnt.order.infrastructure.aftersale.dataobject.AfterSaleDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.aftersale.dataobject.AfterSaleDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

@@ -1,8 +1,7 @@
 package com.lemnt.member.infrastructure.user.mapper;
 
-import com.lemnt.member.infrastructure.user.dataobject.GroupDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.member.infrastructure.user.dataobject.GroupDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

@@ -1,8 +1,7 @@
 package com.lemnt.order.infrastructure.promotion.mapper;
 
-import com.lemnt.order.infrastructure.promotion.dataobject.PromotionOrderItemDO;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lemnt.order.infrastructure.promotion.dataobject.PromotionOrderItemDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

@@ -5,10 +5,10 @@ import com.lemnt.common.security.annotation.RequiresLogin;
 import com.lemnt.system.adapter.web.area.res.AreaTreeRes;
 import com.lemnt.system.application.area.dto.AreaDTO;
 import com.lemnt.system.application.area.executor.AreaTreeQueryExe;
-
-import org.springframework.web.bind.annotation.*;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 

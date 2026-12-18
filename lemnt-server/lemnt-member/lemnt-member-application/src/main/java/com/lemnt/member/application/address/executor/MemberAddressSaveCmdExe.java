@@ -5,10 +5,8 @@ import com.lemnt.member.application.address.converter.MemberAddressDTOConverter;
 import com.lemnt.member.application.address.dto.AddressDTO;
 import com.lemnt.member.application.address.service.MemberAddressService;
 import com.lemnt.member.domain.address.model.Address;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 地址保存命令执行器。

@@ -10,11 +10,9 @@ import com.lemnt.promotion.application.promotion.qry.BannerPageQry;
 import com.lemnt.promotion.domain.promotion.gateway.BannerGateway;
 import com.lemnt.promotion.domain.promotion.model.Banner;
 import com.lemnt.promotion.domain.promotion.model.BannerFilter;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Set;

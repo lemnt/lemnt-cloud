@@ -11,18 +11,12 @@ import com.lemnt.order.adapter.web.shipment.res.ShipmentTrackRes;
 import com.lemnt.order.application.fulfillment.executor.ShipmentDetailQueryExe;
 import com.lemnt.order.application.fulfillment.executor.ShipmentPageQueryExe;
 import com.lemnt.order.application.fulfillment.executor.ShipmentTrackListQueryExe;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import lombok.RequiredArgsConstructor;
-
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**

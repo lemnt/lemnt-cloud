@@ -5,10 +5,8 @@ import com.lemnt.promotion.application.promotion.dto.RewardActivityDTO;
 import com.lemnt.promotion.application.promotion.qry.RewardActivityPageQry;
 import com.lemnt.promotion.application.promotion.service.ActivityManagementService;
 import com.lemnt.promotion.domain.promotion.model.ActivityFilter;
-
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 活动Page执行器。
