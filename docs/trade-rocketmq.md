@@ -2,8 +2,18 @@
 
 ## 部署
 
-订单服务使用 RocketMQ 5 gRPC 客户端，通过 `ROCKETMQ_ENDPOINTS` 连接 Proxy，默认 `127.0.0.1:8081`。
-本地 Docker Proxy 如同时映射 8080，网关启动时用 `SERVER_PORT` 指定空闲端口，并同步调整客户端地址。
+项目统一通过 `rocketmq-v5-client-spring-boot-starter` 接入 gRPC Proxy。普通消息使用 `BaseProducer`，事务消息使用其子类 `TransactionalProducer`。消费者继承 `BaseConsumer`，通过 v5 的 `@RocketMQMessageListener` 声明订阅。两者共用 Starter 提供的 `RocketMQClientTemplate`。具体生产者、消费者和回查规则留在业务模块。订单生产者为 `OrderEventGatewayImpl`，消费者为 `OrderEventConsumer`，系统操作日志由 `OperLogConsumer` 订阅。
+
+在 Nacos 的 `lemnt-common.yaml` 配置以下入口，生产和消费共用同一地址，监听器各自声明主题及消费组。
+
+```yaml
+rocketmq:
+  producer:
+    endpoints: ${ROCKETMQ_ENDPOINTS:127.0.0.1:18081}
+```
+
+18080 对应 Remoting，应用仅使用 18081 的 gRPC 接口。若 Proxy 返回容器内部端口 8081，客户端仍需能访问该端口。本机联调期间可临时将 127.0.0.1:8081 转发到 127.0.0.1:18081。长期部署应保证 Proxy 下发的路由可达。启动前准备普通主题 `system-operlogevent-topic` 和消费组 `system-operlogevent-consumer-group`。订单事务回查在启动时预热，默认模板只绑定一个 `@RocketMQTransactionListener` 回查处理器。
+
 新的支付主单核验接口须先部署支付服务。暂停交易写入，等旧调用完成后统一切换订单、营销，避免同步旧调用遇到新的已提交状态检查。
 
 每个 Maven profile 需要独立事务 Topic 和消费组。先查已有配置，只为缺少的环境创建。以 dev 为例：
@@ -32,16 +42,15 @@ sh bin/mqadmin updateSubGroup -n "$NAMESRV_ADDR" -c DefaultCluster -g lemnt-orde
 
 订单、支付、营销使用 XXL-JOB 3.5.0。管理端地址 `XXL_JOB_ADMIN_ADDRESSES` 默认 `http://127.0.0.1:9900`，本机容器使用根路径。
 管理端按 AppName 校验执行器组的令牌。为每个进程注入对应的 `XXL_JOB_ACCESS_TOKEN`，限制执行器端口仅管理端可访问。不要将令牌写入仓库。
-本机 Admin 运行在 Docker Desktop、服务运行在宿主机时，分别设置 `XXL_JOB_EXECUTOR_ADDRESS` 为 `http://host.docker.internal:19160/`、`http://host.docker.internal:19170/`、`http://host.docker.internal:19150/`（按订单、支付、营销顺序）。其他环境可留空自动发现，或填写 Admin 可达的实例地址。
-执行器默认开启，`XXL_JOB_ENABLED=false` 可关闭。默认端口按下表分配，可按进程覆盖 `XXL_JOB_EXECUTOR_PORT`。
+执行器默认开启，`XXL_JOB_ENABLED=false` 可关闭。默认将 `XXL_JOB_EXECUTOR_ADDRESS` 留空，`XXL_JOB_EXECUTOR_PORT` 设为 0，XXL-JOB 启动时自动选择可用端口并注册本机地址。Admin 在容器内时，需从容器验证注册地址可达。
 管理端任务使用 BEAN 模式，建议单机串行、单节点路由。以下为建议频率。首次部署时先创建自动注册执行器组和暂停的任务，确认心跳后按需启用。旧 Spring 定时间隔和开关不再生效。
 
-| AppName | 默认端口 | Handler | 建议周期 |
-| --- | --- | --- | --- |
-| lemnt-order | 19160 | orderRecovery | 5 秒 |
-| lemnt-order | 19160 | orderCloseExpired、orderUnfreeze、tradeOrderAutoReceive、tradeOrderAutoComment | 各 1 分钟 |
-| lemnt-pay | 19170 | payRetry、paySyncPayments、payExpirePayments、paySyncRefunds | 各 1 分钟 |
-| lemnt-promotion | 19150 | promotionExpireCoupons、promotionExpireBargains、promotionExpireCombinations | 各 1 分钟 |
+| AppName | Handler | 建议周期 |
+| --- | --- | --- |
+| lemnt-order | orderRecovery | 5 秒 |
+| lemnt-order | orderCloseExpired、orderUnfreeze、tradeOrderAutoReceive、tradeOrderAutoComment | 各 1 分钟 |
+| lemnt-pay | payRetry、paySyncPayments、payExpirePayments、paySyncRefunds | 各 1 分钟 |
+| lemnt-promotion | promotionExpireCoupons、promotionExpireBargains、promotionExpireCombinations | 各 1 分钟 |
 
 切流前核实旧服务停止写入。先启用支付通知及查单，再启用订单恢复和关单。自动收货、评价、佣金及营销过期按原业务启用范围切换。
 上线前验证支付成功、零元支付、取消、部分退款及全退。模拟消费者首次失败后重投，核对同一业务号只产生一次库存、营销和积分变化。

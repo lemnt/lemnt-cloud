@@ -2,79 +2,69 @@ package com.lemnt.common.mq.consumer;
 
 import com.lemnt.common.core.utils.JsonUtils;
 
-import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.apache.rocketmq.client.apis.consumer.ConsumeResult;
+import org.apache.rocketmq.client.apis.message.MessageView;
+import org.apache.rocketmq.client.core.RocketMQListener;
+import org.springframework.core.ResolvableType;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 
-/**
- * 基础MQ 消费者
- *
- * @author wangxx
- * @version 1.0
- * @date 2025-11-10 08:55
- */
+/** 业务监听器声明主题和消费组，公共组件处理 JSON 和 Broker 确认。 */
 @Slf4j
-public abstract class BaseConsumer<T> implements RocketMQListener<String> {
-
-    /**
-     * 元素类型
-     */
+public abstract class BaseConsumer<T> implements RocketMQListener {
     protected final Class<T> elementClass;
 
+    /** 沿业务继承链解析事件类型，兼容表格导入导出消费者的泛型基类。 */
     @SuppressWarnings("unchecked")
-    public BaseConsumer() {
-        Type superClass = getClass().getGenericSuperclass();
-        if (!(superClass instanceof ParameterizedType pt)) {
-            throw new IllegalStateException("父类不是泛型类型，请检查继承关系！");
-        }
-        Type actualType = pt.getActualTypeArguments()[0];
+    protected BaseConsumer() {
+        elementClass =
+                (Class<T>)
+                        Objects.requireNonNull(
+                                ResolvableType.forClass(getClass())
+                                        .as(BaseConsumer.class)
+                                        .resolveGeneric(0),
+                                "未声明 MQ 消息类型");
+    }
 
-        if (actualType instanceof Class<?> clazz) {
-            elementClass = (Class<T>) clazz;
-        } else if (actualType instanceof ParameterizedType ptActual) {
-            Type rawType = ptActual.getRawType();
-            if (!(rawType instanceof Class)) {
-                throw new IllegalStateException("无法解析集合类型: " + rawType);
-            }
-            Type[] args = ptActual.getActualTypeArguments();
-            if (args.length != 1) {
-                throw new IllegalStateException("只支持单泛型集合: " + actualType);
-            }
-            if (!(args[0] instanceof Class)) {
-                throw new IllegalStateException("无法解析集合元素类型: " + args[0]);
-            }
-            elementClass = (Class<T>) args[0];
-        } else {
-            throw new IllegalStateException("无法解析泛型类型: " + actualType);
+    /** 下游操作全部完成后才确认，异常触发重投与死信处理。 */
+    @Override
+    public final ConsumeResult consume(MessageView message) {
+        try {
+            onMessage(StandardCharsets.UTF_8.decode(message.getBody()).toString());
+            return ConsumeResult.SUCCESS;
+        } catch (RuntimeException ex) {
+            log.error(
+                    "MQ 消息消费失败 topic={}, id={}, attempt={}",
+                    message.getTopic(),
+                    message.getMessageId(),
+                    message.getDeliveryAttempt(),
+                    ex);
+            return ConsumeResult.FAILURE;
         }
     }
 
-    @Override
-    public void onMessage(String message) {
-        try {
-            log.debug("MQ 消息反序列化, message={}", message);
-            if (message.trim().startsWith("[")) {
-                List<T> list = JsonUtils.toList(message, elementClass);
-                this.handleList(list);
-            } else {
-                this.handle(JsonUtils.toBean(message, elementClass));
-            }
-        } catch (Exception e) {
-            log.error("MQ 消息消费失败失败, message={}", message, e);
+    /** 统一反序列化入口，业务异常必须传回监听容器，不能确认失败消息。 */
+    public final void onMessage(String message) {
+        if (message.stripLeading().startsWith("[")) {
+            handleList(JsonUtils.toList(message, elementClass));
+        } else {
+            handle(JsonUtils.toBean(message, elementClass));
         }
     }
 
     /**
      * 处理消息
      */
-    protected void handle(T message) {}
+    protected abstract void handle(T message);
 
     /**
      * 处理批量消息
      */
-    protected void handleList(List<T> messages) {}
+    protected void handleList(List<T> messages) {
+        messages.forEach(this::handle);
+    }
 }

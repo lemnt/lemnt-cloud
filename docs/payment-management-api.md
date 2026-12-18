@@ -94,6 +94,10 @@
 - 结果和通知任务在同一资金事务提交。任务提交后异步投递，失败沿用到期重试和后台「支付通知任务」人工重发。接收端按支付单号或退款单号加结果状态去重，并以查询得到的最新资金状态处理迟到结果。商城订单通知仍走内部链路，独立于应用 HTTP 通知。
 - 已有支付库先执行 [应用通知字段升级](../lemnt-server/sql/upgrade/migrate_pay_app_notify.sql)。历史记录的回调地址保留空值。
 
+### 本机独立回调联调
+
+运行 `python3 scripts/pay_notify_receiver.py`，仅监听 `127.0.0.1:19191`。在开发环境的 `lemnt-pay.yaml` 中将 `payment.app-notify.allowed-origins` 设为 `http://127.0.0.1:19191`，让支付服务重新加载配置。商城应用分别使用 `http://127.0.0.1:19191/pay` 和 `http://127.0.0.1:19191/refund`。接收器仅校验报文并在进程内识别重复，重启后清空，不参与资金或订单处理。仅限本机测试，不能用作生产接收端。
+
 ## 表与部署
 
 支付库初始化使用 [lemnt_pay.sql](../lemnt-server/lemnt-pay/sql/lemnt_pay.sql)。微信公钥和回调地址保存在原渠道 JSON，补查复用 `pay_payment` 和 `pay_payment_refund`。存量支付库如仍有待发送的 Outbox 记录，按 [切流说明](module-split-cutover.md) 迁入通知任务。

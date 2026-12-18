@@ -21,17 +21,9 @@
 
 支付通知先在交易本地事务中记录真实支付结果及 PAID 状态，再同步确认商城库存并核销优惠券，最后写订单履约的库存确认标识。核销失败会返回错误，由原通知重试；已确认的真实支付结果不会被撤销。所有远程操作使用原订单号幂等处理，库存确认未知时不能提前发货。
 
-## 库存与券统一异步回滚
+## 订单权益与关单回滚
 
-关单及明确的下单失败，在交易状态提交为 CLOSED 后，经项目既有 BaseProducer 发布 `OrderRollbackEvent`。只有这个补偿环节使用 MQ。
-
-- topic：`trade-order-rollback-topic`
-- consumer group：`trade-order-rollback-consumer-group`
-- 消息内容：orderNo；按订单号顺序发送。
-
-订单关单在订单本地事务内直接调用 `OrderEffectGateway.closed`，依次释放营销资源、取消各 SKU 预占、返还积分并关闭支付单。任一步失败则订单事务整体回滚；不使用消息队列，也不落补偿表（2026-11-30 由 RocketMQ 补偿消费者改为同步调用）。
-
-MQ 发送失败向原关单/下单请求抛错，原请求可幂等重试。数据库提交与 MQ 发送之间没有新增分布式事务保证。无需为补偿重新实现数据库投递状态、租约、退避或重放调度。
+支付成功、关单和售后退款通过 [RocketMQ 事务消息](trade-rocketmq.md) 触发权益处理。订单事务提交后，订单消费者按原订单号或售后号幂等处理。预发送失败中止本地事务，二次确认丢失由 Broker 回查，消费异常触发重投。
 
 ## 促销与接口归属
 
@@ -47,7 +39,7 @@ MQ 发送失败向原关单/下单请求抛错，原请求可幂等重试。数�
 - 17 张既有购物/促销表（已移除仅用于行锁的账户技术表）归商城库，迁移模板为 `lemnt-server/sql/migrations/mall-shopping-data-move.sql.template`，保留全部业务主键，去除跨库外键/JOIN，不自动删除源数据。
 - 权限升级 `V20261027__mall_shopping_ownership.sql` 保留菜单 ID 与角色关联；新安装使用 mall_checkout_menu、mall_promotion_permissions 种子。
 - 停止旧 Outbox 调度器并核对旧事件后，旧表清理脚本为 `lemnt-server/lemnt-trade/sql/upgrade/remove_outbox.sql`；没有自动执行 DROP。
-- 交易域不再需要 broker、topic 与消费者：`rocketmq.name-server`/`producer.group` 配置、`lemnt-common-mq` 依赖与 `docs/config/commerce-mq.yaml` 已于 2026-11-30 移除。`docs/config/trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 引用，仅存历史说明。
+- 交易域的消息主题与消费组见[调度及消息部署说明](trade-rocketmq.md)。
 - 旧版 15 分钟预览缓存需重新预览；客户端未决 settlementId/requestNo 保留，以便找回原请求。
 
 ## 验证层次

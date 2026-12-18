@@ -2,166 +2,63 @@ package com.lemnt.common.mq.producer;
 
 import com.lemnt.common.core.utils.JsonUtils;
 
-import org.apache.rocketmq.client.producer.SendCallback;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.apache.rocketmq.client.apis.producer.SendReceipt;
+import org.apache.rocketmq.client.core.RocketMQClientTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 
-import lombok.extern.slf4j.Slf4j;
-
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
-/**
- * @author wangxx
- * @version 1.0
- * @date 2025-11-08 11:04
- */
-@Slf4j
+/** 普通、延迟、顺序及事务消息统一使用 v5 Starter 的 gRPC 模板。 */
 @Component
 public class BaseProducer<T> {
+    @Autowired protected RocketMQClientTemplate template;
 
-    @Autowired private RocketMQTemplate rocketMQTemplate;
-
-    /**
-     * 同步发送
-     *
-     * @param topic
-     * @param payload
-     */
+    /** 同步发送单条消息。 */
     public void sendSync(String topic, T payload) {
-        rocketMQTemplate.convertAndSend(topic, JsonUtils.toJsonStr(payload));
-        log.debug("Sync message sent to topic={} payload={}", topic, JsonUtils.toJsonStr(payload));
+        template.syncSendNormalMessage(topic, JsonUtils.toJsonStr(payload));
     }
 
-    /**
-     * 同步发送
-     *
-     * @param topic
-     * @param payloadList
-     */
+    /** 以单个 JSON 数组同步发送。 */
     public void sendListSync(String topic, List<T> payloadList) {
-        rocketMQTemplate.convertAndSend(topic, JsonUtils.toJsonStr(payloadList));
-        log.debug(
-                "Sync message sent to topic={} payload={}",
-                topic,
-                JsonUtils.toJsonStr(payloadList));
+        template.syncSendNormalMessage(topic, JsonUtils.toJsonStr(payloadList));
     }
 
-    /**
-     * 异步发送
-     *
-     * @param topic
-     * @param payload
-     */
-    public void sendAsync(String topic, T payload) {
-        rocketMQTemplate.syncSend(
-                topic, MessageBuilder.withPayload(JsonUtils.toJsonStr(payload)).build());
-        log.debug(
-                "Async message sending to topic={} payload={}",
-                topic,
-                JsonUtils.toJsonStr(payload));
+    /** 异步结果由调用方确认或处理异常。 */
+    public CompletableFuture<SendReceipt> sendAsync(String topic, T payload) {
+        return template.asyncSendNormalMessage(topic, JsonUtils.toJsonStr(payload), null);
     }
 
-    /**
-     * 异步发送延时消息
-     *
-     * @param topic
-     * @param payload
-     */
+    /** 相对延迟以毫秒计，需使用延时主题。 */
     public void sendSyncDelay(String topic, T payload, long delayTime) {
-        rocketMQTemplate.syncSendDelayTimeMills(
-                topic, MessageBuilder.withPayload(JsonUtils.toJsonStr(payload)).build(), delayTime);
-        log.debug(
-                "syncSendDeliverTimeMills message sending to topic={} payload={} delayTime={}",
-                topic,
-                JsonUtils.toJsonStr(payload),
-                delayTime);
+        template.syncSendDelayMessage(
+                topic, JsonUtils.toJsonStr(payload), Duration.ofMillis(delayTime));
     }
 
-    /**
-     * 异步发送
-     *
-     * @param topic
-     * @param payloadList
-     * @param callback
-     */
-    public void sendListAsync(String topic, List<T> payloadList, SendCallback callback) {
-        rocketMQTemplate.asyncSend(
-                topic,
-                MessageBuilder.withPayload(JsonUtils.toJsonStr(payloadList)).build(),
-                callback);
-        log.debug(
-                "Async message sending to topic={} payload={}",
-                topic,
-                JsonUtils.toJsonStr(payloadList));
+    /** 异步发送一个 JSON 数组，返回 Broker 确认结果。 */
+    public CompletableFuture<SendReceipt> sendListAsync(String topic, List<T> payloadList) {
+        return template.asyncSendNormalMessage(topic, JsonUtils.toJsonStr(payloadList), null);
     }
 
-    /**
-     * 顺序发送
-     *
-     * @param topic
-     * @param payload
-     * @param hashKey
-     */
+    /** FIFO 主题内同一业务键保持顺序。 */
     public void sendOrderly(String topic, T payload, String hashKey) {
-        rocketMQTemplate.syncSendOrderly(
-                topic, MessageBuilder.withPayload(JsonUtils.toJsonStr(payload)).build(), hashKey);
-        log.debug(
-                "Orderly message sent to topic={} hashKey={} payload={}",
-                topic,
-                hashKey,
-                JsonUtils.toJsonStr(payload));
+        template.syncSendFifoMessage(topic, JsonUtils.toJsonStr(payload), hashKey);
     }
 
-    /**
-     * 顺序发送
-     *
-     * @param topic
-     * @param payloadList
-     * @param hashKey
-     */
+    /** 数组整体按同一业务键顺序投递。 */
     public void sendListOrderly(String topic, List<T> payloadList, String hashKey) {
-        rocketMQTemplate.syncSendOrderly(
-                topic,
-                MessageBuilder.withPayload(JsonUtils.toJsonStr(payloadList)).build(),
-                hashKey);
-        log.debug(
-                "Orderly message sent to topic={} hashKey={} payload={}",
-                topic,
-                hashKey,
-                JsonUtils.toJsonStr(payloadList));
+        template.syncSendFifoMessage(topic, JsonUtils.toJsonStr(payloadList), hashKey);
     }
 
-    /**
-     * 带 Tag 发送
-     *
-     * @param topic
-     * @param tag
-     * @param payload
-     */
+    /** 按 Starter 的 topic:tag 规则设置过滤标签。 */
     public void sendWithTag(String topic, String tag, T payload) {
-        rocketMQTemplate.convertAndSend(topic + ":" + tag, JsonUtils.toJsonStr(payload));
-        log.debug(
-                "Message sent to topic={} tag={} payload={}",
-                topic,
-                tag,
-                JsonUtils.toJsonStr(payload));
+        template.syncSendNormalMessage(topic + ":" + tag, JsonUtils.toJsonStr(payload));
     }
 
-    /**
-     * 带 Tag 发送
-     *
-     * @param topic
-     * @param tag
-     * @param payloadList
-     */
+    /** 为整组消息设置相同的过滤标签。 */
     public void sendListWithTag(String topic, String tag, List<T> payloadList) {
-        rocketMQTemplate.convertAndSend(topic + ":" + tag, JsonUtils.toJsonStr(payloadList));
-        log.debug(
-                "Message sent to topic={} tag={} payload={}",
-                topic,
-                tag,
-                JsonUtils.toJsonStr(payloadList));
+        template.syncSendNormalMessage(topic + ":" + tag, JsonUtils.toJsonStr(payloadList));
     }
 }

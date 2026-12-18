@@ -29,22 +29,9 @@ product、promotion、order、pay、member 均按顺序导入 `lemnt-common.yaml
 
 ## 跨域副作用与开关
 
-订单生命周期对商品、营销、会员的副作用已于 2026-11-30 由「事务发件箱 + RocketMQ」改为**订单本地事务内的同步
-Dubbo 调用**（`OrderEffectGateway.paid/closed/afterSaleCompleted`，顺序固定营销 → 商品 → 会员）。商城域不再有
-生产者、消费者、Topic 与开关：`commerce-mq.yaml`、`COMMERCE_MQ_ENABLED`、`COMMERCE_OUTBOX_ENABLED`、
-`order_message_outbox` 与五个服务的 `*_message_inbox` 均已删除，`lemnt-{member,product,promotion,order,pay}.yaml`
-模板不再 import 消息配置，pom 不再依赖 `lemnt-common-mq`/`rocketmq-spring-boot-starter`。
+订单权益使用 [RocketMQ 事务消息与 XXL-JOB](trade-rocketmq.md)。订单消费者通过 Dubbo 调用营销、商品和会员服务。切流前核对事务主题、消费进度、重投及死信，并按 `order_info.confirmed_payment_no`、预占行 `sales_recorded`、`promotion_resource_action` 与 `member_benefit_action` 验证幂等。无需新建消息表。
 
-调用失败即整体回滚，不引入补偿表与重试任务。重复调用不会双计：去重锚点是各域业务事实——
-`order_info.payment_prepared_amount`、`order_info.confirmed_payment_no`、预占行 `sales_recorded`、
-`promotion_resource_action` 与 `member_benefit_action`。已接受的代价：远程调用生效后本地事务回滚不会撤销远端，
-这与源侧同库事务的行为不同，详见 `lemnt-server/AGENTS.md` 的「与源侧（芋道）的有意偏差」。
-
-切流核验改为按这些业务列对账，不再有 Broker 重试、死信与信封重放项。
-
-支付与现金退款在资金事务中登记 `pay_notify_task`，提交后异步经内部 Dubbo 通知订单服务，收到订单提交结果才标为成功。通知调度由 `PayNotifyScheduler`（`lemnt.trade.pay-notify.enabled`）控制，默认开启。存量未完成出站记录按[迁移脚本](../lemnt-server/sql/upgrade/migrate_pay_outbox_to_notify_task.sql)核对和迁入。该机制不属于已删除的商城事件链。
-
-其他开关均默认关闭：`PROMOTION_SCHEDULER_ENABLED`、`ORDER_SCHEDULER_ENABLED`、`ORDER_AUTO_RECEIVE_ENABLED`、`ORDER_AUTO_COMMENT_ENABLED`、`ORDER_RECOVERY_ENABLED`。既有`lemnt.mall.scheduler.*`与`lemnt.trade.*`配置键保持兼容，分别只在新的实际归属服务配置。
+支付与现金退款在资金事务中登记 `pay_notify_task`，提交后异步经内部 Dubbo 通知订单服务，收到订单提交结果才标为成功。应用 HTTP 通知独立投递，XXL-JOB 的 `payRetry` 处理到期通知。存量未完成出站记录按[迁移脚本](../lemnt-server/sql/upgrade/migrate_pay_outbox_to_notify_task.sql)核对和迁入。
 
 ## 实际切流前的检查顺序（本批未执行）
 

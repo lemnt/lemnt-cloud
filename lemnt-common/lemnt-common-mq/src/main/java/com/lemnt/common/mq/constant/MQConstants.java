@@ -47,6 +47,10 @@ public interface MQConstants {
      * Topic 常量
      */
     interface Topic {
+        /** 按环境隔离订单事务事件，保留原有主题名。 */
+        String ORDER_EFFECTS =
+                "${lemnt.trade.mq.topic:lemnt-order-effects-${spring.profiles.active}}";
+
         String APPLY = Prefix.LEMNT + "apply" + TOPIC_SUFFIX;
         String REPORT = Prefix.LEMNT + "report" + TOPIC_SUFFIX;
         String PRICE = Prefix.LEMNT + "price" + TOPIC_SUFFIX;
@@ -69,6 +73,10 @@ public interface MQConstants {
      * 消费组常量
      */
     interface Group {
+        /** 全部订单实例共享同一环境的消费进度。 */
+        String ORDER_EFFECTS =
+                "${lemnt.trade.mq.group:lemnt-order-effects-consumer-${spring.profiles.active}}";
+
         String APPLY = Prefix.LEMNT + "apply" + GROUP_SUFFIX;
         String REPORT = Prefix.LEMNT + "report" + GROUP_SUFFIX;
         String PRICE = Prefix.LEMNT + "price" + GROUP_SUFFIX;
@@ -76,19 +84,6 @@ public interface MQConstants {
         String SYSTEM_EXCEL_EXPORT_TASK = Prefix.SYSTEM + "excelexporttask" + GROUP_SUFFIX;
         String SYSTEM_EXCEL_IMPORT_TASK = Prefix.SYSTEM + "excelimporttask" + GROUP_SUFFIX;
         String SYSTEM_OPER_LOG_EVENT = Prefix.SYSTEM + "operlogevent" + GROUP_SUFFIX;
-        String TRACK_EVENT = Prefix.LEMNT + "trackevent" + GROUP_SUFFIX;
-        String ADX_BID_REQUEST = Prefix.LEMNT + "adxbidrequest" + GROUP_SUFFIX;
-        String ADX_BID_RESPONSE = Prefix.LEMNT + "adxbidresponse" + GROUP_SUFFIX;
-        String RTB_CLICK_CALLBACK = Prefix.LEMNT + "rtbclickcallback" + GROUP_SUFFIX;
-        String RTB_IMPRESSION_CALLBACK = Prefix.LEMNT + "rtbimpressioncallback" + GROUP_SUFFIX;
-        String DEEP_ZERO_TRACK_EVENT =
-                Service.LEMNT + "trackevent" + StrPool.DASHED + "deepzero" + GROUP_SUFFIX;
-        String KUAI_SHOU_TRACK_EVENT =
-                Service.LEMNT + "trackevent" + StrPool.DASHED + "kuaishou" + GROUP_SUFFIX;
-        String ORDER_BUDGET_EXPIRE = Prefix.LEMNT + "orderbudgetexpire" + GROUP_SUFFIX;
-        String CREATIVE_RECALL_EVENT = Prefix.ORDER + "creativerecallevent" + GROUP_SUFFIX;
-        String AIMEDIA_SYNC_EVENT = Prefix.ORDER + "aimedia" + GROUP_SUFFIX;
-        String AIUSERFILE_SYNC_EVENT = Prefix.ORDER + "aiuserfile" + TOPIC_SUFFIX;
     }
 
     /**
@@ -99,9 +94,5 @@ public interface MQConstants {
         String SYSTEM = Service.SYSTEM + TAG_SUFFIX;
         String ACCOUNT = Service.ACCOUNT + TAG_SUFFIX;
         String LEMNT = Service.LEMNT + TAG_SUFFIX;
-        String DEEP_ZERO_TRACK_EVENT =
-                Service.LEMNT + "trackevent" + StrPool.DASHED + "deepzero" + TAG_SUFFIX;
-        String KUAI_SHOU_TRACK_EVENT =
-                Service.LEMNT + "trackevent" + StrPool.DASHED + "kuaishou" + TAG_SUFFIX;
     }
 }
