@@ -27,10 +27,13 @@ public interface MQConstants {
     String TAG_SUFFIX = StrPool.DASHED + "tag";
 
     interface Service {
-        String ORDER = "order";
+
         String SYSTEM = "system";
-        String ACCOUNT = "account";
-        String LEMNT = "lemnt";
+        String ORDER = "order";
+        String PRODUCT = "product";
+        String PROMOTION = "promotion";
+        String MEMBER = "member";
+        String PAY = "pay";
     }
 
     /**
@@ -39,48 +42,29 @@ public interface MQConstants {
     interface Prefix {
         String ORDER = Service.ORDER + StrPool.DASHED;
         String SYSTEM = Service.SYSTEM + StrPool.DASHED;
-        String ACCOUNT = Service.ACCOUNT + StrPool.DASHED;
-        String LEMNT = Service.LEMNT + StrPool.DASHED;
     }
 
     /**
      * Topic 常量
      */
     interface Topic {
-        /** 按环境隔离订单事务事件，保留原有主题名。 */
-        String ORDER_EFFECTS =
-                "${lemnt.trade.mq.topic:lemnt-order-effects-${spring.profiles.active}}";
-
-        String APPLY = Prefix.LEMNT + "apply" + TOPIC_SUFFIX;
-        String REPORT = Prefix.LEMNT + "report" + TOPIC_SUFFIX;
-        String PRICE = Prefix.LEMNT + "price" + TOPIC_SUFFIX;
-        String BID = Prefix.LEMNT + "bid" + TOPIC_SUFFIX;
+        /**
+         * 订单事务事件主题，订单服务既是生产者也是消费者。
+         */
+        String ORDER_EFFECTS = Prefix.ORDER + "effects" + TOPIC_SUFFIX;
         String EXCEL_EXPORT_TASK = Prefix.SYSTEM + "excelexporttask" + TOPIC_SUFFIX;
         String EXCEL_IMPORT_TASK = Prefix.SYSTEM + "excelimporttask" + TOPIC_SUFFIX;
         String OPER_LOG_EVENT = Prefix.SYSTEM + "operlogevent" + TOPIC_SUFFIX;
-        String TRACK_EVENT = Prefix.SYSTEM + "trackevent" + TOPIC_SUFFIX;
-        String ADX_BID_REQUEST = Prefix.LEMNT + "adxbidrequest" + TAG_SUFFIX;
-        String ADX_BID_RESPONSE = Prefix.LEMNT + "adxbidresponse" + TAG_SUFFIX;
-        String RTB_CLICK_CALLBACK = Prefix.LEMNT + "rtbclickcallback" + TOPIC_SUFFIX;
-        String RTB_IMPRESSION_CALLBACK = Prefix.LEMNT + "rtbimpressioncallback" + TOPIC_SUFFIX;
-        String ORDER_BUDGET_EXPIRE = Prefix.LEMNT + "orderbudgetexpire" + TOPIC_SUFFIX;
-        String CREATIVE_RECALL_EVENT = Prefix.ORDER + "creativerecallevent" + TOPIC_SUFFIX;
-        String AIMEDIA_SYNC_EVENT = Prefix.ORDER + "aimedia" + TOPIC_SUFFIX;
-        String AIUSERFILE_SYNC_EVENT = Prefix.ORDER + "aiuserfile" + TOPIC_SUFFIX;
     }
 
     /**
      * 消费组常量
      */
     interface Group {
-        /** 全部订单实例共享同一环境的消费进度。 */
-        String ORDER_EFFECTS =
-                "${lemnt.trade.mq.group:lemnt-order-effects-consumer-${spring.profiles.active}}";
-
-        String APPLY = Prefix.LEMNT + "apply" + GROUP_SUFFIX;
-        String REPORT = Prefix.LEMNT + "report" + GROUP_SUFFIX;
-        String PRICE = Prefix.LEMNT + "price" + GROUP_SUFFIX;
-        String BID = Prefix.LEMNT + "bid" + GROUP_SUFFIX;
+        /**
+         * 订单事件同组实例分摊消费进度，业务幂等由订单及售后单据保证。
+         */
+        String ORDER_EFFECTS = Prefix.ORDER + "effects" + GROUP_SUFFIX;
         String SYSTEM_EXCEL_EXPORT_TASK = Prefix.SYSTEM + "excelexporttask" + GROUP_SUFFIX;
         String SYSTEM_EXCEL_IMPORT_TASK = Prefix.SYSTEM + "excelimporttask" + GROUP_SUFFIX;
         String SYSTEM_OPER_LOG_EVENT = Prefix.SYSTEM + "operlogevent" + GROUP_SUFFIX;
@@ -92,7 +76,5 @@ public interface MQConstants {
     interface Tag {
         String ORDER = Service.ORDER + TAG_SUFFIX;
         String SYSTEM = Service.SYSTEM + TAG_SUFFIX;
-        String ACCOUNT = Service.ACCOUNT + TAG_SUFFIX;
-        String LEMNT = Service.LEMNT + TAG_SUFFIX;
     }
 }
