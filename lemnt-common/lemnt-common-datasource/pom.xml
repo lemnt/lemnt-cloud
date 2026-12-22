@@ -11,13 +11,13 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-common-datasource</artifactId>
     <description>多数据源</description>
-    <dependencies>
 
+    <dependencies>
         <!-- Dynamic DataSource -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>dynamic-datasource-spring-boot4-starter</artifactId>
         </dependency>
-
     </dependencies>
+
 </project>
