@@ -1,9 +1,7 @@
 package com.lemnt.common.core.utils;
 
+import cn.hutool.core.text.AntPathMatcher;
 import com.lemnt.common.core.constant.Constants;
-
-import org.apache.commons.text.StringSubstitutor;
-import org.springframework.util.AntPathMatcher;
 
 import java.util.Collection;
 import java.util.List;
@@ -263,14 +261,14 @@ public class StringUtils extends CommonsStringUtils {
     /**
      * 数字左边补齐0，使之达到指定长度
      */
-    public static final String padl(final Number num, final int size) {
+    public static String padl(final Number num, final int size) {
         return padl(num.toString(), size, '0');
     }
 
     /**
      * 字符串左补齐
      */
-    public static final String padl(final String s, final int size, final char c) {
+    public static String padl(final String s, final int size, final char c) {
         final StringBuilder sb = new StringBuilder(size);
         if (s != null) {
             final int len = s.length();
