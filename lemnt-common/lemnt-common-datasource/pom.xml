@@ -17,7 +17,6 @@
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>dynamic-datasource-spring-boot4-starter</artifactId>
-            <optional>true</optional>
             <exclusions>
                 <exclusion>
                     <artifactId>mybatis-spring</artifactId>
