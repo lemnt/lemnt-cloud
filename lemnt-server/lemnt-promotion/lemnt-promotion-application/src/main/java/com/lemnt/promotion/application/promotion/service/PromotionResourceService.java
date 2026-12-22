@@ -12,10 +12,13 @@ import com.lemnt.promotion.domain.order.gateway.PromotionOrderGateway;
 import com.lemnt.promotion.domain.order.model.PromotionOrderResources;
 import com.lemnt.promotion.domain.promotion.gateway.CombinationRecordGateway;
 import com.lemnt.promotion.domain.promotion.gateway.PromotionResourceReceiptGateway;
-import lombok.RequiredArgsConstructor;
+import com.lemnt.promotion.domain.promotion.model.CombinationRecord;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -126,6 +129,12 @@ public class PromotionResourceService {
         return receipts.existsByBizKey(afterSaleNo, "AFTER_SALE");
     }
 
+    /** 已成团保留成交事实，仍在进行中的记录需由全退事件撤销。 */
+    public boolean combinationReleased(Long memberId, Long activityId, Long orderId) {
+        var record = participation(memberId, activityId, orderId);
+        return record != null && (record.status() == 1 || record.status() == 2);
+    }
+
     public PromotionLockDTO query(String no) {
         var plan = plan(no);
         receipts.matchSnapshot(no, snapshot(plan));
@@ -136,15 +145,23 @@ public class PromotionResourceService {
      * 已冻结售后按行回补活动库存，商品库存和会员积分由各自服务处理。
      */
     public void refund(String no, String afterSaleNo, Long skuId, int quantity, boolean full) {
+        // 先核实原售后，再持有本地资源锁，避免在持锁时等待跨服务回读。
+        if (!orders.matchesRefund(no, afterSaleNo, skuId, quantity, full))
+            throw new IllegalArgumentException("售后请求与原冻结事实不一致");
         var plan = plan(no);
         fence(plan);
         if (!has("paid", no)) throw new IllegalStateException("原支付权益尚未处理，请重试售后事件");
-        // 同一售后单重复调用只回补一次，动作键为售后单号。
-        if (receipts.existsByBizKey(afterSaleNo, "AFTER_SALE")) return;
         if (quantity < 1
                 || plan.lines().stream()
                         .noneMatch(l -> skuId.equals(l.skuId()) && quantity <= l.quantity()))
             throw new IllegalArgumentException("售后行不属于原资源计划");
+        // 旧版本可能只写了售后回执。全退重放先核实退团，券与库存仍只按售后号返还一次。
+        if (full && "COMBINATION".equals(plan.activityType())) {
+            var record = participation(plan.memberId(), plan.activityId(), plan.orderId());
+            if (record == null) throw new IllegalStateException("原订单参团记录缺失");
+            combination.leave(record);
+        }
+        if (receipts.exists(no, afterSaleNo, "AFTER_SALE")) return;
         restore(plan.activityType(), plan.activityId(), skuId, quantity);
         if (full) couponLifecycle.returnUsedCoupon(no);
         receipts.record(no, afterSaleNo, "AFTER_SALE", snapshot(plan));
@@ -210,9 +227,15 @@ public class PromotionResourceService {
 
     private Long recordId(PromotionOrderResources plan) {
         if (!"COMBINATION".equals(plan.activityType())) return plan.activityRecordId();
-        return combinationRecords.byUserAndActivity(plan.memberId(), plan.activityId()).stream()
-                .filter(v -> Objects.equals(plan.orderId(), v.orderId()))
-                .map(v -> v.id())
+        var record = participation(plan.memberId(), plan.activityId(), plan.orderId());
+        return record == null ? null : record.id();
+    }
+
+    /** 同一会员允许多次参团，只按订单绑定定位本次权益。 */
+    private CombinationRecord participation(Long memberId, Long activityId, Long orderId) {
+        if (orderId == null) return null;
+        return combinationRecords.byUserAndActivity(memberId, activityId).stream()
+                .filter(v -> orderId.equals(v.orderId()))
                 .findFirst()
                 .orElse(null);
     }

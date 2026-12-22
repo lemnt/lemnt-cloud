@@ -107,12 +107,13 @@ public interface TradeOrderGateway {
     /**
      * 查找库存预留中且按创建时间筛选之前。
      */
-    List<TradeOrder> findReservingCreatedBefore(LocalDateTime deadline, int limit);
+    List<TradeOrder> findReservingCreatedBefore(LocalDateTime deadline, long afterId, int limit);
 
     /**
      * 查找待处理支付创建时间之前。
      */
-    List<TradeOrder> findPendingPaymentCreatedBefore(LocalDateTime deadline, int limit);
+    List<TradeOrder> findPendingPaymentCreatedBefore(
+            LocalDateTime deadline, long afterId, int limit);
 
     /**
      * 调用方已持有订单锁，保存真实评价汇总状态。

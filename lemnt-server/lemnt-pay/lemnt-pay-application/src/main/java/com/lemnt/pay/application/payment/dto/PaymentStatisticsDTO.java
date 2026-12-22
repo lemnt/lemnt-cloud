@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  * @param refundAmount 区间内退款成功金额，元
  * @param walletBalance 全部钱包余额合计，元
  * @param walletRecharge 全部钱包累计充值合计，元
- * @param walletExpense 全部钱包累计支出合计，元
+ * @param walletExpense 全部钱包累计净消费合计，元
  */
 public record PaymentStatisticsDTO(
         long payCount,

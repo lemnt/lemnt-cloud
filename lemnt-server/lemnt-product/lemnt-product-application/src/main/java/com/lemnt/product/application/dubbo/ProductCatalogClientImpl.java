@@ -10,10 +10,12 @@ import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSnapshot;
 import com.lemnt.product.domain.product.model.ProductSpu;
-import lombok.RequiredArgsConstructor;
+
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
@@ -227,15 +229,18 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
         }
         Map<Long, Integer> salesBySpu = new TreeMap<>();
         for (var entry : quantities.entrySet()) {
+            int net =
+                    productInventoryService.confirmSale(orderNo, entry.getKey(), entry.getValue());
+            if (net == 0) {
+                continue;
+            }
             var sku = skuGateway.catalogSku(entry.getKey());
             if (sku == null) throw new IllegalStateException("支付事实对应的商品SKU不存在");
-            if (productInventoryService.confirmSale(orderNo, entry.getKey(), entry.getValue())) {
-                skuGateway.addSales(entry.getKey(), entry.getValue());
-                if (sku.spuId() != null) {
-                    salesBySpu.merge(sku.spuId(), entry.getValue(), Math::addExact);
-                }
+            skuGateway.adjustSales(entry.getKey(), net);
+            if (sku.spuId() != null) {
+                salesBySpu.merge(sku.spuId(), net, Math::addExact);
             }
         }
-        salesBySpu.forEach(spuGateway::addSales);
+        salesBySpu.forEach(spuGateway::adjustSales);
     }
 }

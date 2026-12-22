@@ -69,7 +69,7 @@ public interface ProductCatalogClient {
     void confirmStock(String reservationNo, Long productId);
 
     /**
-     * 支付成功后确认销量：按 SKU 累加销量并归集到所属 SPU。
+     * 支付成功后确认销量：按 SKU 计入扣除已退件数后的净销量并归集到所属 SPU。
      *
      * <p>幂等：以预占行的 {@code sales_recorded} 标记为去重键，重复调用不会重复计数；
      * 调用方必须传原订单号作为预占键，与 {@link #reserveStock} 使用同一编号。

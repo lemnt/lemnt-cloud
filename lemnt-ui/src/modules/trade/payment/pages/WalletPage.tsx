@@ -60,7 +60,7 @@ export function WalletPage() {
     { title: '会员编号', dataIndex: 'memberId' },
     { title: '可用余额', dataIndex: 'balance', search: false },
     { title: '冻结金额', dataIndex: 'freezePrice', search: false },
-    { title: '累计支出', dataIndex: 'totalExpense', search: false },
+    { title: '累计净消费', dataIndex: 'totalExpense', search: false },
     { title: '累计充值', dataIndex: 'totalRecharge', search: false },
     { title: '创建时间', dataIndex: 'createTime', search: false },
     {
@@ -145,7 +145,7 @@ export function WalletPage() {
                   { key: 'member', label: '会员编号', children: value.memberId },
                   { key: 'balance', label: '可用余额', children: value.balance },
                   { key: 'freeze', label: '冻结金额', children: value.freezePrice },
-                  { key: 'expense', label: '累计支出', children: value.totalExpense },
+                  { key: 'expense', label: '累计净消费', children: value.totalExpense },
                   { key: 'recharge', label: '累计充值', children: value.totalRecharge },
                 ]}
               />

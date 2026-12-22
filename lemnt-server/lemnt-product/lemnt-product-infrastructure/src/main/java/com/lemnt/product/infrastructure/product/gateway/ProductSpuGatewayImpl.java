@@ -1,16 +1,18 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.*;
 import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductSpuMapper;
-import lombok.RequiredArgsConstructor;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
@@ -188,23 +190,23 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                 == 1;
     }
 
-    /**
-     * 支付确认事实累加销量；售后回补不冲减，事件幂等由调用方收件箱台账保证。
-     */
+    /** 按件数调整SPU净销量，支付为正、售后为负，冲减后不得为负数。 */
     @Override
-    public void addSales(Long spuId, int quantity) {
+    public void adjustSales(Long spuId, int delta) {
         ProductCatalogValidation.id(spuId);
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("销量累计件数必须大于0");
+        if (delta == 0) {
+            return;
         }
         int updated =
                 productSpuMapper.update(
                         null,
                         Wrappers.<ProductSpuDO>lambdaUpdate()
-                                .setIncrBy(ProductSpuDO::getSalesCount, quantity)
-                                .eq(ProductSpuDO::getId, spuId));
+                                .eq(ProductSpuDO::getId, spuId)
+                                .ge(delta < 0, ProductSpuDO::getSalesCount, -(long) delta)
+                                .setIncrBy(delta > 0, ProductSpuDO::getSalesCount, delta)
+                                .setDecrBy(delta < 0, ProductSpuDO::getSalesCount, -(long) delta));
         if (updated != 1) {
-            throw new IllegalStateException("商品销量累计失败");
+            throw new IllegalStateException("SPU净销量调整失败");
         }
     }
 

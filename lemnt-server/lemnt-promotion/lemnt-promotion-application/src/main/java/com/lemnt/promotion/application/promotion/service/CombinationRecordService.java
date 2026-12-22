@@ -17,10 +17,13 @@ import com.lemnt.promotion.domain.promotion.model.CombinationActivity;
 import com.lemnt.promotion.domain.promotion.model.CombinationProduct;
 import com.lemnt.promotion.domain.promotion.model.CombinationRecord;
 import com.lemnt.promotion.domain.promotion.model.CombinationRecordFilter;
+
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -33,7 +36,7 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Transactional(rollbackFor = Exception.class)
+@Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
 public class CombinationRecordService {
     private final CombinationRecordGateway records;
     private final CombinationActivityGateway activities;
@@ -69,10 +72,7 @@ public class CombinationRecordService {
         require(!now.isBefore(activity.startTime()), "拼团活动尚未开始");
         require(count <= activity.singleLimitCount(), "超过单次限购数量");
         if (headId != null && headId != CombinationRecord.HEAD_ID_GROUP) {
-            var head = records.inProgressHead(headId);
-            require(head != null, "拼团不存在或已结束");
-            require(head.userCount() < head.userSize(), "该团已满");
-            require(now.isBefore(head.expireTime()), "该团已过期");
+            requireJoinable(records.inProgressHead(headId), activityId, now);
         } else {
             require(now.isBefore(activity.endTime()), "拼团活动已结束");
         }
@@ -90,6 +90,18 @@ public class CombinationRecordService {
         return product;
     }
 
+    /** 报价后可能退团或满员，支付入团必须在原团长行锁下重新核验。 */
+    private void requireJoinable(CombinationRecord head, Long activityId, LocalDateTime now) {
+        require(
+                head != null
+                        && head.headId() == CombinationRecord.HEAD_ID_GROUP
+                        && head.status() == 0
+                        && Objects.equals(head.activityId(), activityId),
+                "拼团不存在或已结束");
+        require(head.userCount() < head.userSize(), "该团已满");
+        require(now.isBefore(head.expireTime()), "该团已过期");
+    }
+
     /**
      * 订单支付后创建拼团记录；团长开团或加入父团，满员即成功。
      */
@@ -104,6 +116,7 @@ public class CombinationRecordService {
         var joining = cmd.headId() != null && cmd.headId() != CombinationRecord.HEAD_ID_GROUP;
         var head = joining ? records.lockById(cmd.headId()) : null;
         var now = LocalDateTime.now();
+        if (joining) requireJoinable(head, cmd.activityId(), now);
         var record =
                 records.save(
                         new CombinationRecord(
@@ -129,9 +142,48 @@ public class CombinationRecordService {
                                         : now.plusHours(activity.limitDuration()),
                                 joining ? head.startTime() : now,
                                 null));
-        var groupCount = (int) (records.byHeadId(joining ? head.id() : record.id()).size() + 1);
+        var groupCount = activeMembers(joining ? head.id() : record.id()).size() + 1;
         finishGroup(joining ? head.id() : record.id(), groupCount, activity, false);
         return dto(records.find(record.id()));
+    }
+
+    /** 已退出成员保留订单关联，后续满团、补位和过期均不得重新计入。 */
+    private List<CombinationRecord> activeMembers(Long headId) {
+        return records.byHeadId(headId).stream().filter(item -> item.status() == 0).toList();
+    }
+
+    /** 全退只撤销未成团资格。先锁团长再更新团员，与参团、过期使用相同顺序。 */
+    public void leave(CombinationRecord participant) {
+        while (participant.status() == 0) {
+            Long id = participant.id();
+            Long headId =
+                    participant.headId() == CombinationRecord.HEAD_ID_GROUP
+                            ? id
+                            : participant.headId();
+            var head = records.lockById(headId);
+            require(head != null, "团长记录不存在");
+            if (head.status() != 0) {
+                // 等锁时团长可能已退出并移交。按原参团记录重新定位，不沿用订单的旧团长号。
+                participant = record(id);
+                require(
+                        participant.status() != 0 || !headId.equals(participant.headId()),
+                        "拼团状态不一致");
+                continue;
+            }
+            var remaining = new ArrayList<CombinationRecord>();
+            remaining.add(head);
+            remaining.addAll(activeMembers(headId));
+            require(remaining.removeIf(item -> id.equals(item.id())), "原参团记录不属于该团");
+            require(records.finish(id, 2, 0, false, LocalDateTime.now()), "退团失败");
+            // 原团长仍在则优先保留，否则按记录编号升序由第一个有效团员接任。空团直接结束。
+            for (int i = 0; i < remaining.size(); i++) {
+                long nextHead = i == 0 ? CombinationRecord.HEAD_ID_GROUP : remaining.get(0).id();
+                require(
+                        records.regroup(remaining.get(i).id(), nextHead, remaining.size()),
+                        "拼团人数同步失败");
+            }
+            return;
+        }
     }
 
     /**
@@ -144,7 +196,7 @@ public class CombinationRecordService {
         var head = records.find(headId);
         require(head != null, "团长记录不存在");
         records.finish(headId, success ? 1 : 0, count, virtual, success ? now : null);
-        for (var item : records.byHeadId(headId)) {
+        for (var item : activeMembers(headId)) {
             records.finish(item.id(), success ? 1 : 0, count, virtual, success ? now : null);
         }
     }
@@ -161,8 +213,10 @@ public class CombinationRecordService {
     public int expire() {
         var heads = records.expiredHeads(LocalDateTime.now());
         var handled = 0;
-        for (var head : heads) {
+        for (var candidate : heads) {
             try {
+                var head = records.lockById(candidate.id());
+                if (head == null || head.status() != 0) continue;
                 var activity = activities.find(head.activityId());
                 if (activity == null) {
                     continue;
@@ -172,13 +226,13 @@ public class CombinationRecordService {
                 } else {
                     var expiredAt = LocalDateTime.now();
                     records.finish(head.id(), 2, head.userCount(), false, expiredAt);
-                    for (var item : records.byHeadId(head.id())) {
+                    for (var item : activeMembers(head.id())) {
                         records.finish(item.id(), 2, head.userCount(), false, expiredAt);
                     }
                 }
                 handled++;
             } catch (RuntimeException exception) {
-                log.error("拼团过期处理失败, recordId={}", head.id(), exception);
+                log.error("拼团过期处理失败, recordId={}", candidate.id(), exception);
             }
         }
         return handled;
@@ -188,7 +242,7 @@ public class CombinationRecordService {
      * 虚拟成团补齐差额记录后整团成功。
      */
     private void virtualGroup(CombinationRecord head, CombinationActivity activity) {
-        var current = records.byHeadId(head.id()).size() + 1;
+        var current = activeMembers(head.id()).size() + 1;
         for (int index = current; index < activity.userSize(); index++) {
             records.save(
                     new CombinationRecord(

@@ -1,7 +1,8 @@
 package com.lemnt.promotion.infrastructure.promotion.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.ResourceActionDO;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -10,6 +11,6 @@ import org.apache.ibatis.annotations.Param;
  */
 @Mapper
 public interface ResourceActionMapper extends BaseMapper<ResourceActionDO> {
-    /** 唯一键冲突时保留原指纹，并取得同一订单资源行的排他锁。 */
-    void lockOrder(@Param("no") String no, @Param("hash") String hash);
+    /** 按完整唯一键锁定订单的 FENCE 行，返回空表示尚未创建。 */
+    Long lockFence(@Param("no") String no);
 }

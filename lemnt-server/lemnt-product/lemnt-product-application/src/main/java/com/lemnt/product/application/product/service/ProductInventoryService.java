@@ -1,12 +1,15 @@
 package com.lemnt.product.application.product.service;
 
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
+import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.gateway.ProductStockReservationGateway;
 import com.lemnt.product.domain.product.model.ProductStockReservation;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * ProductInventoryService 跨表应用编排，保持原有事务和锁顺序。
@@ -15,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ProductInventoryService {
     private final ProductSkuGateway productSkuGateway;
+    private final ProductSpuGateway productSpuGateway;
     private final ProductStockReservationGateway stockReservationGateway;
 
     private String reservationKey(String value, Long productId) {
@@ -137,22 +141,26 @@ public class ProductInventoryService {
 
     /**
      * 支付消费持有原预占锁后登记销量入账，调用方在同一事务更新销量。
-     * 单独确认库存的 RPC 不会设置销量标记。
+     * 单独确认库存后可能先收到退款。首次支付只返回尚未退回的件数，全退也必须登记入账标记。
      */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.MANDATORY)
-    public boolean confirmSale(String reservationNo, Long productId, int quantity) {
+    public int confirmSale(String reservationNo, Long productId, int quantity) {
         String key = reservationKey(reservationNo, productId);
         var row = lockReservation(key, productId);
         if (row == null || row.quantity() != quantity) {
             throw new IllegalStateException("原预占数量与支付事实不一致");
         }
         if (Boolean.TRUE.equals(row.salesRecorded())) {
-            return false;
+            return 0;
         }
         if (!stockReservationGateway.recordSale(key, productId)) {
             throw new IllegalStateException("库存状态不允许记录销量");
         }
-        return true;
+        int net = quantity - stockReservationGateway.returnedQuantity(key, productId);
+        if (net < 0) {
+            throw new IllegalStateException("累计回补数量超过原订单数量");
+        }
+        return net;
     }
 
     /**
@@ -184,6 +192,14 @@ public class ProductInventoryService {
         }
         if (!productSkuGateway.releaseQuantity(productId, quantity)) {
             throw new IllegalStateException("售后库存回补失败");
+        }
+        // 未入账的销量由迟到的支付消息按净件数确认，不冲减其他订单的销量。
+        if (Boolean.TRUE.equals(original.salesRecorded())) {
+            var sku = productSkuGateway.catalogSku(productId);
+            productSkuGateway.adjustSales(productId, -quantity);
+            if (sku.spuId() != null) {
+                productSpuGateway.adjustSales(sku.spuId(), -quantity);
+            }
         }
         stockReservationGateway.insert(
                 new ProductStockReservation(key, productId, quantity, "RETURNED", orderNo));

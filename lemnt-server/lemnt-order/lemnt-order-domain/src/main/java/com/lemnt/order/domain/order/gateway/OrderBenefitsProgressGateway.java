@@ -9,4 +9,7 @@ public interface OrderBenefitsProgressGateway {
     boolean paid(String orderNo);
 
     boolean refunded(AfterSale afterSale);
+
+    /** 库存、营销、积分均已释放才算关单完成。 */
+    boolean closed(String orderNo);
 }

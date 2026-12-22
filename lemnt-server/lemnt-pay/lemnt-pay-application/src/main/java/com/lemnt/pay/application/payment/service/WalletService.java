@@ -5,9 +5,11 @@ import com.lemnt.pay.domain.payment.gateway.WalletGateway;
 import com.lemnt.pay.domain.payment.model.Wallet;
 import com.lemnt.pay.domain.payment.model.WalletBizType;
 import com.lemnt.pay.domain.payment.model.WalletTransaction;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -151,7 +153,14 @@ public class WalletService {
         if (balance.signum() < 0) {
             throw new ServiceException("钱包余额不足", 400);
         }
-        BigDecimal expense = increase ? locked.totalExpense() : locked.totalExpense().add(value);
+        // 在钱包行锁和流水幂等检查后，按实际支付、退款金额统计净消费，转账和调账不计入。
+        BigDecimal expense = locked.totalExpense();
+        if (type == WalletBizType.PAYMENT || type == WalletBizType.PAYMENT_REFUND) {
+            expense = expense.subtract(signed);
+            if (expense.signum() < 0) {
+                throw new IllegalStateException("钱包退款超过累计消费");
+            }
+        }
         BigDecimal recharge =
                 increase && type == WalletBizType.RECHARGE
                         ? locked.totalRecharge().add(value)

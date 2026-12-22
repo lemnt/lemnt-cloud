@@ -14,4 +14,7 @@ public interface TradePaymentGateway {
 
     /** 校验主单选定的支付流水，拒绝待对账资金。 */
     boolean confirmed(String orderNo, String paymentNo);
+
+    /** 只接受支付主单已终态关闭、未选定收款流水的事实。 */
+    boolean closedUnpaid(String orderNo);
 }

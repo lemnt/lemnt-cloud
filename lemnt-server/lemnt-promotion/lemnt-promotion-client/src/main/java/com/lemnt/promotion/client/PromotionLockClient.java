@@ -3,6 +3,7 @@ package com.lemnt.promotion.client;
 import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
 import com.lemnt.promotion.client.dto.PromotionLockDTO;
+import com.lemnt.promotion.client.exception.SeckillSoldOutException;
 
 /**
  * 同步冻结原券/活动资源，支付确认与释放也由本库幂等凭证保护。
@@ -10,7 +11,11 @@ import com.lemnt.promotion.client.dto.PromotionLockDTO;
 public interface PromotionLockClient {
     boolean refundApplied(String afterSaleNo);
 
-    PromotionLockDTO lock(PromotionLockBo input);
+    /** 全退拼团需核实原订单已不占用进行中的名额，兼容只有售后回执的历史订单。 */
+    boolean combinationReleased(Long memberId, Long activityId, Long orderId);
+
+    /** 冻结事务因库存不足回滚时，显式传递售罄异常，供订单方终止预占。 */
+    PromotionLockDTO lock(PromotionLockBo input) throws SeckillSoldOutException;
 
     PromotionLockDTO confirm(String orderNo);
 

@@ -99,8 +99,8 @@ public interface ProductSkuGateway {
      */
     boolean releaseQuantity(Long id, Integer quantity);
 
-    /** 在支付事件事务内累加SKU销量，退款保留累计值。 */
-    void addSales(Long id, int quantity);
+    /** 按件数调整SKU净销量，支付为正、售后为负，冲减后不得为负数。 */
+    void adjustSales(Long id, int delta);
 
     /**
      * 读取指定商品的 SKU 列表。

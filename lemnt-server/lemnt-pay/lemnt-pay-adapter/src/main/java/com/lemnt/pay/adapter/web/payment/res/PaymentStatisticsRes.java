@@ -17,5 +17,5 @@ public record PaymentStatisticsRes(
         @Schema(description = "区间内退款成功金额，元") String refundAmount,
         @Schema(description = "全部钱包余额合计，元，不受区间影响") String walletBalance,
         @Schema(description = "全部钱包累计充值合计，元") String walletRecharge,
-        @Schema(description = "全部钱包累计支出合计，元") String walletExpense)
+        @Schema(description = "全部钱包累计净消费合计，元") String walletExpense)
         implements Serializable {}

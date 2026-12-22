@@ -7,4 +7,7 @@ import com.lemnt.promotion.domain.order.model.PromotionOrderResources;
  */
 public interface PromotionOrderGateway {
     PromotionOrderResources resources(String orderNo);
+
+    /** 校验已完成售后与冻结明细、累计数量及全退标记一致。 */
+    boolean matchesRefund(String orderNo, String refundNo, Long skuId, int quantity, boolean full);
 }

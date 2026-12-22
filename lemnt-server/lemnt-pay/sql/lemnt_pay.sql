@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS pay_wallet (
     member_id BIGINT NOT NULL COMMENT '会员编号',
     balance DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '可用余额，单位元',
     freeze_price DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '冻结余额，单位元',
-    total_expense DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '累计支出金额，单位元',
+    total_expense DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '累计净消费金额，单位元',
     total_recharge DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '累计充值金额，单位元',
     create_by VARCHAR(64) NULL COMMENT '创建人',
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',

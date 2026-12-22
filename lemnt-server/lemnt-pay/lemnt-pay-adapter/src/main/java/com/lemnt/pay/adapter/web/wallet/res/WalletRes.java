@@ -15,7 +15,7 @@ public record WalletRes(
         @Schema(description = "会员编号") Long memberId,
         @Schema(description = "可用余额，元") BigDecimal balance,
         @Schema(description = "冻结金额，元") BigDecimal freezePrice,
-        @Schema(description = "累计支出，元") BigDecimal totalExpense,
+        @Schema(description = "累计净消费，元") BigDecimal totalExpense,
         @Schema(description = "累计充值，元") BigDecimal totalRecharge,
         @Schema(description = "创建时间") LocalDateTime createTime)
         implements Serializable {}

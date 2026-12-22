@@ -4,6 +4,7 @@ import com.lemnt.order.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.order.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.client.PaymentQueryClient;
 import com.lemnt.pay.client.dto.PaymentResultDTO;
+
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 
@@ -44,5 +45,10 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     @Override
     public boolean confirmed(String orderNo, String paymentNo) {
         return client.confirmed(orderNo, paymentNo);
+    }
+
+    @Override
+    public boolean closedUnpaid(String orderNo) {
+        return client.closedUnpaid(orderNo);
     }
 }

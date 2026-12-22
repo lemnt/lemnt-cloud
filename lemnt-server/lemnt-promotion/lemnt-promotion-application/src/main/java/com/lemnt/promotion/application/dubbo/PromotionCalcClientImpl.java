@@ -1,9 +1,11 @@
 package com.lemnt.promotion.application.dubbo;
 
+import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.promotion.application.dubbo.converter.PromotionQuoteConverter;
 import com.lemnt.promotion.application.member.service.MemberValidationService;
 import com.lemnt.promotion.application.promotion.cmd.PromotionOrderCmd;
 import com.lemnt.promotion.application.promotion.cmd.PromotionOrderLineCmd;
+import com.lemnt.promotion.application.promotion.dto.PromotionOrderDraft;
 import com.lemnt.promotion.application.promotion.service.ActivityOrderPricingService;
 import com.lemnt.promotion.application.promotion.service.ActivityPricingService;
 import com.lemnt.promotion.client.PromotionCalcClient;
@@ -13,8 +15,10 @@ import com.lemnt.promotion.client.dto.ActivityQuoteDTO;
 import com.lemnt.promotion.client.dto.PromotionQuoteDTO;
 import com.lemnt.promotion.domain.coupon.gateway.CouponGateway;
 import com.lemnt.promotion.domain.coupon.gateway.CouponTemplateGateway;
-import lombok.RequiredArgsConstructor;
+
 import org.apache.dubbo.config.annotation.DubboService;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * 私有报价入口，不信任调用方传入会员折扣/积分余额，不读取订单库。
@@ -66,7 +70,14 @@ public class PromotionCalcClientImpl implements PromotionCalcClient {
                         lines,
                         null,
                         input.requestNo());
-        var result = activities.price(cmd);
+        // 报价阶段尚未建单。通过 RPC 可保留的参数异常返回活动资格、限购和库存提示。
+        PromotionOrderDraft result;
+        try {
+            result = activities.price(cmd);
+        } catch (ServiceException e) {
+            if (!Integer.valueOf(400).equals(e.getCode())) throw e;
+            throw new IllegalArgumentException(e.getMessage());
+        }
         return new ActivityQuoteDTO(
                 result.activityType(),
                 result.activityId(),

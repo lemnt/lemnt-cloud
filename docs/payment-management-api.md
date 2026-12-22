@@ -96,7 +96,9 @@
 
 ### 本机独立回调联调
 
-运行 `python3 scripts/pay_notify_receiver.py`，仅监听 `127.0.0.1:19191`。在开发环境的 `lemnt-pay.yaml` 中将 `payment.app-notify.allowed-origins` 设为 `http://127.0.0.1:19191`，让支付服务重新加载配置。商城应用分别使用 `http://127.0.0.1:19191/pay` 和 `http://127.0.0.1:19191/refund`。接收器仅校验报文并在进程内识别重复，重启后清空，不参与资金或订单处理。仅限本机测试，不能用作生产接收端。
+在仓库根目录运行 `python3 lemnt-server/lemnt-pay/tools/pay_notify_receiver.py`，仅监听 `127.0.0.1:19191`。在开发环境的 `lemnt-pay.yaml` 中将 `payment.app-notify.allowed-origins` 设为 `http://127.0.0.1:19191`，让支付服务重新加载配置。商城应用分别使用 `http://127.0.0.1:19191/pay` 和 `http://127.0.0.1:19191/refund`。接收器仅校验报文并在进程内识别重复，重启后清空，不参与资金或订单处理。仅限本机测试，不能用作生产接收端。
+
+历史 `PAY_HTTP` 任务提示“应用通知地址未获部署授权”时，按任务的 `biz_no` 核对 `pay_payment.payment_no` 和原单的 `notify_url`。修改应用配置不会更新原单快照。确认应用归属、订单号、支付单号和已授权的接收端后，仅修正获准迁移的错误快照，保留通知日志。已耗尽重试次数的任务需在「支付通知任务」中单笔重发。无需重放内部 `PAY` 任务或放宽地址授权。
 
 ## 表与部署
 

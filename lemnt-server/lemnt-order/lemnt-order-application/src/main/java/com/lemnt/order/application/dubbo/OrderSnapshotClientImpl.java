@@ -1,6 +1,7 @@
 package com.lemnt.order.application.dubbo;
 
 import com.lemnt.order.application.aftersale.service.AfterSaleRefundCoordinator;
+import com.lemnt.order.application.event.service.RefundEffectService;
 import com.lemnt.order.application.order.service.OrderPaymentPreparationService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.client.OrderSnapshotClient;
@@ -28,6 +29,7 @@ public class OrderSnapshotClientImpl implements OrderSnapshotClient {
     private final OrderPersistenceService orders;
     private final OrderPaymentPreparationService payments;
     private final AfterSaleRefundCoordinator refunds;
+    private final RefundEffectService refundEffects;
     private final OrderResourceGateway resources;
     private final BrokerageWithdrawGateway withdraws;
 
@@ -104,5 +106,12 @@ public class OrderSnapshotClientImpl implements OrderSnapshotClient {
                 v.amount(),
                 v.refundRuleVersion(),
                 v.status());
+    }
+
+    /** 校验已完成售后与冻结明细、累计数量及全退标记一致。 */
+    @Override
+    public boolean matchesRefund(
+            String orderNo, String refundNo, Long skuId, int quantity, boolean full) {
+        return refundEffects.matches(orderNo, refundNo, skuId, quantity, full);
     }
 }

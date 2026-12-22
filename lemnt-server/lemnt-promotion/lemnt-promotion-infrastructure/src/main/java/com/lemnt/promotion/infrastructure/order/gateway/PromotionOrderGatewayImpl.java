@@ -36,4 +36,11 @@ public class PromotionOrderGatewayImpl implements PromotionOrderGateway {
                         .toList(),
                 v.status());
     }
+
+    /** 校验已完成售后与冻结明细、累计数量及全退标记一致。 */
+    @Override
+    public boolean matchesRefund(
+            String orderNo, String refundNo, Long skuId, int quantity, boolean full) {
+        return client.matchesRefund(orderNo, refundNo, skuId, quantity, full);
+    }
 }

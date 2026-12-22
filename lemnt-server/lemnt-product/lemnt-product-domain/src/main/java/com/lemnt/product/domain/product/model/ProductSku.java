@@ -47,7 +47,7 @@ public record ProductSku(
         specs = specs == null ? List.of() : List.copyOf(specs);
     }
 
-    /** 创建或编辑资料时不输入支付累计销量。 */
+    /** 创建或编辑资料时不输入实际净销量。 */
     public ProductSku(
             Long id,
             Long spuId,

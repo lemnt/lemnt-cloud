@@ -2,13 +2,16 @@ package com.lemnt.promotion.application.promotion.service;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.promotion.application.promotion.dto.SeckillJoinDTO;
+import com.lemnt.promotion.client.exception.SeckillSoldOutException;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillConfigGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillProductGateway;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -64,7 +67,8 @@ public class SeckillStockService {
         require(count <= activity.singleLimitCount(), "超过单次限购数量");
         var product = products.byActivityAndSku(activityId, skuId);
         require(product != null, "秒杀商品不存在");
-        require(count <= product.stock(), "秒杀库存不足");
+        if (count > product.stock() || count > activity.stock())
+            throw new SeckillSoldOutException();
         return new SeckillJoinDTO(
                 activity.name(), activity.totalLimitCount(), product.seckillPrice());
     }
@@ -77,9 +81,14 @@ public class SeckillStockService {
         var activity = activities.lockById(activityId);
         require(activity != null, "秒杀活动不存在");
         var product = products.byActivityAndSku(activityId, skuId);
-        require(product != null && count <= product.stock() && count <= activity.stock(), "秒杀库存不足");
-        require(products.decreaseStock(activityId, skuId, count), "秒杀商品库存不足");
-        require(activities.decreaseStock(activityId, count), "秒杀活动库存不足");
+        // 在活动行锁内判断，并让条件更新失败回滚整个冻结事务，避免只扣一侧库存。
+        if (product == null
+                || count > product.stock()
+                || count > activity.stock()
+                || !products.decreaseStock(activityId, skuId, count)
+                || !activities.decreaseStock(activityId, count)) {
+            throw new SeckillSoldOutException();
+        }
     }
 
     /**

@@ -17,7 +17,7 @@ public record StoreDetailRes(
         @Schema(description = "description") String description,
         @Schema(description = "image") String image,
         @Schema(description = "skus") List<StoreSkuRes> skus,
-        @Schema(description = "已售件数，支付确认累计") Integer salesCount,
+        @Schema(description = "实际净销量，支付确认件数减已退件数") Integer salesCount,
         @Schema(description = "商品简介，历史未知为null") String introduction,
         @Schema(description = "轮播图片，历史未知为null") List<String> sliderPicUrls,
         @Schema(description = "配送方式：1快递、2自提，未配置为空列表") List<Integer> deliveryTypes,

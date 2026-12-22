@@ -142,17 +142,14 @@ export async function saveSpecValue(id: string | null, parentId: string, values:
 }
 /** 删除规格项；服务端仍有子值时拒绝。 */
 export async function deleteSpec(id: string) {
-  if (
-    (await request<unknown>({ url: '/specs/' + specId(id), method: 'DELETE' })).data !== true
-  )
+  if ((await request<unknown>({ url: '/specs/' + specId(id), method: 'DELETE' })).data !== true)
     throw Error('删除规格未成功');
   return true;
 }
 /** 删除规格值，保留现有SKU及订单快照。 */
 export async function deleteSpecValue(id: string) {
   if (
-    (await request<unknown>({ url: '/spec-values/' + specId(id), method: 'DELETE' })).data !==
-    true
+    (await request<unknown>({ url: '/spec-values/' + specId(id), method: 'DELETE' })).data !== true
   )
     throw Error('删除规格值未成功');
   return true;

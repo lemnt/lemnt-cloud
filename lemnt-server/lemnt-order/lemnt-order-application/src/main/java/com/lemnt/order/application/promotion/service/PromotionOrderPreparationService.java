@@ -8,14 +8,17 @@ import com.lemnt.order.application.promotion.dto.PromotionOrderDraft;
 import com.lemnt.order.application.settlement.dto.SettlementPreparationResult;
 import com.lemnt.order.application.settlement.service.SettlementOrderService;
 import com.lemnt.order.application.settlement.service.SettlementPreparationService;
+import com.lemnt.order.domain.member.gateway.MemberLockGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderItemGateway;
 import com.lemnt.order.domain.promotion.model.PromotionOrder;
 import com.lemnt.order.domain.promotion.model.PromotionOrderItem;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Objects;
@@ -26,6 +29,7 @@ import java.util.Objects;
 @Component
 @RequiredArgsConstructor
 public class PromotionOrderPreparationService {
+    private final MemberLockGateway memberLockGateway;
     private final PromotionOrderGateway promotionOrders;
     private final PromotionOrderItemGateway promotionOrderItems;
     private final PromotionOrderPricingService pricing;
@@ -37,6 +41,8 @@ public class PromotionOrderPreparationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public PreparedPromotionOrder prepare(PromotionOrderCmd cmd, String fingerprint) {
+        // 首次查询前取得结算共用的会员锁，避免可重复读沿用等待前的快照，漏掉已提交的同请求活动单。
+        memberLockGateway.lockMember(cmd.memberId());
         var previous = promotionOrders.findByRequest(cmd.memberId(), cmd.requestNo());
         if (previous != null && matches(previous, cmd)) {
             var order = orders.findByOrderNo(previous.orderNo());
@@ -68,7 +74,10 @@ public class PromotionOrderPreparationService {
                         cmd.memberId(), cmd.requestNo(), fingerprint, draft::quote, List.of());
         if (!result.created()) {
             var existing = promotionOrders.findByRequest(cmd.memberId(), cmd.requestNo());
-            if (existing == null || !matches(existing, cmd)) {
+            if (existing == null) {
+                throw new IllegalStateException("活动订单尚未确认，请使用原请求重试");
+            }
+            if (!matches(existing, cmd)) {
                 throw new ServiceException("请求编号已用于不同的活动订单内容", 409);
             }
             return new PreparedPromotionOrder(result.order(), existing, false);

@@ -59,9 +59,9 @@ public interface ProductSpuGateway {
     List<StoreProduct> products(StoreFilter filter);
 
     /**
-     * 支付确认事实累加销量；售后回补不冲减，事件幂等由调用方收件箱台账保证。
+     * 按件数调整SPU净销量，支付为正、售后为负，冲减后不得为负数。
      */
-    void addSales(Long spuId, int quantity);
+    void adjustSales(Long spuId, int delta);
 
     /**
      * 读取当前销量，无行或空值按0。

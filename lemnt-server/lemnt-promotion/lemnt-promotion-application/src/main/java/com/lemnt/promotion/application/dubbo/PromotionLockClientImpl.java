@@ -6,8 +6,10 @@ import com.lemnt.promotion.client.PromotionLockClient;
 import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
 import com.lemnt.promotion.client.dto.PromotionLockDTO;
-import lombok.RequiredArgsConstructor;
+
 import org.apache.dubbo.config.annotation.DubboService;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * RPC只转交本地幂等资源编排，不跨库写订单。
@@ -20,6 +22,12 @@ public class PromotionLockClientImpl implements PromotionLockClient {
 
     public boolean refundApplied(String no) {
         return service.refundApplied(no);
+    }
+
+    /** 仅查询原订单对应的参团记录，不影响同一会员后来重开的团。 */
+    @Override
+    public boolean combinationReleased(Long memberId, Long activityId, Long orderId) {
+        return service.combinationReleased(memberId, activityId, orderId);
     }
 
     public PromotionLockDTO lock(PromotionLockBo value) {

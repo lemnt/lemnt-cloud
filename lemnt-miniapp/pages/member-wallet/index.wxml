@@ -8,7 +8,7 @@
       <view class="list-row">可用余额：￥{{wallet.balance}}</view>
       <view class="list-row">冻结金额：￥{{wallet.freezePrice}}</view>
       <view class="list-row">累计充值：￥{{wallet.totalRecharge}}</view>
-      <view class="list-row">累计支出：￥{{wallet.totalExpense}}</view>
+      <view class="list-row">累计净消费：￥{{wallet.totalExpense}}</view>
       <navigator url="/pages/wallet-recharge/index">去充值</navigator>
       <navigator url="/pages/wallet-transfer/index">钱包转账</navigator>
     </view>

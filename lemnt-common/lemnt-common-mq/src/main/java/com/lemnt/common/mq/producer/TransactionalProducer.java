@@ -1,6 +1,7 @@
 package com.lemnt.common.mq.producer;
 
 import com.lemnt.common.core.utils.JsonUtils;
+
 import org.apache.rocketmq.client.apis.message.MessageView;
 import org.apache.rocketmq.client.apis.producer.TransactionResolution;
 import org.apache.rocketmq.client.core.RocketMQTransactionChecker;
@@ -8,6 +9,7 @@ import org.apache.rocketmq.client.support.RocketMQHeaders;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import lombok.extern.slf4j.Slf4j;
 
 import java.nio.charset.StandardCharsets;
@@ -17,7 +19,7 @@ import java.nio.charset.StandardCharsets;
  */
 @Slf4j
 public abstract class TransactionalProducer<T> extends BaseProducer<T>
-    implements RocketMQTransactionChecker {
+        implements RocketMQTransactionChecker {
     private final String topic;
     private final Class<T> type;
 
@@ -41,26 +43,26 @@ public abstract class TransactionalProducer<T> extends BaseProducer<T>
      */
     protected final void sendTransactional(T event, String tag, String key) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()
-            || !TransactionSynchronizationManager.isSynchronizationActive()) {
+                || !TransactionSynchronizationManager.isSynchronizationActive()) {
             throw new IllegalStateException("事务消息必须在业务事务内发送");
         }
         var message =
-            MessageBuilder.withPayload(JsonUtils.toJsonStr(event))
-                .setHeader(RocketMQHeaders.KEYS, key)
-                .build();
+                MessageBuilder.withPayload(JsonUtils.toJsonStr(event))
+                        .setHeader(RocketMQHeaders.KEYS, key)
+                        .build();
         var tx = template.sendTransactionMessage(topic + ":" + tag, message).getTransaction();
         TransactionSynchronizationManager.registerSynchronization(
-            new TransactionSynchronization() {
-                @Override
-                public void afterCompletion(int status) {
-                    try {
-                        if (status == STATUS_COMMITTED) tx.commit();
-                        else if (status == STATUS_ROLLED_BACK) tx.rollback();
-                    } catch (Exception ex) {
-                        log.warn("事务消息二次确认失败，等待回查 topic={}, key={}", topic, key, ex);
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        try {
+                            if (status == STATUS_COMMITTED) tx.commit();
+                            else if (status == STATUS_ROLLED_BACK) tx.rollback();
+                        } catch (Exception ex) {
+                            log.warn("事务消息二次确认失败，等待回查 topic={}, key={}", topic, key, ex);
+                        }
                     }
-                }
-            });
+                });
     }
 
     /**
@@ -70,8 +72,8 @@ public abstract class TransactionalProducer<T> extends BaseProducer<T>
     public final TransactionResolution check(MessageView message) {
         try {
             var event =
-                JsonUtils.toBean(
-                    StandardCharsets.UTF_8.decode(message.getBody()).toString(), type);
+                    JsonUtils.toBean(
+                            StandardCharsets.UTF_8.decode(message.getBody()).toString(), type);
             return committed(event) ? TransactionResolution.COMMIT : TransactionResolution.ROLLBACK;
         } catch (RuntimeException ex) {
             log.warn("事务消息回查失败 {}", message.getMessageId(), ex);

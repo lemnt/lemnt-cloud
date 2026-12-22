@@ -25,6 +25,6 @@ CREATE TABLE IF NOT EXISTS允许重复建表检查；它不会把旧表升级为
 - 三文件在H2 MySQL模式下分别完整执行两次，检查建表及重跑行为。
 - 对照合并前定义，核对81张表的字段及约束；全项目原98表/1100列的注释目录保持一致。
 - 后端测试直接使用这三个正式文件，历史记录的NULL、规格JSON、审计和幂等读取继续回归，不再依赖已删除的升级脚本。
-- schema_comments.py按新路径读取三个文件；工具测试防止重新增加分散脚本或混入迁移操作。
+- 从仓库根目录运行 `python3 scripts/check_module_split.py` 核对交易分库和表归属。数据库注释与升级脚本另行审核。
 
 H2验证不代替目标MySQL实库演练。各项结果见[第166批交付](../work-items/member-domain-structure/166-database-initialization-delivery.md)。

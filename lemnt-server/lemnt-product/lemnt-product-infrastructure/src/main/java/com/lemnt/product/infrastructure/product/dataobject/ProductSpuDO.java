@@ -3,6 +3,7 @@ package com.lemnt.product.infrastructure.product.dataobject;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -39,7 +40,7 @@ public class ProductSpuDO implements Serializable {
     private String deliveryTypes;
     private Long deliveryTemplateId;
 
-    /** 销量：支付确认事实累计。 */
+    /** 实际净销量，支付确认件数减已退件数。 */
     private Integer salesCount;
 
     private Integer virtualSalesCount;

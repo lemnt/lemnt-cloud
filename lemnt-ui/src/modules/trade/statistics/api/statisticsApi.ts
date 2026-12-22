@@ -199,7 +199,7 @@ function decodePaySummary(raw: unknown): PaySummary {
     refundAmount: money(v.refundAmount, '退款金额'),
     walletBalance: money(v.walletBalance, '钱包余额'),
     walletRecharge: money(v.walletRecharge, '累计充值'),
-    walletExpense: money(v.walletExpense, '累计支出'),
+    walletExpense: money(v.walletExpense, '累计净消费'),
   };
 }
 
@@ -270,4 +270,3 @@ export async function getPaySummary(range: StatisticsRange): Promise<PaySummary>
     (await request<unknown>({ url: '/trade/admin/payments/summary', params: range })).data,
   );
 }
-

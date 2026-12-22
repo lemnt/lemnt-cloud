@@ -35,6 +35,19 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
         return CombinationConverter.model(mapper.lockById(id));
     }
 
+    /** 只同步有效成员的团长和人数，保留订单绑定、成交价与原到期时间。 */
+    @Override
+    public boolean regroup(Long id, Long headId, int userCount) {
+        return mapper.update(
+                        null,
+                        Wrappers.<CombinationRecordDO>lambdaUpdate()
+                                .eq(CombinationRecordDO::getId, id)
+                                .eq(CombinationRecordDO::getStatus, 0)
+                                .set(CombinationRecordDO::getHeadId, headId)
+                                .set(CombinationRecordDO::getUserCount, userCount))
+                == 1;
+    }
+
     @Override
     public CombinationRecord save(CombinationRecord value) {
         var row = CombinationConverter.row(value);
@@ -104,10 +117,12 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
 
     @Override
     public List<CombinationRecord> byHeadId(Long headId) {
+        // 退团记录的人数清零，仅保留在本人历史中。整团过期时仍可查看原班成员。
         return mapper
                 .selectList(
                         Wrappers.<CombinationRecordDO>lambdaQuery()
                                 .eq(CombinationRecordDO::getHeadId, headId)
+                                .gt(CombinationRecordDO::getUserCount, 0)
                                 .orderByAsc(CombinationRecordDO::getId))
                 .stream()
                 .map(CombinationConverter::model)
@@ -157,13 +172,16 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                 mapper.selectPage(
                         new Page<CombinationRecordDO>(1, count),
                         Wrappers.<CombinationRecordDO>lambdaQuery()
+                                .gt(CombinationRecordDO::getUserCount, 0)
                                 .orderByDesc(CombinationRecordDO::getId));
         return page.getRecords().stream().map(CombinationConverter::model).toList();
     }
 
     @Override
     public long userCount() {
-        return mapper.selectCount(Wrappers.<CombinationRecordDO>lambdaQuery());
+        return mapper.selectCount(
+                Wrappers.<CombinationRecordDO>lambdaQuery()
+                        .gt(CombinationRecordDO::getUserCount, 0));
     }
 
     @Override

@@ -1,20 +1,28 @@
 package com.lemnt.pay.application.payment.service;
 
 import com.lemnt.pay.domain.payment.gateway.PayNotifyTaskGateway;
-import com.lemnt.pay.domain.payment.model.*;
+import com.lemnt.pay.domain.payment.model.PayNotifyLog;
+import com.lemnt.pay.domain.payment.model.PayNotifyTask;
+import com.lemnt.pay.domain.payment.model.PayNotifyTaskStatus;
+import com.lemnt.pay.domain.payment.model.PayNotifyType;
+import com.lemnt.pay.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefund;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.Arrays;
 
 /**
  * 支付结果下游派发：持久化任务、立即尝试、失败按退避重试。
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class PayNotifyTaskService {
@@ -159,19 +167,34 @@ public class PayNotifyTaskService {
     /**
      * 调度器批量重试到期任务，单条失败不影响其余任务。
      */
-    public int processDue(int limit) {
-        var now = tasks.databaseNow();
-        int processed = 0;
-        for (var task : tasks.findDue(now, limit)) {
+    public RetryResult processDue(int limit) {
+        int success = 0, failed = 0, exhausted = 0, skipped = 0;
+        for (var task : tasks.findDue(tasks.databaseNow(), limit)) {
             try {
-                attempt(task.id());
-            } catch (RuntimeException ignored) {
-                // attempt 内部已记录失败；继续处理下一条。
+                if (attempt(task.id())) {
+                    success++;
+                    continue;
+                }
+                var current = tasks.find(task.id());
+                if (current != null && PayNotifyTaskStatus.SUCCESS.name().equals(current.status()))
+                    success++;
+                else if (current != null
+                        && current.leaseUntil() != null
+                        && current.leaseUntil().isAfter(tasks.databaseNow())) skipped++;
+                else if (current != null && current.notifyTimes() >= current.maxNotifyTimes()) {
+                    exhausted++;
+                    log.error("通知重试已耗尽，taskId={}", task.id());
+                } else failed++;
+            } catch (RuntimeException error) {
+                failed++;
+                log.error("通知任务执行异常，taskId={}", task.id(), error);
             }
-            processed++;
         }
-        return processed;
+        return new RetryResult(success, failed, exhausted, skipped);
     }
+
+    /** 已耗尽单独统计，其他执行者持有租约时跳过。 */
+    public record RetryResult(int success, int failed, int exhausted, int skipped) {}
 
     /**
      * 人工重发：重置次数后立即尝试，成功任务拒绝重置。

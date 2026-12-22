@@ -20,4 +20,7 @@ public interface PaymentQueryClient {
     PaymentResultDTO find(String paymentNo);
 
     PaymentRefundResultDTO refundByAfterSale(String afterSaleNo);
+
+    /** 只接受支付主单已终态关闭、未选定收款流水的事实。 */
+    boolean closedUnpaid(String orderNo);
 }

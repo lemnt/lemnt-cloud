@@ -20,6 +20,9 @@ public interface CombinationRecordGateway {
 
     CombinationRecord save(CombinationRecord value);
 
+    /** 持有原团长锁时迁移或保留进行中的团员，团长自身的 headId 为 0。 */
+    boolean regroup(Long id, Long headId, int userCount);
+
     /**
      * 只更新状态、人数、结束时间和虚拟成团标记。
      */

@@ -1,6 +1,10 @@
 package com.lemnt.order.client;
 
-import com.lemnt.order.client.dto.*;
+import com.lemnt.order.client.dto.BrokerageWithdrawalDTO;
+import com.lemnt.order.client.dto.FrozenRefundDTO;
+import com.lemnt.order.client.dto.OrderBenefitsSnapshotDTO;
+import com.lemnt.order.client.dto.OrderPaymentSnapshotDTO;
+import com.lemnt.order.client.dto.OrderPromotionResourcesDTO;
 
 /**
  * 可信内部支付/退款快照，写入协调始终由订单上下文拥有。
@@ -34,4 +38,7 @@ public interface OrderSnapshotClient {
      * 只读已冻结请求，不能从支付服务传入新金额覆盖。
      */
     FrozenRefundDTO refundPlan(String afterSaleNo);
+
+    /** 校验已完成售后与冻结明细、累计数量及全退标记一致。 */
+    boolean matchesRefund(String orderNo, String refundNo, Long skuId, int quantity, boolean full);
 }

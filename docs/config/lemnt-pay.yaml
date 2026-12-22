@@ -33,7 +33,7 @@ dubbo:
     retries: 0
     timeout: ${DUBBO_TIMEOUT_MS:10000}
 
-# 周期任务由 XXL-JOB 管理，执行器配置见服务 application.yaml 和 docs/trade-rocketmq.md。
+# 周期任务由 XXL-JOB 管理，执行器配置见 Nacos lemnt-common.yaml 和 docs/trade-rocketmq.md。
 payment:
   app-notify:
     # 已授权的接收端 Origin，多个以逗号分隔。

@@ -1,10 +1,12 @@
 package com.lemnt.order.infrastructure.order.gateway;
 
 import com.lemnt.order.domain.order.gateway.OrderRecoveryGateway;
-import com.lemnt.order.domain.order.model.PaymentRecoveryCandidate;
+import com.lemnt.order.domain.order.model.RecoveryCandidate;
 import com.lemnt.order.infrastructure.order.mapper.OrderRecoveryMapper;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
@@ -21,19 +23,29 @@ public class OrderRecoveryGatewayImpl implements OrderRecoveryGateway {
     }
 
     @Override
-    public List<PaymentRecoveryCandidate> pendingPaymentConfirmation(long afterId, int size) {
+    public List<RecoveryCandidate> pendingPaymentConfirmation(long afterId, int size) {
         return mapper.pendingPaymentConfirmation(afterId, limit(size));
     }
 
-    public List<String> pendingPaid(int size) {
-        return mapper.pendingPaid(limit(size));
+    public List<RecoveryCandidate> pendingPaid(long afterId, int size) {
+        return mapper.pendingPaid(afterId, limit(size));
     }
 
-    public List<String> pendingRefunds(int size) {
-        return mapper.pendingRefunds(limit(size));
+    public List<RecoveryCandidate> pendingRefunds(long afterId, int size) {
+        return mapper.pendingRefunds(afterId, limit(size));
     }
 
-    public List<Long> pendingWithdrawals(int size) {
-        return mapper.pendingWithdrawals(limit(size));
+    public List<Long> pendingWithdrawals(long afterId, int size) {
+        return mapper.pendingWithdrawals(afterId, limit(size));
+    }
+
+    /** 核对关单后的库存、营销和积分释放。 */
+    public List<RecoveryCandidate> closedOrders(long afterId, int size) {
+        return mapper.closedOrders(afterId, limit(size));
+    }
+
+    /** 按售后号核对退款后权益。 */
+    public List<RecoveryCandidate> completedRefunds(long afterId, int size) {
+        return mapper.completedRefunds(afterId, limit(size));
     }
 }

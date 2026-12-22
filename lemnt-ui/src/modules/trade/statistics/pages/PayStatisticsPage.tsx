@@ -80,7 +80,7 @@ export default function PayStatisticsPage() {
               items={[
                 { key: 'b', label: '余额合计（元）', children: amount(stats.data.walletBalance) },
                 { key: 'r', label: '累计充值（元）', children: amount(stats.data.walletRecharge) },
-                { key: 'e', label: '累计支出（元）', children: amount(stats.data.walletExpense) },
+                { key: 'e', label: '累计净消费（元）', children: amount(stats.data.walletExpense) },
               ]}
             />
           </Card>

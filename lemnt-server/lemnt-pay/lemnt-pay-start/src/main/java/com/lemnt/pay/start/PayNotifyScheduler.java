@@ -2,6 +2,7 @@ package com.lemnt.pay.start;
 
 import com.lemnt.pay.application.payment.service.PayNotifyTaskService;
 
+import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +24,8 @@ public class PayNotifyScheduler {
      */
     @XxlJob("payRetry")
     public void retry() {
-        service.processDue(BATCH);
+        var result = service.processDue(BATCH);
+        XxlJobHelper.log("支付通知重试结果 " + result);
+        if (result.failed() + result.exhausted() > 0) XxlJobHelper.handleFail(result.toString());
     }
 }

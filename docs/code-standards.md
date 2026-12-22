@@ -73,8 +73,7 @@ TS/TSX/JS/CJS/MJS/JSON/CSS/WXSS使用管理端已有Prettier配置：两空格�
 ```bash
 python3 scripts/check_architecture.py
 python3 -m unittest discover -s scripts -p 'test_*.py'
-python3 lemnt-server/sql/schema_comments.py
-python3 -m unittest discover -s lemnt-server/sql -p 'test_*.py'
+python3 scripts/check_module_split.py
 python3 scripts/format_wxml.py
 JAVA_HOME=/path/to/jdk17 python3 scripts/format_java.py --jar /path/to/google-java-format-1.25.2-all-deps.jar
 ```

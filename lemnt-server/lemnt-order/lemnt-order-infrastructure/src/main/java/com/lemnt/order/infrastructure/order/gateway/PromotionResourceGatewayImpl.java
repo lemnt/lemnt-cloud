@@ -5,6 +5,8 @@ import com.lemnt.order.domain.order.model.OrderResourcePlan;
 import com.lemnt.promotion.client.PromotionLockClient;
 import com.lemnt.promotion.client.bo.PromotionGiftBo;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
+import com.lemnt.promotion.client.exception.SeckillSoldOutException;
+
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 
@@ -18,8 +20,9 @@ public class PromotionResourceGatewayImpl implements PromotionResourceGateway {
     @DubboReference(check = false, timeout = 5000, retries = 0)
     private PromotionLockClient client;
 
-    public void lock(OrderResourcePlan v) {
-        client.lock(
+    @Override
+    public boolean lock(OrderResourcePlan v) {
+        var input =
                 new PromotionLockBo(
                         v.orderId(),
                         v.orderNo(),
@@ -34,7 +37,18 @@ public class PromotionResourceGatewayImpl implements PromotionResourceGateway {
                                         l ->
                                                 new PromotionLockBo.Line(
                                                         l.spuId(), l.skuId(), l.quantity()))
-                                .toList()));
+                                .toList());
+        try {
+            var result = client.lock(input);
+            if (result == null
+                    || !v.orderNo().equals(result.orderNo())
+                    || !("LOCKED".equals(result.status()) || "PAID".equals(result.status()))) {
+                throw new IllegalStateException("营销资源未确认冻结");
+            }
+            return true;
+        } catch (SeckillSoldOutException e) {
+            return false;
+        }
     }
 
     public Long paidRecord(String no) {

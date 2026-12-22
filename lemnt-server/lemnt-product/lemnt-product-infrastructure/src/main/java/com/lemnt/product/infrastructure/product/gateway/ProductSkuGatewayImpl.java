@@ -1,16 +1,18 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
-import com.alibaba.fastjson2.JSON;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.model.*;
 import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSkuDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductSkuMapper;
-import lombok.RequiredArgsConstructor;
+
+import com.alibaba.fastjson2.JSON;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -257,19 +259,22 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
                 == 1;
     }
 
-    /**
-     * 读取指定商品的 SKU 列表。
-     */
+    /** 按件数调整SKU净销量，支付为正、售后为负，冲减后不得为负数。 */
     @Override
-    public void addSales(Long id, int quantity) {
-        if (quantity <= 0
-                || productSkuMapper.update(
-                                null,
-                                Wrappers.<ProductSkuDO>lambdaUpdate()
-                                        .eq(ProductSkuDO::getId, id)
-                                        .setIncrBy(ProductSkuDO::getSalesCount, quantity))
-                        != 1) {
-            throw new IllegalStateException("SKU销量累计失败");
+    public void adjustSales(Long id, int delta) {
+        if (delta == 0) {
+            return;
+        }
+        int updated =
+                productSkuMapper.update(
+                        null,
+                        Wrappers.<ProductSkuDO>lambdaUpdate()
+                                .eq(ProductSkuDO::getId, id)
+                                .ge(delta < 0, ProductSkuDO::getSalesCount, -(long) delta)
+                                .setIncrBy(delta > 0, ProductSkuDO::getSalesCount, delta)
+                                .setDecrBy(delta < 0, ProductSkuDO::getSalesCount, -(long) delta));
+        if (updated != 1) {
+            throw new IllegalStateException("SKU净销量调整失败");
         }
     }
 

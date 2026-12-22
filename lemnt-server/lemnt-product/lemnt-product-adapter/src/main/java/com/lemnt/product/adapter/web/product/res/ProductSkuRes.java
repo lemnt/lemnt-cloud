@@ -25,7 +25,7 @@ public record ProductSkuRes(
         @Schema(description = "划线价，单位元，历史未知为null") BigDecimal marketPrice,
         @Schema(description = "成本价，单位元，历史未知为null") BigDecimal costPrice,
         @Schema(description = "商品条码，与SKU编码独立") String barCode,
-        @Schema(description = "本系统SKU支付确认累计件数，售后不冲减") Long salesCount,
+        @Schema(description = "SKU净销量，支付确认件数减已退件数") Long salesCount,
         @Schema(description = "每件一级固定佣金，单位元") BigDecimal firstBrokeragePrice,
         @Schema(description = "每件二级固定佣金，单位元") BigDecimal secondBrokeragePrice)
         implements Serializable {

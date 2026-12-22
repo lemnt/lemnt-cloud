@@ -1,5 +1,6 @@
 package com.lemnt.order.infrastructure.promotion.gateway;
 
+import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.order.domain.promotion.gateway.PromotionPricingGateway;
 import com.lemnt.order.domain.promotion.model.ActivityPricingRequest;
 import com.lemnt.order.domain.promotion.model.ActivityPricingResult;
@@ -9,6 +10,9 @@ import com.lemnt.order.infrastructure.promotion.converter.PromotionQuoteConverte
 import com.lemnt.promotion.client.PromotionCalcClient;
 import com.lemnt.promotion.client.bo.ActivityPriceBo;
 import com.lemnt.promotion.client.bo.PromotionCalculateBo;
+import com.lemnt.promotion.client.dto.ActivityQuoteDTO;
+import com.lemnt.promotion.client.exception.SeckillSoldOutException;
+
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 
@@ -35,18 +39,27 @@ public class PromotionPricingGatewayImpl implements PromotionPricingGateway {
     }
 
     public ActivityPricingResult priceActivity(ActivityPricingRequest input) {
-        var result =
-                client.priceActivity(
-                        new ActivityPriceBo(
-                                input.memberId(),
-                                input.requestNo(),
-                                input.activityType(),
-                                input.activityId(),
-                                input.recordId(),
-                                input.headId(),
-                                input.lines().stream()
-                                        .map(v -> new ActivityPriceBo.Line(v.skuId(), v.quantity()))
-                                        .toList()));
+        // 报价拒绝时尚未建单，只返回业务冲突，不执行关单或库存补偿。
+        ActivityQuoteDTO result;
+        try {
+            result =
+                    client.priceActivity(
+                            new ActivityPriceBo(
+                                    input.memberId(),
+                                    input.requestNo(),
+                                    input.activityType(),
+                                    input.activityId(),
+                                    input.recordId(),
+                                    input.headId(),
+                                    input.lines().stream()
+                                            .map(
+                                                    v ->
+                                                            new ActivityPriceBo.Line(
+                                                                    v.skuId(), v.quantity()))
+                                            .toList()));
+        } catch (SeckillSoldOutException e) {
+            throw new ServiceException("秒杀库存不足", 409);
+        }
         return new ActivityPricingResult(
                 result.activityType(),
                 result.activityId(),

@@ -117,9 +117,7 @@ export async function getSpecValueOptions(
   );
 }
 export async function getSpecOption(id: string) {
-  return specOption(
-    (await request<unknown>({ url: `/specs/${encodeURIComponent(id)}` })).data,
-  );
+  return specOption((await request<unknown>({ url: `/specs/${encodeURIComponent(id)}` })).data);
 }
 export async function getSpecValueOption(id: string) {
   return specOption(
@@ -237,9 +235,7 @@ export async function restoreSpu(id: string) {
 }
 /** 删除回收站商品，历史订单和库存台账保留。 */
 export async function deleteSpu(id: string) {
-  if (
-    (await request<unknown>({ url: '/spus/' + productId(id), method: 'DELETE' })).data !== true
-  )
+  if ((await request<unknown>({ url: '/spus/' + productId(id), method: 'DELETE' })).data !== true)
     throw Error('商品删除未成功');
   return true;
 }

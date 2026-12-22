@@ -8,7 +8,8 @@ import java.util.Map;
  * 营销冻结与结果探测，订单只传保存的原资源标识。
  */
 public interface PromotionResourceGateway {
-    void lock(OrderResourcePlan plan);
+    /** 仅在明确秒杀库存不足时返回 false，通信失败或结果未知仍抛出异常。 */
+    boolean lock(OrderResourcePlan plan);
 
     Long paidRecord(String orderNo);
 

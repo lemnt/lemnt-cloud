@@ -7,8 +7,10 @@ import com.lemnt.pay.client.dto.PaymentResultDTO;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PaymentRecord;
 import com.lemnt.pay.domain.paymentrefund.gateway.PaymentRefundGateway;
-import lombok.RequiredArgsConstructor;
+
 import org.apache.dubbo.config.annotation.DubboService;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
@@ -74,5 +76,11 @@ public class PaymentQueryClientImpl implements PaymentQueryClient {
                         value.channelTradeNo(),
                         value.amount(),
                         value.status());
+    }
+
+    @Override
+    public boolean closedUnpaid(String orderNo) {
+        var master = payments.findPaymentOrder(orderNo);
+        return master != null && "CLOSED".equals(master.status()) && master.paidPaymentNo() == null;
     }
 }

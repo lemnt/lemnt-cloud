@@ -17,6 +17,6 @@ public record StoreProductRes(
         @Schema(description = "最低售价（元，精确两位小数字符串）") String minPrice,
         @Schema(description = "最高售价（元，精确两位小数字符串）") String maxPrice,
         @Schema(description = "是否存在有库存的在售规格，结算时再次核验") boolean available,
-        @Schema(description = "已售件数，支付确认累计") Integer salesCount,
+        @Schema(description = "实际净销量，支付确认件数减已退件数") Integer salesCount,
         @Schema(description = "展示销量为实销量加虚拟量，虚拟量未知时为null") Long displaySalesCount)
         implements Serializable {}

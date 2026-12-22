@@ -1,9 +1,5 @@
 package com.lemnt.order.infrastructure.order.gateway;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.TypeReference;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.order.domain.fulfillment.model.FulfillmentFilter;
 import com.lemnt.order.domain.fulfillment.model.OrderPage;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
@@ -12,9 +8,15 @@ import com.lemnt.order.infrastructure.fulfillment.converter.FulfillmentConverter
 import com.lemnt.order.infrastructure.order.converter.OrderDeliveryConverter;
 import com.lemnt.order.infrastructure.order.dataobject.TradeOrderDO;
 import com.lemnt.order.infrastructure.order.mapper.TradeOrderMapper;
-import lombok.RequiredArgsConstructor;
+
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.TypeReference;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -235,13 +237,15 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     }
 
     @Override
-    public List<TradeOrder> findPendingPaymentCreatedBefore(LocalDateTime deadline, int limit) {
-        return expired("PENDING_PAYMENT", deadline, limit);
+    public List<TradeOrder> findPendingPaymentCreatedBefore(
+            LocalDateTime deadline, long afterId, int limit) {
+        return expired("PENDING_PAYMENT", deadline, afterId, limit);
     }
 
     @Override
-    public List<TradeOrder> findReservingCreatedBefore(LocalDateTime deadline, int limit) {
-        return expired("RESERVING", deadline, limit);
+    public List<TradeOrder> findReservingCreatedBefore(
+            LocalDateTime deadline, long afterId, int limit) {
+        return expired("RESERVING", deadline, afterId, limit);
     }
 
     private static void one(int n) {
@@ -437,13 +441,15 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                 == 1;
     }
 
-    private List<TradeOrder> expired(String status, LocalDateTime deadline, int limit) {
+    private List<TradeOrder> expired(
+            String status, LocalDateTime deadline, long afterId, int limit) {
         return tradeOrderMapper
                 .selectList(
                         Wrappers.lambdaQuery(TradeOrderDO.class)
                                 .eq(TradeOrderDO::getStatus, status)
                                 .lt(TradeOrderDO::getCreateTime, deadline)
-                                .orderByAsc(TradeOrderDO::getCreateTime)
+                                .gt(TradeOrderDO::getId, afterId)
+                                .orderByAsc(TradeOrderDO::getId)
                                 .last("LIMIT " + Math.max(1, Math.min(limit, 500))))
                 .stream()
                 .map(

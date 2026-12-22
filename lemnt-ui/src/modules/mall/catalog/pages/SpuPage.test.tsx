@@ -65,7 +65,12 @@ it('列表拒绝无权限访问，状态数量取服务端统计且未读取时�
 });
 it('行操作按真实行状态限制，上架不能直接回收，回收站只能恢复或删除', () => {
   permissions.clear();
-  for (const key of ['product:spu:list', 'product:spu:edit', 'product:spu:query', 'product:spu:remove'])
+  for (const key of [
+    'product:spu:list',
+    'product:spu:edit',
+    'product:spu:query',
+    'product:spu:remove',
+  ])
     permissions.add(key);
   const active = render('ON_SHELF');
   expect(active).toContain('下架');

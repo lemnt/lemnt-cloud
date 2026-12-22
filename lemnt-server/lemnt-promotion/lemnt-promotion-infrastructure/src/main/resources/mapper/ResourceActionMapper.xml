@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lemnt.promotion.infrastructure.promotion.mapper.ResourceActionMapper">
-    <insert id="lockOrder" flushCache="true">
-        INSERT INTO promotion_resource_action(order_no, biz_key, action, snapshot_hash)
-        VALUES (#{no}, #{no}, 'FENCE', #{hash})
-        ON DUPLICATE KEY UPDATE id = id
-    </insert>
+    <select id="lockFence" resultType="java.lang.Long" useCache="false" flushCache="true">
+        SELECT id FROM promotion_resource_action
+        WHERE order_no = #{no} AND action = 'FENCE' AND biz_key = #{no}
+        FOR UPDATE
+    </select>
 </mapper>

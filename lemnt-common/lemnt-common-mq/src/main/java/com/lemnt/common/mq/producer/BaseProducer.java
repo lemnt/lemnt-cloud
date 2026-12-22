@@ -1,6 +1,7 @@
 package com.lemnt.common.mq.producer;
 
 import com.lemnt.common.core.utils.JsonUtils;
+
 import org.apache.rocketmq.client.apis.producer.SendReceipt;
 import org.apache.rocketmq.client.core.RocketMQClientTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +16,7 @@ import java.util.concurrent.CompletableFuture;
  */
 @Component
 public class BaseProducer<T> {
-    @Autowired
-    protected RocketMQClientTemplate template;
+    @Autowired protected RocketMQClientTemplate template;
 
     /**
      * 同步发送单条消息。
@@ -44,7 +44,7 @@ public class BaseProducer<T> {
      */
     public void sendSyncDelay(String topic, T payload, long delayTime) {
         template.syncSendDelayMessage(
-            topic, JsonUtils.toJsonStr(payload), Duration.ofMillis(delayTime));
+                topic, JsonUtils.toJsonStr(payload), Duration.ofMillis(delayTime));
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.lemnt.order.application.order.service;
 
+import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.order.application.settlement.service.SettlementRecordService;
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
 import com.lemnt.order.domain.member.gateway.MemberTradeGateway;
@@ -34,6 +35,7 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
     private final SettlementRecordService records;
     private final AfterSaleGateway afterSales;
     private final OrderEventGateway events;
+    private final OrderLifecycleService lifecycle;
 
     public void verify(String no) {
         var order = orders.findByOrderNo(no);
@@ -41,7 +43,11 @@ public class OrderBenefitsService implements OrderBenefitsGateway {
                 || !Set.of("RESERVING", "PENDING_PAYMENT", "PAID", "SHIPPED", "COMPLETED")
                         .contains(order.status())) throw new IllegalStateException("订单不能继续下单");
         if (Set.of("RESERVING", "PENDING_PAYMENT").contains(order.status())) {
-            promotion.lock(plans.plan(no));
+            if (!promotion.lock(plans.plan(no))) {
+                // 仅确定售罄才按 RESERVING 条件关单，关单与释放消息在原事务内提交。
+                lifecycle.reservationFailed(no);
+                throw new ServiceException("秒杀库存不足", 409);
+            }
             members.apply(
                     new MemberTradeChange(
                             order.memberId(),
