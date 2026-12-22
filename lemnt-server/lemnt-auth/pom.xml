@@ -21,28 +21,4 @@
         <module>lemnt-auth-start</module>
     </modules>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>com.lemnt</groupId>
-                <artifactId>lemnt-auth-domain</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.lemnt</groupId>
-                <artifactId>lemnt-auth-application</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.lemnt</groupId>
-                <artifactId>lemnt-auth-infrastructure</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.lemnt</groupId>
-                <artifactId>lemnt-auth-adapter</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
 </project>

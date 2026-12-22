@@ -14,7 +14,6 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-member-application</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>

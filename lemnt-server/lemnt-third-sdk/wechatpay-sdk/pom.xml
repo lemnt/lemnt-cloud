@@ -16,7 +16,6 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <wechatpay-version>0.2.17</wechatpay-version>
     </properties>
 
     <dependencies>
@@ -28,7 +27,6 @@
         <dependency>
             <groupId>com.github.wechatpay-apiv3</groupId>
             <artifactId>wechatpay-java</artifactId>
-            <version>${wechatpay-version}</version>
         </dependency>
     </dependencies>
 </project>

@@ -17,45 +17,45 @@
         <lemnt.version>${project.version}</lemnt.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <spring-boot.version>4.1.0</spring-boot.version>
-        <spring-cloud.version>2025.1.2</spring-cloud.version>
+        <spring-boot.version>4.1.4</spring-boot.version>
+        <spring-cloud.version>2025.1.6</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
-        <hutool.version>5.8.47</hutool.version>
+        <hutool.version>5.8.48</hutool.version>
         <spring-boot-admin.version>4.1.2</spring-boot-admin.version>
-        <lombok.version>1.18.46</lombok.version>
+        <lombok.version>1.18.48</lombok.version>
         <kaptcha.version>2.3.3</kaptcha.version>
-        <dubbo.version>3.3.6</dubbo.version>
-        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+        <dubbo.version>3.3.8</dubbo.version>
+        <mybatis-plus.version>3.5.19</mybatis-plus.version>
+        <mybatis.version>3.5.19</mybatis.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <commons-lang3.version>3.20.0</commons-lang3.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-text.version>1.15.0</commons-text.version>
-        <fastjson2.version>2.0.65</fastjson2.version>
+        <fastjson2.version>2.0.66</fastjson2.version>
         <jjwt.version>0.13.0</jjwt.version>
-        <minio.version>8.5.17</minio.version>
+        <minio.version>9.0.4</minio.version>
         <easyexcel.version>4.0.3</easyexcel.version>
-        <poi.version>5.5.1</poi.version>
-        <springdoc.version>3.1.1</springdoc.version>
-        <swagger.version>2.2.54</swagger.version>
+        <poi.version>6.0.1</poi.version>
+        <springdoc.version>3.2.0</springdoc.version>
+        <swagger.version>2.2.56</swagger.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <xxl-job.version>3.5.0</xxl-job.version>
         <lock4j.version>2.2.7</lock4j.version>
-        <redisson.version>4.7.0</redisson.version>
-        <dynamic-ds.version>4.5.0</dynamic-ds.version>
+        <redisson.version>4.8.0</redisson.version>
+        <dynamic-ds.version>4.6.0</dynamic-ds.version>
         <logstash.version>9.0</logstash.version>
         <rocketmq.version>2.3.6</rocketmq.version>
-        <micrometer.version>1.14.2</micrometer.version>
+        <wechatpay-java.version>0.2.17</wechatpay-java.version>
+        <okhttp.version>5.5.1</okhttp.version>
+        <okio.version>3.18.2</okio.version>
+        <snappy-java.version>1.1.10.12</snappy-java.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
     </properties>
 
     <!-- 依赖声明 -->
     <dependencyManagement>
         <dependencies>
-            <!-- MinIO 和 Kafka 运行时需要 Snappy，覆盖导入 BOM 的 optional 标记。 -->
-            <dependency>
-                <groupId>org.xerial.snappy</groupId>
-                <artifactId>snappy-java</artifactId>
-                <version>1.1.10.7</version>
-                <optional>false</optional>
-            </dependency>
             <!-- SpringBoot 依赖配置 -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -128,6 +128,13 @@
                 <version>${redisson.version}</version>
             </dependency>
 
+            <!-- MinIO 和 Kafka 运行时需要 Snappy，覆盖导入 BOM 的 optional 标记。 -->
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy-java.version}</version>
+            </dependency>
+
             <!-- Springdoc webmvc 依赖配置 -->
             <dependency>
                 <groupId>org.springdoc</groupId>
@@ -143,7 +150,19 @@
 
             <dependency>
                 <groupId>io.swagger.core.v3</groupId>
-                <artifactId>swagger-annotations</artifactId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>${swagger.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-models-jakarta</artifactId>
+                <version>${swagger.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-core-jakarta</artifactId>
                 <version>${swagger.version}</version>
             </dependency>
 
@@ -189,6 +208,18 @@
             <dependency>
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml-lite</artifactId>
                 <version>${poi.version}</version>
             </dependency>
 
@@ -252,11 +283,41 @@
                 <version>${rocketmq.version}</version>
             </dependency>
 
-            <!-- Micrometer Prometheus 指标 -->
             <dependency>
-                <groupId>io.micrometer</groupId>
-                <artifactId>micrometer-registry-prometheus</artifactId>
-                <version>${micrometer.version}</version>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>${mybatis.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.github.wechatpay-apiv3</groupId>
+                <artifactId>wechatpay-java</artifactId>
+                <version>${wechatpay-java.version}</version>
+            </dependency>
+
+            <!-- 统一 HTTP 客户端及其 JVM 实现版本。 -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>${okio.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio</artifactId>
+                <version>${okio.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp-jvm</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp</artifactId>
+                <version>${okhttp.version}</version>
             </dependency>
 
             <!-- 核心模块 -->
@@ -482,6 +543,199 @@
                 <version>${lemnt.version}</version>
             </dependency>
 
+            <!-- 业务服务内部模块 -->
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-auth-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-auth-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-auth-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-auth-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-member-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-member-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-member-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-member-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-open-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-open-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-open-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-open-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-order-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-order-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-order-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-order-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-pay-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-pay-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-pay-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-pay-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-product-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-product-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-product-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-product-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-promotion-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-promotion-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-promotion-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-promotion-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-system-domain</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-system-application</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-system-infrastructure</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-system-adapter</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
             <dependency>
                 <groupId>com.lemnt</groupId>
                 <artifactId>wechatpay-sdk</artifactId>
@@ -543,7 +797,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>${maven-enforcer-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>enforce-java-version</id>
@@ -564,7 +818,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <version>${maven-compiler-plugin.version}</version>
                 <configuration>
                     <source>${java.version}</source>
                     <target>${java.version}</target>
@@ -583,7 +837,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>versions-maven-plugin</artifactId>
-                <version>2.18.0</version>
+                <version>${versions-maven-plugin.version}</version>
                 <configuration>
                     <processAllModules>true</processAllModules>
                     <allowSnapshots>true</allowSnapshots>
