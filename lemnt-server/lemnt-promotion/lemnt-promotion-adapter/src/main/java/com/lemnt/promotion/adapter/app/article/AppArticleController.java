@@ -1,10 +1,10 @@
 package com.lemnt.promotion.adapter.app.article;
 
 import com.lemnt.common.core.domain.R;
-import com.lemnt.promotion.adapter.web.article.converter.ArticleConverter;
-import com.lemnt.promotion.adapter.web.article.req.ArticlePageReq;
-import com.lemnt.promotion.adapter.web.article.res.ArticleCategoryRes;
-import com.lemnt.promotion.adapter.web.article.res.ArticleRes;
+import com.lemnt.promotion.adapter.admin.article.converter.ArticleConverter;
+import com.lemnt.promotion.adapter.admin.article.req.ArticlePageReq;
+import com.lemnt.promotion.adapter.admin.article.res.ArticleCategoryRes;
+import com.lemnt.promotion.adapter.admin.article.res.ArticleRes;
 import com.lemnt.promotion.application.article.service.ArticleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -6,7 +6,11 @@
         <artifactId>lemnt-server</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
+
     <modelVersion>4.0.0</modelVersion>
+    <artifactId>lemnt-system</artifactId>
+    <packaging>pom</packaging>
+    <description>系统模块</description>
 
     <modules>
         <module>lemnt-system-client</module>
@@ -16,10 +20,4 @@
         <module>lemnt-system-infrastructure</module>
         <module>lemnt-system-start</module>
     </modules>
-
-    <artifactId>lemnt-system</artifactId>
-    <packaging>pom</packaging>
-
-    <description>系统模块</description>
-
 </project>

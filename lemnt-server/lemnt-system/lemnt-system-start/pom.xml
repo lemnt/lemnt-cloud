@@ -7,47 +7,35 @@
         <artifactId>lemnt-system</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
-    <modelVersion>4.0.0</modelVersion>
 
+    <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-system-start</artifactId>
     <packaging>jar</packaging>
-
     <description>system 启动模块</description>
 
     <dependencies>
-
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-system-adapter</artifactId>
         </dependency>
-
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-system-infrastructure</artifactId>
         </dependency>
-
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-start</artifactId>
         </dependency>
-
         <!-- 指标监控 -->
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-metrics</artifactId>
         </dependency>
-
         <!-- SQL监控 -->
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-sql</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
-        </dependency>
-
     </dependencies>
 
     <build>
