@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.lemnt</groupId>
         <artifactId>lemnt-open</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
+
+    <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-open-start</artifactId>
+    <packaging>jar</packaging>
     <description>开放平台启动模块</description>
+
     <dependencies>
         <dependency>
             <groupId>com.lemnt</groupId>
@@ -32,6 +35,7 @@
             <artifactId>lemnt-common-start</artifactId>
         </dependency>
     </dependencies>
+
     <build>
         <finalName>${project.artifactId}</finalName>
         <plugins>
@@ -48,4 +52,5 @@
             </plugin>
         </plugins>
     </build>
+
 </project>
