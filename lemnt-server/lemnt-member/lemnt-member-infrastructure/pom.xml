@@ -14,6 +14,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-order-client</artifactId>
         </dependency>
@@ -32,11 +37,6 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-lock</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>

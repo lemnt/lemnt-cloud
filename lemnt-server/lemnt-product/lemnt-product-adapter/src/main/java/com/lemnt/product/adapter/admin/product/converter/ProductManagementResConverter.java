@@ -1,7 +1,7 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.web.product.res.*;
+import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.dto.*;
 
 /**

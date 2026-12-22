@@ -14,6 +14,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-auth-adapter</artifactId>
         </dependency>
@@ -24,15 +29,6 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-start</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-dubbo</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
 

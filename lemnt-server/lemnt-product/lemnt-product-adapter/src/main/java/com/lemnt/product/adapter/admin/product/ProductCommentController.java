@@ -11,7 +11,7 @@ import com.lemnt.product.adapter.admin.product.req.ProductCommentReplyReq;
 import com.lemnt.product.adapter.admin.product.req.ProductCommentSelfCreateReq;
 import com.lemnt.product.adapter.admin.product.req.ProductCommentVisibleReq;
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.web.product.res.*;
+import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.cmd.ProductCommentSelfCreateCmd;
 import com.lemnt.product.application.product.executor.*;
 import io.swagger.v3.oas.annotations.Operation;

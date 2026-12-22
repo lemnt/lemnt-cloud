@@ -9,8 +9,8 @@ import com.lemnt.product.adapter.admin.product.converter.ProductManagementReqCon
 import com.lemnt.product.adapter.admin.product.converter.ProductManagementResConverter;
 import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.web.product.req.*;
-import com.lemnt.product.adapter.web.product.res.*;
+import com.lemnt.product.adapter.admin.product.req.*;
+import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.executor.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

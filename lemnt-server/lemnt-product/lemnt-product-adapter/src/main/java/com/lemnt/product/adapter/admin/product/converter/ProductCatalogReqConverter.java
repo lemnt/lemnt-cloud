@@ -1,7 +1,7 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
 import com.lemnt.product.adapter.admin.product.req.*;
-import com.lemnt.product.adapter.web.product.req.*;
+import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.application.product.cmd.*;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
 import com.lemnt.product.domain.product.model.ProductSku;

@@ -14,6 +14,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-product-client</artifactId>
         </dependency>
@@ -36,10 +41,6 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-mybatis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
