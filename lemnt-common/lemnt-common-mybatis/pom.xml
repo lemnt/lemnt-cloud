@@ -39,9 +39,5 @@
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-security</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-infrastructure</artifactId>
-        </dependency>
     </dependencies>
 </project>
