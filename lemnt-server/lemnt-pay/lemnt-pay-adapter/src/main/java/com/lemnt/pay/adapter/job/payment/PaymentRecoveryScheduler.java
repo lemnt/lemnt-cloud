@@ -1,11 +1,13 @@
-package com.lemnt.pay.start;
+package com.lemnt.pay.adapter.job.payment;
 
 import com.lemnt.pay.application.payment.service.PaymentRecoveryService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** 独立检查渠道待确认款项，复用已提交资金事实的通知任务。 */
+/**
+ * 独立检查渠道待确认款项，复用已提交资金事实的通知任务。
+ */
 @Component
 @RequiredArgsConstructor
 public class PaymentRecoveryScheduler {

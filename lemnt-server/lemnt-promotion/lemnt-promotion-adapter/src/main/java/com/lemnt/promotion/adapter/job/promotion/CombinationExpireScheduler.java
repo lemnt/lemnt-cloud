@@ -1,4 +1,4 @@
-package com.lemnt.promotion.start;
+package com.lemnt.promotion.adapter.job.promotion;
 
 import com.lemnt.promotion.application.promotion.executor.CombinationExpireCmdExe;
 

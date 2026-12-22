@@ -1,4 +1,4 @@
-package com.lemnt.promotion.start;
+package com.lemnt.promotion.adapter.job.coupon;
 
 import com.lemnt.promotion.application.coupon.executor.CouponExpireCmdExe;
 

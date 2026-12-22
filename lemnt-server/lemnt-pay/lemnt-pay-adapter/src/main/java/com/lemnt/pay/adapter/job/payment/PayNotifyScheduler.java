@@ -1,4 +1,4 @@
-package com.lemnt.pay.start;
+package com.lemnt.pay.adapter.job.payment;
 
 import com.lemnt.pay.application.payment.service.PayNotifyTaskService;
 

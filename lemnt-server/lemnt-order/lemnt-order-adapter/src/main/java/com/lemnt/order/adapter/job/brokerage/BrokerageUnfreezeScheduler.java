@@ -1,4 +1,4 @@
-package com.lemnt.order.start;
+package com.lemnt.order.adapter.job.brokerage;
 
 import com.lemnt.order.application.brokerage.service.BrokerageService;
 import com.xxl.job.core.handler.annotation.XxlJob;
