@@ -642,7 +642,7 @@ TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始�
 
 ---
 
-## 构建与规范门禁
+## 构建与规范自查
 
 仓库根目录没有 `pom.xml`，构建按三段顺序在根目录执行（详见 [README](../README.md)）：
 
@@ -653,10 +653,10 @@ mvn -f lemnt-server/pom.xml clean package -DskipTests
 ```
 
 分层与持久化规则按本文件约定逐条核对，**改动后端代码后必须自查，不是建议项**：分层依赖与 POM 方向、HTTP 模型、
-Mapper 职责、行锁缓存，以及商城四模块（product/promotion/order/pay）的表归属。表归属门禁不覆盖 member，
-改 member 表结构需额外人工核对。
+Mapper 职责、行锁缓存，以及商城四模块（product/promotion/order/pay）的表归属。表归属需按表名前缀人工核对，
+member 的表结构单独核对。
 
-Java 格式为固定版本 AOSP 四空格；仓库当前不包含格式化脚本，按本文件的示例与导入分组手工执行。
+Java 格式为固定版本 AOSP 四空格，按本文件的示例与导入分组手工执行。
 
 前端各自独立构建，不参与 Maven 聚合：`lemnt-ui` 用 `yarn typecheck`／`yarn lint`／`yarn format:check`／
 `yarn test`（vitest）；`lemnt-miniapp` 只有 `yarn test`（`node --test tests/*.test.cjs`），无 lint 与类型检查。
