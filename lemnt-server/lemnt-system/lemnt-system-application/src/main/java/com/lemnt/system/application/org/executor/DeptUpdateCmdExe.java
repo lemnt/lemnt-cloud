@@ -1,6 +1,5 @@
 package com.lemnt.system.application.org.executor;
 
-import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
@@ -50,7 +49,7 @@ public class DeptUpdateCmdExe {
             throw new ServiceException("修改部门'" + cmd.deptName() + "'失败，部门名称已存在");
         } else if (cmd.parentId().equals(deptId)) {
             throw new ServiceException("修改部门'" + cmd.deptName() + "'失败，上级部门不能是自己");
-        } else if (UserConstants.DEPT_DISABLE.equals(cmd.status())
+        } else if (Dept.STATUS_DISABLED.equals(cmd.status())
                 && deptGateway.selectNormalChildrenDeptById(deptId)) {
             throw new ServiceException("该部门包含未停用的子部门！");
         }
@@ -76,7 +75,7 @@ public class DeptUpdateCmdExe {
         }
 
         Boolean result = deptGateway.updateDept(entity);
-        if (UserConstants.DEPT_NORMAL.equals(cmd.status())
+        if (Dept.STATUS_NORMAL.equals(cmd.status())
                 && StringUtils.isNotEmpty(entity.getAncestors())
                 && !StringUtils.equals("0", entity.getAncestors())) {
             // 启用部门时，同步启用所有上级部门

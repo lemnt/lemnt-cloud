@@ -3,7 +3,6 @@ package com.lemnt.gateway.service.impl;
 import cn.hutool.core.codec.Base64;
 import com.google.code.kaptcha.Producer;
 import com.lemnt.common.core.constant.CacheConstants;
-import com.lemnt.common.core.constant.Constants;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.redis.service.RedisStringService;
@@ -30,6 +29,12 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class ValidateCodeServiceImpl implements ValidateCodeService {
 
+    /** 验证码 Redis 键前缀。 */
+    private static final String CAPTCHA_CODE_KEY = CacheConstants.GLOBAL_PREFIX + "captcha_codes:";
+
+    /** 验证码有效期（分钟） */
+    private static final long CAPTCHA_EXPIRATION_MINUTES = 2;
+
     @Resource(name = "captchaProducer")
     private Producer captchaProducer;
 
@@ -54,7 +59,7 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
 
         // 保存验证码信息
         String uuid = snowflakeUtils.generateStr();
-        String verifyKey = CacheConstants.CAPTCHA_CODE_KEY + uuid;
+        String verifyKey = CAPTCHA_CODE_KEY + uuid;
 
         String capStr, code = null;
         BufferedImage image = null;
@@ -71,7 +76,7 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
             image = captchaProducer.createImage(capStr);
         }
 
-        redisStringService.set(verifyKey, code, Constants.CAPTCHA_EXPIRATION, TimeUnit.MINUTES);
+        redisStringService.set(verifyKey, code, CAPTCHA_EXPIRATION_MINUTES, TimeUnit.MINUTES);
         // 转换流信息写出
         FastByteArrayOutputStream os = new FastByteArrayOutputStream();
         try {
@@ -93,7 +98,7 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
         if (StringUtils.isEmpty(code)) {
             throw new CaptchaException("验证码不能为空");
         }
-        String verifyKey = CacheConstants.CAPTCHA_CODE_KEY + StringUtils.nvl(uuid, "");
+        String verifyKey = CAPTCHA_CODE_KEY + StringUtils.nvl(uuid, "");
         String captcha = redisStringService.get(verifyKey);
         if (captcha == null) {
             throw new CaptchaException("验证码已失效");

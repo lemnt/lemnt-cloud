@@ -19,6 +19,17 @@ import java.util.stream.Collectors;
 @Data
 @Accessors(chain = true)
 public class Dept implements Serializable {
+
+    /**
+     * 部门正常状态
+     */
+    public static final String STATUS_NORMAL = "1";
+
+    /**
+     * 部门停用状态
+     */
+    public static final String STATUS_DISABLED = "2";
+
     @Serial private static final long serialVersionUID = -8718952977066491257L;
 
     /**

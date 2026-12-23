@@ -30,6 +30,10 @@
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-start</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.lemnt</groupId>
+            <artifactId>lemnt-security-servlet</artifactId>
+        </dependency>
         <!-- 指标监控 -->
         <dependency>
             <groupId>com.lemnt</groupId>

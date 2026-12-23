@@ -1,4 +1,4 @@
-package com.lemnt.common.snowflake.properties;
+package com.lemnt.server.snowflake;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;

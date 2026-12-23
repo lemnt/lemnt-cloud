@@ -15,6 +15,7 @@
     <modules>
         <module>lemnt-common-log</module>
         <module>lemnt-common-core</module>
+        <module>lemnt-common-exception</module>
         <module>lemnt-common-redis</module>
         <module>lemnt-common-swagger</module>
         <module>lemnt-common-security</module>

@@ -3,13 +3,11 @@ package com.lemnt.common.security.service;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.core.utils.ServletUtils;
 import com.lemnt.common.core.utils.StringUtils;
-import com.lemnt.common.core.utils.ip.IpUtils;
 import com.lemnt.common.redis.service.RedisStringService;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.utils.JwtUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
-import com.lemnt.common.snowflake.utils.SnowflakeUtils;
 
 import io.jsonwebtoken.JwtException;
 import org.slf4j.Logger;
@@ -17,13 +15,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
- * token验证处理
+ * 令牌验证和 Redis 会话管理
  *
  * @author wangxx
  */
@@ -32,45 +28,11 @@ public class TokenService {
     private static final Logger log = LoggerFactory.getLogger(TokenService.class);
 
     private final RedisStringService redisStringService;
-    private final SnowflakeUtils snowflakeUtils;
     private final JwtUtils jwtUtils;
 
-    public TokenService(
-            RedisStringService redisStringService,
-            SnowflakeUtils snowflakeUtils,
-            JwtUtils jwtUtils) {
+    public TokenService(RedisStringService redisStringService, JwtUtils jwtUtils) {
         this.redisStringService = redisStringService;
-        this.snowflakeUtils = snowflakeUtils;
         this.jwtUtils = jwtUtils;
-    }
-
-    /**
-     * 创建令牌，expires_in 为本次签发的会话有效秒数；后续续期由 Redis 会话控制。
-     */
-    public Map<String, Object> createToken(SecurityUser securityUser) {
-        if (securityUser.getUserType() == null) {
-            securityUser.setUserType(SecurityConstants.ADMIN_USER_TYPE);
-        }
-        String token = snowflakeUtils.generateStr();
-        Long userId = securityUser.getDetail().getUserId();
-        String userName = securityUser.getDetail().getUserName();
-        securityUser.setToken(token);
-        securityUser.setUserId(userId);
-        securityUser.setUsername(userName);
-        securityUser.setIpaddr(IpUtils.getIpAddr());
-        refreshToken(securityUser);
-
-        Map<String, Object> claimsMap = new HashMap<>();
-        claimsMap.put(SecurityConstants.USER_KEY, token);
-        claimsMap.put(SecurityConstants.USER_TYPE, securityUser.getUserType());
-        claimsMap.put(SecurityConstants.DETAILS_USER_ID, userId);
-        claimsMap.put(SecurityConstants.DETAILS_USERNAME, userName);
-        claimsMap.put(SecurityConstants.ROLE_KEY, String.join(",", securityUser.getRoles()));
-
-        Map<String, Object> rspMap = new HashMap<>();
-        rspMap.put("access_token", jwtUtils.createToken(claimsMap));
-        rspMap.put("expires_in", CacheConstants.TOKEN_TTL_SECONDS);
-        return rspMap;
     }
 
     /**

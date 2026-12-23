@@ -1,7 +1,6 @@
-package com.lemnt.common.snowflake.core;
+package com.lemnt.server.snowflake;
 
 import com.lemnt.common.core.constant.CacheConstants;
-import com.lemnt.common.snowflake.properties.SnowflakeProperties;
 
 import org.springframework.context.SmartLifecycle;
 import org.springframework.data.redis.core.StringRedisTemplate;

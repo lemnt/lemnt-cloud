@@ -1,7 +1,5 @@
 package com.lemnt.system.domain.auth.model;
 
-import com.lemnt.common.core.utils.StringUtils;
-
 import lombok.Data;
 
 import java.io.Serial;
@@ -59,7 +57,7 @@ public class Meta implements Serializable {
         this.title = title;
         this.icon = icon;
         this.noCache = noCache;
-        if (StringUtils.ishttp(link)) {
+        if (link != null && (link.startsWith("http://") || link.startsWith("https://"))) {
             this.link = link;
         }
     }

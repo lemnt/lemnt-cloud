@@ -10,7 +10,7 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>lemnt-common-snowflake</artifactId>
-    <description>雪花ID服务</description>
+    <description>雪花 ID 发号组件</description>
 
     <dependencies>
         <dependency>
@@ -22,14 +22,9 @@
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-core</artifactId>
         </dependency>
-        <!-- lemnt Common Redis  -->
         <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-redis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>jakarta.validation</groupId>
-            <artifactId>jakarta.validation-api</artifactId>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
         </dependency>
     </dependencies>
 </project>

@@ -36,6 +36,10 @@
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
+            <artifactId>lemnt-common-snowflake</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.lemnt</groupId>
             <artifactId>lemnt-system-client</artifactId>
         </dependency>
         <dependency>

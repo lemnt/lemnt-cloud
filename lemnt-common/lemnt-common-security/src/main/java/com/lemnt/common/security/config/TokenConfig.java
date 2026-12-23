@@ -11,8 +11,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * 令牌配置
  *
- * <p>各服务均通过 {@code scanBasePackages} 限定了扫描范围，本类需在
- * {@code META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports} 中登记才会生效。</p>
+ * <p>由需要校验令牌的服务显式导入，统一绑定和校验令牌配置。</p>
  *
  * @author wangxx
  */

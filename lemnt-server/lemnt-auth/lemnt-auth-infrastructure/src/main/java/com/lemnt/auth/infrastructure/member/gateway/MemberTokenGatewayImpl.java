@@ -2,6 +2,7 @@ package com.lemnt.auth.infrastructure.member.gateway;
 
 import com.lemnt.auth.domain.member.gateway.MemberTokenGateway;
 import com.lemnt.auth.domain.member.model.MemberToken;
+import com.lemnt.auth.infrastructure.token.SessionTokenIssuer;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.model.SecurityUser;
@@ -13,13 +14,14 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * 复用后台 TokenService，不自行生成、签名或解析令牌。
+ * 复用认证中心签发组件和公共会话服务，保持会员身份域隔离。
  */
 @Component
 @RequiredArgsConstructor
 public class MemberTokenGatewayImpl implements MemberTokenGateway {
 
     private final TokenService tokenService;
+    private final SessionTokenIssuer tokenIssuer;
 
     @Override
     public MemberToken create(Long memberId, String username, String nickName, String avatar) {
@@ -33,9 +35,8 @@ public class MemberTokenGatewayImpl implements MemberTokenGateway {
                         .setAvatar(avatar));
         user.setRoles(Set.of());
         user.setPermissions(Set.of());
-        var token = tokenService.createToken(user);
-        return new MemberToken(
-                memberId, (String) token.get("access_token"), (Long) token.get("expires_in"));
+        String accessToken = tokenIssuer.issue(user);
+        return new MemberToken(memberId, accessToken, CacheConstants.TOKEN_TTL_SECONDS);
     }
 
     @Override

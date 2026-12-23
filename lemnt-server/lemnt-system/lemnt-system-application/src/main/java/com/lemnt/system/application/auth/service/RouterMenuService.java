@@ -1,7 +1,6 @@
 package com.lemnt.system.application.auth.service;
 
 import com.lemnt.common.core.constant.Constants;
-import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.system.domain.auth.model.Menu;
 import com.lemnt.system.domain.auth.model.Meta;
@@ -20,6 +19,15 @@ public class RouterMenuService {
     public static final String PREMISSION_STRING = "perms[\"{0}\"]";
     public static final Long MENU_ROOT_ID = 0L;
 
+    /** Layout组件标识 */
+    private static final String LAYOUT = "Layout";
+
+    /** ParentView组件标识 */
+    private static final String PARENT_VIEW = "ParentView";
+
+    /** InnerLink组件标识 */
+    private static final String INNER_LINK = "InnerLink";
+
     public List<Router> buildMenus(List<Menu> menus) {
         List<Router> routers = new LinkedList<>();
         for (Menu menu : menus) {
@@ -36,7 +44,7 @@ public class RouterMenuService {
                             StringUtils.equals("1", menu.getIsCache()),
                             menu.getPath()));
             List<Menu> cMenus = menu.getChildren();
-            if (CollUtil.isNotEmpty(cMenus) && UserConstants.TYPE_DIR.equals(menu.getMenuType())) {
+            if (CollUtil.isNotEmpty(cMenus) && Menu.TYPE_DIR.equals(menu.getMenuType())) {
                 router.setAlwaysShow(true);
                 router.setRedirect("noRedirect");
                 router.setChildren(buildMenus(cMenus));
@@ -63,7 +71,7 @@ public class RouterMenuService {
                 Router children = new Router();
                 String routerPath = innerLinkReplaceEach(menu.getPath());
                 children.setPath(routerPath);
-                children.setComponent(UserConstants.INNER_LINK);
+                children.setComponent(INNER_LINK);
                 children.setName(getRouteName(menu.getRouteName(), routerPath));
                 children.setMeta(new Meta(menu.getMenuName(), menu.getIcon(), menu.getPath()));
                 childrenList.add(children);
@@ -115,8 +123,8 @@ public class RouterMenuService {
         }
         // 非外链并且是一级目录（类型为目录）
         if (MENU_ROOT_ID == menu.getParentId().intValue()
-                && UserConstants.TYPE_DIR.equals(menu.getMenuType())
-                && UserConstants.NO_FRAME.equals(menu.getIsFrame())) {
+                && Menu.TYPE_DIR.equals(menu.getMenuType())
+                && Menu.NO_FRAME.equals(menu.getIsFrame())) {
             routerPath = "/" + menu.getPath();
         }
         // 非外链并且是一级目录（类型为菜单）
@@ -133,15 +141,15 @@ public class RouterMenuService {
      * @return 组件信息
      */
     public String getComponent(Menu menu) {
-        String component = UserConstants.LAYOUT;
+        String component = LAYOUT;
         if (StringUtils.isNotEmpty(menu.getComponent()) && !isMenuFrame(menu)) {
             component = menu.getComponent();
         } else if (StringUtils.isEmpty(menu.getComponent())
                 && menu.getParentId().intValue() != MENU_ROOT_ID
                 && isInnerLink(menu)) {
-            component = UserConstants.INNER_LINK;
+            component = INNER_LINK;
         } else if (StringUtils.isEmpty(menu.getComponent()) && isParentView(menu)) {
-            component = UserConstants.PARENT_VIEW;
+            component = PARENT_VIEW;
         }
         return component;
     }
@@ -154,8 +162,8 @@ public class RouterMenuService {
      */
     public boolean isMenuFrame(Menu menu) {
         return menu.getParentId().intValue() == MENU_ROOT_ID
-                && UserConstants.TYPE_MENU.equals(menu.getMenuType())
-                && menu.getIsFrame().equals(UserConstants.NO_FRAME);
+                && Menu.TYPE_MENU.equals(menu.getMenuType())
+                && menu.getIsFrame().equals(Menu.NO_FRAME);
     }
 
     /**
@@ -166,7 +174,7 @@ public class RouterMenuService {
      */
     public boolean isParentView(Menu menu) {
         return menu.getParentId().intValue() != MENU_ROOT_ID
-                && UserConstants.TYPE_DIR.equals(menu.getMenuType());
+                && Menu.TYPE_DIR.equals(menu.getMenuType());
     }
 
     /**
@@ -176,7 +184,7 @@ public class RouterMenuService {
      * @return 结果
      */
     public boolean isInnerLink(Menu menu) {
-        return menu.getIsFrame().equals(UserConstants.NO_FRAME)
+        return menu.getIsFrame().equals(Menu.NO_FRAME)
                 && StringUtils.ishttp(menu.getPath());
     }
 

@@ -11,7 +11,7 @@ import com.lemnt.auth.domain.user.gateway.LoginSecurityGateway;
 import com.lemnt.auth.domain.user.gateway.PasswordEncoderGateway;
 import com.lemnt.auth.domain.user.gateway.TokenGateway;
 import com.lemnt.auth.domain.user.gateway.UserGateway;
-import com.lemnt.common.core.constant.CacheConstants;
+import com.lemnt.auth.domain.user.model.LoginRetryPolicy;
 import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.core.utils.ip.IpUtils;
@@ -96,8 +96,8 @@ public class LoginCmdExe {
             String errMsg =
                     String.format(
                             "密码输入错误%s次，帐户锁定%s分钟",
-                            CacheConstants.PASSWORD_MAX_RETRY_COUNT,
-                            CacheConstants.PASSWORD_LOCK_TIME);
+                            LoginRetryPolicy.MAX_RETRY_COUNT,
+                            LoginRetryPolicy.LOCK_MINUTES);
             recordLogGateway.recordLogininfor(
                     username,
                     LoginTypeEnum.LOGIN.getCode(),

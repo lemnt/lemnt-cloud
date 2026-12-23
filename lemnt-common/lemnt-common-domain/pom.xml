@@ -18,9 +18,5 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-        <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-core</artifactId>
-        </dependency>
     </dependencies>
 </project>

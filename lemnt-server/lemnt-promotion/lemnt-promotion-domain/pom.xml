@@ -17,6 +17,10 @@
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.lemnt</groupId>
+            <artifactId>lemnt-common-exception</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

@@ -1,7 +1,6 @@
 package com.lemnt.system.domain.auth.service;
 
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.system.domain.auth.gateway.UserGateway;
 import com.lemnt.system.domain.auth.model.User;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +33,8 @@ public class UserDomainService {
      * @throws ServiceException 已存在时抛出
      */
     public void checkPhoneUnique(String phonenumber) {
-        if (StringUtils.isNotEmpty(phonenumber)
+        if (phonenumber != null
+                && !phonenumber.isEmpty()
                 && userGateway.checkPhoneUnique(phonenumber) != null) {
             throw new ServiceException("手机号码'" + phonenumber + "'已存在");
         }
@@ -48,7 +48,7 @@ public class UserDomainService {
      * @throws ServiceException 已存在时抛出
      */
     public void checkPhoneUnique(Long userId, String phonenumber) {
-        if (StringUtils.isNotEmpty(phonenumber)) {
+        if (phonenumber != null && !phonenumber.isEmpty()) {
             User exist = userGateway.checkPhoneUnique(phonenumber);
             if (exist != null && !exist.getUserId().equals(userId)) {
                 throw new ServiceException("手机号码'" + phonenumber + "'已存在");
@@ -63,7 +63,7 @@ public class UserDomainService {
      * @throws ServiceException 已存在时抛出
      */
     public void checkEmailUnique(String email) {
-        if (StringUtils.isNotEmpty(email) && userGateway.checkEmailUnique(email) != null) {
+        if (email != null && !email.isEmpty() && userGateway.checkEmailUnique(email) != null) {
             throw new ServiceException("邮箱账号'" + email + "'已存在");
         }
     }
@@ -76,7 +76,7 @@ public class UserDomainService {
      * @throws ServiceException 已存在时抛出
      */
     public void checkEmailUnique(Long userId, String email) {
-        if (StringUtils.isNotEmpty(email)) {
+        if (email != null && !email.isEmpty()) {
             User exist = userGateway.checkEmailUnique(email);
             if (exist != null && !exist.getUserId().equals(userId)) {
                 throw new ServiceException("邮箱账号'" + email + "'已存在");

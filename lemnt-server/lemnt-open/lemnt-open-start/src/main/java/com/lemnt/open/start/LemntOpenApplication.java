@@ -1,7 +1,10 @@
 package com.lemnt.open.start;
 
+import com.lemnt.server.security.servlet.ServletSecurityAutoConfiguration;
+
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
 
@@ -15,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @EnableAsync
 @EnableDubbo
+@ImportAutoConfiguration(ServletSecurityAutoConfiguration.class)
 @SpringBootApplication(scanBasePackages = "com.lemnt.open")
 public class LemntOpenApplication {
 

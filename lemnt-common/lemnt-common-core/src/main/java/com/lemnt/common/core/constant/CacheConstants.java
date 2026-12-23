@@ -29,24 +29,9 @@ public class CacheConstants {
     public static final long TOKEN_REFRESH_THRESHOLD_SECONDS = TimeUnit.MINUTES.toSeconds(120);
 
     /**
-     * 密码最大错误次数
-     */
-    public static final int PASSWORD_MAX_RETRY_COUNT = 5;
-
-    /**
-     * 密码锁定时间，默认10（分钟）
-     */
-    public static final long PASSWORD_LOCK_TIME = 10;
-
-    /**
      * 权限缓存前缀
      */
     public static final String LOGIN_TOKEN_KEY = GLOBAL_PREFIX + "login_tokens:";
-
-    /**
-     * 验证码 redis key
-     */
-    public static final String CAPTCHA_CODE_KEY = GLOBAL_PREFIX + "captcha_codes:";
 
     /**
      * 参数管理 cache key

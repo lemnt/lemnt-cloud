@@ -17,11 +17,6 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- Spring Web -->
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-webmvc</artifactId>
-        </dependency>
         <!-- Boot 4 起 Jackson 支持独立为 spring-boot-jackson，JsonMapperBuilderCustomizer 所在模块 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -60,7 +55,7 @@
         </dependency>
         <dependency>
             <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-snowflake</artifactId>
+            <artifactId>lemnt-common-redis</artifactId>
         </dependency>
     </dependencies>
 </project>

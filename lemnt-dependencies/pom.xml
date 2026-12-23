@@ -329,6 +329,12 @@
 
             <dependency>
                 <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-common-exception</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
                 <artifactId>lemnt-common-async</artifactId>
                 <version>${lemnt.version}</version>
             </dependency>
@@ -344,6 +350,12 @@
             <dependency>
                 <groupId>com.lemnt</groupId>
                 <artifactId>lemnt-common-security</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-security-servlet</artifactId>
                 <version>${lemnt.version}</version>
             </dependency>
 
@@ -386,6 +398,12 @@
             <dependency>
                 <groupId>com.lemnt</groupId>
                 <artifactId>lemnt-common-snowflake</artifactId>
+                <version>${lemnt.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.lemnt</groupId>
+                <artifactId>lemnt-snowflake-lease</artifactId>
                 <version>${lemnt.version}</version>
             </dependency>
 

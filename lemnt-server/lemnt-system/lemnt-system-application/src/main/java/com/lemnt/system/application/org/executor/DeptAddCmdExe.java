@@ -1,6 +1,5 @@
 package com.lemnt.system.application.org.executor;
 
-import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.system.application.org.cmd.DeptAddCmd;
@@ -44,7 +43,7 @@ public class DeptAddCmdExe {
         entity.setStatus(cmd.status());
         entity.setCreateBy(SecurityUtils.getUsername());
         Dept parentDept = deptGateway.selectDeptById(cmd.parentId());
-        if (parentDept == null || !UserConstants.DEPT_NORMAL.equals(parentDept.getStatus())) {
+        if (parentDept == null || !Dept.STATUS_NORMAL.equals(parentDept.getStatus())) {
             throw new ServiceException("部门停用，不允许新增");
         }
         entity.setAncestors(parentDept.getAncestors() + "," + cmd.parentId());

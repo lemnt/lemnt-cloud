@@ -1,6 +1,5 @@
 package com.lemnt.system.domain.auth.model;
 
-import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.system.domain.org.model.Dept;
 
 import lombok.Data;
@@ -8,7 +7,6 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -45,7 +43,7 @@ public class TreeSelect implements Serializable {
     public TreeSelect(Dept dept) {
         this.id = dept.getDeptId();
         this.label = dept.getDeptName();
-        this.disabled = Objects.equals(UserConstants.DEPT_DISABLE, dept.getStatus());
+        this.disabled = Dept.STATUS_DISABLED.equals(dept.getStatus());
         this.children =
                 dept.getChildren().stream().map(TreeSelect::new).collect(Collectors.toList());
     }

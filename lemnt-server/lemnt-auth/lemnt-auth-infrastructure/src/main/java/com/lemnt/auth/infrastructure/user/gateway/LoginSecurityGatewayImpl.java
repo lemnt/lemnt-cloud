@@ -1,6 +1,7 @@
 package com.lemnt.auth.infrastructure.user.gateway;
 
 import com.lemnt.auth.domain.user.gateway.LoginSecurityGateway;
+import com.lemnt.auth.domain.user.model.LoginRetryPolicy;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.redis.service.RedisStringService;
 import lombok.RequiredArgsConstructor;
@@ -18,16 +19,6 @@ import java.util.concurrent.TimeUnit;
 public class LoginSecurityGatewayImpl implements LoginSecurityGateway {
     private final RedisStringService redisStringService;
 
-    /**
-     * 密码错误最大重试次数
-     */
-    private static final int MAX_RETRY_COUNT = CacheConstants.PASSWORD_MAX_RETRY_COUNT;
-
-    /**
-     * 锁定时间（分钟）
-     */
-    private static final long LOCK_TIME = CacheConstants.PASSWORD_LOCK_TIME;
-
     @Override
     public int getRetryCount(String username) {
         Integer count = redisStringService.getObj(getCacheKey(username), Integer.class);
@@ -37,7 +28,8 @@ public class LoginSecurityGatewayImpl implements LoginSecurityGateway {
     @Override
     public void incrementRetryCount(String username) {
         int count = getRetryCount(username) + 1;
-        redisStringService.setObj(getCacheKey(username), count, LOCK_TIME, TimeUnit.MINUTES);
+        redisStringService.setObj(
+                getCacheKey(username), count, LoginRetryPolicy.LOCK_MINUTES, TimeUnit.MINUTES);
     }
 
     @Override
@@ -51,7 +43,7 @@ public class LoginSecurityGatewayImpl implements LoginSecurityGateway {
     @Override
     public boolean isLocked(String username) {
         int retryCount = getRetryCount(username);
-        return retryCount >= MAX_RETRY_COUNT;
+        return retryCount >= LoginRetryPolicy.MAX_RETRY_COUNT;
     }
 
     @Override
