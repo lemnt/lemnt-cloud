@@ -16,13 +16,6 @@ public class AuthUtil {
     public static AuthLogic authLogic;
 
     /**
-     * 会话注销
-     */
-    public static void logout() {
-        authLogic.logout();
-    }
-
-    /**
      * 会话注销，根据指定Token
      *
      * @param token 指定token

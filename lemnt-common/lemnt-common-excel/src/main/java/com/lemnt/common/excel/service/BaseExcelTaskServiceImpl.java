@@ -2,7 +2,6 @@ package com.lemnt.common.excel.service;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.core.utils.StringUtils;
-import com.lemnt.common.excel.api.RemoteExcelTaskService;
 import com.lemnt.common.excel.converter.ExcelExportAnnotationConverter;
 import com.lemnt.common.excel.converter.ExcelImportAnnotationConverter;
 import com.lemnt.common.excel.domain.event.ExcelExportTaskEvent;
@@ -10,13 +9,14 @@ import com.lemnt.common.excel.domain.event.ExcelImportTaskEvent;
 import com.lemnt.common.excel.domain.vo.ExcelImportResultVo;
 import com.lemnt.common.excel.handler.ExcelColumnWidthHandler;
 import com.lemnt.common.excel.handler.ExcelStyleHandler;
+import com.lemnt.common.excel.listener.producer.ExcelExportTaskProducer;
+import com.lemnt.common.excel.listener.producer.ExcelImportTaskProducer;
 import com.lemnt.common.oss.service.OssFileService;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.read.listener.ReadListener;
 import com.alibaba.excel.util.ListUtils;
-import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -40,14 +40,20 @@ import java.util.function.Consumer;
 @Component
 public class BaseExcelTaskServiceImpl implements BaseExcelTaskService {
 
-    @DubboReference private RemoteExcelTaskService remoteExcelTaskService;
     private final OssFileService ossFileService;
     private final TaskLifecycleTemplate taskLifecycle;
+    private final ExcelImportTaskProducer excelImportTaskProducer;
+    private final ExcelExportTaskProducer excelExportTaskProducer;
 
     public BaseExcelTaskServiceImpl(
-            OssFileService ossFileService, TaskLifecycleTemplate taskLifecycle) {
+            OssFileService ossFileService,
+            TaskLifecycleTemplate taskLifecycle,
+            ExcelImportTaskProducer excelImportTaskProducer,
+            ExcelExportTaskProducer excelExportTaskProducer) {
         this.ossFileService = ossFileService;
         this.taskLifecycle = taskLifecycle;
+        this.excelImportTaskProducer = excelImportTaskProducer;
+        this.excelExportTaskProducer = excelExportTaskProducer;
     }
 
     @Override
@@ -132,7 +138,7 @@ public class BaseExcelTaskServiceImpl implements BaseExcelTaskService {
             throw new ServiceException("文件导入失败");
         }
         event.setFileUrl(fileUrl);
-        remoteExcelTaskService.addImportTask(event, tag);
+        excelImportTaskProducer.send(event, tag);
     }
 
     @Override
@@ -157,7 +163,7 @@ public class BaseExcelTaskServiceImpl implements BaseExcelTaskService {
 
     @Override
     public void addExportTask(ExcelExportTaskEvent event, String tag) {
-        remoteExcelTaskService.addExportTask(event, tag);
+        excelExportTaskProducer.send(event, tag);
     }
 
     @Override

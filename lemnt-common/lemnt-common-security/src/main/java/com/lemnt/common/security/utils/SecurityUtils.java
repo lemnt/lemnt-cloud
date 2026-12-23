@@ -1,6 +1,5 @@
 package com.lemnt.common.security.utils;
 
-import com.lemnt.common.core.utils.ServletUtils;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.constant.TokenConstants;
@@ -10,7 +9,6 @@ import com.lemnt.common.security.model.SecurityUser;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.Objects;
 import java.util.Set;
 
@@ -58,22 +56,6 @@ public class SecurityUtils {
 
     public static Set<String> getRoleKey() {
         return SecurityContextHolder.getRoleKey();
-    }
-
-    /**
-     * 获取请求token
-     */
-    public static String getToken() {
-        return getToken(ServletUtils.getRequest());
-    }
-
-    /**
-     * 根据request获取请求token
-     */
-    public static String getToken(HttpServletRequest request) {
-        // 从header获取token标识
-        String token = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
-        return replaceTokenPrefix(token);
     }
 
     /**

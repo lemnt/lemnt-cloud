@@ -1,6 +1,6 @@
 package com.lemnt.auth.infrastructure.token;
 
-import com.lemnt.common.core.utils.ip.IpUtils;
+import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.service.TokenService;
@@ -23,7 +23,7 @@ public class SessionTokenIssuer {
     private final JwtUtils jwtUtils;
 
     /** 为认证通过的用户分配会话 ID，写入 Redis 会话后签发访问令牌。 */
-    public String issue(SecurityUser securityUser) {
+    public String issue(SecurityUser securityUser, String clientIp) {
         if (securityUser.getUserType() == null) {
             securityUser.setUserType(SecurityConstants.ADMIN_USER_TYPE);
         }
@@ -33,7 +33,7 @@ public class SessionTokenIssuer {
         securityUser.setToken(token);
         securityUser.setUserId(userId);
         securityUser.setUsername(userName);
-        securityUser.setIpaddr(IpUtils.getIpAddr());
+        securityUser.setIpaddr(StringUtils.isBlank(clientIp) ? "unknown" : clientIp);
         tokenService.refreshToken(securityUser);
 
         Map<String, Object> claimsMap = new HashMap<>();

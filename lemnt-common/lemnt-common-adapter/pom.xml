@@ -26,7 +26,6 @@
         <dependency>
             <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-security</artifactId>
-            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

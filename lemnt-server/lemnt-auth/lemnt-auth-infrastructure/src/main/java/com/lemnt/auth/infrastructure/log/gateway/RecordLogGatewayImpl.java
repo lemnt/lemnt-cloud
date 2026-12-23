@@ -3,7 +3,6 @@ package com.lemnt.auth.infrastructure.log.gateway;
 import com.lemnt.auth.domain.log.enums.LoginMethodEnum;
 import com.lemnt.auth.domain.log.gateway.RecordLogGateway;
 import com.lemnt.common.core.utils.DateUtils;
-import com.lemnt.common.core.utils.ip.IpUtils;
 import com.lemnt.system.api.RemoteLogService;
 import com.lemnt.system.api.RemoteUserService;
 import com.lemnt.system.api.domain.bo.LogininforBo;
@@ -26,10 +25,10 @@ public class RecordLogGatewayImpl implements RecordLogGateway {
 
     @Override
     public void recordLogininfor(
-            String username, Integer loginType, String status, String message) {
+            String username, Integer loginType, String status, String message, String clientIp) {
         LogininforBo logininfor = new LogininforBo();
         logininfor.setUserName(username);
-        logininfor.setIpaddr(IpUtils.getIpAddr());
+        logininfor.setIpaddr(clientIp);
         logininfor.setMsg(message);
 
         // 日志状态
@@ -41,12 +40,12 @@ public class RecordLogGatewayImpl implements RecordLogGateway {
     }
 
     @Override
-    public void recordLoginInfo(Long userId) {
+    public void recordLoginInfo(Long userId, String clientIp) {
         UserBo sysUser = new UserBo();
         sysUser.setUserId(userId);
 
         // 更新用户登录IP
-        sysUser.setLoginIp(IpUtils.getIpAddr());
+        sysUser.setLoginIp(clientIp);
 
         // 更新用户登录时间
         sysUser.setLoginDate(DateUtils.getNowDate());

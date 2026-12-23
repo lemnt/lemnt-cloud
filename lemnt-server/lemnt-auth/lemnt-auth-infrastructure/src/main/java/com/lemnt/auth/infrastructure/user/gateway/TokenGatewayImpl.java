@@ -24,8 +24,8 @@ public class TokenGatewayImpl implements TokenGateway {
     private final SessionTokenIssuer tokenIssuer;
 
     @Override
-    public TokenResult createToken(LoginUser loginUser) {
-        String accessToken = tokenIssuer.issue(TokenConverter.toCommon(loginUser));
+    public TokenResult createToken(LoginUser loginUser, String clientIp) {
+        String accessToken = tokenIssuer.issue(TokenConverter.toCommon(loginUser), clientIp);
         return new TokenResult(accessToken, CacheConstants.TOKEN_TTL_SECONDS);
     }
 

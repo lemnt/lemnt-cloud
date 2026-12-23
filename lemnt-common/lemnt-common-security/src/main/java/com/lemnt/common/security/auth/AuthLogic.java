@@ -51,17 +51,6 @@ public class AuthLogic {
     }
 
     /**
-     * 会话注销
-     */
-    public void logout() {
-        String token = SecurityUtils.getToken();
-        if (token == null) {
-            return;
-        }
-        logoutByToken(token);
-    }
-
-    /**
      * 会话注销，根据指定Token
      */
     public void logoutByToken(String token) {
@@ -81,13 +70,9 @@ public class AuthLogic {
      * @return 用户缓存信息
      */
     public SecurityUser getLoginUser() {
-        String token = SecurityUtils.getToken();
-        if (token == null) {
-            throw new NotLoginException("未提供token");
-        }
         SecurityUser loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null) {
-            throw new NotLoginException("无效的token");
+            throw new NotLoginException("未提供token");
         }
         return loginUser;
     }

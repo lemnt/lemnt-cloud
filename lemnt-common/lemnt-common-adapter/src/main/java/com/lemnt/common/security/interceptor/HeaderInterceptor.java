@@ -1,6 +1,6 @@
 package com.lemnt.common.security.interceptor;
 
-import com.lemnt.common.core.utils.ServletUtils;
+import com.lemnt.common.adapter.utils.ServletUtils;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.auth.AuthUtil;
 import com.lemnt.common.security.constant.SecurityConstants;

@@ -9,9 +9,9 @@ import com.lemnt.auth.application.auth.executor.LoginCmdExe;
 import com.lemnt.auth.application.auth.executor.LogoutCmdExe;
 import com.lemnt.auth.application.auth.executor.RefreshCmdExe;
 import com.lemnt.auth.application.auth.executor.UnLockCmdExe;
+import com.lemnt.common.adapter.utils.ServletUtils;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.core.utils.StringUtils;
-import com.lemnt.common.security.utils.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,17 +43,17 @@ public class AuthController {
     @Operation(summary = "退出登录")
     @DeleteMapping("logout")
     public R<Boolean> logout(HttpServletRequest request) {
-        String token = SecurityUtils.getToken(request);
+        String token = ServletUtils.getToken(request);
         if (StringUtils.isEmpty(token)) {
             return R.ok(Boolean.FALSE);
         }
-        return R.ok(logoutCmdExe.execute(token));
+        return R.ok(logoutCmdExe.execute(token, ServletUtils.getIpAddr()));
     }
 
     @Operation(summary = "刷新令牌有效期")
     @PostMapping("refresh")
     public R<Boolean> refresh(HttpServletRequest request) {
-        String token = SecurityUtils.getToken(request);
+        String token = ServletUtils.getToken(request);
         if (StringUtils.isEmpty(token)) {
             return R.ok(Boolean.FALSE);
         }

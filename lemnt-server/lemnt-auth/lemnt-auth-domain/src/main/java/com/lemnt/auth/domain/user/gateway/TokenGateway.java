@@ -16,9 +16,10 @@ public interface TokenGateway {
      * 创建令牌
      *
      * @param loginUser 登录用户（领域实体）
+     * @param clientIp 客户端IP，由 Web 层传入
      * @return token 创建结果
      */
-    TokenResult createToken(LoginUser loginUser);
+    TokenResult createToken(LoginUser loginUser, String clientIp);
 
     /**
      * 刷新令牌有效期

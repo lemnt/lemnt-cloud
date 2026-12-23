@@ -1,20 +1,17 @@
 package com.lemnt.common.security.service;
 
 import com.lemnt.common.core.constant.CacheConstants;
-import com.lemnt.common.core.utils.ServletUtils;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.redis.service.RedisStringService;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.utils.JwtUtils;
-import com.lemnt.common.security.utils.SecurityUtils;
 
 import io.jsonwebtoken.JwtException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
@@ -33,21 +30,6 @@ public class TokenService {
     public TokenService(RedisStringService redisStringService, JwtUtils jwtUtils) {
         this.redisStringService = redisStringService;
         this.jwtUtils = jwtUtils;
-    }
-
-    /**
-     * 获取用户身份信息
-     */
-    public SecurityUser getSecurityUser() {
-        return getSecurityUser(ServletUtils.getRequest());
-    }
-
-    /**
-     * 获取用户身份信息
-     */
-    public SecurityUser getSecurityUser(HttpServletRequest request) {
-        String token = SecurityUtils.getToken(request);
-        return getSecurityUser(token);
     }
 
     /**

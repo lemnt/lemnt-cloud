@@ -8,8 +8,8 @@ import com.lemnt.auth.adapter.app.member.res.AuthAppMemberAuthRefreshRes;
 import com.lemnt.auth.application.member.cmd.AuthLogoutCmd;
 import com.lemnt.auth.application.member.cmd.AuthRefreshCmd;
 import com.lemnt.auth.application.member.executor.MemberAuthCmdExe;
+import com.lemnt.common.adapter.utils.ServletUtils;
 import com.lemnt.common.core.domain.R;
-import com.lemnt.common.security.utils.SecurityUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -50,7 +50,7 @@ public class AppMemberAuthController {
         return R.ok(
                 MemberAuthResConverter.toResToAuthAppMemberAuthRefreshRes(
                         memberAuthCmdExe.execute(
-                                new AuthRefreshCmd(SecurityUtils.getToken(request)))));
+                                new AuthRefreshCmd(ServletUtils.getToken(request)))));
     }
 
     @PostMapping("/logout")

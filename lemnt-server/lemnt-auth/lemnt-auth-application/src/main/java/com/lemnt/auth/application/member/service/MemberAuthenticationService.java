@@ -72,7 +72,8 @@ public class MemberAuthenticationService {
                         account.memberId(),
                         account.mobile(),
                         profile == null ? null : profile.nickName(),
-                        profile == null ? null : profile.avatar());
+                        profile == null ? null : profile.avatar(),
+                        loginIp);
         try {
             if (loginIp == null) memberAccountGateway.recordLogin(account.memberId());
             else memberAccountGateway.recordLogin(account.memberId(), loginIp);

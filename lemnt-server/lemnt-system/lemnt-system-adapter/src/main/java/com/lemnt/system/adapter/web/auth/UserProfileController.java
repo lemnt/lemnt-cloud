@@ -1,5 +1,6 @@
 package com.lemnt.system.adapter.web.auth;
 
+import com.lemnt.common.adapter.utils.ServletUtils;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.log.annotation.Log;
@@ -25,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
 
@@ -59,14 +61,15 @@ public class UserProfileController {
     @Operation(summary = "上传用户头像")
     @Log(title = "用户头像", businessType = BusinessType.UPDATE)
     @PostMapping("/profile/avatar")
-    public R<UserAvatarRes> avatar(@RequestParam("avatarfile") MultipartFile file)
+    public R<UserAvatarRes> avatar(
+            @RequestParam("avatarfile") MultipartFile file, HttpServletRequest request)
             throws IOException {
         String fileUrl = ossFileService.uploadFile(file);
         String oldAvatar = userAvatarUpdateCmdExe.execute(fileUrl);
         if (StringUtils.isNotBlank(oldAvatar)) {
             ossFileService.deleteFile(oldAvatar);
         }
-        SecurityUser securityUser = tokenService.getSecurityUser();
+        SecurityUser securityUser = tokenService.getSecurityUser(ServletUtils.getToken(request));
         if (securityUser != null && securityUser.getDetail() != null) {
             securityUser.getDetail().setAvatar(fileUrl);
             tokenService.setSecurityUser(securityUser);

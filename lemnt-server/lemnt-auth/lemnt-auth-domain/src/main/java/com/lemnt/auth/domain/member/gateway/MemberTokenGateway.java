@@ -9,7 +9,8 @@ public interface MemberTokenGateway {
     /**
      * 创建。
      */
-    MemberToken create(Long memberId, String username, String nickName, String avatar);
+    MemberToken create(
+            Long memberId, String username, String nickName, String avatar, String clientIp);
 
     /**
      * 会员编号。

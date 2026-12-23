@@ -5,6 +5,7 @@ import com.lemnt.common.excel.api.RemoteExcelTaskService;
 import com.lemnt.common.excel.constant.TaskStatusEnum;
 import com.lemnt.common.excel.domain.to.ExcelTaskTo;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ import java.util.function.Consumer;
 @RequiredArgsConstructor
 public class TaskLifecycleTemplate {
 
-    private final RemoteExcelTaskService remoteExcelTaskService;
+    private final ObjectProvider<RemoteExcelTaskService> remoteExcelTaskServiceProvider;
 
     /**
      * 启动任务
@@ -118,12 +119,17 @@ public class TaskLifecycleTemplate {
      * 通用执行模板：查询 → 修改 → 保存
      */
     private void execute(Long taskId, Consumer<ExcelTaskTo> updater) {
-        ExcelTaskTo task = remoteExcelTaskService.getExcelTaskById(taskId);
+        RemoteExcelTaskService taskService = remoteExcelTaskServiceProvider.getIfAvailable();
+        if (Objects.isNull(taskService)) {
+            log.warn("表格任务服务未部署，跳过任务状态更新, taskId={}", taskId);
+            return;
+        }
+        ExcelTaskTo task = taskService.getExcelTaskById(taskId);
         if (Objects.isNull(task)) {
             log.warn("Task not found, taskId={}", taskId);
             return;
         }
         updater.accept(task);
-        remoteExcelTaskService.updateExcelTaskById(task);
+        taskService.updateExcelTaskById(task);
     }
 }

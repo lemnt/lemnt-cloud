@@ -24,7 +24,8 @@ public class MemberTokenGatewayImpl implements MemberTokenGateway {
     private final SessionTokenIssuer tokenIssuer;
 
     @Override
-    public MemberToken create(Long memberId, String username, String nickName, String avatar) {
+    public MemberToken create(
+            Long memberId, String username, String nickName, String avatar, String clientIp) {
         SecurityUser user = new SecurityUser();
         user.setUserType(SecurityConstants.MEMBER_USER_TYPE);
         user.setDetail(
@@ -35,7 +36,7 @@ public class MemberTokenGatewayImpl implements MemberTokenGateway {
                         .setAvatar(avatar));
         user.setRoles(Set.of());
         user.setPermissions(Set.of());
-        String accessToken = tokenIssuer.issue(user);
+        String accessToken = tokenIssuer.issue(user, clientIp);
         return new MemberToken(memberId, accessToken, CacheConstants.TOKEN_TTL_SECONDS);
     }
 

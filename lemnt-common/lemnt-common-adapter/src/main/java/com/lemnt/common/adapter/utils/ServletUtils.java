@@ -1,6 +1,10 @@
-package com.lemnt.common.core.utils;
+package com.lemnt.common.adapter.utils;
 
 import com.lemnt.common.core.constant.Constants;
+import com.lemnt.common.core.utils.StringUtils;
+import com.lemnt.common.core.utils.ip.IpUtils;
+import com.lemnt.common.security.constant.SecurityConstants;
+import com.lemnt.common.security.utils.SecurityUtils;
 
 import org.springframework.util.LinkedCaseInsensitiveMap;
 import org.springframework.web.context.request.RequestAttributes;
@@ -222,5 +226,52 @@ public class ServletUtils {
         } catch (UnsupportedEncodingException e) {
             return StringUtils.EMPTY;
         }
+    }
+
+    /**
+     * 获取当前请求的客户端IP
+     */
+    public static String getIpAddr() {
+        return getIpAddr(getRequest());
+    }
+
+    /**
+     * 读取请求头中的访问令牌并裁剪前缀
+     *
+     * @param request 请求对象
+     * @return 令牌，缺失时返回 null
+     */
+    public static String getToken(HttpServletRequest request) {
+        String token = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+        return SecurityUtils.replaceTokenPrefix(token);
+    }
+
+    /**
+     * 获取客户端IP，依次读取常见代理头，纯 IP 判断委托核心包 IpUtils
+     *
+     * @param request 请求对象
+     * @return IP地址
+     */
+    public static String getIpAddr(HttpServletRequest request) {
+        if (request == null) {
+            return "unknown";
+        }
+        String ip = request.getHeader("x-forwarded-for");
+        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("Proxy-Client-IP");
+        }
+        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("X-Forwarded-For");
+        }
+        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("WL-Proxy-Client-IP");
+        }
+        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("X-Real-IP");
+        }
+        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+        return "0:0:0:0:0:0:0:1".equals(ip) ? "127.0.0.1" : IpUtils.getMultistageReverseProxyIp(ip);
     }
 }

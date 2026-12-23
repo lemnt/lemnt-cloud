@@ -26,9 +26,10 @@ public class LogoutCmdExe {
      * 处理退出登录命令
      *
      * @param token 令牌
+     * @param clientIp 客户端IP，由 Web 层传入
      * @return 是否成功
      */
-    public Boolean execute(String token) {
+    public Boolean execute(String token, String clientIp) {
         if (StringUtils.isNotBlank(token)) {
             // 获取用户信息用于日志记录
             LoginUser loginUser = tokenGateway.getLoginUser(token);
@@ -42,7 +43,8 @@ public class LogoutCmdExe {
                     username,
                     LoginTypeEnum.LOGIN_OUT.getCode(),
                     LoginStatusEnum.SUCCESS.getCode(),
-                    "退出成功");
+                    "退出成功",
+                    clientIp);
         }
         return Boolean.TRUE;
     }

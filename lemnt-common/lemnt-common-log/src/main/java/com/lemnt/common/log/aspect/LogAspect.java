@@ -2,13 +2,12 @@ package com.lemnt.common.log.aspect;
 
 import com.lemnt.common.core.utils.ExceptionUtil;
 import com.lemnt.common.core.utils.JsonUtils;
-import com.lemnt.common.core.utils.ServletUtils;
 import com.lemnt.common.core.utils.StringUtils;
-import com.lemnt.common.core.utils.ip.IpUtils;
 import com.lemnt.common.log.annotation.Log;
 import com.lemnt.common.log.enums.BusinessStatus;
 import com.lemnt.common.log.event.OperLogEvent;
 import com.lemnt.common.log.service.AsyncLogService;
+import com.lemnt.common.log.utils.RequestUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
 
 import org.aspectj.lang.JoinPoint;
@@ -110,10 +109,10 @@ public class LogAspect {
             OperLogEvent addCmd = new OperLogEvent();
             addCmd.setStatus(BusinessStatus.SUCCESS.getCode());
             // 请求的地址
-            String ip = IpUtils.getIpAddr();
+            String ip = RequestUtils.getClientIp();
             addCmd.setOperIp(ip);
             addCmd.setOperUrl(
-                    StringUtils.substring(ServletUtils.getRequest().getRequestURI(), 0, 255));
+                    StringUtils.substring(RequestUtils.getRequest().getRequestURI(), 0, 255));
             String username = SecurityUtils.getUsername();
             if (StringUtils.isNotBlank(username)) {
                 addCmd.setOperName(username);
@@ -132,7 +131,7 @@ public class LogAspect {
             String methodName = joinPoint.getSignature().getName();
             addCmd.setMethod(className + "." + methodName + "()");
             // 设置请求方式
-            addCmd.setRequestMethod(ServletUtils.getRequest().getMethod());
+            addCmd.setRequestMethod(RequestUtils.getRequest().getMethod());
             // 处理设置注解上的参数
             getControllerMethodDescription(joinPoint, controllerLog, addCmd, jsonResult);
             // 设置消耗时间
@@ -161,15 +160,15 @@ public class LogAspect {
         addCmd.setBusinessType(log.businessType().ordinal());
         addCmd.setBusinessName(
                 StringUtils.defaultIfBlank(
-                        ServletUtils.getHeader(
-                                Objects.requireNonNull(ServletUtils.getRequest()),
+                        RequestUtils.getHeader(
+                                Objects.requireNonNull(RequestUtils.getRequest()),
                                 OPERATION_NAME_HEADER),
                         log.businessName()));
         // 设置标题
         addCmd.setTitle(
                 StringUtils.defaultIfBlank(
-                        ServletUtils.getHeader(
-                                Objects.requireNonNull(ServletUtils.getRequest()),
+                        RequestUtils.getHeader(
+                                Objects.requireNonNull(RequestUtils.getRequest()),
                                 OPERATION_TITLE_HEADER),
                         log.title()));
         // 设置操作人类别
@@ -194,7 +193,7 @@ public class LogAspect {
     private void setRequestValue(
             JoinPoint joinPoint, OperLogEvent addCmd, String[] excludeParamNames) throws Exception {
         String requestMethod = addCmd.getRequestMethod();
-        Map<?, ?> paramsMap = ServletUtils.getParamMap(ServletUtils.getRequest());
+        Map<?, ?> paramsMap = RequestUtils.getParamMap(RequestUtils.getRequest());
         if (StringUtils.isEmpty(paramsMap)
                 && StringUtils.equalsAny(
                         requestMethod,
