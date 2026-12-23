@@ -1,7 +1,6 @@
 package com.lemnt.common.job.model;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 
 import lombok.Data;
 
@@ -13,7 +12,6 @@ import lombok.Data;
  * @date 2025/7/26 22:02
  */
 @Data
-@Configuration
 @ConfigurationProperties(prefix = "xxl.job")
 public class XxlJobProperties {
 

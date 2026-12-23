@@ -1,6 +1,6 @@
 package com.lemnt.common.dubbo.config;
 
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 
 /**
  * Dubbo自动注册
@@ -9,5 +9,5 @@ import org.springframework.context.annotation.Configuration;
  * @version 1.0.0
  * @date 2025/7/26 22:02
  */
-@Configuration
+@AutoConfiguration
 public class CustomDubboConfig {}

@@ -1,7 +1,7 @@
 package com.lemnt.common.oss.service;
 
 import org.apache.commons.lang3.StringUtils;
-import com.lemnt.common.oss.configure.MinioConfig;
+import com.lemnt.common.oss.config.MinioProperties;
 import com.lemnt.common.oss.utils.ImageUtilsV2;
 
 import io.minio.*;
@@ -38,7 +38,7 @@ public class OssFileService {
     private static final Logger logger = LoggerFactory.getLogger(OssFileService.class);
     private static final long MEMORY_THRESHOLD = 20 * 1024 * 1024;
 
-    private final MinioConfig minioConfig;
+    private final MinioProperties minioProperties;
     private final MinioClient minioClient;
     private final OssFileValidator fileValidator;
 
@@ -49,8 +49,10 @@ public class OssFileService {
     private Integer imageMaxSize = 2;
 
     public OssFileService(
-            MinioConfig minioConfig, MinioClient minioClient, OssFileValidator fileValidator) {
-        this.minioConfig = minioConfig;
+            MinioProperties minioProperties,
+            MinioClient minioClient,
+            OssFileValidator fileValidator) {
+        this.minioProperties = minioProperties;
         this.minioClient = minioClient;
         this.fileValidator = fileValidator;
     }
@@ -101,7 +103,7 @@ public class OssFileService {
         String objectName = buildObjectName(md5, fileName);
         PutObjectArgs args =
                 PutObjectArgs.builder()
-                        .bucket(minioConfig.getBucketName())
+                        .bucket(minioProperties.getBucketName())
                         .object(objectName)
                         .stream(new ByteArrayInputStream(bytes), (long) bytes.length, -1L)
                         .contentType(
@@ -131,7 +133,7 @@ public class OssFileService {
                 try (InputStream in2 = FileUtil.getInputStream(tempFile)) {
                     PutObjectArgs args =
                             PutObjectArgs.builder()
-                                    .bucket(minioConfig.getBucketName())
+                                    .bucket(minioProperties.getBucketName())
                                     .object(objectName)
                                     .stream(in2, tempFile.length(), -1L)
                                     .contentType(
@@ -154,10 +156,10 @@ public class OssFileService {
      */
     public void deleteFile(String fileUrl) {
         try {
-            String minioFile = StringUtils.substringAfter(fileUrl, minioConfig.getBucketName());
+            String minioFile = StringUtils.substringAfter(fileUrl, minioProperties.getBucketName());
             minioClient.removeObject(
                     RemoveObjectArgs.builder()
-                            .bucket(minioConfig.getBucketName())
+                            .bucket(minioProperties.getBucketName())
                             .object(minioFile)
                             .build());
             logger.info("File deleted successfully: {}", fileUrl);
@@ -173,7 +175,7 @@ public class OssFileService {
      */
     public InputStream getFile(String fileUrl) {
         try {
-            String bucketName = minioConfig.getBucketName();
+            String bucketName = minioProperties.getBucketName();
             String objectName = StringUtils.substringAfter(fileUrl, bucketName + "/");
             return minioClient.getObject(
                     GetObjectArgs.builder().bucket(bucketName).object(objectName).build());
@@ -187,7 +189,7 @@ public class OssFileService {
         try {
             minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(minioConfig.getBucketName())
+                            .bucket(minioProperties.getBucketName())
                             .object(objectName)
                             .build());
             return true;
@@ -204,7 +206,7 @@ public class OssFileService {
     }
 
     private String buildUrl(String objectName) {
-        return minioConfig.getUrl() + "/" + minioConfig.getBucketName() + "/" + objectName;
+        return minioProperties.getUrl() + "/" + minioProperties.getBucketName() + "/" + objectName;
     }
 
     public String getResizeUrl(String url, int width, int height) throws Exception {

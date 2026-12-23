@@ -4,9 +4,9 @@ import com.lemnt.common.datascope.handler.CustomDataPermissionHandler;
 
 import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
 import com.baomidou.mybatisplus.extension.plugins.inner.DataPermissionInterceptor;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
  * 数据权限配置
@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
  * @version 1.0.0
  * @date 2025/7/29 22:09
  */
-@Configuration
+@AutoConfiguration
 @ConditionalOnClass(DataPermissionInterceptor.class)
 public class DataScopeAutoConfig {
 

@@ -3,15 +3,15 @@ package com.lemnt.common.mq.config;
 import com.lemnt.common.mq.producer.TransactionalProducer;
 import org.apache.rocketmq.client.core.RocketMQClientTemplate;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 
 /**
  * 连接与监听容器均由 RocketMQ v5 Starter 创建和销毁。
  */
-@Configuration(proxyBeanMethods = false)
+@AutoConfiguration
 @ConditionalOnProperty(prefix = "rocketmq.producer", name = "endpoints")
 public class CustomMqConfig {
     private final ObjectProvider<TransactionalProducer<?>> producers;

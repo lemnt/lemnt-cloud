@@ -1,22 +1,18 @@
-package com.lemnt.common.oss.configure;
+package com.lemnt.common.oss.config;
 
-import io.minio.MinioClient;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
- * Minio 配置信息
+ * Minio 连接配置
+ * <p>
+ * 仅承载配置项，客户端创建由 {@link MinioConfig} 负责，便于刷新与复用。
+ * </p>
  *
  * @author wangxx
  */
-@Configuration
 @ConfigurationProperties(prefix = "minio")
-@RefreshScope
-@ConditionalOnProperty(prefix = "minio", name = "endpoint")
-public class MinioConfig {
+public class MinioProperties {
+
     /**
      * 服务地址
      */
@@ -80,12 +76,5 @@ public class MinioConfig {
 
     public void setBucketName(String bucketName) {
         this.bucketName = bucketName;
-    }
-
-    @Bean
-    @RefreshScope
-    public MinioClient getMinioClient() {
-        // Nacos 配置刷新后重建客户端，已有消费者通过刷新代理获取新地址和凭据。
-        return MinioClient.builder().endpoint(endpoint).credentials(accessKey, secretKey).build();
     }
 }

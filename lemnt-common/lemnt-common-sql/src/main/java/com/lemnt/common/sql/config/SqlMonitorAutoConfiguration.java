@@ -5,15 +5,15 @@ import com.lemnt.common.sql.properties.SqlMonitorProperties;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
  * SQL 监控自动配置
  */
-@Configuration
+@AutoConfiguration
 @EnableConfigurationProperties(SqlMonitorProperties.class)
 @ConditionalOnProperty(
         prefix = "lemnt.sql.monitor",

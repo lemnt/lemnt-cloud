@@ -1,4 +1,4 @@
-package com.lemnt.common.redis.configure;
+package com.lemnt.common.redis.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
