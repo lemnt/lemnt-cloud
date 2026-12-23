@@ -1,5 +1,6 @@
 package com.lemnt.common.oss.service;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -11,6 +12,7 @@ import java.util.List;
  * @author wangxx
  */
 @Component
+@ConditionalOnProperty(prefix = "minio", name = "endpoint")
 public class OssFileValidator {
 
     private static final List<String> VIDEO_TYPES = Arrays.asList("mp4", "avi", "mov", "webm");

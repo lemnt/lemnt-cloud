@@ -4,7 +4,7 @@ import com.lemnt.common.redis.serializer.Fastjson2RedisSerializer;
 import com.lemnt.common.redis.serializer.RedisSerializer;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import org.springframework.boot.autoconfigure.AutoConfigureBefore;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
@@ -12,7 +12,6 @@ import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import java.util.concurrent.TimeUnit;
 
@@ -21,9 +20,8 @@ import java.util.concurrent.TimeUnit;
  *
  * @author wangxx
  */
-@Configuration
+@AutoConfiguration(before = DataRedisAutoConfiguration.class)
 @EnableCaching
-@AutoConfigureBefore(DataRedisAutoConfiguration.class)
 @EnableConfigurationProperties(CacheProperties.class)
 public class RedisConfig {
 

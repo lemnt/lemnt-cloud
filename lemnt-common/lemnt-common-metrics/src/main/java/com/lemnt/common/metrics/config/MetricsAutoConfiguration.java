@@ -5,7 +5,6 @@ import com.lemnt.common.metrics.binder.RedissonMetricsBinder;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
@@ -16,7 +15,7 @@ import org.springframework.context.annotation.Bean;
  * </p>
  */
 @AutoConfiguration
-@ConditionalOnBean(MeterRegistry.class)
+@ConditionalOnClass(MeterRegistry.class)
 public class MetricsAutoConfiguration {
 
     /**

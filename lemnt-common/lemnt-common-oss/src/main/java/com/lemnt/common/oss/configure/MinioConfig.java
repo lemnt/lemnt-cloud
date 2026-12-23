@@ -1,6 +1,7 @@
 package com.lemnt.common.oss.configure;
 
 import io.minio.MinioClient;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ConfigurationProperties(prefix = "minio")
 @RefreshScope
+@ConditionalOnProperty(prefix = "minio", name = "endpoint")
 public class MinioConfig {
     /**
      * 服务地址
