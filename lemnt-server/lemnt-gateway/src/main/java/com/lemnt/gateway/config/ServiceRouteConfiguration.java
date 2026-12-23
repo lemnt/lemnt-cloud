@@ -30,6 +30,7 @@ public class ServiceRouteConfiguration {
      * 标准配置源只打包一份，由框架解析方法和路径，不改写业务前缀、参数或过滤链。
      */
     @Bean
+    @SuppressWarnings("rawtypes")
     public RouteLocator commerceRoutes(
             List<RoutePredicateFactory> predicates,
             List<GatewayFilterFactory> filters,

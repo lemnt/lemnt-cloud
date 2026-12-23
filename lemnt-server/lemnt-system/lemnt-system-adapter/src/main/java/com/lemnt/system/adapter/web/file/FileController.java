@@ -32,6 +32,8 @@ public class FileController {
     @Operation(summary = "上传文件到 OSS")
     @RequiresLogin
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    // 上传流只用于在返回前关闭，正文通过 cmd 传递，不直接引用资源变量
+    @SuppressWarnings("try")
     public R<FileUploadRes> upload(@Validated @ModelAttribute FileUploadReq req)
             throws IOException {
         var cmd = FileReqConverter.toCmd(req);

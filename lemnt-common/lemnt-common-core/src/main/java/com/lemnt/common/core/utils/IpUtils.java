@@ -62,14 +62,9 @@ public class IpUtils {
             case SECTION_1:
                 return true;
             case SECTION_2:
-                if (b1 >= SECTION_3 && b1 <= SECTION_4) {
-                    return true;
-                }
+                return b1 >= SECTION_3 && b1 <= SECTION_4;
             case SECTION_5:
-                switch (b1) {
-                    case SECTION_6:
-                        return true;
-                }
+                return b1 == SECTION_6;
             default:
                 return false;
         }

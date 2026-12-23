@@ -86,27 +86,31 @@ public class SpringDocAutoConfiguration {
     }
 
     private Schema<?> problemDetailsSchema() {
-        return new ObjectSchema()
-                .addProperty("type", new StringSchema().format("uri-reference"))
-                .addProperty("title", new StringSchema())
-                .addProperty("status", new IntegerSchema().format("int32"))
-                .addProperty("detail", new StringSchema())
-                .addProperty("instance", new StringSchema().format("uri-reference"))
-                .addProperty("code", new StringSchema())
-                .addProperty("traceId", new StringSchema())
-                .required(List.of("type", "title", "status", "detail", "instance", "code"));
+        Schema<?> schema =
+                new ObjectSchema()
+                        .addProperty("type", new StringSchema().format("uri-reference"))
+                        .addProperty("title", new StringSchema())
+                        .addProperty("status", new IntegerSchema().format("int32"))
+                        .addProperty("detail", new StringSchema())
+                        .addProperty("instance", new StringSchema().format("uri-reference"))
+                        .addProperty("code", new StringSchema())
+                        .addProperty("traceId", new StringSchema());
+        schema.required(List.of("type", "title", "status", "detail", "instance", "code"));
+        return schema;
     }
 
     private Schema<?> validationProblemDetailsSchema() {
         Schema<?> validationError =
                 new ObjectSchema()
                         .addProperty("pointer", new StringSchema())
-                        .addProperty("message", new StringSchema())
-                        .required(List.of("pointer", "message"));
-        return problemDetailsSchema()
-                .addProperty("errors", new ArraySchema().items(validationError))
-                .required(
-                        List.of("type", "title", "status", "detail", "instance", "code", "errors"));
+                        .addProperty("message", new StringSchema());
+        validationError.required(List.of("pointer", "message"));
+        Schema<?> schema =
+                problemDetailsSchema()
+                        .addProperty("errors", new ArraySchema().items(validationError));
+        schema.required(
+                List.of("type", "title", "status", "detail", "instance", "code", "errors"));
+        return schema;
     }
 
     private void addProblemResponse(Components components, String name, String description) {
