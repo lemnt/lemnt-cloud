@@ -10,42 +10,29 @@
 
 ```
 lemnt-server
-├── lemnt-gateway         网关模块 [8080]
-├── lemnt-auth            认证中心 [9200]
-│   ├── lemnt-auth-client           跨服务契约（MemberSessionClient，包名 com.lemnt.auth.api）
-│   ├── lemnt-auth-adapter / application / domain / infrastructure / start
-├── lemnt-system          系统管理 [9100]
-│   ├── lemnt-system-client         Dubbo 接口定义（DTO/Bo，包名仍为 com.lemnt.system.api）
-│   ├── lemnt-system-adapter        Web Controller 层
-│   ├── lemnt-system-application    应用层（CQRS）
-│   ├── lemnt-system-domain         领域层
-│   ├── lemnt-system-infrastructure 基础设施层
-│   └── lemnt-system-start          启动引导
-├── lemnt-member          会员、积分与账户 [9110]
-│   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-product         商品、库存与评价 [9140]
-│   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-promotion       活动、优惠券与营销 [9150]
-│   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-order           购物车、结算、订单、售后、履约与分佣 [9160]
-│   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-pay             支付、退款、钱包与充值 [9170]
-│   └── client / adapter / application / domain / infrastructure / start
-├── lemnt-open            开放平台 [9300]
-│   └── ...（无 client 模块）
+├── lemnt-gateway         网关模块
+├── lemnt-auth            认证中心
+│   ├── lemnt-auth-client            跨服务契约（包名 com.lemnt.auth.api）
+│   └── adapter / application / domain / infrastructure / start
+├── lemnt-system          系统管理
+│   ├── lemnt-system-client          Dubbo 接口定义（包名 com.lemnt.system.api）
+│   └── adapter / application / domain / infrastructure / start
+├── lemnt-member          会员、积分与账户
+├── lemnt-product         商品、库存与评价
+├── lemnt-promotion       活动、优惠券与营销
+├── lemnt-order           购物车、结算、订单、售后、履约与分佣
+├── lemnt-pay             支付、退款、钱包与充值
+├── lemnt-open            开放平台
 └── lemnt-third-sdk       第三方 SDK
-    ├── demo-sdk           HTTP 调用示例
+    ├── demo-sdk          HTTP 调用示例
     └── wechatpay-sdk      微信支付 SDK
 ```
 
-旧mall/trade源码与模块已删除；新业务只依赖所属领域与其他上下文Client。源码配置与切流边界需按各服务 Nacos 配置与部署记录核对。
-
-member/promotion/order/pay 的端口支持 `MEMBER_PORT`、`PROMOTION_PORT`、`ORDER_PORT`、`PAY_PORT` 环境变量覆盖，
-默认值即上述端口；gateway、auth、system、product、open 为固定端口。
+`lemnt-auth`、`lemnt-system` 与五个商城服务都按 `client / adapter / application / domain / infrastructure / start`
+六个模块组织；`lemnt-open` 没有 client 模块。
 
 **注意：** 接口定义模块统一命名为 `xxx-client`，不是 `xxx-api`。client 模块 **按需创建**——服务确实对外提供跨服务
-RPC 契约时才建，无外部消费者的服务不建（当前仅 `lemnt-open` 没有 client）。`lemnt-auth`、`lemnt-system` 与五个
-商城模块均有 client 模块。
+RPC 契约时才建，无外部消费者的服务不建。
 
 **Dubbo 服务实现位置：** `@DubboService` 实现类放在 **application 层** 的 `application/dubbo/` 包下，不在 infrastructure
 层。
@@ -62,11 +49,10 @@ RocketMQ + Sentinel + XXL-Job
 
 ## CQRS 架构规范（核心）
 
-### 当前基准与存量代码
+### 风格基准
 
-- `lemnt-system` 是新增业务模块的主要代码风格基准：Adapter、Cmd、Qry 以及适合不可变表达的值对象优先使用 Java `record`
-- `lemnt-auth`、`lemnt-open` 以及 `lemnt-system` 的 Adapter Req/Res、Application Cmd/Qry 已按相同方向使用 `record`
-- `lemnt-system` 的 DTO 等需要框架映射或可变组装的对象仍保留普通类；不做与需求无关的机械迁移
+- Adapter、Cmd、Qry 以及适合不可变表达的值对象优先使用 Java `record`
+- 需要框架映射或可变组装的对象（DTO 等）使用普通类，不做与需求无关的机械迁移
 - 新增功能不得因为存量代码存在而继续复制已经废弃的分层方式
 
 ### 应用层分层
@@ -599,33 +585,23 @@ Bean。 **密钥缺失或不足 64 字节时应用启动直接失败**（HS512 �
 
 各服务 `-start`（网关为 `lemnt-gateway/src/main/resources`）的 `application.yaml` 只保留端口、Nacos 接入、
 Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.import` 从 Nacos 下发：9 个服务都 import
-`lemnt-common.yaml` 与各自的 `lemnt-{服务}.yaml`（2026-11-30 起不再 import 已删除的 `commerce-mq.yaml`）。
+`lemnt-common.yaml` 与各自的 `lemnt-{服务}.yaml`。
 
 业务配置只维护在 Nacos，仓库不提供模板：
 
 - `lemnt-common.yaml`、`lemnt-{auth,system,member,open,gateway}.yaml` 与四个商城服务的
   `lemnt-{product,promotion,order,pay}.yaml` 都只存在于 Nacos。
-- 导出包 `sql/nacos/nacos_config_export.zip`（2026-10-26）只含 `lemnt-common.yaml`、`lemnt-system.yaml`、
-  `lemnt-auth.yaml`、`lemnt-gateway.yaml` 和 `sentinel-lemnt-gateway`，不含商城配置。
-- 网关路由源 `commerce-gateway-routes.yaml` 位于 `lemnt-gateway/src/main/resources/`。
-  `ServiceRouteConfiguration` 以 `ClassPathResource("commerce-gateway-routes.yaml")` 从 classpath 根加载，缺失或
-  格式错误时启动抛 `IllegalStateException("商城交易端点路由配置缺失")`。它是运行时输入，**修改等同于改代码**；
-  gateway pom 显式把它排除出 `filtering`，保证打包字节与源文件一致。
-- 端点清单的旧副本 `gateway-endpoint-contract.json` 已随测试目录一并删除；需要枚举端点时从
-  `commerce-gateway-routes.yaml` 反解。
+- 网关路由源 `commerce-gateway-routes.yaml` 位于 `lemnt-gateway/src/main/resources/`，由
+  `ServiceRouteConfiguration` 从 classpath 根加载，缺失或格式错误时启动失败。它是运行时输入，**修改等同于改代码**；
+  pom 需把它排除出 `filtering`，保证打包字节与源文件一致。
 - **所有 pom 的构建输入都限定在本模块内**：无任何 `<directory>` 指向 `..`，不引用模块外的配置或过程档案。
 
 ### 数据库脚本（sql 目录）
 
-| 文件                | 内容                                                            |
-|---------------------|-----------------------------------------------------------------|
-| `lemnt_system.sql`  | 系统库表结构（`sys_*`）与初始化数据，**建表使用 DROP + CREATE** |
-| `V{日期}__*.sql`    | 菜单、权限等历史升级记录，**仅存档，不作为初始化或升级旧库的入口** |
-| `upgrade/*.sql`     | 一次性数据迁移脚本                                              |
-| `nacos/`            | Nacos 配置导出包（`nacos_config_export.zip`），当前不含商城服务路由，落后于代码 |
-
-member、product、promotion、order、pay各使用所属服务`sql/lemnt_{服务}.sql`，只含最终CREATE
-TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始化脚本已删除，`lemnt-server/sql`下带日期的V脚本仅作历史升级记录保留。system的现有脚本不调整。
+- `lemnt_system.sql` 与各服务 `sql/lemnt_{服务}.sql` 只含最终 `CREATE TABLE` 及必要 `INSERT`，**建表使用 DROP +
+  CREATE**；不用初始化文件升级旧库。
+- `V{日期}__*.sql` 是历史升级记录，**仅存档**，不作为初始化或升级旧库的入口。
+- `upgrade/*.sql` 存放一次性数据迁移脚本。
 
 ### 测试约定
 
@@ -633,12 +609,10 @@ TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始�
 或 curl 命令直接调用对外接口，断言响应、落库结果与跨服务链路行为。脚本跑完即弃、**不写入仓库**；
 `src/test/java` 下不新增测试类，也不要求开发者手写用例。
 
-- 2026-11-27 已删除全部 248 个 JUnit 测试类（`lemnt-server` 247 + `lemnt-common` 1），历史内容仍可从 git 恢复。
 - 临时脚本写到仓库之外（如 `/tmp`）或忽略目录，不要提交进仓库。
 - 起服务的前置条件：本机 Nacos 3.2.1、MySQL、Redis 可用；`SECURITY_TOKEN_SECRET`（不少于 64 字节，auth 与
   lemnt-gateway 必须同一把）和数据库连接信息通过环境变量注入。**执行建库或 DDL 需要用户明确授权。**
 - 链路用例至少覆盖：正常流程、参数校验失败、鉴权与越权、幂等重放、并发、超时；金额与积分按单位契约断言。
-- 端点清单来源：`lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml`。
 - 架构、POM 分层与 Java 格式按本文件的规则核对，与测试策略无关。
 
 ---
@@ -659,44 +633,7 @@ member 的表结构单独核对。
 
 Java 格式为固定版本 AOSP 四空格，按本文件的示例与导入分组手工执行。
 
-前端各自独立构建，不参与 Maven 聚合：`lemnt-ui` 用 `yarn typecheck`／`yarn lint`／`yarn format:check`／
-`yarn test`（vitest）；`lemnt-miniapp` 只有 `yarn test`（`node --test tests/*.test.cjs`），无 lint 与类型检查。
-
 ---
-
-## 与源侧（芋道）的有意偏差
-
-本项目业务面复刻芋道商城，以下为**架构差异导致的既有自研机制**，不是新增功能设计：
-
-| 机制 | 源侧做法 | 本项目 | 存在原因 |
-|---|---|---|---|
-| 跨域副作用调用方式 | 同事务直接调用其他模块 API，mall 全域无 MQ | 订单事务发送 RocketMQ 半消息，提交后由订单消费者调用各域 | 解决异库先提交、本地回滚造成的权益错发，不新增消息表 |
-| `promotion_resource_action` | 无 | 营销资源动作流水（冻结/核销/回退/退款/赠券，带快照哈希） | 秒杀与积分库存没有按订单号可查的落点，删除通用台账后由本表承担去重与快照围栏 |
-| `member_benefit_action` | 无 | 会员权益动作流水（支付发放、售后冲减） | 零资产订单不产生资产行，无法从业务表推导该订单是否已处理 |
-| `product_stock_reservation` | 直接扣库存 | 预占台账 | 兼作支付销量单次入账的去重键 |
-| `order_inventory_confirmation` | 无 | 库存确认记录 | 预占到实扣的确认事实 |
-| `order_brokerage_line` 行级佣金 | `BrokerageRecordDO` 无 `orderItemId` | 订单行独立佣金 | 按行比例退款扣回 |
-| `BargainExpireScheduler` | 无砍价过期 Job | 进行中记录统一失败 | 源侧无其他处理路径 |
-| 统计实时聚合 | 物化统计表 + 统计 Job | 不落表 | 避免回填与最终一致负担 |
-
-**约束**：新增业务能力时**优先沿用源侧的做法与数据结构**，不因为"更优雅"引入新的自研机制；确需引入必须先说明它解决的是哪一处跨库或跨服务约束，并登记到本节。
-
-**已移除（2026-11-30）**：`order_message_outbox` 表、`OutboxRelayScheduler`、`OutboxRelayService`、
-`MessageOutboxGateway`、`EventPublishGateway`、五个服务的 `application/event` 处理器与 13 个 MQ 消费者、
-共享契约 `CommerceEventEnvelope`/`CommerceEventTopics`、`commerce-mq.yaml` 配置与五个服务对 `lemnt-common-mq`/
-`rocketmq-spring-boot-starter` 的依赖；同日同步删除五个服务的 `*_message_inbox` 表与 `MessageInboxGateway`
-全家（Gateway/GatewayImpl/DO/Mapper/XML，共 37 个文件）——可推导的事实改由业务表承担：支付准备状态用
-`order_info.payment_prepared_amount`、支付确认用 `order_info.confirmed_payment_no`、销量用预占行
-`sales_recorded`、购物车消费用按版本删除本身、支付单业务关闭用 `pay_payment.status='CLOSED'`；
-不可推导的两处补领域流水表（见上表）。限时折扣的「按 SKU 互斥台账」一并移除，与源侧一致只做查询校验，
-并发编辑同一 SKU 的两个活动可能同时通过，属已接受风险。原因：`commerce.mq.enabled` 与 `commerce.outbox.enabled` 默认均为 false，
-事件处理器从不运行，支付后的积分、销量、券核销实际从不发生；改为事务内同步调用后该链路才通。
-`lemnt-system` 的 `OperLogConsumer`（操作日志管道）不属于商城事件链，**保留**。
-
-**交易事件与调度（2026-12-18）**：支付、关单、售后退款在订单本地事务中发送 RocketMQ 5 事务消息。
-由订单服务回查订单及售后事实，提交后再调用营销、商品、会员。下单预占和资金安全关单仍同步。
-同一订单营销动作先在已有 `promotion_resource_action` 上获取 FENCE 行锁，再检查幂等和操作资源。
-订单、支付、营销的周期任务由 XXL-JOB 触发，旧 Spring 调度开关停用。部署前确认 RocketMQ 5 Proxy 与 XXL-JOB 的地址和任务配置。
 
 ## 禁止事项
 
@@ -709,5 +646,5 @@ Java 格式为固定版本 AOSP 四空格，按本文件的示例与导入分组
 
 ## 全项目检查
 
-规范入口、数值契约、冻结快照与数据库升级要求由本文件约定；源码及 POM 分层、
+规范入口、数值契约与数据库升级要求由本文件约定；源码及 POM 分层、
 HTTP 模型与 Mapper 规则按本文件自查；业务正确性仍以对应测试和实际环境证据为准。
