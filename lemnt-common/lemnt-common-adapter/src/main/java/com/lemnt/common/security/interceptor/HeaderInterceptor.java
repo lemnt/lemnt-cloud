@@ -28,8 +28,7 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
     public boolean preHandle(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
-            @NonNull Object handler)
-            throws Exception {
+            @NonNull Object handler) {
         if (!(handler instanceof HandlerMethod)) {
             return true;
         }
