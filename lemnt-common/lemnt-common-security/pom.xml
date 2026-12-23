@@ -17,6 +17,10 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
         <!-- Boot 4 起 Jackson 支持独立为 spring-boot-jackson，JsonMapperBuilderCustomizer 所在模块 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
