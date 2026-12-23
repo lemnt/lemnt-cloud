@@ -11,8 +11,7 @@
 
 ## 其他规范入口
 
-规范总索引见根 [AGENTS.md](AGENTS.md)，全项目统一边界、数值契约、冻结快照与验证命令见
-[docs/code-standards.md](docs/code-standards.md)。改动其他端时按需读取对应规范，不在本文件导入：
+规范总索引见根 [AGENTS.md](AGENTS.md)，全项目统一边界、数值契约、冻结快照与验证要求由该文件及各端 AGENTS.md 约定。改动其他端时按需读取对应规范，不在本文件导入：
 
 - 管理前端：[lemnt-ui/AGENTS.md](lemnt-ui/AGENTS.md)
 - 微信小程序：[lemnt-miniapp/AGENTS.md](lemnt-miniapp/AGENTS.md)

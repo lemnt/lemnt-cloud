@@ -46,12 +46,12 @@ lemnt-cloud
 | 前端 | React 19、TypeScript、Vite 8、Ant Design 6、Pro Components |
 | 前端运行环境 | Node.js >=22.13.0 且 <23、Yarn 1.22.22 |
 | Java | 17，构建规则限定 Java 17 |
-| Spring Boot | 4.1.0 |
-| Spring Cloud | 2025.1.2 |
+| Spring Boot | 4.1.4 |
+| Spring Cloud | 2025.1.6 |
 | Spring Cloud Alibaba | 2025.1.0.0 |
 | Nacos Server | 3.2.1，服务注册与配置管理 |
-| Apache Dubbo | 3.3.6，服务间 RPC |
-| MyBatis-Plus | 3.5.17 |
+| Apache Dubbo | 3.3.8，服务间 RPC |
+| MyBatis-Plus | 3.5.19 |
 | MySQL / Redis | 数据存储与会话、缓存 |
 | Spring Cloud Gateway | WebFlux 网关 |
 | 其他组件 | Sentinel、消息队列、MinIO、XXL-Job 等，按实际模块配置准备 |
@@ -82,7 +82,19 @@ lemnt-cloud
 
 调用链为 `Controller → Executor → Domain Gateway → GatewayImpl`。`application` 与 `infrastructure` 都依赖 `domain`，两者不互相依赖。
 
-统一边界、格式及检查命令见[代码规范](docs/code-standards.md)，各端规则由[根AGENTS.md](AGENTS.md)索引。
+### 公共组件装配约定
+
+业务服务的 `@SpringBootApplication` 只扫描自身包，`lemnt-common` 的 Bean 必须靠自动配置注册，因此各组件模块遵循同一套装配规则：
+
+- `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 只登记自动配置入口，每个模块一个；普通 Bean 不能再直接写入该文件。
+- 自动配置入口使用 `@AutoConfiguration`（需要顺序时写 `before` / `after`），不使用 `@Configuration` 或 `@AutoConfigureBefore`；业务 Bean 由入口通过 `@Import` 引入。
+- 配置类统一放在 `config` 包；`@ConfigurationProperties` 单独成类（如 [MinioProperties](lemnt-common/lemnt-common-oss/src/main/java/com/lemnt/common/oss/config/MinioProperties.java)），由入口通过 `@EnableConfigurationProperties` 注册。
+- 可选能力用 `@ConditionalOnClass` / `@ConditionalOnProperty` 保护，未配置时不装配，例如 MQ 只在 `rocketmq.producer.endpoints` 存在时生效。
+- 依赖作用域：直接使用 `@AutoConfiguration` 的模块显式声明 `spring-boot-autoconfigure`；容器提供的 `jakarta.servlet-api` 使用 `provided`；可选依赖标记 `optional` 并配合条件注解。
+
+参考实现：[RedisConfig](lemnt-common/lemnt-common-redis/src/main/java/com/lemnt/common/redis/config/RedisConfig.java)、[MinioConfig](lemnt-common/lemnt-common-oss/src/main/java/com/lemnt/common/oss/config/MinioConfig.java)、[LogAutoConfiguration](lemnt-common/lemnt-common-log/src/main/java/com/lemnt/common/log/config/LogAutoConfiguration.java)。
+
+统一边界与格式规则由[根AGENTS.md](AGENTS.md)索引，后端、管理端、小程序各自另有独立规范。
 
 ## 本地运行
 
@@ -98,11 +110,11 @@ Nacos 3.x 默认使用 `8080` 作为控制台端口，`8848` 作为服务主端�
 
 **脚本包含 `DROP TABLE`，只应用于新建或确认可以重建的数据库，不能直接用于已有业务库升级。** 数据库连接信息在 Nacos 的对应配置中设置。
 
-member、product、promotion、order、pay各有一个空库初始化文件，路径为`lemnt-server/lemnt-{服务}/sql/lemnt_{服务}.sql`，只含最终建表及必要基础数据，不用于旧库升级。旧mall/trade源码与初始化SQL已随P5清理删除，`lemnt-server/sql`下带日期的V脚本作为历史升级记录保留；system脚本维持现状。四服务的配置、原任务审核与切流边界见[配置与切流准备](docs/module-split-cutover.md)。
+member、product、promotion、order、pay各有一个空库初始化文件，路径为`lemnt-server/lemnt-{服务}/sql/lemnt_{服务}.sql`，只含最终建表及必要基础数据，不用于旧库升级。旧mall/trade源码与初始化SQL已随P5清理删除，`lemnt-server/sql`下带日期的V脚本作为历史升级记录保留；system脚本维持现状。四服务的配置与切流边界需按各自 Nacos 配置和部署记录核对。
 
 ### 3. 导入 Nacos 配置
 
-四个拆分服务的配置源为`docs/config/lemnt-{product,promotion,order,pay}.yaml`，订单服务依赖 RocketMQ 5 Proxy，交易调度使用 [XXL-JOB](docs/trade-rocketmq.md)。仅交付模板，未自动发布；P5-01网关内置313端点映射已实现，在线切流尚未执行。旧服务尚在运行时不能直接启用新写入方。
+四个拆分服务（product、promotion、order、pay）的业务配置直接维护在 Nacos，仓库不提供模板，导出包也不含这四个服务的配置；订单服务依赖 RocketMQ 5 Proxy，交易调度使用 XXL-JOB。网关内置的 313 端点映射已实现，在线切流尚未执行，旧服务尚在运行时不能直接启用新写入方。
 
 配置包位于 [nacos_config_export.zip](lemnt-server/sql/nacos/nacos_config_export.zip)。导入前检查并替换数据库、Redis、文件存储、消息服务等环境地址及凭据。
 
@@ -178,7 +190,7 @@ java -jar lemnt-server/lemnt-open/lemnt-open-start/target/lemnt-open-start.jar
 | lemnt-auth | 9200 |
 | lemnt-open | 9300 |
 
-检查服务日志及 Nacos 注册状态，确认服务处于同一命名空间。其他动态路由配置仍位于 Nacos，配置包使用 `/auth/**`、`/system/**`、`/open/**` 前缀转发请求。商城/交易的313个端点由[内置路由源](lemnt-server/lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml)按方法和路径转发到四个新服务，不再配置旧服务粗路由；部署前核对[路由源与切流要求](docs/module-split-cutover.md)，不要在Nacos重复导入同一清单。
+检查服务日志及 Nacos 注册状态，确认服务处于同一命名空间。其他动态路由配置仍位于 Nacos，配置包使用 `/auth/**`、`/system/**`、`/open/**` 前缀转发请求。商城/交易的313个端点由[内置路由源](lemnt-server/lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml)按方法和路径转发到四个新服务，不再配置旧服务粗路由；部署前核对路由源文件，不要在Nacos重复导入同一清单。
 
 ## 前端运行与部署
 
@@ -236,7 +248,7 @@ mvn -f lemnt-common/pom.xml test
 mvn -f lemnt-server/pom.xml test
 ```
 
-分步构建与测试结果按[全项目规范重构交付](work-items/member-domain-structure/165-project-code-standards-delivery.md)记录；文件上传测试会开启本地测试端口。SQL注释、规范扫描和格式检查命令见[代码规范](docs/code-standards.md)。
+构建与测试结果以本地执行输出为准，仓库不保留过程档案；文件上传测试会开启本地测试端口。SQL 注释与格式要求见[根AGENTS.md](AGENTS.md)，仓库当前不含规范扫描与格式化脚本。
 
 打包成功不代表已完成真实部署验收；Nacos 3.2.1 连接、数据库、中间件、登录和接口权限等运行流程仍需在目标环境验证。
 

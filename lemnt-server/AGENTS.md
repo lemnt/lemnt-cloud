@@ -38,7 +38,7 @@ lemnt-server
     └── wechatpay-sdk      微信支付 SDK
 ```
 
-旧mall/trade源码与模块已删除；新业务只依赖所属领域与其他上下文Client。源码配置与切流边界见[配置与切流准备](../docs/module-split-cutover.md)。
+旧mall/trade源码与模块已删除；新业务只依赖所属领域与其他上下文Client。源码配置与切流边界需按各服务 Nacos 配置与部署记录核对。
 
 member/promotion/order/pay 的端口支持 `MEMBER_PORT`、`PROMOTION_PORT`、`ORDER_PORT`、`PAY_PORT` 环境变量覆盖，
 默认值即上述端口；gateway、auth、system、product、open 为固定端口。
@@ -496,8 +496,7 @@ Controller 当前直接放在 `adapter.web.{domain}` 包下，不额外创建 `c
 
 ## 代码格式规范
 
-采用[统一代码规范](../docs/code-standards.md)和`scripts/format_java.py`
-：固定版本AOSP四空格格式、项目导入分组。格式工具保留长字符串和Javadoc正文；不手工对抗工具输出。下面示例用于说明可读性，实际换行以工具为准。
+采用统一代码规范：固定版本AOSP四空格格式、项目导入分组。格式工具保留长字符串和Javadoc正文；不手工对抗工具输出。下面示例用于说明可读性，实际换行以工具为准。
 
 ### 换行
 
@@ -600,23 +599,19 @@ Bean。 **密钥缺失或不足 64 字节时应用启动直接失败**（HS512 �
 Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.import` 从 Nacos 下发：9 个服务都 import
 `lemnt-common.yaml`，五个商城服务额外 import 各自的 `lemnt-{服务}.yaml`（2026-11-30 起不再 import 已删除的 `commerce-mq.yaml`）。
 
-配置模板在 [docs/config](../docs/config)，**但它不是全集**：
+业务配置只维护在 Nacos，仓库不提供模板：
 
-- 有模板：`lemnt-{order,pay,product,promotion}.yaml`，**纯运维交付物**，人工导入 Nacos；
-  自 2026-11 起不再被任何 pom 引用。
-- **无模板**：`lemnt-common.yaml`、`lemnt-{auth,system,member,open,gateway}.yaml` 只存在于 Nacos；导出包
-  `sql/nacos/nacos_config_export.zip`（2026-10-24）不含商城配置。
-- 网关路由源 **不在 docs 下**：`commerce-gateway-routes.yaml` 位于
-  `lemnt-gateway/src/main/resources/`（2026-11 从 `docs/config/` 移入，此前 pom 跨目录读取 `../../docs/config`）。
+- `lemnt-common.yaml`、`lemnt-{auth,system,member,open,gateway}.yaml` 与四个商城服务的
+  `lemnt-{product,promotion,order,pay}.yaml` 都只存在于 Nacos。
+- 导出包 `sql/nacos/nacos_config_export.zip`（2026-10-24）只含 `lemnt-common.yaml`、`lemnt-system.yaml`、
+  `lemnt-auth.yaml`、`lemnt-gateway.yaml` 和 `sentinel-lemnt-gateway`，不含商城配置。
+- 网关路由源 `commerce-gateway-routes.yaml` 位于 `lemnt-gateway/src/main/resources/`。
   `ServiceRouteConfiguration` 以 `ClassPathResource("commerce-gateway-routes.yaml")` 从 classpath 根加载，缺失或
   格式错误时启动抛 `IllegalStateException("商城交易端点路由配置缺失")`。它是运行时输入，**修改等同于改代码**；
   gateway pom 显式把它排除出 `filtering`，保证打包字节与源文件一致。
 - 端点清单 `gateway-endpoint-contract.json` 位于 `lemnt-gateway/src/test/resources/contracts/`，源码副本只有网关
   一份。它不再被测试读取（JUnit 已移除），保留作 **生成接口链路脚本时的端点输入**，比从路由 yaml 反解方便。
-- **所有 pom 的构建输入都限定在本模块内**：已 grep 确认，无任何 `<directory>` 指向 `..`，不再引用
-  `docs/config` 或 `work-items/`。`work-items/` 是过程档案与验收证据目录，会被批次覆盖或清理，禁止作为构建输入。
-- `docs/config` 剩余的 `mall-gateway-route.yaml`、`member-gateway-route.yaml`、`trade-gateway-route.yaml`、
-  `trade-order-rollback-mq.yaml` 未被任何 pom 或 Java 代码引用（已 grep 确认），不是构建输入，改动不影响运行。
+- **所有 pom 的构建输入都限定在本模块内**：无任何 `<directory>` 指向 `..`，不引用模块外的配置或过程档案。
 
 ### 数据库脚本（sql 目录）
 
@@ -628,7 +623,7 @@ Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.impo
 | `nacos/`            | Nacos 配置导出包（`nacos_config_export.zip`），当前不含商城服务路由，落后于代码 |
 
 member、product、promotion、order、pay各使用所属服务`sql/lemnt_{服务}.sql`，只含最终CREATE
-TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始化脚本已删除，`lemnt-server/sql`下带日期的V脚本仅作历史升级记录保留。system的现有脚本不调整。详见[配置与切流准备](../docs/module-split-cutover.md)。
+TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始化脚本已删除，`lemnt-server/sql`下带日期的V脚本仅作历史升级记录保留。system的现有脚本不调整。
 
 ### 测试约定
 
@@ -637,14 +632,13 @@ TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始�
 `src/test/java` 下不新增测试类，也不要求开发者手写用例。
 
 - 2026-11-27 已删除全部 248 个 JUnit 测试类（`lemnt-server` 247 + `lemnt-common` 1），历史内容仍可从 git 恢复。
-- 临时脚本写到仓库之外（如 `/tmp`）或忽略目录，不要提交进 `scripts/`——该目录只放架构门禁与格式化工具。
+- 临时脚本写到仓库之外（如 `/tmp`）或忽略目录，不要提交进仓库。
 - 起服务的前置条件：本机 Nacos 3.2.1、MySQL、Redis 可用；`SECURITY_TOKEN_SECRET`（不少于 64 字节，auth 与
   lemnt-gateway 必须同一把）和数据库连接信息通过环境变量注入。**执行建库或 DDL 需要用户明确授权。**
 - 链路用例至少覆盖：正常流程、参数校验失败、鉴权与越权、幂等重放、并发、超时；金额与积分按单位契约断言。
 - 端点清单来源：`lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml`（313 个方法/路径）与
   `lemnt-gateway/src/test/resources/contracts/gateway-endpoint-contract.json`。
-- 架构、POM 分层与 Java 格式仍由 `scripts/check_architecture.py`、`check_module_split.py`、`format_java.py` 校验，
-  与测试策略无关，照常执行。
+- 架构、POM 分层与 Java 格式按本文件的规则核对，与测试策略无关。
 
 ---
 
@@ -658,21 +652,11 @@ mvn -f lemnt-common/pom.xml clean install -DskipTests
 mvn -f lemnt-server/pom.xml clean package -DskipTests
 ```
 
-分层与持久化规则由脚本机器校验，**改动后端代码后必须跑，不是建议项**：
+分层与持久化规则按本文件约定逐条核对，**改动后端代码后必须自查，不是建议项**：分层依赖与 POM 方向、HTTP 模型、
+Mapper 职责、行锁缓存，以及商城四模块（product/promotion/order/pay）的表归属。表归属门禁不覆盖 member，
+改 member 表结构需额外人工核对。
 
-```bash
-python3 scripts/check_architecture.py      # 分层依赖、HTTP 模型、Mapper 职责、行锁缓存
-python3 scripts/check_module_split.py      # 商城四模块表归属（product/promotion/order/pay）
-python3 scripts/test_architecture.py       # 门禁脚本自身的回归
-```
-
-`check_module_split.py` 当前只覆盖 product/promotion/order/pay，member 的表不在该门禁内，改 member 表结构需人工核对。
-
-Java 格式为固定版本 AOSP 四空格，默认只检查、写回需显式传 `--write`：
-
-```bash
-python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
-```
+Java 格式为固定版本 AOSP 四空格；仓库当前不包含格式化脚本，按本文件的示例与导入分组手工执行。
 
 前端各自独立构建，不参与 Maven 聚合：`lemnt-ui` 用 `yarn typecheck`／`yarn lint`／`yarn format:check`／
 `yarn test`（vitest）；`lemnt-miniapp` 只有 `yarn test`（`node --test tests/*.test.cjs`），无 lint 与类型检查。
@@ -711,7 +695,7 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 **交易事件与调度（2026-12-18）**：支付、关单、售后退款在订单本地事务中发送 RocketMQ 5 事务消息。
 由订单服务回查订单及售后事实，提交后再调用营销、商品、会员。下单预占和资金安全关单仍同步。
 同一订单营销动作先在已有 `promotion_resource_action` 上获取 FENCE 行锁，再检查幂等和操作资源。
-订单、支付、营销的周期任务由 XXL-JOB 触发，旧 Spring 调度开关停用。部署及验收见[交易消息与调度](../docs/trade-rocketmq.md)。
+订单、支付、营销的周期任务由 XXL-JOB 触发，旧 Spring 调度开关停用。部署前确认 RocketMQ 5 Proxy 与 XXL-JOB 的地址和任务配置。
 
 ## 禁止事项
 
@@ -724,5 +708,5 @@ python3 scripts/format_java.py --jar <google-java-format-1.25.2-all-deps.jar>
 
 ## 全项目检查
 
-规范入口、数值契约、冻结快照、数据库升级与统一验证命令见[代码规范](../docs/code-standards.md)。根目录运行
-`python3 scripts/check_architecture.py`检查源码及POM分层、HTTP模型与Mapper规则；业务正确性仍以对应测试和实际环境证据为准。
+规范入口、数值契约、冻结快照与数据库升级要求由本文件与根 [AGENTS.md](../AGENTS.md) 约定；源码及 POM 分层、
+HTTP 模型与 Mapper 规则按本文件自查；业务正确性仍以对应测试和实际环境证据为准。
