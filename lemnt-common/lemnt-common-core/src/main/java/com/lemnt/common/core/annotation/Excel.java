@@ -1,5 +1,7 @@
 package com.lemnt.common.core.annotation;
 
+import lombok.Getter;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -173,6 +175,7 @@ public @interface Excel {
     /**
      * Excel 颜色枚举（对应 POI IndexedColors 索引）
      */
+    @Getter
     enum ExcelColor {
         GREY_50_PERCENT((short) 23),
         WHITE((short) 9),
@@ -190,9 +193,6 @@ public @interface Excel {
             this.index = index;
         }
 
-        public short getIndex() {
-            return this.index;
-        }
     }
 
     /**

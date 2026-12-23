@@ -51,17 +51,12 @@ public class CacheConstants {
     /**
      * 登录IP黑名单 cache key
      */
-    public static final String SYS_LOGIN_BLACKIPLIST = SYS_CONFIG_KEY + "sys.login.blackIPList";
+    public static final String SYS_LOGIN_BLACK_IP_LIST = SYS_CONFIG_KEY + "sys.login.blackIPList";
 
     /**
      * 客户端账户缓存
      */
     public static final String CLIENT_ACCOUNT_KEY = GLOBAL_PREFIX + "client_account";
-
-    /**
-     * 行业树缓存
-     */
-    public static final String INDUSTRY_KEY = GLOBAL_PREFIX + "industry";
 
     /**
      * 雪花算法worker缓存

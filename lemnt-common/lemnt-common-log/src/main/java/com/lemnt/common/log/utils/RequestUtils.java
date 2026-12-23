@@ -1,23 +1,24 @@
 package com.lemnt.common.log.utils;
 
-import com.lemnt.common.core.constant.Constants;
 import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.core.utils.IpUtils;
-
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.UnsupportedEncodingException;
+
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** 操作日志所需的 Servlet 请求访问，避免公共核心包依赖 Web 类型。 */
+/**
+ * 操作日志所需的 Servlet 请求访问，避免公共核心包依赖 Web 类型。
+ */
 public final class RequestUtils {
 
-    private RequestUtils() {}
+    private RequestUtils() {
+    }
 
     /**
      * 获取当前线程绑定的请求
@@ -38,11 +39,7 @@ public final class RequestUtils {
         if (StringUtils.isEmpty(value)) {
             return StringUtils.EMPTY;
         }
-        try {
-            return URLDecoder.decode(value, Constants.UTF8);
-        } catch (UnsupportedEncodingException e) {
-            return StringUtils.EMPTY;
-        }
+        return URLDecoder.decode(value, StandardCharsets.UTF_8);
     }
 
     /**
