@@ -14,7 +14,6 @@ import com.lemnt.common.core.domain.R;
 import com.lemnt.common.core.utils.StringUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,8 +41,8 @@ public class AuthController {
 
     @Operation(summary = "退出登录")
     @DeleteMapping("logout")
-    public R<Boolean> logout(HttpServletRequest request) {
-        String token = ServletUtils.getToken(request);
+    public R<Boolean> logout() {
+        String token = ServletUtils.getToken();
         if (StringUtils.isEmpty(token)) {
             return R.ok(Boolean.FALSE);
         }
@@ -52,8 +51,8 @@ public class AuthController {
 
     @Operation(summary = "刷新令牌有效期")
     @PostMapping("refresh")
-    public R<Boolean> refresh(HttpServletRequest request) {
-        String token = ServletUtils.getToken(request);
+    public R<Boolean> refresh() {
+        String token = ServletUtils.getToken();
         if (StringUtils.isEmpty(token)) {
             return R.ok(Boolean.FALSE);
         }

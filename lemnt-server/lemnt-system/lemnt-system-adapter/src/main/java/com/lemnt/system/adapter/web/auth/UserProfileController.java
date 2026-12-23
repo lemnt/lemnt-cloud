@@ -26,7 +26,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
 
@@ -61,15 +60,14 @@ public class UserProfileController {
     @Operation(summary = "上传用户头像")
     @Log(title = "用户头像", businessType = BusinessType.UPDATE)
     @PostMapping("/profile/avatar")
-    public R<UserAvatarRes> avatar(
-            @RequestParam("avatarfile") MultipartFile file, HttpServletRequest request)
+    public R<UserAvatarRes> avatar(@RequestParam("avatarfile") MultipartFile file)
             throws IOException {
         String fileUrl = ossFileService.uploadFile(file);
         String oldAvatar = userAvatarUpdateCmdExe.execute(fileUrl);
         if (StringUtils.isNotBlank(oldAvatar)) {
             ossFileService.deleteFile(oldAvatar);
         }
-        SecurityUser securityUser = tokenService.getSecurityUser(ServletUtils.getToken(request));
+        SecurityUser securityUser = tokenService.getSecurityUser(ServletUtils.getToken());
         if (securityUser != null && securityUser.getDetail() != null) {
             securityUser.getDetail().setAvatar(fileUrl);
             tokenService.setSecurityUser(securityUser);

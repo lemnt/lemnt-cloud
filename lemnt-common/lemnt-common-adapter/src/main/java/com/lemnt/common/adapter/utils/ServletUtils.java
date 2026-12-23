@@ -229,30 +229,10 @@ public class ServletUtils {
     }
 
     /**
-     * 获取当前请求的客户端IP
+     * 获取当前请求的客户端IP，依次读取常见代理头，纯 IP 判断委托核心包 IpUtils
      */
     public static String getIpAddr() {
-        return getIpAddr(getRequest());
-    }
-
-    /**
-     * 读取请求头中的访问令牌并裁剪前缀
-     *
-     * @param request 请求对象
-     * @return 令牌，缺失时返回 null
-     */
-    public static String getToken(HttpServletRequest request) {
-        String token = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
-        return SecurityUtils.replaceTokenPrefix(token);
-    }
-
-    /**
-     * 获取客户端IP，依次读取常见代理头，纯 IP 判断委托核心包 IpUtils
-     *
-     * @param request 请求对象
-     * @return IP地址
-     */
-    public static String getIpAddr(HttpServletRequest request) {
+        HttpServletRequest request = getRequest();
         if (request == null) {
             return "unknown";
         }
@@ -273,5 +253,19 @@ public class ServletUtils {
             ip = request.getRemoteAddr();
         }
         return "0:0:0:0:0:0:0:1".equals(ip) ? "127.0.0.1" : IpUtils.getMultistageReverseProxyIp(ip);
+    }
+
+    /**
+     * 读取当前请求头中的访问令牌并裁剪前缀
+     *
+     * @return 令牌，缺失时返回 null
+     */
+    public static String getToken() {
+        HttpServletRequest request = getRequest();
+        if (request == null) {
+            return null;
+        }
+        String token = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+        return SecurityUtils.replaceTokenPrefix(token);
     }
 }

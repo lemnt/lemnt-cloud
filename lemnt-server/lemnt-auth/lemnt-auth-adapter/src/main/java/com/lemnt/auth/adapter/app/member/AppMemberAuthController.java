@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 /**
@@ -46,11 +45,10 @@ public class AppMemberAuthController {
 
     @PostMapping("/refresh-token")
     @Operation(summary = "续期当前会员登录会话")
-    public R<AuthAppMemberAuthRefreshRes> refresh(HttpServletRequest request) {
+    public R<AuthAppMemberAuthRefreshRes> refresh() {
         return R.ok(
                 MemberAuthResConverter.toResToAuthAppMemberAuthRefreshRes(
-                        memberAuthCmdExe.execute(
-                                new AuthRefreshCmd(ServletUtils.getToken(request)))));
+                        memberAuthCmdExe.execute(new AuthRefreshCmd(ServletUtils.getToken()))));
     }
 
     @PostMapping("/logout")
