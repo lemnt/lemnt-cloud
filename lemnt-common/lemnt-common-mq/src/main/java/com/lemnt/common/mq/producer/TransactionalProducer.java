@@ -56,8 +56,11 @@ public abstract class TransactionalProducer<T> extends BaseProducer<T>
                     @Override
                     public void afterCompletion(int status) {
                         try {
-                            if (status == STATUS_COMMITTED) tx.commit();
-                            else if (status == STATUS_ROLLED_BACK) tx.rollback();
+                            if (status == STATUS_COMMITTED) {
+                                tx.commit();
+                            } else if (status == STATUS_ROLLED_BACK) {
+                                tx.rollback();
+                            }
                         } catch (Exception ex) {
                             log.warn("事务消息二次确认失败，等待回查 topic={}, key={}", topic, key, ex);
                         }

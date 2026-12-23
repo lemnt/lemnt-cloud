@@ -1,5 +1,6 @@
 package com.lemnt.common.start.shutdown;
 
+import lombok.Getter;
 import org.springframework.boot.availability.AvailabilityChangeEvent;
 import org.springframework.boot.availability.ReadinessState;
 import org.springframework.context.ApplicationContext;
@@ -15,7 +16,11 @@ public class ShutdownManager {
 
     /**
      * 标记实例是否处于下线状态
+     * -- GETTER --
+     *  是否正在优雅停机
+
      */
+    @Getter
     private volatile boolean shuttingDown = false;
 
     private final ApplicationContext context;
@@ -33,10 +38,4 @@ public class ShutdownManager {
         AvailabilityChangeEvent.publish(context, ReadinessState.REFUSING_TRAFFIC);
     }
 
-    /**
-     * 是否正在优雅停机
-     */
-    public boolean isShuttingDown() {
-        return shuttingDown;
-    }
 }

@@ -3,6 +3,7 @@ package com.lemnt.common.start.shutdown;
 import com.alibaba.nacos.api.NacosFactory;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.api.naming.NamingService;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,10 +19,9 @@ import java.util.concurrent.TimeUnit;
  *
  * @author wangxx
  */
+@Slf4j
 @Component
 public class NacosDeregister {
-
-    private static final Logger logger = LoggerFactory.getLogger(NacosDeregister.class);
 
     private final String serverAddr;
     private final String namespace;
@@ -52,7 +52,7 @@ public class NacosDeregister {
     @PreDestroy
     public void deregister() {
         try {
-            logger.info(">>> 开始 Nacos 下线 [{}:{}]", serviceName, port);
+            log.info(">>> 开始 Nacos 下线 [{}:{}]", serviceName, port);
 
             // 获取本机 IP（优先环境变量 HOST_IP，容器化安全）
             String ip = System.getenv("HOST_IP");
@@ -69,12 +69,12 @@ public class NacosDeregister {
             properties.put("namespace", namespace);
             NamingService namingService = NacosFactory.createNamingService(properties);
             namingService.deregisterInstance(serviceName, groupName, ip, port);
-            logger.info(">>> Nacos 下线成功 [{}:{}]", ip, port);
+            log.info(">>> Nacos 下线成功 [{}:{}]", ip, port);
             namingService.shutDown();
         } catch (NacosException e) {
-            logger.error("Nacos 下线异常", e);
+            log.error("Nacos 下线异常", e);
         } catch (Exception e) {
-            logger.error("通用异常", e);
+            log.error("通用异常", e);
         }
     }
 }

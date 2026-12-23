@@ -1,5 +1,6 @@
 package com.lemnt.common.start.shutdown;
 
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
@@ -14,10 +15,9 @@ import org.springframework.stereotype.Component;
  *
  * @author wangxx
  */
+@Slf4j
 @Component
 public class GracefulShutdownLifecycle implements SmartLifecycle {
-
-    private static final Logger logger = LoggerFactory.getLogger(GracefulShutdownLifecycle.class);
 
     private final ShutdownManager shutdownManager;
     private volatile boolean running = true;
@@ -33,7 +33,7 @@ public class GracefulShutdownLifecycle implements SmartLifecycle {
 
     @Override
     public void stop() {
-        logger.info(">>> 开始优雅下线，标记拒绝新流量");
+        log.info(">>> 开始优雅下线，标记拒绝新流量");
         shutdownManager.startShutdown();
         running = false;
     }

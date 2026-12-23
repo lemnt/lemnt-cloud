@@ -2,6 +2,7 @@ package com.lemnt.common.log.aspect;
 
 import com.lemnt.common.core.utils.ExceptionUtil;
 import com.lemnt.common.core.utils.JsonUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.log.annotation.Log;
@@ -39,10 +40,10 @@ import java.util.Objects;
  *
  * @author wangxx
  */
+@Slf4j
 @Aspect
 @Component
 public class LogAspect {
-    private static final Logger log = LoggerFactory.getLogger(LogAspect.class);
 
     /**
      * 操作标题
@@ -112,8 +113,10 @@ public class LogAspect {
             // 请求的地址
             String ip = RequestUtils.getClientIp();
             addCmd.setOperIp(ip);
-            addCmd.setOperUrl(
-                    StringUtils.substring(RequestUtils.getRequest().getRequestURI(), 0, 255));
+            HttpServletRequest request = RequestUtils.getRequest();
+            if (request != null) {
+                addCmd.setOperUrl(StringUtils.substring(request.getRequestURI(), 0, 255));
+            }
             String username = SecurityUtils.getUsername();
             if (StringUtils.isNotBlank(username)) {
                 addCmd.setOperName(username);
@@ -132,7 +135,9 @@ public class LogAspect {
             String methodName = joinPoint.getSignature().getName();
             addCmd.setMethod(className + "." + methodName + "()");
             // 设置请求方式
-            addCmd.setRequestMethod(RequestUtils.getRequest().getMethod());
+            if (request != null) {
+                addCmd.setRequestMethod(request.getMethod());
+            }
             // 处理设置注解上的参数
             getControllerMethodDescription(joinPoint, controllerLog, addCmd, jsonResult);
             // 设置消耗时间
@@ -194,7 +199,8 @@ public class LogAspect {
     private void setRequestValue(
             JoinPoint joinPoint, OperLogEvent addCmd, String[] excludeParamNames) throws Exception {
         String requestMethod = addCmd.getRequestMethod();
-        Map<?, ?> paramsMap = RequestUtils.getParamMap(RequestUtils.getRequest());
+        HttpServletRequest request = RequestUtils.getRequest();
+        Map<?, ?> paramsMap = request == null ? Map.of() : RequestUtils.getParamMap(request);
         if (paramsMap.isEmpty()
                 && Strings.CS.equalsAny(
                         requestMethod,
@@ -214,7 +220,7 @@ public class LogAspect {
      */
     private String argsArrayToString(Object[] paramsArray, String[] excludeParamNames) {
         StringBuilder params = new StringBuilder();
-        if (paramsArray != null && paramsArray.length > 0) {
+        if (paramsArray != null) {
             for (Object o : paramsArray) {
                 if (Objects.nonNull(o) && !isFilterObject(o)) {
                     try {

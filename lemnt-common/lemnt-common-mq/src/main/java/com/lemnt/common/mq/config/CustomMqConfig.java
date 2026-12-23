@@ -26,7 +26,9 @@ public class CustomMqConfig {
     @EventListener
     public void startTransactionChecks(ContextRefreshedEvent event) {
         var producer = producers.getIfAvailable();
-        if (producer == null) return;
+        if (producer == null) {
+            return;
+        }
         var template = event.getApplicationContext().getBean(RocketMQClientTemplate.class);
         template.getProducerBuilder().setTopics(producer.transactionTopic());
         template.getProducer();

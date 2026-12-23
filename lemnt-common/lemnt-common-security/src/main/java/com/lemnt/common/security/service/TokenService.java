@@ -1,6 +1,7 @@
 package com.lemnt.common.security.service;
 
 import com.lemnt.common.core.constant.CacheConstants;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.redis.service.RedisStringService;
 import com.lemnt.common.security.constant.SecurityConstants;
@@ -8,8 +9,6 @@ import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.utils.JwtUtils;
 
 import io.jsonwebtoken.JwtException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
@@ -20,9 +19,9 @@ import java.util.concurrent.TimeUnit;
  *
  * @author wangxx
  */
+@Slf4j
 @Component
 public class TokenService {
-    private static final Logger log = LoggerFactory.getLogger(TokenService.class);
 
     private final RedisStringService redisStringService;
     private final JwtUtils jwtUtils;

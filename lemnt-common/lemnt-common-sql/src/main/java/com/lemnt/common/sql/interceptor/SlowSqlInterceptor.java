@@ -41,14 +41,12 @@ import java.util.concurrent.TimeUnit;
 public class SlowSqlInterceptor implements Interceptor {
 
     private final SqlMonitorProperties properties;
-    private final MeterRegistry meterRegistry;
 
     private Timer sqlTimer;
     private Counter slowSqlCounter;
 
     public SlowSqlInterceptor(SqlMonitorProperties properties, MeterRegistry meterRegistry) {
         this.properties = properties;
-        this.meterRegistry = meterRegistry;
         if (meterRegistry != null) {
             this.sqlTimer =
                     Timer.builder("db.sql.duration")
@@ -104,11 +102,6 @@ public class SlowSqlInterceptor implements Interceptor {
         } catch (Exception e) {
             return "无法获取 SQL: " + e.getMessage();
         }
-    }
-
-    @Override
-    public Object plugin(Object target) {
-        return Plugin.wrap(target, this);
     }
 
     @Override

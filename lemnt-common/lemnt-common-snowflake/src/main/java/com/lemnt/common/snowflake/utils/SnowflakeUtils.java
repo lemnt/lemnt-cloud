@@ -56,8 +56,11 @@ public class SnowflakeUtils {
     // 带固定长度字符串（前补零）
     public String generateStrWithLength(int length) {
         String id = snowflake.nextIdStr();
-        if (id.length() >= length) return id;
-        return String.format("%0" + length + "d", Long.parseLong(id));
+        if (id.length() >= length) {
+            return id;
+        }
+        String format = "%0" + length + "d";
+        return String.format(format, Long.parseLong(id));
     }
 
     // 带前缀
