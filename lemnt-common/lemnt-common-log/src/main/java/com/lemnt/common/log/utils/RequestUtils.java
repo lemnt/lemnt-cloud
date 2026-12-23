@@ -1,7 +1,7 @@
 package com.lemnt.common.log.utils;
 
 import com.lemnt.common.core.constant.Constants;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.core.utils.ip.IpUtils;
 
 import org.springframework.web.context.request.RequestAttributes;

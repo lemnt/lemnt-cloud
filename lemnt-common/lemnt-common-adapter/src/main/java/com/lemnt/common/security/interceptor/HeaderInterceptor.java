@@ -1,7 +1,7 @@
 package com.lemnt.common.security.interceptor;
 
 import com.lemnt.common.adapter.utils.ServletUtils;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.auth.AuthUtil;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.context.SecurityContextHolder;

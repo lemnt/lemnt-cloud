@@ -1,7 +1,8 @@
 package com.lemnt.system.application.org.executor;
 
+import cn.hutool.core.collection.CollUtil;
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.system.domain.auth.gateway.UserGateway;
 import com.lemnt.system.domain.org.gateway.DeptGateway;
@@ -39,7 +40,7 @@ public class DeptDeleteCmdExe {
         Dept condition = new Dept();
         condition.setDeptId(deptId);
         if (!SecurityUtils.isAdmin()
-                && StringUtils.isEmpty(deptGateway.selectDeptList(condition))) {
+                && CollUtil.isEmpty(deptGateway.selectDeptList(condition))) {
             throw new ServiceException("没有权限访问部门数据！");
         }
         return deptGateway.deleteDeptById(deptId);

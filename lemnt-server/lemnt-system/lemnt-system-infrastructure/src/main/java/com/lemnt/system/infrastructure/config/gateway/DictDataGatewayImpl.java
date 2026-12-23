@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.core.utils.JsonUtils;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.domain.model.PageQry;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.common.redis.service.RedisStringService;

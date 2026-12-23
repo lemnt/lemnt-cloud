@@ -1,7 +1,7 @@
 package com.lemnt.system.application.org.executor;
 
+import cn.hutool.core.collection.CollUtil;
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.system.application.org.converter.DeptConverter;
 import com.lemnt.system.application.org.dto.DeptDTO;
@@ -32,7 +32,7 @@ public class DeptDetailQueryExe {
         Dept condition = new Dept();
         condition.setDeptId(deptId);
         if (!SecurityUtils.isAdmin()
-                && StringUtils.isEmpty(deptGateway.selectDeptList(condition))) {
+                && CollUtil.isEmpty(deptGateway.selectDeptList(condition))) {
             throw new ServiceException("没有权限访问部门数据！");
         }
         return DeptConverter.toDTO(deptGateway.selectDeptById(deptId));

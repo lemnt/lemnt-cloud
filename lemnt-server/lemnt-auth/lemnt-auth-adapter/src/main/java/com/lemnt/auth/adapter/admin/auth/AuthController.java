@@ -11,7 +11,7 @@ import com.lemnt.auth.application.auth.executor.RefreshCmdExe;
 import com.lemnt.auth.application.auth.executor.UnLockCmdExe;
 import com.lemnt.common.adapter.utils.ServletUtils;
 import com.lemnt.common.core.domain.R;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

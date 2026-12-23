@@ -1,12 +1,12 @@
 package com.lemnt.system.application.org.executor;
 
+import cn.hutool.core.collection.CollUtil;
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.system.application.org.cmd.DeptUpdateCmd;
 import com.lemnt.system.domain.org.gateway.DeptGateway;
 import com.lemnt.system.domain.org.model.Dept;
-
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +40,7 @@ public class DeptUpdateCmdExe {
         Dept condition = new Dept();
         condition.setDeptId(deptId);
         if (!SecurityUtils.isAdmin()
-                && StringUtils.isEmpty(deptGateway.selectDeptList(condition))) {
+                && CollUtil.isEmpty(deptGateway.selectDeptList(condition))) {
             throw new ServiceException("没有权限访问部门数据！");
         }
         // 唯一性校验
@@ -77,7 +77,7 @@ public class DeptUpdateCmdExe {
         Boolean result = deptGateway.updateDept(entity);
         if (Dept.STATUS_NORMAL.equals(cmd.status())
                 && StringUtils.isNotEmpty(entity.getAncestors())
-                && !StringUtils.equals("0", entity.getAncestors())) {
+                && !Objects.equals("0", entity.getAncestors())) {
             // 启用部门时，同步启用所有上级部门
             String ancestors = entity.getAncestors();
             Long[] deptIds =

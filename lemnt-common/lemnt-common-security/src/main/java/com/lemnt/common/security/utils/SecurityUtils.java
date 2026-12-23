@@ -1,10 +1,9 @@
 package com.lemnt.common.security.utils;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.constant.TokenConstants;
 import com.lemnt.common.security.context.SecurityContextHolder;
-import com.lemnt.common.security.enums.RoleKeyEnum;
 import com.lemnt.common.security.model.SecurityUser;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -89,12 +88,6 @@ public class SecurityUtils {
         return Objects.nonNull(userId) && Objects.equals(1L, userId);
     }
 
-    public static boolean isRoleAdmin(String roleKey) {
-        return StringUtils.isNotBlank(roleKey)
-                && (Objects.equals(RoleKeyEnum.ADMIN.getRoleKey(), roleKey)
-                        || Objects.equals(RoleKeyEnum.SYSTEM.getRoleKey(), roleKey));
-    }
-
     /**
      * 生成BCryptPasswordEncoder密码
      *
@@ -121,11 +114,5 @@ public class SecurityUtils {
     public static boolean hasRole(String roleKey) {
         Set<String> roleKeys = getRoleKey();
         return roleKeys.contains(roleKey);
-    }
-
-    public static boolean hasAdminRole() {
-        Set<String> roleKeys = getRoleKey();
-        return roleKeys.contains(RoleKeyEnum.ADMIN.getRoleKey())
-                || roleKeys.contains(RoleKeyEnum.SYSTEM.getRoleKey());
     }
 }

@@ -1,7 +1,7 @@
 package com.lemnt.common.security.service;
 
 import com.lemnt.common.core.constant.CacheConstants;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.redis.service.RedisStringService;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.model.SecurityUser;

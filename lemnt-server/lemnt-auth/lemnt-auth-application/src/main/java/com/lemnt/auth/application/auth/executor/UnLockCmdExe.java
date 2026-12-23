@@ -5,7 +5,7 @@ import com.lemnt.auth.domain.user.entity.LoginUser;
 import com.lemnt.auth.domain.user.entity.UserInfo;
 import com.lemnt.auth.domain.user.gateway.UserGateway;
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

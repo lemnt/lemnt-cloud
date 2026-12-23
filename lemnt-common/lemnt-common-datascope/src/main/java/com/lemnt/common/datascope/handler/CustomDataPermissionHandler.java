@@ -2,7 +2,7 @@ package com.lemnt.common.datascope.handler;
 
 import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.datascope.annotation.DataScope;
 import com.lemnt.common.datascope.enums.DataScopeEnum;
 import com.lemnt.common.security.model.SecurityRole;

@@ -1,6 +1,6 @@
 package com.lemnt.common.sensitive.utils;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 脱敏工具类
@@ -33,12 +33,26 @@ public class DesensitizedUtil {
         }
         // 普通车牌
         if (carLicense.length() == 7) {
-            carLicense = StringUtils.hide(carLicense, 3, 6);
+            carLicense = hide(carLicense, 3, 6);
         } else if (carLicense.length() == 8) {
             // 新能源车牌
-            carLicense = StringUtils.hide(carLicense, 3, 7);
+            carLicense = hide(carLicense, 3, 7);
         }
         return carLicense;
+    }
+
+    /**
+     * 将指定区间的字符替换为*，区间为左闭右开
+     *
+     * @param value       原始字符串
+     * @param startInclude 起始下标（包含）
+     * @param endExclude  结束下标（不包含）
+     * @return 替换后的字符串
+     */
+    private static String hide(String value, int startInclude, int endExclude) {
+        return value.substring(0, startInclude)
+                + StringUtils.repeat('*', endExclude - startInclude)
+                + value.substring(endExclude);
     }
 
     /**

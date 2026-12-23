@@ -1,7 +1,7 @@
 package com.lemnt.system.application.auth.service;
 
 import com.lemnt.common.core.constant.Constants;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.system.domain.auth.model.Menu;
 import com.lemnt.system.domain.auth.model.Meta;
 import com.lemnt.system.domain.auth.model.Router;
@@ -185,7 +185,7 @@ public class RouterMenuService {
      */
     public boolean isInnerLink(Menu menu) {
         return menu.getIsFrame().equals(Menu.NO_FRAME)
-                && StringUtils.ishttp(menu.getPath());
+                && StringUtils.startsWithAny(menu.getPath(), Constants.HTTP, Constants.HTTPS);
     }
 
     /**

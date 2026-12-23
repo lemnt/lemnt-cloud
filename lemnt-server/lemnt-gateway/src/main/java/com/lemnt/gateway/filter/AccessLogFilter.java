@@ -1,6 +1,6 @@
 package com.lemnt.gateway.filter;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import io.micrometer.core.instrument.Metrics;
 import io.micrometer.core.instrument.Timer;

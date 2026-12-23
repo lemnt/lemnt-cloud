@@ -4,7 +4,7 @@ import cn.hutool.core.codec.Base64;
 import com.google.code.kaptcha.Producer;
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.core.domain.R;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.redis.service.RedisStringService;
 import com.lemnt.common.security.exception.CaptchaException;
 import com.lemnt.common.snowflake.utils.SnowflakeUtils;
@@ -98,7 +98,7 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
         if (StringUtils.isEmpty(code)) {
             throw new CaptchaException("验证码不能为空");
         }
-        String verifyKey = CAPTCHA_CODE_KEY + StringUtils.nvl(uuid, "");
+        String verifyKey = CAPTCHA_CODE_KEY + StringUtils.defaultString(uuid);
         String captcha = redisStringService.get(verifyKey);
         if (captcha == null) {
             throw new CaptchaException("验证码已失效");

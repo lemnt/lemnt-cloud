@@ -1,6 +1,6 @@
 package com.lemnt.auth.infrastructure.token;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.model.SecurityUser;
 import com.lemnt.common.security.service.TokenService;

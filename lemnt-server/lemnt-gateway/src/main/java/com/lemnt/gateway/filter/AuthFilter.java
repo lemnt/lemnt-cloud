@@ -1,6 +1,6 @@
 package com.lemnt.gateway.filter;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.constant.TokenConstants;
 import com.lemnt.common.security.model.SecurityUser;
@@ -15,10 +15,12 @@ import org.springframework.core.Ordered;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Set;
 
 import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.GATEWAY_ORIGINAL_REQUEST_URL_ATTR;
@@ -52,7 +54,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         String token = getToken(request);
         if (appRequest
                 ? publicApp && (!optionalMember || StringUtils.isEmpty(token))
-                : path.startsWith("/open") || StringUtils.matches(path, ignoreWhite.getWhites())) {
+                : path.startsWith("/open") || matchesAny(path, ignoreWhite.getWhites())) {
             return chain.filter(clean);
         }
         if (StringUtils.isEmpty(token)) {
@@ -210,6 +212,17 @@ public class AuthFilter implements GlobalFilter, Ordered {
         return originalUrls == null || originalUrls.isEmpty()
                 ? request.getURI().getPath()
                 : originalUrls.iterator().next().getPath();
+    }
+
+    /**
+     * 判断路径是否匹配任一 Ant 风格白名单
+     */
+    private static boolean matchesAny(String path, List<String> patterns) {
+        if (patterns == null || patterns.isEmpty()) {
+            return false;
+        }
+        AntPathMatcher matcher = new AntPathMatcher();
+        return patterns.stream().anyMatch(pattern -> matcher.match(pattern, path));
     }
 
     @Override

@@ -2,7 +2,7 @@ package com.lemnt.auth.application.auth.executor;
 
 import com.lemnt.auth.domain.user.entity.LoginUser;
 import com.lemnt.auth.domain.user.gateway.TokenGateway;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

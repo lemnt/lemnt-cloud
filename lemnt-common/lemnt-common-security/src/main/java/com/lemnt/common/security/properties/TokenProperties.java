@@ -1,6 +1,6 @@
 package com.lemnt.common.security.properties;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

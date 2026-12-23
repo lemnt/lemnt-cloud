@@ -1,6 +1,6 @@
 package com.lemnt.common.oss.service;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.oss.configure.MinioConfig;
 import com.lemnt.common.oss.utils.ImageUtilsV2;
 

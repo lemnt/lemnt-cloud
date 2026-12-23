@@ -1,9 +1,6 @@
 package com.lemnt.common.core.utils.ip;
 
-import com.lemnt.common.core.utils.StringUtils;
-
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 获取IP方法
@@ -11,6 +8,7 @@ import java.net.UnknownHostException;
  * @author wangxx
  */
 public class IpUtils {
+
     public static final String REGX_0_255 = "(25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]\\d|\\d)";
     // 匹配 ip
     public static final String REGX_IP = "((" + REGX_0_255 + "\\.){3}" + REGX_0_255 + ")";
@@ -84,7 +82,7 @@ public class IpUtils {
      * @return byte 字节
      */
     public static byte[] textToNumericFormatV4(String text) {
-        if (text.length() == 0) {
+        if (text.isEmpty()) {
             return null;
         }
 
@@ -152,32 +150,6 @@ public class IpUtils {
     }
 
     /**
-     * 获取IP地址
-     *
-     * @return 本地IP地址
-     */
-    public static String getHostIp() {
-        try {
-            return InetAddress.getLocalHost().getHostAddress();
-        } catch (UnknownHostException e) {
-        }
-        return "127.0.0.1";
-    }
-
-    /**
-     * 获取主机名
-     *
-     * @return 本地主机名
-     */
-    public static String getHostName() {
-        try {
-            return InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException e) {
-        }
-        return "未知";
-    }
-
-    /**
      * 从多级反向代理中获得第一个非unknown IP地址
      *
      * @param ip 获得的IP地址
@@ -188,7 +160,7 @@ public class IpUtils {
         if (ip != null && ip.indexOf(",") > 0) {
             final String[] ips = ip.trim().split(",");
             for (String subIp : ips) {
-                if (false == isUnknown(subIp)) {
+                if (!isUnknown(subIp)) {
                     ip = subIp;
                     break;
                 }

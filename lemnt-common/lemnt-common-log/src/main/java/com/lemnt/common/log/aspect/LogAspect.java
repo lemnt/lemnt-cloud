@@ -2,7 +2,7 @@ package com.lemnt.common.log.aspect;
 
 import com.lemnt.common.core.utils.ExceptionUtil;
 import com.lemnt.common.core.utils.JsonUtils;
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.log.annotation.Log;
 import com.lemnt.common.log.enums.BusinessStatus;
 import com.lemnt.common.log.event.OperLogEvent;
@@ -194,7 +194,7 @@ public class LogAspect {
             JoinPoint joinPoint, OperLogEvent addCmd, String[] excludeParamNames) throws Exception {
         String requestMethod = addCmd.getRequestMethod();
         Map<?, ?> paramsMap = RequestUtils.getParamMap(RequestUtils.getRequest());
-        if (StringUtils.isEmpty(paramsMap)
+        if (paramsMap.isEmpty()
                 && StringUtils.equalsAny(
                         requestMethod,
                         HttpMethod.PUT.name(),

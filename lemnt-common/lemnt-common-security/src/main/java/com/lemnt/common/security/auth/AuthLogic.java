@@ -1,6 +1,6 @@
 package com.lemnt.common.security.auth;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.annotation.Logical;
 import com.lemnt.common.security.annotation.RequiresLogin;
 import com.lemnt.common.security.annotation.RequiresPermissions;
@@ -312,7 +312,7 @@ public class AuthLogic {
      */
     public boolean hasPermi(Collection<String> authorities, String permission) {
         return authorities.stream()
-                .filter(StringUtils::hasText)
+                .filter(StringUtils::isNotBlank)
                 .anyMatch(
                         x ->
                                 ALL_PERMISSION.equals(x)
@@ -328,7 +328,7 @@ public class AuthLogic {
      */
     public boolean hasRole(Collection<String> roles, String role) {
         return roles.stream()
-                .filter(StringUtils::hasText)
+                .filter(StringUtils::isNotBlank)
                 .anyMatch(x -> SUPER_ADMIN.equals(x) || PatternMatchUtils.simpleMatch(x, role));
     }
 }

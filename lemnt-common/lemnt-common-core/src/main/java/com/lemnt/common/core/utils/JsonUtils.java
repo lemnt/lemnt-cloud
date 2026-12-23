@@ -5,6 +5,7 @@ import com.alibaba.fastjson2.*;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,19 +29,6 @@ public class JsonUtils {
             return StringUtils.EMPTY;
         }
         return JSON.toJSONString(object);
-    }
-
-    /**
-     * 将对象转换为 JSON 字符串（带格式化）
-     *
-     * @param object 对象
-     * @return 格式化后的 JSON 字符串
-     */
-    public static String toPrettyJson(Object object) {
-        if (ObjectUtil.isNull(object)) {
-            return StringUtils.EMPTY;
-        }
-        return JSON.toJSONString(object, JSONWriter.Feature.PrettyFormat);
     }
 
     /**
@@ -124,24 +112,6 @@ public class JsonUtils {
             return new ArrayList<>();
         }
         return array.toJavaList(clazz);
-    }
-
-    /**
-     * 将 JSONArray 转换为 List
-     *
-     * @param text          JSONArray
-     * @param typeReference 元素类型
-     * @return List
-     */
-    public static <T> List<T> toTypeList(String text, TypeReference<List<T>> typeReference) {
-        if (StringUtils.isEmpty(text)) {
-            return new ArrayList<>();
-        }
-        try {
-            return JSON.parseObject(text, typeReference);
-        } catch (Exception e) {
-            return new ArrayList<>();
-        }
     }
 
     /**

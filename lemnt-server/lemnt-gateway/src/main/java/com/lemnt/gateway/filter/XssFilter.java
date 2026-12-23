@@ -1,6 +1,6 @@
 package com.lemnt.gateway.filter;
 
-import com.lemnt.common.core.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import com.lemnt.gateway.config.properties.XssProperties;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.Strings;
@@ -17,12 +17,14 @@ import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -60,7 +62,7 @@ public class XssFilter implements GlobalFilter, Ordered {
         }
         // excludeUrls 不过滤
         String url = request.getURI().getPath();
-        if (StringUtils.matches(url, xss.getExcludeUrls())) {
+        if (matchesAny(url, xss.getExcludeUrls())) {
             return chain.filter(exchange);
         }
         // 空请求体时 DataBufferUtils.join 返回空 Mono，flatMap 不会执行，chain.filter 也就永远不会被调用，
@@ -119,6 +121,17 @@ public class XssFilter implements GlobalFilter, Ordered {
     public boolean isJsonRequest(ServerWebExchange exchange) {
         String header = exchange.getRequest().getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
         return Strings.CI.startsWith(header, MediaType.APPLICATION_JSON_VALUE);
+    }
+
+    /**
+     * 判断路径是否匹配任一 Ant 风格排除规则
+     */
+    private static boolean matchesAny(String path, List<String> patterns) {
+        if (patterns == null || patterns.isEmpty()) {
+            return false;
+        }
+        AntPathMatcher matcher = new AntPathMatcher();
+        return patterns.stream().anyMatch(pattern -> matcher.match(pattern, path));
     }
 
     @Override
