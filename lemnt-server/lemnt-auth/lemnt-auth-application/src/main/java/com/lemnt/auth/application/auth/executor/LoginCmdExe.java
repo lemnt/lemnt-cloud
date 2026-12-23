@@ -14,7 +14,7 @@ import com.lemnt.auth.domain.user.gateway.UserGateway;
 import com.lemnt.auth.domain.user.model.LoginRetryPolicy;
 import com.lemnt.common.core.constant.UserConstants;
 import com.lemnt.common.core.exception.ServiceException;
-import com.lemnt.common.core.utils.ip.IpUtils;
+import com.lemnt.common.core.utils.IpUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

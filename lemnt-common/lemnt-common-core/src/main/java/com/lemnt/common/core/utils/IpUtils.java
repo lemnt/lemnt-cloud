@@ -1,4 +1,4 @@
-package com.lemnt.common.core.utils.ip;
+package com.lemnt.common.core.utils;
 
 import org.apache.commons.lang3.StringUtils;
 

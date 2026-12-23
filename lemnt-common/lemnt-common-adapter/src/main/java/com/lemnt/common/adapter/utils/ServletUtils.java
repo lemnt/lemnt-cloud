@@ -2,7 +2,7 @@ package com.lemnt.common.adapter.utils;
 
 import com.lemnt.common.core.constant.Constants;
 import org.apache.commons.lang3.StringUtils;
-import com.lemnt.common.core.utils.ip.IpUtils;
+import com.lemnt.common.core.utils.IpUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.utils.SecurityUtils;
 
