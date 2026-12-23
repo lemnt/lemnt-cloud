@@ -7,6 +7,7 @@ import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.lang.reflect.Type;
+import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -46,10 +47,17 @@ public abstract class AbstractRedisService {
     }
 
     /**
+     * 超时时间转 Duration，供 Spring Data Redis 的 Duration 重载使用
+     */
+    protected static Duration toDuration(long timeout, TimeUnit unit) {
+        return Duration.of(timeout, unit.toChronoUnit());
+    }
+
+    /**
      * 设置过期时间
      */
     public Boolean expire(String key, long timeout, TimeUnit unit) {
-        return redisTemplate.expire(key, timeout, unit);
+        return redisTemplate.expire(key, toDuration(timeout, unit));
     }
 
     /**

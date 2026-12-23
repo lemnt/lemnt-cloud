@@ -88,7 +88,7 @@ public class RedisHashService extends AbstractRedisService {
      */
     public <T> void hPutObj(String key, String hashKey, T value, long timeout, TimeUnit unit) {
         redisTemplate.opsForHash().put(key, hashKey, convertToString(value));
-        redisTemplate.expire(key, timeout, unit);
+        redisTemplate.expire(key, toDuration(timeout, unit));
     }
 
     /**

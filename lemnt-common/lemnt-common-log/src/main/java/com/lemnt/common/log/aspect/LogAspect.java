@@ -2,6 +2,7 @@ package com.lemnt.common.log.aspect;
 
 import com.lemnt.common.core.utils.ExceptionUtil;
 import com.lemnt.common.core.utils.JsonUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.log.annotation.Log;
 import com.lemnt.common.log.enums.BusinessStatus;
@@ -195,7 +196,7 @@ public class LogAspect {
         String requestMethod = addCmd.getRequestMethod();
         Map<?, ?> paramsMap = RequestUtils.getParamMap(RequestUtils.getRequest());
         if (paramsMap.isEmpty()
-                && StringUtils.equalsAny(
+                && Strings.CS.equalsAny(
                         requestMethod,
                         HttpMethod.PUT.name(),
                         HttpMethod.POST.name(),

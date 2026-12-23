@@ -1,7 +1,7 @@
 package com.lemnt.system.application.auth.dto;
 
 import com.lemnt.common.core.constant.Constants;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import lombok.Data;
 
@@ -60,7 +60,7 @@ public class MetaDTO implements Serializable {
         this.title = title;
         this.icon = icon;
         this.noCache = noCache;
-        if (StringUtils.startsWithAny(link, Constants.HTTP, Constants.HTTPS)) {
+        if (Strings.CS.startsWithAny(link, Constants.HTTP, Constants.HTTPS)) {
             this.link = link;
         }
     }

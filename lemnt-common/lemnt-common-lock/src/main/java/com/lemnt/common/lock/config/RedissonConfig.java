@@ -49,6 +49,9 @@ public class RedissonConfig {
     @Bean(destroyMethod = "shutdown")
     public RedissonClient redissonClient() {
         Config config = new Config();
+        // 用户名/密码统一在 Config 上设置，单机与集群配置会继承该值
+        config.setUsername(username);
+        config.setPassword(password.isEmpty() ? null : password);
         if (clusterNodes != null && !clusterNodes.isEmpty()) {
             // 集群模式
             String[] nodes =
@@ -59,8 +62,6 @@ public class RedissonConfig {
 
             config.useClusterServers()
                     .addNodeAddress(nodes)
-                    .setUsername(username)
-                    .setPassword(password.isEmpty() ? null : password)
                     .setScanInterval(2000)
                     .setMasterConnectionPoolSize(16)
                     .setMasterConnectionMinimumIdleSize(8)
@@ -78,8 +79,6 @@ public class RedissonConfig {
             String address = "redis://" + host + ":" + port;
             config.useSingleServer()
                     .setAddress(address)
-                    .setPassword(password.isEmpty() ? null : password)
-                    .setUsername(username)
                     .setDatabase(database)
                     .setConnectionPoolSize(16)
                     .setConnectionMinimumIdleSize(8)

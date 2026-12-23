@@ -1,8 +1,8 @@
 package com.lemnt.common.async.config;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.MDC;
 import org.springframework.core.task.TaskDecorator;
-import org.springframework.lang.NonNull;
 
 import java.util.Map;
 

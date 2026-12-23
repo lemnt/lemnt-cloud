@@ -1,6 +1,7 @@
 package com.lemnt.system.application.auth.service;
 
 import com.lemnt.common.core.constant.Constants;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.StringUtils;
 import com.lemnt.system.domain.auth.model.Menu;
 import com.lemnt.system.domain.auth.model.Meta;
@@ -41,7 +42,7 @@ public class RouterMenuService {
                     new Meta(
                             menu.getMenuName(),
                             menu.getIcon(),
-                            StringUtils.equals("1", menu.getIsCache()),
+                            Strings.CS.equals("1", menu.getIsCache()),
                             menu.getPath()));
             List<Menu> cMenus = menu.getChildren();
             if (CollUtil.isNotEmpty(cMenus) && Menu.TYPE_DIR.equals(menu.getMenuType())) {
@@ -59,7 +60,7 @@ public class RouterMenuService {
                         new Meta(
                                 menu.getMenuName(),
                                 menu.getIcon(),
-                                StringUtils.equals("1", menu.getIsCache()),
+                                Strings.CS.equals("1", menu.getIsCache()),
                                 menu.getPath()));
                 children.setQuery(menu.getQuery());
                 childrenList.add(children);
@@ -185,7 +186,7 @@ public class RouterMenuService {
      */
     public boolean isInnerLink(Menu menu) {
         return menu.getIsFrame().equals(Menu.NO_FRAME)
-                && StringUtils.startsWithAny(menu.getPath(), Constants.HTTP, Constants.HTTPS);
+                && Strings.CS.startsWithAny(menu.getPath(), Constants.HTTP, Constants.HTTPS);
     }
 
     /**

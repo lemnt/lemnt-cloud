@@ -39,14 +39,14 @@ public class RedisStringService extends AbstractRedisService {
      * 设置 String 值，带过期时间
      */
     public void set(String key, String value, long timeout, TimeUnit unit) {
-        redisTemplate.opsForValue().set(key, value, timeout, unit);
+        redisTemplate.opsForValue().set(key, value, toDuration(timeout, unit));
     }
 
     /**
      * 设置对象，带过期时间
      */
     public <T> void setObj(String key, T value, long timeout, TimeUnit unit) {
-        redisTemplate.opsForValue().set(key, convertToString(value), timeout, unit);
+        redisTemplate.opsForValue().set(key, convertToString(value), toDuration(timeout, unit));
     }
 
     /**
@@ -111,14 +111,14 @@ public class RedisStringService extends AbstractRedisService {
      * 设置过期时间
      */
     public void setEx(String key, String value, long timeout, TimeUnit unit) {
-        redisTemplate.opsForValue().set(key, value, timeout, unit);
+        redisTemplate.opsForValue().set(key, value, toDuration(timeout, unit));
     }
 
     /**
      * 设置对象，带过期时间
      */
     public <T> void setObjEx(String key, T value, long timeout, TimeUnit unit) {
-        redisTemplate.opsForValue().set(key, convertToString(value), timeout, unit);
+        redisTemplate.opsForValue().set(key, convertToString(value), toDuration(timeout, unit));
     }
 
     /**
@@ -206,6 +206,6 @@ public class RedisStringService extends AbstractRedisService {
         return Boolean.TRUE.equals(
                 redisTemplate
                         .opsForValue()
-                        .setIfPresent(key, convertToString(value), timeout, unit));
+                        .setIfPresent(key, convertToString(value), toDuration(timeout, unit)));
     }
 }

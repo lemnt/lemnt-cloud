@@ -33,7 +33,7 @@ public class RedisZSetService extends AbstractRedisService {
      */
     public <T> Boolean zAddObj(String key, T value, double score, long timeout, TimeUnit unit) {
         Boolean result = redisTemplate.opsForZSet().add(key, convertToString(value), score);
-        redisTemplate.expire(key, timeout, unit);
+        redisTemplate.expire(key, toDuration(timeout, unit));
         return result;
     }
 

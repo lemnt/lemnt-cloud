@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
     public Object handleServiceException(ServiceException e, HttpServletRequest request) {
         log.warn("业务异常: {}", e.getMessage(), e);
         Integer code = e.getCode();
-        int status = isErrorStatus(code) ? code : HttpStatus.UNPROCESSABLE_ENTITY.value();
+        int status = isErrorStatus(code) ? code : HttpStatus.UNPROCESSABLE_CONTENT.value();
         return problem(
             request, status, "BUSINESS_RULE_VIOLATION", "业务规则校验失败", e.getMessage(), null);
     }
@@ -256,7 +256,7 @@ public class GlobalExceptionHandler {
                 .toList();
         return problem(
             request,
-            HttpStatus.UNPROCESSABLE_ENTITY.value(),
+            HttpStatus.UNPROCESSABLE_CONTENT.value(),
             "VALIDATION_ERROR",
             "请求参数校验失败",
             message,

@@ -42,7 +42,7 @@ public class RedisSetService extends AbstractRedisService {
             strs[i] = convertToString(values[i]);
         }
         Long result = redisTemplate.opsForSet().add(key, strs);
-        redisTemplate.expire(key, timeout, unit);
+        redisTemplate.expire(key, toDuration(timeout, unit));
         return result;
     }
 

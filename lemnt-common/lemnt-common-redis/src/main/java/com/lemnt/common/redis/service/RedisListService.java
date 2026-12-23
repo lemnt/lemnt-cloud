@@ -68,7 +68,7 @@ public class RedisListService extends AbstractRedisService {
      */
     public <T> Long lLeftPushObj(String key, T value, long timeout, TimeUnit unit) {
         Long result = redisTemplate.opsForList().leftPush(key, convertToString(value));
-        redisTemplate.expire(key, timeout, unit);
+        redisTemplate.expire(key, toDuration(timeout, unit));
         return result;
     }
 
@@ -119,7 +119,7 @@ public class RedisListService extends AbstractRedisService {
      */
     public <T> Long lRightPushObj(String key, T value, long timeout, TimeUnit unit) {
         Long result = redisTemplate.opsForList().rightPush(key, convertToString(value));
-        redisTemplate.expire(key, timeout, unit);
+        redisTemplate.expire(key, toDuration(timeout, unit));
         return result;
     }
 
@@ -184,7 +184,7 @@ public class RedisListService extends AbstractRedisService {
      * 移出并获取列表的第一个元素（阻塞）
      */
     public String lBLeftPop(String key, long timeout, TimeUnit unit) {
-        return redisTemplate.opsForList().leftPop(key, timeout, unit);
+        return redisTemplate.opsForList().leftPop(key, toDuration(timeout, unit));
     }
 
     /**
@@ -206,7 +206,7 @@ public class RedisListService extends AbstractRedisService {
      * 移出并获取列表的最后一个元素（阻塞）
      */
     public String lBRightPop(String key, long timeout, TimeUnit unit) {
-        return redisTemplate.opsForList().rightPop(key, timeout, unit);
+        return redisTemplate.opsForList().rightPop(key, toDuration(timeout, unit));
     }
 
     /**
