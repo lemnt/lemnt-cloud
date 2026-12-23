@@ -1,6 +1,6 @@
 package com.lemnt.order.start;
 
-import com.lemnt.server.security.servlet.ServletSecurityAutoConfiguration;
+import com.lemnt.common.adapter.config.ServletSecurityAutoConfiguration;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;

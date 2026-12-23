@@ -2,7 +2,7 @@ package com.lemnt.gateway;
 
 import com.lemnt.common.security.config.TokenConfig;
 import com.lemnt.common.security.service.TokenService;
-import com.lemnt.server.snowflake.RedisSnowflakeAutoConfiguration;
+import com.lemnt.common.start.snowflake.RedisSnowflakeAutoConfiguration;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;

@@ -1,7 +1,7 @@
 package com.lemnt.auth.start;
 
-import com.lemnt.server.security.servlet.ServletSecurityAutoConfiguration;
-import com.lemnt.server.snowflake.RedisSnowflakeAutoConfiguration;
+import com.lemnt.common.adapter.config.ServletSecurityAutoConfiguration;
+import com.lemnt.common.start.snowflake.RedisSnowflakeAutoConfiguration;
 
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;

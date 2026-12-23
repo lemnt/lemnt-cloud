@@ -1,6 +1,6 @@
 package com.lemnt.member.start;
 
-import com.lemnt.server.security.servlet.ServletSecurityAutoConfiguration;
+import com.lemnt.common.adapter.config.ServletSecurityAutoConfiguration;
 
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.apache.ibatis.annotations.Mapper;

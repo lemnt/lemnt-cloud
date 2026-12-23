@@ -57,8 +57,8 @@
             <artifactId>lemnt-common-snowflake</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-snowflake-lease</artifactId>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
         </dependency>
         <!-- Micrometer Prometheus 指标 -->
         <dependency>
