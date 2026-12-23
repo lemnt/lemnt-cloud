@@ -138,9 +138,6 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 拦截未知的运行时异常
-     */
-    /**
      * 业务状态冲突：本项目业务代码抛出的 IllegalStateException 消息面向调用方，按 409 返回，
      * 不再与真正的系统故障混在 500 里。
      *
@@ -210,9 +207,6 @@ public class GlobalExceptionHandler {
 
     /**
      * 参数绑定异常
-     *
-     * @param e
-     * @return
      */
     @ExceptionHandler(BindException.class)
     public Object handleBindException(BindException e, HttpServletRequest request) {
@@ -228,9 +222,6 @@ public class GlobalExceptionHandler {
 
     /**
      * 参数校验异常
-     *
-     * @param e
-     * @return
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Object handleMethodArgumentNotValidException(
