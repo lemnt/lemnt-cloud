@@ -1,6 +1,5 @@
 package com.lemnt.common.adapter.utils;
 
-import com.lemnt.common.core.constant.Constants;
 import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.core.utils.IpUtils;
 import com.lemnt.common.security.constant.SecurityConstants;
@@ -13,7 +12,6 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;

@@ -127,7 +127,7 @@ public abstract class AbstractExcelImportTask<V> implements BaseExcelImportTask 
                                  * @param msg
                                  */
                                 private void appendMsg(String msg) {
-                                    if (message.length() > 0) {
+                                    if (!message.isEmpty()) {
                                         message.append("；");
                                     }
                                     message.append(msg);

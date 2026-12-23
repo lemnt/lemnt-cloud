@@ -1,5 +1,6 @@
 package com.lemnt.common.oss.exception;
 
+import java.io.Serial;
 import java.util.Arrays;
 
 /**
@@ -8,11 +9,13 @@ import java.util.Arrays;
  * @author wangxx
  */
 public class InvalidExtensionException extends FileUploadException {
+
+    @Serial
     private static final long serialVersionUID = 1L;
 
-    private String[] allowedExtension;
-    private String extension;
-    private String filename;
+    private final String[] allowedExtension;
+    private final String extension;
+    private final String filename;
 
     public InvalidExtensionException(String[] allowedExtension, String extension, String filename) {
         super(
@@ -41,6 +44,7 @@ public class InvalidExtensionException extends FileUploadException {
     }
 
     public static class InvalidImageExtensionException extends InvalidExtensionException {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         public InvalidImageExtensionException(
@@ -50,6 +54,7 @@ public class InvalidExtensionException extends FileUploadException {
     }
 
     public static class InvalidFlashExtensionException extends InvalidExtensionException {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         public InvalidFlashExtensionException(
@@ -59,6 +64,7 @@ public class InvalidExtensionException extends FileUploadException {
     }
 
     public static class InvalidMediaExtensionException extends InvalidExtensionException {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         public InvalidMediaExtensionException(
@@ -68,6 +74,7 @@ public class InvalidExtensionException extends FileUploadException {
     }
 
     public static class InvalidVideoExtensionException extends InvalidExtensionException {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         public InvalidVideoExtensionException(
