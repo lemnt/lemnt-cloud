@@ -1,7 +1,6 @@
 package com.lemnt.common.log.service;
 
 import com.lemnt.common.log.event.OperLogEvent;
-import com.lemnt.common.log.listener.producer.OperLogProducer;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.scheduling.annotation.Async;
@@ -18,17 +17,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AsyncLogService {
 
-    private final ObjectProvider<OperLogProducer> operLogProducer;
+    private final ObjectProvider<OperLogSender> operLogSender;
 
     /**
      * 保存系统日志记录，未引入消息组件时跳过发送
      */
     @Async
     public void saveSysLog(OperLogEvent event) {
-        OperLogProducer producer = operLogProducer.getIfAvailable();
-        if (producer == null) {
+        OperLogSender sender = operLogSender.getIfAvailable();
+        if (sender == null) {
             return;
         }
-        producer.send(event);
+        sender.send(event);
     }
 }
