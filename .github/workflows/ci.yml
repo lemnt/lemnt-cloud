@@ -1,7 +1,7 @@
 name: CI
 
 # 本仓库不含 JUnit 测试（见 lemnt-server/AGENTS.md 测试约定），流水线只做三段式 Maven 构建。
-# 架构、持久化与 Java 格式规则按 AGENTS.md 人工自查；业务正确性仍需按测试约定用临时脚本或 curl 打本地启动的服务验证。
+# 架构、持久化与 Java 格式规则按各端 AGENTS.md 人工自查；业务正确性仍需按测试约定用临时脚本或 curl 打本地启动的服务验证。
 
 on:
   push:

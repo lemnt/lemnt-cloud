@@ -14,4 +14,4 @@ package通过，共716项测试，其中order含start共302项；失败、错误
 
 P5-00配置源位于`docs/config/lemnt-order.yaml`及共享`commerce-mq.yaml`。消费者由`COMMERCE_MQ_ENABLED=true`显式开启，默认关闭；Outbox
 Relay还需`COMMERCE_OUTBOX_ENABLED=true`
-。先完成旧写入方停用和原任务审核，再按[配置与切流准备](../../docs/module-split-cutover.md)启用；本批未发布配置或切流。
+。先完成旧写入方停用和原任务审核，再按 Nacos 配置启用；本批未发布配置或切流。
