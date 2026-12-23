@@ -1,12 +1,9 @@
 package com.lemnt.member.start;
 
-import com.lemnt.common.adapter.config.ServletSecurityAutoConfiguration;
-
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.apache.ibatis.annotations.Mapper;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @EnableDubbo(scanBasePackages = "com.lemnt.member")
 @MapperScan(basePackages = "com.lemnt.member.infrastructure", annotationClass = Mapper.class)
-@ImportAutoConfiguration(ServletSecurityAutoConfiguration.class)
 @SpringBootApplication(scanBasePackages = "com.lemnt.member")
 public class LemntMemberApplication {
 

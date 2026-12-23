@@ -1,1 +1,2 @@
 com.lemnt.common.adapter.config.RequestBindingAutoConfiguration
+com.lemnt.common.adapter.config.ServletSecurityAutoConfiguration

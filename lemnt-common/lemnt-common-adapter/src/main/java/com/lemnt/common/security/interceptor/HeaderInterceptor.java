@@ -6,7 +6,6 @@ import com.lemnt.common.security.auth.AuthUtil;
 import com.lemnt.common.security.constant.SecurityConstants;
 import com.lemnt.common.security.context.SecurityContextHolder;
 import com.lemnt.common.security.model.SecurityUser;
-import com.lemnt.common.security.utils.SecurityUtils;
 
 import org.slf4j.MDC;
 import org.springframework.lang.NonNull;
@@ -16,7 +15,6 @@ import org.springframework.web.servlet.AsyncHandlerInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * 自定义请求头拦截器，将Header数据封装到线程变量中方便获取

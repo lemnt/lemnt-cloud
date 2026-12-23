@@ -11,7 +11,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Import;
 
-/** 由 Servlet 服务显式启用会话鉴权、请求上下文拦截和 MVC 异常处理。 */
+/** 通过自动配置注册会话鉴权、请求上下文拦截和 MVC 异常处理，仅对 Servlet 应用生效。 */
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @Import({

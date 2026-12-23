@@ -1,12 +1,9 @@
 package com.lemnt.system.start;
 
-import com.lemnt.common.adapter.config.ServletSecurityAutoConfiguration;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
 
@@ -18,7 +15,6 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @Slf4j
 @EnableAsync
 @EnableDubbo(scanBasePackages = "com.lemnt.system")
-@ImportAutoConfiguration(ServletSecurityAutoConfiguration.class)
 @SpringBootApplication(scanBasePackages = "com.lemnt.system")
 @MapperScan(basePackages = "com.lemnt.system.infrastructure.*.mapper")
 public class LemntSystemApplication {

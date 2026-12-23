@@ -53,16 +53,6 @@
             <artifactId>spring-boot-jackson</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-redis</artifactId>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>com.lemnt</groupId>
-            <artifactId>lemnt-common-snowflake</artifactId>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
             <optional>true</optional>

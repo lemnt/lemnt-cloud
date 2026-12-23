@@ -1,4 +1,4 @@
-package com.lemnt.common.start.snowflake;
+package com.lemnt.common.snowflake.config;
 
 import com.lemnt.common.core.constant.CacheConstants;
 import com.lemnt.common.redis.lease.WorkerIdAssigner;
@@ -20,7 +20,7 @@ import cn.hutool.core.lang.Snowflake;
 
 import java.time.Duration;
 
-/** 显式启用 Redis 工作节点租约，并使用分配到的 workerId 创建发号组件。 */
+/** 启用 Redis 工作节点租约，并使用分配到的 workerId 创建发号组件。 */
 @AutoConfiguration
 @EnableScheduling
 @EnableConfigurationProperties(SnowflakeProperties.class)
