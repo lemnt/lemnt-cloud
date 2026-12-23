@@ -10,9 +10,10 @@ lemnt-cloud 是一个基于 **Spring Cloud 微服务架构** 的通用开发框�
 
 ### 接口适配层分包
 
-- `adapter.app`：小程序接口及专用请求、响应和转换类。
-- `adapter.web`：后台管理接口及专用请求、响应和转换类。
-- `adapter.shared`：两端共用的适配对象、转换类与异常处理。
+- `adapter.admin`：后台管理接口及专用请求、响应和转换类。
+- `adapter.app`：小程序与会员端接口及专用请求、响应和转换类。
+- `adapter.web`：`lemnt-system` 存量的后台管理接口包，修改时保持局部一致。
+- `adapter.mq` / `adapter.job`：MQ 消费者与定时任务入口。
 
 包结构与身份认证分别管理：网关仍按接口路径选择会员会话或后台会话，接口 URL 保持既有契约。会员与后台均复用公共
 TokenService/JwtUtils 与 Redis，两端统一使用 LOGIN_TOKEN_KEY + userKey，通过 user_type 校验隔离身份；统一由 AuthFilter
@@ -84,7 +85,7 @@ lemnt-server
 
 | 层面     | 技术                                     |
 |----------|------------------------------------------|
-| 基础框架 | Spring Boot 4.1.0, Spring Cloud 2025.1.2 |
+| 基础框架 | Spring Boot 4.1.4, Spring Cloud 2025.1.6 |
 | 云组件   | Spring Cloud Alibaba 2025.1.0.0          |
 | 网关     | Spring Cloud Gateway (WebFlux)           |
 | RPC      | Apache Dubbo                             |
@@ -92,7 +93,7 @@ lemnt-server
 | ORM      | MyBatis-Plus                             |
 | 数据库   | MySQL                                    |
 | 缓存     | Redis                                    |
-| 消息队列 | RabbitMQ / RocketMQ                      |
+| 消息队列 | RocketMQ                                 |
 | 流控     | Sentinel                                 |
 | 任务调度 | XXL-Job                                  |
 

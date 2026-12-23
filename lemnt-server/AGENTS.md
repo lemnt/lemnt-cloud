@@ -54,9 +54,9 @@ RPC 契约时才建，无外部消费者的服务不建（当前仅 `lemnt-open`
 
 ## 技术栈
 
-Spring Boot 4.1.0 + Spring Cloud 2025.1.2 + Spring Cloud Alibaba 2025.1.0.0 +
+Spring Boot 4.1.4 + Spring Cloud 2025.1.6 + Spring Cloud Alibaba 2025.1.0.0 +
 Spring Cloud Gateway (WebFlux) + Apache Dubbo + Nacos + MyBatis-Plus + MySQL + Redis +
-RabbitMQ/RocketMQ + Sentinel + XXL-Job
+RocketMQ + Sentinel + XXL-Job
 
 ---
 
@@ -301,7 +301,7 @@ Java类型统一使用显式import和短名，包括`Map<Long, Integer>`、`impl
 - 命令与执行器一律 **聚合在前、动词在后**：`ConfigAddCmd`，不是 `CreateConfigCmd`
 - 查询执行器是 **`QueryExe`**，不是 `QryExe`（查询对象才是 `Qry`）
 - HTTP 响应是 **`Res`**，不是 `Resp`
-- 应用层输出对象统一使用 **`DTO`**；`lemnt-open` 的 `IndexVo` 是存量命名，新代码不新增 `Vo`
+- 应用层输出对象统一使用 **`DTO`**，新代码不新增 `Vo`
 - 跨服务 Dubbo 接口按 **能力命名**，用 `{能力}Client`（如 `TradeOrderClient`、`MemberSessionClient`），包名
   `com.lemnt.{module}.client`；仅 `lemnt-system` 保留存量 `Remote{聚合}Service` + `com.lemnt.system.api`，
   `lemnt-auth` 为 `*Client` + `com.lemnt.auth.api`， **新增接口不再采用 `Remote*Service`**
@@ -385,10 +385,11 @@ com.lemnt.{module}.application.{domain}.qry       // 查询对象
 com.lemnt.{module}.application.{domain}.executor  // 执行器
 com.lemnt.{module}.application.{domain}.service   // 查询结果编排等应用服务
 com.lemnt.{module}.application.dubbo       // @DubboService 实现（不按 domain 分包）
-com.lemnt.{module}.adapter.web.{domain}            // Controller
-com.lemnt.{module}.adapter.web.{domain}.req        // HTTP 请求对象
-com.lemnt.{module}.adapter.web.{domain}.res        // HTTP 响应对象
-com.lemnt.{module}.adapter.web.{domain}.converter  // HTTP 边界转换器
+com.lemnt.{module}.adapter.admin.{domain}          // 后台接口 Controller / req / res / converter
+com.lemnt.{module}.adapter.app.{domain}            // 小程序与会员端接口 Controller / req / res / converter
+com.lemnt.{module}.adapter.web.{domain}            // lemnt-system 存量的后台接口包
+com.lemnt.{module}.adapter.mq                      // MQ 消费者入口
+com.lemnt.{module}.adapter.job                     // 定时任务入口
 com.lemnt.{module}.domain.{domain}.model           // 领域模型（当前推荐）
 com.lemnt.{module}.domain.{domain}.gateway         // 领域 Gateway 接口
 com.lemnt.{module}.domain.{domain}.service         // 纯 Java Domain Service
@@ -398,8 +399,9 @@ com.lemnt.{module}.infrastructure.{domain}.gateway    // Gateway 实现
 com.lemnt.{module}.infrastructure.{domain}.converter  // DO/远程 DTO 与领域模型转换
 ```
 
-Controller 当前直接放在 `adapter.web.{domain}` 包下，不额外创建 `controller` 子包。`lemnt-auth` 的
-`adapter.web.auth.controller` 是存量目录，修改时保持局部一致即可。
+Controller 放在 `adapter.admin.{domain}`（后台接口）或 `adapter.app.{domain}`（小程序与会员端接口）包下，不额外创建
+`controller` 子包；`lemnt-system` 的后台接口沿用存量 `adapter.web.{domain}`。`adapter.mq`、`adapter.job` 分别收纳 MQ
+消费者与定时任务入口。
 
 ### 文件命名
 
@@ -591,26 +593,26 @@ Bean。 **密钥缺失或不足 64 字节时应用启动直接失败**（HS512 �
 - 部门/用户维度分别依赖注解的 `deptAlias` / `userAlias`， **未配置对应别名时该维度不生成条件**（避免多表关联下列名歧义）
 - 无可用角色或无法生成任何有效范围条件时返回零条记录；未获取登录用户上下文时拒绝查询
 - 数据权限拦截器必须位于分页拦截器之前，确保查询记录与分页总数使用同一范围；XML 不再拼接 `${dataScope}` SQL 片段
-- SQL 集成测试使用生产 Mapper/XML、实际拦截器链和 H2 MySQL 模式；`FIND_IN_SET` 由测试别名模拟，仍需在目标 MySQL 验证方言行为
+- 仓库没有数据权限的自动化测试，改动后需在目标 MySQL 验证 `FIND_IN_SET` 等方言行为，并按接口链路手工核对
 
 ### 运行配置与网关路由
 
 各服务 `-start`（网关为 `lemnt-gateway/src/main/resources`）的 `application.yaml` 只保留端口、Nacos 接入、
 Dubbo registry 和环境变量注入项，业务配置通过 `spring.config.import` 从 Nacos 下发：9 个服务都 import
-`lemnt-common.yaml`，五个商城服务额外 import 各自的 `lemnt-{服务}.yaml`（2026-11-30 起不再 import 已删除的 `commerce-mq.yaml`）。
+`lemnt-common.yaml` 与各自的 `lemnt-{服务}.yaml`（2026-11-30 起不再 import 已删除的 `commerce-mq.yaml`）。
 
 业务配置只维护在 Nacos，仓库不提供模板：
 
 - `lemnt-common.yaml`、`lemnt-{auth,system,member,open,gateway}.yaml` 与四个商城服务的
   `lemnt-{product,promotion,order,pay}.yaml` 都只存在于 Nacos。
-- 导出包 `sql/nacos/nacos_config_export.zip`（2026-10-24）只含 `lemnt-common.yaml`、`lemnt-system.yaml`、
+- 导出包 `sql/nacos/nacos_config_export.zip`（2026-10-26）只含 `lemnt-common.yaml`、`lemnt-system.yaml`、
   `lemnt-auth.yaml`、`lemnt-gateway.yaml` 和 `sentinel-lemnt-gateway`，不含商城配置。
 - 网关路由源 `commerce-gateway-routes.yaml` 位于 `lemnt-gateway/src/main/resources/`。
   `ServiceRouteConfiguration` 以 `ClassPathResource("commerce-gateway-routes.yaml")` 从 classpath 根加载，缺失或
   格式错误时启动抛 `IllegalStateException("商城交易端点路由配置缺失")`。它是运行时输入，**修改等同于改代码**；
   gateway pom 显式把它排除出 `filtering`，保证打包字节与源文件一致。
-- 端点清单 `gateway-endpoint-contract.json` 位于 `lemnt-gateway/src/test/resources/contracts/`，源码副本只有网关
-  一份。它不再被测试读取（JUnit 已移除），保留作 **生成接口链路脚本时的端点输入**，比从路由 yaml 反解方便。
+- 端点清单的旧副本 `gateway-endpoint-contract.json` 已随测试目录一并删除；需要枚举端点时从
+  `commerce-gateway-routes.yaml` 反解。
 - **所有 pom 的构建输入都限定在本模块内**：无任何 `<directory>` 指向 `..`，不引用模块外的配置或过程档案。
 
 ### 数据库脚本（sql 目录）
@@ -636,8 +638,7 @@ TABLE及必要INSERT，不用初始化文件升级旧库。旧mall/trade初始�
 - 起服务的前置条件：本机 Nacos 3.2.1、MySQL、Redis 可用；`SECURITY_TOKEN_SECRET`（不少于 64 字节，auth 与
   lemnt-gateway 必须同一把）和数据库连接信息通过环境变量注入。**执行建库或 DDL 需要用户明确授权。**
 - 链路用例至少覆盖：正常流程、参数校验失败、鉴权与越权、幂等重放、并发、超时；金额与积分按单位契约断言。
-- 端点清单来源：`lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml`（313 个方法/路径）与
-  `lemnt-gateway/src/test/resources/contracts/gateway-endpoint-contract.json`。
+- 端点清单来源：`lemnt-gateway/src/main/resources/commerce-gateway-routes.yaml`。
 - 架构、POM 分层与 Java 格式按本文件的规则核对，与测试策略无关。
 
 ---
