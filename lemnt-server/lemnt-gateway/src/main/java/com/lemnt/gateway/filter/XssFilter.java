@@ -1,6 +1,5 @@
 package com.lemnt.gateway.filter;
 
-import org.apache.commons.lang3.StringUtils;
 import com.lemnt.gateway.config.properties.XssProperties;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.Strings;

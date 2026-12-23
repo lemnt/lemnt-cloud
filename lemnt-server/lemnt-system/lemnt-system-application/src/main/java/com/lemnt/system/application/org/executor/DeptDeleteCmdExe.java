@@ -2,7 +2,6 @@ package com.lemnt.system.application.org.executor;
 
 import cn.hutool.core.collection.CollUtil;
 import com.lemnt.common.core.exception.ServiceException;
-import org.apache.commons.lang3.StringUtils;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.system.domain.auth.gateway.UserGateway;
 import com.lemnt.system.domain.org.gateway.DeptGateway;

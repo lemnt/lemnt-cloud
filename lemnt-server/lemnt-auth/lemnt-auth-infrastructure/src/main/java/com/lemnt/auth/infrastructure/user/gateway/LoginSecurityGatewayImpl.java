@@ -48,7 +48,7 @@ public class LoginSecurityGatewayImpl implements LoginSecurityGateway {
 
     @Override
     public String getBlackIpList() {
-        Object value = redisStringService.get(CacheConstants.SYS_LOGIN_BLACKIPLIST);
+        Object value = redisStringService.get(CacheConstants.SYS_LOGIN_BLACK_IP_LIST);
         return value != null ? String.valueOf(value) : null;
     }
 
