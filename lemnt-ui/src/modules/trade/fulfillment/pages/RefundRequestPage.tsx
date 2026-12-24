@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
@@ -24,7 +25,11 @@ export default function RefundRequestPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const client = useQueryClient();
-  const [query, setQuery] = useState<PageQuery>({ pageNum: 1, pageSize: 20, status: 'REQUESTED' });
+  const [query, setQuery] = useAdminListState<PageQuery>('query', {
+    pageNum: 1,
+    pageSize: 20,
+    status: 'REQUESTED',
+  });
   const [detailNo, setDetailNo] = useState<string>();
   const [refusing, setRefusing] = useState<RefundRequest>();
   const [rejecting, setRejecting] = useState<RefundRequest>();
@@ -160,6 +165,8 @@ export default function RefundRequestPage() {
           />
         )}
         <AdminProTable<RefundRequest>
+          knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+          rememberContext="main"
           rowKey="refundNo"
           columns={columns}
           dataSource={rows.data?.records ?? []}

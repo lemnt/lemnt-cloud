@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
@@ -24,8 +25,8 @@ export function RechargePackagePage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:recharge-package';
-  const [filters, setFilters] = useState<{ name?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{ name?: string; status?: 0 | 1 }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null }>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -108,6 +109,8 @@ export function RechargePackagePage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -224,8 +227,11 @@ export function WalletRechargePage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:wallet-recharge';
-  const [filters, setFilters] = useState<{ memberId?: string; status?: api.RechargeStatus }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{
+    memberId?: string;
+    status?: api.RechargeStatus;
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [selected, setSelected] = useState<string>();
   const summary = useQuery({
     queryKey: [prefix, 'summary'],
@@ -345,6 +351,8 @@ export function WalletRechargePage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}

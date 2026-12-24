@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useEffect, useRef, useState } from 'react';
 
@@ -21,8 +22,11 @@ export default function MenuPage() {
   const location = useLocation();
   const lastReload = useRef<string | undefined>(undefined);
   const [expanded, setExpanded] = useState<React.Key[]>([]);
-  const [filters, setFilters] = useState<MenuQuery>({});
-  const [selectedMenu, setSelectedMenu] = useState<string>();
+  const [filters, setFilters] = useAdminListState<MenuQuery>('filters', {});
+  const [selectedMenu, setSelectedMenu] = useAdminListState<string | undefined>(
+    'selectedMenu',
+    undefined,
+  );
   const { message } = App.useApp();
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -138,6 +142,7 @@ export default function MenuPage() {
         loading={list.isLoading}
       >
         <AdminProTable<Menu, MenuQuery>
+          rememberContext="main"
           search={{ labelWidth: 'auto' }}
           rowKey="menuId"
           columns={columns}

@@ -2,6 +2,7 @@ import { Alert, Button, Result, Spin } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { withListSearch } from '@/shared/listContext/listContextMemory';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getDiyPage } from '../api/diyApi';
@@ -30,7 +31,7 @@ export default function DiyDesignerPage() {
   const back = () =>
     navigate(
       allowed && page.data?.id === id
-        ? listPath + '?' + new URLSearchParams({ templateId: page.data.templateId })
+        ? withListSearch(listPath, { templateId: page.data.templateId })
         : listPath,
     );
   const title = editable ? '装修设计' : '装修草稿预览';

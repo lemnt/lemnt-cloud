@@ -136,6 +136,7 @@ export default function NoticePage() {
   return (
     <AdminListPage title="通知公告">
       <AdminProTable<Notice>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="noticeId"
         actionRef={action}

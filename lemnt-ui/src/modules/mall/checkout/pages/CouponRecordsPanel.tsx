@@ -63,6 +63,7 @@ export default function CouponRecordsPanel() {
   ];
   return (
     <AdminProTable<CouponManagementRecord>
+      rememberContext="main"
       headerTitle="发券记录"
       rowKey="id"
       actionRef={action}

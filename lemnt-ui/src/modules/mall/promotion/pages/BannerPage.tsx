@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
@@ -30,8 +31,11 @@ export function BannerPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<Pick<BannerFilter, 'title' | 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<Pick<BannerFilter, 'title' | 'status'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['banner', 'page', filters, page],
@@ -157,6 +161,8 @@ export function BannerPage() {
         />
       )}
       <AdminProTable<Banner>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1000 }}

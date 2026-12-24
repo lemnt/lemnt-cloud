@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminRowActions } from '@/shared/components/AdminRowActions';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
@@ -112,7 +113,7 @@ export function DiyPageView() {
   const cache = useQueryClient();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [pageView, setPageView] = useState<'cards' | 'table'>('cards');
+  const [pageView, setPageView] = useAdminListState<'cards' | 'table'>('pageView', 'cards');
   const rawTemplateId = params.get('templateId');
   const isPageView = rawTemplateId !== null;
   const templateId = isDiyId(rawTemplateId) ? rawTemplateId : undefined;
@@ -120,11 +121,15 @@ export function DiyPageView() {
   const [editor, setEditor] = useState<Editor>();
   const [history, setHistory] = useState<DiyTemplate>();
   const [property, setProperty] = useState<{ id: string; text: string }>();
-  const [templateFilter, setTemplateFilter] = useState<TemplateFilter>(DEFAULT_FILTER);
-  const [pageFilterState, setPageFilter] = useState<PageFilter>({
-    ...DEFAULT_FILTER,
-    templateId: '',
-  });
+  const [templateFilter, setTemplateFilter] = useAdminListState<TemplateFilter>(
+    'templateFilter',
+    DEFAULT_FILTER,
+  );
+  const [pageFilterState, setPageFilter] = useAdminListState<PageFilter>(
+    'pageFilterState',
+    { ...DEFAULT_FILTER, templateId: templateId ?? '' },
+    templateId ?? 'templates',
+  );
   const pageFilter: PageFilter =
     pageFilterState.templateId === templateId
       ? pageFilterState
@@ -190,7 +195,6 @@ export function DiyPageView() {
 
   function selectTemplate(row: DiyTemplate) {
     setSelected(row);
-    setPageFilter({ ...DEFAULT_FILTER, templateId: row.id });
     const next = new URLSearchParams(params);
     next.set('templateId', row.id);
     setParams(next);
@@ -514,6 +518,10 @@ export function DiyPageView() {
             />
           )}
           <AdminProTable<DiyTemplate>
+            knownTotal={
+              templates.isSuccess && !templates.isFetching ? templates.data?.total : undefined
+            }
+            rememberContext="main"
             rowKey="id"
             columns={templateColumns}
             dataSource={templates.isError ? [] : (templates.data?.records ?? [])}
@@ -643,6 +651,9 @@ export function DiyPageView() {
               </Card>
               {pageView === 'table' ? (
                 <AdminProTable<DiyPage>
+                  knownTotal={pages.isSuccess && !pages.isFetching ? pages.data?.total : undefined}
+                  rememberContext="list-2"
+                  rememberScope={templateId}
                   key={templateId}
                   rowKey="id"
                   columns={pageColumns}

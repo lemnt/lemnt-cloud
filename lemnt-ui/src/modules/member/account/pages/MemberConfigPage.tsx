@@ -115,6 +115,7 @@ export default function MemberConfigPage() {
             />
           )}
           <AdminProTable<MemberSignConfig>
+            rememberContext="main"
             rowKey="id"
             search={false}
             dataSource={signs.data ?? []}

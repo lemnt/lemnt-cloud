@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
@@ -25,8 +26,10 @@ export function PayNotifyTaskPage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:pay-notify';
-  const [filters, setFilters] = useState<Omit<api.PayNotifyFilter, 'pageNum' | 'pageSize'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<
+    Omit<api.PayNotifyFilter, 'pageNum' | 'pageSize'>
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [selected, setSelected] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -117,6 +120,8 @@ export function PayNotifyTaskPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}

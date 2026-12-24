@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 
@@ -33,19 +34,19 @@ function Articles() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
-  const [filters, setFilters] = useState<{
+  const [filters, setFilters] = useAdminListState<{
     title?: string;
     categoryId?: string;
     recommendHot?: boolean;
     recommendBanner?: boolean;
     status?: 0 | 1;
-  }>({});
+  }>('filters', {});
   const categories = useQuery({
     queryKey: ['mall', 'promotion', 'articles', 'filterCategories'],
     queryFn: () => getArticleCategories({ pageNum: 1, pageSize: 100 }),
     enabled: can('mall:promotion:list'),
   });
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const articles = useQuery({
     queryKey: ['mall', 'promotion', 'articles', 'page', filters, page],
     queryFn: () => getArticlePage({ ...page, ...filters }),
@@ -151,6 +152,8 @@ function Articles() {
         />
       )}
       <AdminProTable<Article>
+        knownTotal={articles.isSuccess && !articles.isFetching ? articles.data?.total : undefined}
+        rememberContext="main"
         rowKey="id"
         columns={columns}
         loading={articles.isFetching}
@@ -258,6 +261,7 @@ function Categories() {
   return (
     <>
       <AdminProTable<ArticleCategory>
+        rememberContext="list-2"
         rowKey="id"
         columns={columns}
         actionRef={table}

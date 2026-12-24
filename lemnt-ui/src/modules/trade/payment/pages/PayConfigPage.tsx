@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
@@ -24,8 +25,12 @@ export function PayAppPage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:pay-app';
-  const [filters, setFilters] = useState<{ appKey?: string; name?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{
+    appKey?: string;
+    name?: string;
+    status?: 0 | 1;
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -139,6 +144,8 @@ export function PayAppPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -275,8 +282,12 @@ export function PayChannelConfigPage() {
     cache = useQueryClient();
   const prefix = 'trade:pay-channel';
   const navigate = useNavigate();
-  const [filters, setFilters] = useState<{ appId?: string; code?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{
+    appId?: string;
+    code?: string;
+    status?: 0 | 1;
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: [prefix, filters, page],
     queryFn: () => api.getPayChannels({ ...filters, ...page }),
@@ -367,6 +378,8 @@ export function PayChannelConfigPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}

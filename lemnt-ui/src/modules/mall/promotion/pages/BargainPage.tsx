@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { activityStatusTabs, ActivityEntity } from '../components/activityListPresentation';
 import { useState } from 'react';
@@ -16,8 +17,11 @@ export function BargainActivityPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<Pick<BargainActivityFilter, 'name' | 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<Pick<BargainActivityFilter, 'name' | 'status'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
   const rows = useQuery({
     queryKey: ['bargain', 'activities', filters, page],
@@ -134,6 +138,8 @@ export function BargainActivityPage() {
         />
       )}
       <AdminProTable<BargainActivity>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         statusTabs={activityStatusTabs(filters.status, (status) => {
           setFilters((current) => ({ ...current, status }));
           setPage((current) => ({ ...current, pageNum: 1 }));
@@ -185,12 +191,12 @@ export function BargainActivityPage() {
 /** 砍价记录与助力只读查询。 */
 export function BargainRecordPage() {
   const { can } = usePermission();
-  const [filters, setFilters] = useState<{
+  const [filters, setFilters] = useAdminListState<{
     userId?: string;
     activityId?: string;
     status?: 1 | 2 | 3;
-  }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [helpFor, setHelpFor] = useState<BargainRecord>();
   const rows = useQuery({
     queryKey: ['bargain', 'records', filters, page],
@@ -246,6 +252,8 @@ export function BargainRecordPage() {
         />
       )}
       <AdminProTable<BargainRecord>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}

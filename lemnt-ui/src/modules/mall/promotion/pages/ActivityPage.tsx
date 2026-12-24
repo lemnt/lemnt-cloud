@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import {
   activityStatusTabs,
@@ -6,7 +7,6 @@ import {
   discountRuleOverview,
   discountProductCount,
 } from '../components/activityListPresentation';
-import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,8 +25,11 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
   const navigate = useNavigate();
   const editPath = `/mall/promotion/${kind}-activity/edit`;
   const label = kind === 'reward' ? '满减赠活动' : '限时折扣活动';
-  const [filters, setFilters] = useState<Pick<ActivityFilter, 'name' | 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<Pick<ActivityFilter, 'name' | 'status'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: ['promotion', kind, 'page', filters, page],
     queryFn: () => api.getActivityPage(kind, { ...filters, ...page }),
@@ -171,6 +174,8 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
         />
       )}
       <AdminProTable<ActivityListRow>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         statusTabs={activityStatusTabs(filters.status, (status) => {
           setFilters((current) => ({ ...current, status }));
           setPage((current) => ({ ...current, pageNum: 1 }));

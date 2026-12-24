@@ -48,7 +48,8 @@ export default function OrderDetailPage() {
     typeof location.state?.returnSearch === 'string' && location.state.returnSearch.startsWith('?')
       ? location.state.returnSearch
       : '';
-  const back = () => navigate(listPath + returnSearch);
+  const back = () =>
+    navigate(returnSearch ? listPath.split(/[?#]/, 1)[0] + returnSearch : listPath);
   if (!allowed)
     return (
       <AdminEditPage title="订单详情" onBack={back}>

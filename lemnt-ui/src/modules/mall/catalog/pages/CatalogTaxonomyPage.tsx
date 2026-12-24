@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
@@ -45,13 +46,19 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   const client = useQueryClient();
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>();
+  const [selectedCategory, setSelectedCategory] = useAdminListState<string | undefined>(
+    'selectedCategory',
+    undefined,
+  );
   const [newParent, setNewParent] = useState<string>();
   const [editing, setEditing] = useState<Category | Brand>();
   const [isOpening, setIsOpening] = useState(false);
   const [uploading, setUploading] = useState(false);
   const operation = useRef(false);
-  const [brandParams, setBrandParams] = useState<BrandQuery>({ pageNum: 1, pageSize: 20 });
+  const [brandParams, setBrandParams] = useAdminListState<BrandQuery>('brandParams', {
+    pageNum: 1,
+    pageSize: 20,
+  });
   const tree = useQuery({
     queryKey: catalogKeys.categoryTree(),
     queryFn: api.getCategoryTree,
@@ -229,6 +236,8 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   if (!permission('list')) return <Result status="403" title={`没有${label}查询权限`} />;
   const list = (
     <AdminProTable<Category | Brand>
+      knownTotal={brands.isSuccess && !brands.isFetching ? brands.data?.total : undefined}
+      rememberContext="main"
       rowKey="id"
       search={isCategory ? false : undefined}
       columns={columns}

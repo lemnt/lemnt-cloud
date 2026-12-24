@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
@@ -130,21 +131,24 @@ export function BrokeragePage() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const allowed = can('trade:brokerage:list');
-  const [tab, setTab] = useState('users');
-  const [userPage, setUserPage] = useState(DEFAULT_PAGE);
-  const [userFilter, setUserFilter] = useState<{
+  const [tab, setTab] = useAdminListState('tab', 'users');
+  const [userPage, setUserPage] = useAdminListState('userPage', DEFAULT_PAGE);
+  const [userFilter, setUserFilter] = useAdminListState<{
     userId?: string;
     bindUserId?: string;
     brokerageEnabled?: boolean;
-  }>({});
-  const [recordPage, setRecordPage] = useState(DEFAULT_PAGE);
-  const [recordFilter, setRecordFilter] = useState<{
+  }>('userFilter', {});
+  const [recordPage, setRecordPage] = useAdminListState('recordPage', DEFAULT_PAGE);
+  const [recordFilter, setRecordFilter] = useAdminListState<{
     userId?: string;
     bizType?: number;
     status?: number;
-  }>({});
-  const [withdrawPage, setWithdrawPage] = useState(DEFAULT_PAGE);
-  const [withdrawFilter, setWithdrawFilter] = useState<{ userId?: string; status?: number }>({});
+  }>('recordFilter', {});
+  const [withdrawPage, setWithdrawPage] = useAdminListState('withdrawPage', DEFAULT_PAGE);
+  const [withdrawFilter, setWithdrawFilter] = useAdminListState<{
+    userId?: string;
+    status?: number;
+  }>('withdrawFilter', {});
   const [bind, setBind] = useState<{ userId: string; value: string }>();
   const [audit, setAudit] = useState<AuditDraft>();
   const [userDetail, setUserDetail] = useState<string>();
@@ -399,6 +403,8 @@ export function BrokeragePage() {
                   />
                 )}
                 <AdminProTable<BrokerageUser>
+                  knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
+                  rememberContext="main"
                   rowKey="id"
                   options={{ reload: false }}
                   columns={userColumns}
@@ -441,6 +447,10 @@ export function BrokeragePage() {
                   />
                 )}
                 <AdminProTable<BrokerageRecord>
+                  knownTotal={
+                    records.isSuccess && !records.isFetching ? records.data?.total : undefined
+                  }
+                  rememberContext="list-2"
                   rowKey="id"
                   options={{ reload: false }}
                   columns={recordColumns}
@@ -487,6 +497,12 @@ export function BrokeragePage() {
                   />
                 )}
                 <AdminProTable<BrokerageWithdraw>
+                  knownTotal={
+                    withdrawals.isSuccess && !withdrawals.isFetching
+                      ? withdrawals.data?.total
+                      : undefined
+                  }
+                  rememberContext="list-3"
                   rowKey="id"
                   options={{ reload: false }}
                   columns={withdrawColumns}

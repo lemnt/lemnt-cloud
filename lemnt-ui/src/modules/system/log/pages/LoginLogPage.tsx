@@ -95,6 +95,7 @@ export default function LoginLogPage() {
   return (
     <AdminListPage title="登录日志">
       <AdminProTable<LoginLog, LoginLogSearch>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="infoId"
         actionRef={action}

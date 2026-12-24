@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { activityStatusTabs } from '../components/activityListPresentation';
 import { useState } from 'react';
 
@@ -20,8 +21,8 @@ export function SeckillConfigPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<{ name?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{ name?: string; status?: 0 | 1 }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['seckill', 'configs', filters, page],
@@ -101,6 +102,8 @@ export function SeckillConfigPage() {
         />
       )}
       <AdminProTable<SeckillConfig>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 900 }}
@@ -201,10 +204,10 @@ export function SeckillActivityPage() {
   const cache = useQueryClient();
   const navigate = useNavigate();
   const editPath = '/mall/promotion/seckill-activity/edit';
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     Pick<SeckillActivityFilter, 'name' | 'status' | 'configId'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: ['seckill', 'activities', filters, page],
     queryFn: () => api.getSeckillActivityPage({ ...filters, ...page }),
@@ -255,6 +258,8 @@ export function SeckillActivityPage() {
         />
       )}
       <AdminProTable<SeckillActivity>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         statusTabs={activityStatusTabs(filters.status, (status) => {
           setFilters((current) => ({ ...current, status }));
           setPage((current) => ({ ...current, pageNum: 1 }));

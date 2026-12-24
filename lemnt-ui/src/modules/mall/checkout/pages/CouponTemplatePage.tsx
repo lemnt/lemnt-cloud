@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
@@ -32,9 +33,9 @@ export default function CouponTemplatePage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [issuing, setIssuing] = useState<CouponTemplate>();
-  const [keyword, setKeyword] = useState('');
-  const [kind, setKind] = useState<CouponTemplate['kind']>();
-  const [enabled, setEnabled] = useState<boolean>();
+  const [keyword, setKeyword] = useAdminListState('keyword', '');
+  const [kind, setKind] = useAdminListState<CouponTemplate['kind'] | undefined>('kind', undefined);
+  const [enabled, setEnabled] = useAdminListState<boolean | undefined>('enabled', undefined);
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
     queryFn: getCouponTemplates,
@@ -276,6 +277,7 @@ export default function CouponTemplatePage() {
         </Space>
       </Card>
       <AdminProTable<CouponTemplate>
+        rememberContext="main"
         rowKey="id"
         search={false}
         columns={columns}

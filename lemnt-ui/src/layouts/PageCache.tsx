@@ -1,7 +1,14 @@
-import { Activity, Suspense, useLayoutEffect, useState } from 'react';
+import { Activity, Suspense, useLayoutEffect, useMemo, useState } from 'react';
 import { App, ConfigProvider, Spin } from 'antd';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { pages } from '@/router/routes';
+import { pages, standalonePages } from '@/router/routes';
+import { findRoute } from '@/router/menu';
+import {
+  createListContextScope,
+  rememberListLocation,
+  listContextEpoch,
+} from '@/shared/listContext/listContextMemory';
+import type { ListContextScope } from '@/shared/listContext/listContextMemory';
 import { getCacheableComponent, updateCachedPages } from './pageCacheState';
 import { usePageScroll } from './usePageScroll';
 import type { ReactNode } from 'react';
@@ -10,21 +17,30 @@ import type { CachedPage } from './pageCacheState';
 
 interface PageCacheProps {
   menus: MenuRoute[];
+  userId?: number;
   children: ReactNode;
 }
 
 interface CachedPageViewProps {
   entry: CachedPage;
   isVisible: boolean;
+  userId?: number;
 }
 
 interface UncachedPageViewProps {
   children: ReactNode;
+  scrollScope?: ListContextScope;
 }
 
-function CachedPageView({ entry, isVisible }: CachedPageViewProps) {
+function CachedPageView({ entry, isVisible, userId }: CachedPageViewProps) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  usePageScroll(container, isVisible);
+  const { pathname, search } = entry.location;
+  const epoch = listContextEpoch();
+  const scrollScope = useMemo(
+    () => createListContextScope(userId, pathname, `scroll:${search}`, epoch),
+    [userId, pathname, search, epoch],
+  );
+  usePageScroll(container, isVisible, scrollScope);
   const Page = pages[entry.component];
   return (
     <div ref={setContainer} hidden={!isVisible}>
@@ -49,9 +65,9 @@ function CachedPageView({ entry, isVisible }: CachedPageViewProps) {
   );
 }
 
-function UncachedPageView({ children }: UncachedPageViewProps) {
+function UncachedPageView({ children, scrollScope }: UncachedPageViewProps) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  usePageScroll(container, true);
+  usePageScroll(container, true, scrollScope);
   return (
     <div ref={setContainer}>
       <Suspense fallback={<Spin />}>{children}</Suspense>
@@ -59,12 +75,32 @@ function UncachedPageView({ children }: UncachedPageViewProps) {
   );
 }
 
-export function PageCache({ menus, children }: PageCacheProps) {
+export function PageCache({ menus, userId, children }: PageCacheProps) {
   const location = useLocation();
   const [cached, setCached] = useState<CachedPage[]>([]);
   const component = getCacheableComponent(menus, location.pathname);
   const current = component && pages[component] ? { component, location } : undefined;
   const entries = updateCachedPages(cached, current);
+  const route = findRoute(menus, location.pathname);
+  const listAllowed =
+    !Object.hasOwn(standalonePages, location.pathname) &&
+    Boolean(
+      (route?.component && pages[route.component] && !route.meta?.link) ||
+      location.pathname === '/index' ||
+      location.pathname === '/user/profile',
+    );
+  const epoch = listContextEpoch();
+  useLayoutEffect(() => {
+    if (listAllowed)
+      rememberListLocation(userId, location.pathname, location.search, location.hash);
+  }, [userId, location.pathname, location.search, location.hash, listAllowed, epoch]);
+  const uncachedScrollScope = useMemo(
+    () =>
+      listAllowed
+        ? createListContextScope(userId, location.pathname, `scroll:${location.search}`, epoch)
+        : undefined,
+    [listAllowed, userId, location.pathname, location.search, epoch],
+  );
   useLayoutEffect(() => {
     // 统一由页面实例恢复位置，避免浏览器历史恢复覆盖另一页的缓存位置。
     const previous = window.history.scrollRestoration;
@@ -82,10 +118,15 @@ export function PageCache({ menus, children }: PageCacheProps) {
         <CachedPageView
           key={entry.location.pathname}
           entry={entry}
+          userId={userId}
           isVisible={current?.location.pathname === entry.location.pathname}
         />
       ))}
-      {!current && <UncachedPageView key={location.pathname}>{children}</UncachedPageView>}
+      {!current && (
+        <UncachedPageView key={location.pathname} scrollScope={uncachedScrollScope}>
+          {children}
+        </UncachedPageView>
+      )}
     </>
   );
 }

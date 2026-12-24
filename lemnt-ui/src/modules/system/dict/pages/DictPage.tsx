@@ -112,6 +112,7 @@ export default function DictPage() {
       <div className={styles.layout}>
         <div className={styles.master}>
           <AdminProTable<DictType>
+            rememberContext="main"
             search={{ labelWidth: 'auto' }}
             rowKey="dictId"
             actionRef={action}

@@ -217,6 +217,7 @@ export default function UserPage() {
         <Button onClick={() => departments.refetch()}>部门加载失败，点击重试</Button>
       )}
       <AdminProTable<User>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         scroll={{ x: 1100 }}
         rowKey="userId"

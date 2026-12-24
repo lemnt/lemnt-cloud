@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
@@ -35,8 +36,11 @@ function DeliveryPage({ template }: { template: boolean }) {
     cache = useQueryClient();
   const prefix = template ? 'trade:delivery-template' : 'trade:delivery-express';
   const title = template ? '运费模板' : '快递公司';
-  const [filters, setFilters] = useState<{ name?: string; status?: number }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{ name?: string; status?: number }>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery<{ records: (api.Express | api.TemplateSummary)[]; total: number }>({
     queryKey: [prefix, filters, page],
@@ -163,6 +167,8 @@ function DeliveryPage({ template }: { template: boolean }) {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}

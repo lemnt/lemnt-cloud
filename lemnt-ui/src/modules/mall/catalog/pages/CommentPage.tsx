@@ -225,6 +225,7 @@ export default function CommentPage() {
     <AdminListPage title="商品评价">
       {error ? <Alert type="error" showIcon message={error} /> : null}
       <AdminProTable<ProductCommentRecord>
+        rememberContext="main"
         toolBarRender={() =>
           can('product:comment:create')
             ? [

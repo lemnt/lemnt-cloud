@@ -74,6 +74,7 @@ export default function OperationLogPage() {
   return (
     <AdminListPage title="操作日志">
       <AdminProTable<OperationLog, OperationLogSearch>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="operId"
         actionRef={action}

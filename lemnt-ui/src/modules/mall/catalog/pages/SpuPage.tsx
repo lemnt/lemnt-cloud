@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -30,7 +31,7 @@ export default function SpuPage() {
   const { can } = usePermission(),
     client = useQueryClient(),
     { message } = App.useApp();
-  const [filters, setFilters] = useState<SpuFilter>({});
+  const [filters, setFilters] = useAdminListState<SpuFilter>('filters', {});
   const [params, setParams] = useSearchParams();
   const rawStatus = params.get('status');
   const status =
@@ -44,7 +45,13 @@ export default function SpuPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [batchBusy, setBatchBusy] = useState(false);
   const batchLock = useRef(false);
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [pageState, setPageState] = useAdminListState('page', { status, pageNum: 1, pageSize: 20 });
+  const page = {
+    pageNum: pageState.status === status ? pageState.pageNum : 1,
+    pageSize: pageState.pageSize,
+  };
+  const setPage = (next: { pageNum: number; pageSize: number }) =>
+    setPageState({ ...next, status });
   const navigate = useNavigate();
   const stockStatus =
     status === 'SOLD_OUT' || status === 'LOW_STOCK' ? (status as SpuStockStatus) : undefined;
@@ -365,6 +372,8 @@ export default function SpuPage() {
         />
       )}
       <AdminProTable<Spu>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         statusTabs={{
           activeKey: status,
           onChange: (value) => {

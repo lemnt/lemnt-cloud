@@ -32,6 +32,7 @@ import { canShip, fulfillmentKeys } from '../constants';
 import {
   getOrders,
   getOrderStatistics,
+  orderStatisticsFilter,
   getOrderWorkload,
   shipOrder,
   adjustOrderPrice,
@@ -113,11 +114,11 @@ export default function OrderFulfillmentPage() {
     setShipQueue(remaining);
     setOperation({ kind: 'ship', orderNo: first, requestNo: crypto.randomUUID() });
   }
-  const statisticsOrderNo = query.orderNo?.trim() || undefined;
+  const statisticsFilter = orderStatisticsFilter(query);
   const canSeeStatistics = can('trade:fulfillment:list') && can('trade:order:summary');
   const statistics = useQuery({
-    queryKey: fulfillmentKeys.orderStatistics(statisticsOrderNo),
-    queryFn: () => getOrderStatistics(statisticsOrderNo),
+    queryKey: fulfillmentKeys.orderStatistics(statisticsFilter),
+    queryFn: () => getOrderStatistics(statisticsFilter),
     enabled: canSeeStatistics,
   });
   const canSeeWorkload =
@@ -310,9 +311,9 @@ export default function OrderFulfillmentPage() {
           <Card
             size="small"
             title={
-              statisticsOrderNo
-                ? `订单 ${statisticsOrderNo} 汇总`
-                : '全部订单汇总（不含列表日期、会员及状态筛选）'
+              Object.keys(statisticsFilter).length
+                ? '当前筛选订单汇总（含所有符合条件的订单）'
+                : '全部订单汇总'
             }
           >
             <Spin spinning={statistics.isFetching}>
@@ -360,6 +361,7 @@ export default function OrderFulfillmentPage() {
           }
         >
           <AdminProTable<OrderSummary>
+            knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
             statusTabs={{
               activeKey: query.status ?? 'all',
               items: [

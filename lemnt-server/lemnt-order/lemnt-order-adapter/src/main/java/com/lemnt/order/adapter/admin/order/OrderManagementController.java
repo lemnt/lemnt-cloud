@@ -15,15 +15,17 @@ import com.lemnt.order.adapter.admin.order.res.OrderWorkloadRes;
 import com.lemnt.order.application.order.cmd.OrderAdjustAddressCmd;
 import com.lemnt.order.application.order.cmd.OrderAdjustPriceCmd;
 import com.lemnt.order.application.order.executor.*;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
 
-/**
- * 订单后台统计与备注管理。
- */
+/** 订单后台统计与备注管理。 */
 @Tag(name = "订单管理")
 @RestController
 @RequestMapping("/trade/admin/orders")
@@ -35,14 +37,14 @@ public class OrderManagementController {
     private final OrderAdjustPriceCmdExe adjustPrice;
     private final OrderAdjustAddressCmdExe adjustAddress;
 
-    /**
-     * 应付与退款分别展示，避免将待处理售后当作已退款。
-     */
+    /** 应付与退款分别展示，避免将待处理售后当作已退款。 */
     @GetMapping("/summary")
     @Operation(summary = "订单管理统计")
     @RequiresPermissions("trade:order:summary")
     public R<OrderStatisticsRes> statistics(@Valid @ModelAttribute OrderStatisticsReq req) {
-        return R.ok(OrderManagementResConverter.statistics(statistics.execute(req.orderNo())));
+        return R.ok(
+                OrderManagementResConverter.statistics(
+                        statistics.executeFiltered(OrderManagementReqConverter.statistics(req))));
     }
 
     /** 返回四项实时待办，要求各数据来源的列表权限。 */
@@ -63,9 +65,7 @@ public class OrderManagementController {
                         value.withdrawals()));
     }
 
-    /**
-     * 查询后台备注。
-     */
+    /** 查询后台备注。 */
     @GetMapping("/{orderNo}/remark")
     @Operation(summary = "订单备注查询")
     @RequiresPermissions("trade:order:query")
@@ -74,9 +74,7 @@ public class OrderManagementController {
         return result == null ? R.fail("订单不存在") : R.ok(OrderManagementResConverter.remark(result));
     }
 
-    /**
-     * 只修改备注，不改写报价或支付金额。
-     */
+    /** 只修改备注，不改写报价或支付金额。 */
     @PutMapping("/{orderNo}/remark")
     @Operation(summary = "修改订单备注")
     @RequiresPermissions("trade:order:remark")
@@ -85,9 +83,7 @@ public class OrderManagementController {
         return R.ok(updateRemark.execute(OrderManagementReqConverter.remark(orderNo, req)));
     }
 
-    /**
-     * 待支付订单调价，金额重分摊到商品行并写操作日志。
-     */
+    /** 待支付订单调价，金额重分摊到商品行并写操作日志。 */
     @PostMapping("/{orderNo}/price-adjustment")
     @Operation(summary = "订单调价")
     @RequiresPermissions("trade:order:update")
@@ -98,9 +94,7 @@ public class OrderManagementController {
         return R.ok(true);
     }
 
-    /**
-     * 未发货快递单改址，写入收件快照与操作日志。
-     */
+    /** 未发货快递单改址，写入收件快照与操作日志。 */
     @PutMapping("/{orderNo}/address")
     @Operation(summary = "订单改址")
     @RequiresPermissions("trade:order:update")

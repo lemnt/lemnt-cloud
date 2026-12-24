@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Result, Select } from 'antd';
 import { useQuery } from '@tanstack/react-query';
@@ -19,9 +19,12 @@ export default function MemberRecordPage() {
   const allowed = (Object.keys(recordLabels) as RecordKind[]).filter((k) =>
     can(recordPermissions[k]),
   );
-  const [selected, setSelected] = useState<RecordKind>();
+  const [selected, setSelected] = useAdminListState<RecordKind | undefined>('selected', undefined);
   const kind = selected ?? allowed[0] ?? 'point-records';
-  const [query, setQuery] = useState<MemberPageQuery>({ pageNum: 1, pageSize: 20 });
+  const [query, setQuery] = useAdminListState<MemberPageQuery>('query', {
+    pageNum: 1,
+    pageSize: 20,
+  });
   const rows = useQuery({
     queryKey: memberKeys.records(kind, query),
     queryFn: () => getMemberRecords(kind, query),
@@ -122,7 +125,6 @@ export default function MemberRecordPage() {
         options={allowed.map((value) => ({ value, label: recordLabels[value] }))}
         onChange={(value) => {
           setSelected(value);
-          setQuery({ pageNum: 1, pageSize: query.pageSize });
         }}
       />
       {rows.isError && (
@@ -134,6 +136,9 @@ export default function MemberRecordPage() {
         />
       )}
       <AdminProTable<MemberRecord>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        rememberScope={kind}
         key={kind}
         dateFormatter="string"
         rowKey="id"

@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -24,10 +25,10 @@ function TransactionPage({ refund }: { refund: boolean }) {
   const prefix = refund ? 'trade:payment-refund' : 'trade:payment';
   const title = refund ? '支付退单' : '支付单';
   const states = refund ? refundStates : paymentStates;
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     Omit<PaymentFilter & RefundFilter, 'pageNum' | 'pageSize'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [selected, setSelected] = useState<string>();
   const [trendOpen, setTrendOpen] = useState(false);
   const canViewTrend = !refund && can('trade:payment:list') && can('trade:wallet-recharge:list');
@@ -101,6 +102,8 @@ function TransactionPage({ refund }: { refund: boolean }) {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         toolBarRender={() => [
           ...(canViewTrend

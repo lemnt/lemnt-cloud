@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
@@ -26,15 +27,26 @@ export function WalletPage() {
   const rawId = params.get('memberId') ?? '';
   const linkedId =
     /^[1-9]\d{0,18}$/.test(rawId) && BigInt(rawId) <= 9223372036854775807n ? rawId : undefined;
-  const [filters, setFilters] = useState<{ memberId?: string }>(() => ({ memberId: linkedId }));
+  const filters = { memberId: linkedId };
+  const invalidLinkedId = !!rawId && !linkedId;
   const adjusting = useRef(false);
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [walletPage, setWalletPage] = useAdminListState('wallet-page', {
+    memberId: linkedId,
+    pageNum: 1,
+    pageSize: 20,
+  });
+  const page = {
+    pageNum: walletPage.memberId === linkedId ? walletPage.pageNum : 1,
+    pageSize: walletPage.pageSize,
+  };
+  const setPage = (value: { pageNum: number; pageSize: number }) =>
+    setWalletPage({ ...value, memberId: linkedId });
   const [detailMember, setDetailMember] = useState<string>();
   const [adjustMember, setAdjustMember] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
     queryFn: () => api.getWallets({ ...filters, ...page }),
-    enabled: can(prefix + ':list'),
+    enabled: can(prefix + ':list') && !invalidLinkedId,
   });
   const detail = useQuery({
     queryKey: [prefix, 'detail', detailMember],
@@ -65,7 +77,7 @@ export function WalletPage() {
         />
       ),
     },
-    { title: '会员编号', dataIndex: 'memberId', initialValue: linkedId },
+    { title: '会员编号', dataIndex: 'memberId', initialValue: rawId || undefined },
     { title: '可用余额', dataIndex: 'balance', search: false },
     { title: '冻结金额', dataIndex: 'freezePrice', search: false },
     { title: '累计净消费', dataIndex: 'totalExpense', search: false },
@@ -91,6 +103,7 @@ export function WalletPage() {
   const value = detail.data;
   return (
     <AdminListPage title="会员钱包">
+      {invalidLinkedId && <Alert type="warning" title="会员编号不合法，请重置筛选或输入正确编号" />}
       {rows.isError && (
         <Alert
           type="error"
@@ -100,6 +113,8 @@ export function WalletPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        key={rawId || 'all-wallets'}
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -114,12 +129,17 @@ export function WalletPage() {
         onSubmit={(v) => {
           const memberId =
             typeof v.memberId === 'string' ? v.memberId.trim() || undefined : undefined;
-          setFilters({ memberId });
+          if (
+            memberId &&
+            (!/^[1-9]\d{0,18}$/.test(memberId) || BigInt(memberId) > 9223372036854775807n)
+          ) {
+            message.warning('会员编号不合法');
+            return;
+          }
           setParams(memberId ? { memberId } : {}, { replace: true });
           setPage({ ...page, pageNum: 1 });
         }}
         onReset={() => {
-          setFilters({});
           setParams({}, { replace: true });
           setPage({ ...page, pageNum: 1 });
         }}
@@ -245,8 +265,11 @@ export function WalletPage() {
 export function WalletTransferPage() {
   const { can } = usePermission();
   const prefix = 'trade:wallet-transfer';
-  const [filters, setFilters] = useState<{ fromMemberId?: string; toMemberId?: string }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{ fromMemberId?: string; toMemberId?: string }>(
+    'transfer-filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('transfer-page', { pageNum: 1, pageSize: 20 });
   const [selected, setSelected] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -292,6 +315,8 @@ export function WalletTransferPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}

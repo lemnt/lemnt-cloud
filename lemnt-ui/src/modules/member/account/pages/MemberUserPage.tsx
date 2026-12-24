@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useSession } from '@/stores/userStore';
 import { homeShortcuts } from '@/modules/home/homeNavigation';
@@ -63,7 +64,10 @@ export default function MemberUserPage() {
   const navigate = useNavigate();
   const menus = useSession((state) => state.menus);
   const walletPath = homeShortcuts(menus, ['trade/wallet/index'])[0]?.path;
-  const [query, setQuery] = useState<MemberUserPageQuery>({ pageNum: 1, pageSize: 20 });
+  const [query, setQuery] = useAdminListState<MemberUserPageQuery>('query', {
+    pageNum: 1,
+    pageSize: 20,
+  });
   const [detail, setDetail] = useState<string>();
   const [statisticsOpen, setStatisticsOpen] = useState(false);
   const [action, setAction] = useState<Action>();
@@ -288,6 +292,8 @@ export default function MemberUserPage() {
         />
       )}
       <AdminProTable<MemberProfile>
+        knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
+        rememberContext="main"
         rowKey="id"
         columns={columns}
         dataSource={users.isError ? [] : (users.data?.records ?? [])}

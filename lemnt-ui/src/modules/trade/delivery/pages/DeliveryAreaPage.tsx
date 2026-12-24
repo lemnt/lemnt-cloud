@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { Alert, Button, Card, Input, Result, Space, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
@@ -27,8 +27,8 @@ export function flattenDeliveryAreas(nodes: AreaNode[], parent = '', level = 1):
 export default function DeliveryAreaPage() {
   const { can } = usePermission();
   const allowed = can('trade:delivery-template:list');
-  const [keyword, setKeyword] = useState('');
-  const [selected, setSelected] = useState<string>();
+  const [keyword, setKeyword] = useAdminListState('keyword', '');
+  const [selected, setSelected] = useAdminListState<string | undefined>('selected', undefined);
   const areas = useQuery({ queryKey: ['areas'], queryFn: getAreas, enabled: allowed });
   if (!allowed) return <Result status="403" title="没有配送地区查看权限" />;
   const all = flattenDeliveryAreas(areas.data ?? []);

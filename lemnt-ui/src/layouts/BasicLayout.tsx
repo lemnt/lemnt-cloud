@@ -25,6 +25,7 @@ import { getToken } from '../shared/auth/token';
 import { findRoute, type MenuRoute } from '../router/menu';
 import { pages, standalonePages } from '../router/routes';
 import { resolvePageTrail } from '../router/pageTrail';
+import { listContextEpoch } from '@/shared/listContext/listContextMemory';
 import { PageCache } from './PageCache';
 import { MenuIcon } from './MenuIcon';
 import { WorkspaceActions } from './WorkspaceActions';
@@ -284,7 +285,13 @@ export default function BasicLayout() {
       }}
     >
       <PageCache
-        key={JSON.stringify([session.user.user.userId, session.user.permissions, session.menus])}
+        key={JSON.stringify([
+          session.user.user.userId,
+          session.user.permissions,
+          session.menus,
+          listContextEpoch(),
+        ])}
+        userId={session.user.user.userId}
         menus={session.menus}
       >
         {Page ? (
