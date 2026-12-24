@@ -20,8 +20,8 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
 // Drawer portal does not render in static markup, so expose only its content for layout assertions.
 vi.mock('antd', async (importOriginal) => ({
   ...(await importOriginal<typeof import('antd')>()),
-  Drawer: ({ title, children, width }: DrawerProps) => (
-    <section data-drawer-width={width}>
+  Drawer: ({ title, children, size }: DrawerProps) => (
+    <section data-drawer-width={size}>
       {title}
       {children}
     </section>
@@ -114,7 +114,7 @@ it('到账趋势仍要求支付和充值列表权限，未选择区间不自动�
   const html = renderTrend();
   expect(html).toContain('请选择日期区间并查询');
   expect(html).toContain('按到账日统计（订单支付与充值毛额）');
-  expect(html).toContain('min(100vw, 800px)');
+  expect(html).toContain('min(800px, 100vw)');
   expect(query).toHaveBeenLastCalledWith(
     expect.objectContaining({
       queryKey: ['trade-payment', 'trend', undefined],
