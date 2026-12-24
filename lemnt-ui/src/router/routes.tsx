@@ -204,6 +204,7 @@ export const pages: Record<string, ComponentType> = {
   'member/config/index': lazy(() => import('../modules/member/account/pages/MemberConfigPage')),
   'mall/category/index': lazy(() => import('../modules/mall/catalog/pages/CategoryPage')),
   'mall/brand/index': lazy(() => import('../modules/mall/catalog/pages/BrandPage')),
+  'mall/spu/edit': lazy(() => import('../modules/mall/catalog/pages/SpuEditPage')),
   'mall/spu/index': lazy(() => import('../modules/mall/catalog/pages/SpuPage')),
   'mall/coupon/records': lazy(() => import('../modules/mall/checkout/pages/CouponRecordPage')),
   'mall/coupon/index': lazy(() => import('../modules/mall/checkout/pages/CouponTemplatePage')),
@@ -231,6 +232,7 @@ export const pages: Record<string, ComponentType> = {
 
 /** 表单独立页不占菜单，按固定路径解析，权限仍由页面内的 can 校验。 */
 export const standalonePages: Record<string, string> = {
+  '/mall/spu/edit': 'mall/spu/edit',
   '/system/menu/edit': 'system/menu/edit',
   '/trade/pay-channel/edit': 'trade/pay-channel/edit',
   '/mall/promotion/point-activity/edit': 'mall/promotion/point-activity/edit',

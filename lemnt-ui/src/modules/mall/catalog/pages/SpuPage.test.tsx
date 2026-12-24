@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { App } from 'antd';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
 import SpuPage from './SpuPage';
@@ -46,7 +47,9 @@ function render(status?: Spu['status'], withCounts = true) {
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <App>
-        <SpuPage />
+        <MemoryRouter>
+          <SpuPage />
+        </MemoryRouter>
       </App>
     </QueryClientProvider>,
   );

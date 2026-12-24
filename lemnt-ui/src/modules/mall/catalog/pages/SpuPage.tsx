@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +8,6 @@ import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getSpuList,
-  getSpuDetail,
   getSpuStatusCounts,
   getCategoryList,
   getBrandList,
@@ -20,7 +20,6 @@ import { exportSpus } from '../api/spuExportApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
-import { SpuEditor } from '../components/SpuEditor';
 import { SpuDetailDrawer } from '../components/SpuDetailDrawer';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
 
@@ -32,9 +31,7 @@ export default function SpuPage() {
   const [filters, setFilters] = useState<SpuFilter>({});
   const [status, setStatus] = useState<SpuStatus | SpuStockStatus>('ON_SHELF');
   const [page, setPage] = useState({ pageNum: 1, pageSize: 10 });
-  const [editing, setEditing] = useState<Spu>();
-  const [isOpening, setIsOpening] = useState(false);
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const [detailId, setDetailId] = useState<string>();
   const stockStatus = status === 'SOLD_OUT' || status === 'LOW_STOCK' ? status : undefined;
   const query = {
@@ -84,24 +81,6 @@ export default function SpuPage() {
       setPage({ ...page, pageNum: page.pageNum - 1 });
     await refresh(true);
   }
-  async function edit(id: string) {
-    if (isOpening || !can('product:spu:query') || !can('product:spu:edit')) return;
-    setIsOpening(true);
-    try {
-      const value = await client.fetchQuery({
-        queryKey: catalogKeys.spu(id),
-        queryFn: () => getSpuDetail(id),
-        staleTime: 0,
-      });
-      if (value.status === 'RECYCLED') throw Error('商品已进入回收站，请先恢复');
-      setEditing(value);
-      setOpen(true);
-    } catch (reason) {
-      message.error(String(reason));
-    } finally {
-      setIsOpening(false);
-    }
-  }
   const columns: ProColumns<Spu>[] = [
     { title: '编号', dataIndex: 'id', search: false },
     { title: '编码', dataIndex: 'code', search: false },
@@ -147,7 +126,12 @@ export default function SpuPage() {
           </Button>
         ),
         can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
-          <Button key="edit" type="link" disabled={isOpening || busy} onClick={() => edit(row.id)}>
+          <Button
+            key="edit"
+            type="link"
+            disabled={busy}
+            onClick={() => navigate(`/mall/spu/edit?id=${encodeURIComponent(row.id)}`)}
+          >
             修改
           </Button>
         ),
@@ -359,25 +343,11 @@ export default function SpuPage() {
             刷新
           </Button>,
           can('product:spu:add') && (
-            <Button
-              key="add"
-              type="primary"
-              onClick={() => {
-                setEditing(undefined);
-                setOpen(true);
-              }}
-            >
+            <Button key="add" type="primary" onClick={() => navigate('/mall/spu/edit')}>
               新增商品
             </Button>
           ),
         ]}
-      />
-      <SpuEditor
-        key={`${editing?.id ?? 'new'}-${open}`}
-        value={editing}
-        open={open}
-        onOpenChange={setOpen}
-        onSuccess={() => refresh(true)}
       />
       <SpuDetailDrawer
         key={detailId ?? 'detail'}
