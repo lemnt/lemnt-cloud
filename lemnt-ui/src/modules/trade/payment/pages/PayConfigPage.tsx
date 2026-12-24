@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormText,
   ProFormTextArea,
   ProFormSelect,
@@ -10,6 +8,8 @@ import {
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/payConfigApi';
@@ -60,6 +60,8 @@ export function PayAppPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 200,
+      fixed: 'right',
       render: (_, row) => (
         <>
           {can(prefix + ':query') && (
@@ -117,7 +119,7 @@ export function PayAppPage() {
     ? detail.data
     : { appKey: '', name: '', status: 0, remark: '', orderNotifyUrl: '', refundNotifyUrl: '' };
   return (
-    <PageContainer title="支付应用">
+    <AdminListPage title="支付应用">
       {rows.isError && (
         <Alert
           type="error"
@@ -126,7 +128,7 @@ export function PayAppPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -252,7 +254,7 @@ export function PayAppPage() {
           />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -294,6 +296,8 @@ export function PayChannelConfigPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 152,
+      fixed: 'right',
       render: (_, row) => (
         <>
           {can(prefix + ':query') && (
@@ -335,7 +339,7 @@ export function PayChannelConfigPage() {
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有支付渠道配置列表权限" />;
   return (
-    <PageContainer title="支付渠道配置">
+    <AdminListPage title="支付渠道配置">
       {rows.isError && (
         <Alert
           type="error"
@@ -344,7 +348,7 @@ export function PayChannelConfigPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -386,6 +390,6 @@ export function PayChannelConfigPage() {
           onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
         }}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

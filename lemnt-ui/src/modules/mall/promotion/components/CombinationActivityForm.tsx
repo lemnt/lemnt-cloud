@@ -1,16 +1,18 @@
 import {
   ProFormDateTimePicker,
   ProFormDigit,
-  ProFormList,
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Alert, Descriptions, Form, Table } from 'antd';
+import { Alert, Form } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { FormSection } from '@/shared/components/FormSection';
-import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail, getSpuList } from '../../catalog/api/catalogApi';
+import { PromotionRuleList } from './PromotionRuleList';
+import { CombinationActivityDetails } from './CombinationActivityDetails';
+import formStyles from '@/shared/components/formSection.module.css';
+import rowStyles from './promotionRuleList.module.css';
 import type { CombinationActivity, CombinationActivitySave } from '../types';
 
 export type CombinationForm = Omit<CombinationActivitySave, 'virtualGroup'> & {
@@ -25,7 +27,7 @@ export function CombinationActivityForm({
   value?: CombinationActivity;
 }) {
   const { can } = usePermission();
-  if (readOnly && value) return <CombinationDetails value={value} />;
+  if (readOnly && value) return <CombinationActivityDetails value={value} />;
   return (
     <>
       <FormSection number={1} title="活动基本信息">
@@ -95,15 +97,14 @@ export function CombinationActivityForm({
         </div>
       </FormSection>
       <FormSection number={3} title="SKU拼团规则">
-        <ProFormList
+        <PromotionRuleList
           name="products"
           label="拼团商品"
-          min={1}
-          copyIconProps={false}
-          creatorButtonProps={{ creatorButtonText: '添加商品SKU' }}
+          rowTitle="商品 SKU"
+          creatorText="添加商品SKU"
         >
           {(field) => <CombinationProductFields key={field.key} />}
-        </ProFormList>
+        </PromotionRuleList>
       </FormSection>
     </>
   );
@@ -119,8 +120,10 @@ function CombinationProductFields() {
     enabled: !!spuId && can('product:spu:query'),
   });
   return (
-    <div className={formStyles.grid}>
-      {!can('product:spu:query') && <Alert type="warning" title="读取商品SKU需要商品详情权限" />}
+    <div className={`${rowStyles.fields} ${rowStyles.combinationFields}`}>
+      {!can('product:spu:query') && (
+        <Alert className={rowStyles.fullRow} type="warning" title="读取商品SKU需要商品详情权限" />
+      )}
       <ProFormSelect
         name="skuId"
         label="SKU"
@@ -135,38 +138,5 @@ function CombinationProductFields() {
       />
       <ProFormText name="combinationPrice" label="拼团价（元）" rules={[{ required: true }]} />
     </div>
-  );
-}
-
-function CombinationDetails({ value }: { value: CombinationActivity }) {
-  return (
-    <>
-      <Descriptions
-        column={1}
-        items={[
-          { key: 'name', label: '名称', children: value.name },
-          { key: 'spu', label: '商品', children: value.spuName ?? value.spuId },
-          { key: 'status', label: '状态', children: value.status === 0 ? '开启' : '关闭' },
-          { key: 'time', label: '活动时间', children: `${value.startTime} 至 ${value.endTime}` },
-          { key: 'size', label: '成团人数', children: value.userSize },
-          { key: 'virtual', label: '虚拟成团', children: value.virtualGroup ? '是' : '否' },
-          { key: 'duration', label: '拼团时限', children: `${value.limitDuration} 小时` },
-          {
-            key: 'limit',
-            label: '限购',
-            children: `总 ${value.totalLimitCount}，单次 ${value.singleLimitCount}`,
-          },
-        ]}
-      />
-      <Table
-        rowKey="skuId"
-        pagination={false}
-        dataSource={value.products}
-        columns={[
-          { title: 'SKU编号', dataIndex: 'skuId' },
-          { title: '拼团价（元）', dataIndex: 'combinationPrice' },
-        ]}
-      />
-    </>
   );
 }

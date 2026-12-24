@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getSpuList,
@@ -103,8 +105,8 @@ export default function SpuPage() {
   const columns: ProColumns<Spu>[] = [
     { title: '编号', dataIndex: 'id', search: false },
     { title: '编码', dataIndex: 'code', search: false },
-    { title: '商品名称', dataIndex: 'name' },
-    { title: '简介', dataIndex: 'introduction', search: false, ellipsis: true },
+    { title: '商品名称', dataIndex: 'name', width: 220, ellipsis: true },
+    { title: '简介', dataIndex: 'introduction', search: false, width: 240, ellipsis: true },
     { title: '排序', dataIndex: 'sort', search: false },
     { title: '最低售价（元）', dataIndex: 'price', search: false },
     { title: '可用库存', dataIndex: 'stock', search: false },
@@ -241,7 +243,7 @@ export default function SpuPage() {
   ];
   if (!can('product:spu:list')) return <Result status="403" title="没有商品列表权限" />;
   return (
-    <PageContainer title="商品与库存">
+    <AdminListPage title="商品与库存">
       {rows.isError && (
         <Alert
           type="error"
@@ -293,7 +295,7 @@ export default function SpuPage() {
           { key: 'RECYCLED', label: `回收站（${counts.data?.recycled ?? '—'}）` },
         ]}
       />
-      <ProTable<Spu>
+      <AdminProTable<Spu>
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -382,6 +384,6 @@ export default function SpuPage() {
         id={detailId}
         onClose={() => setDetailId(undefined)}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

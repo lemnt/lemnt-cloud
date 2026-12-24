@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, ProFormText, type ProColumns } from '@ant-design/pro-components';
+import { ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Card, Input, Popconfirm, Result, Space } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/pickUpApi';
@@ -46,16 +48,16 @@ export function PickUpStorePage() {
   }
   if (!can('trade:pick-up-store:list')) {
     return (
-      <PageContainer title="自提门店">
+      <AdminListPage title="自提门店">
         <Result status="403" title="没有自提门店权限" />
-      </PageContainer>
+      </AdminListPage>
     );
   }
   const columns: ProColumns<PickUpStore>[] = [
     { title: '编号', dataIndex: 'id', search: false },
-    { title: '门店名称', dataIndex: 'name' },
+    { title: '门店名称', dataIndex: 'name', width: 170, ellipsis: true },
     { title: '电话', dataIndex: 'phone', search: false },
-    { title: '地址', dataIndex: 'detailAddress', search: false },
+    { title: '地址', dataIndex: 'detailAddress', search: false, width: 240, ellipsis: true },
     {
       title: '营业时间',
       dataIndex: 'openingTime',
@@ -72,7 +74,7 @@ export function PickUpStorePage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: '开启', 1: '关闭' },
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '操作',
@@ -119,11 +121,11 @@ export function PickUpStorePage() {
     },
   ];
   return (
-    <PageContainer title="自提门店">
+    <AdminListPage title="自提门店">
       {stores.isError && (
         <Alert type="error" title="门店读取失败" description={String(stores.error)} />
       )}
-      <ProTable<PickUpStore>
+      <AdminProTable<PickUpStore>
         rowKey="id"
         options={{ reload: false }}
         columns={columns}
@@ -257,6 +259,6 @@ export function PickUpStorePage() {
       >
         <ProFormText name="verifyUserIds" label="管理员编号（逗号分隔）" />
       </AdminModalForm>
-    </PageContainer>
+    </AdminListPage>
   );
 }

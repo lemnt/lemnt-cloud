@@ -1,17 +1,19 @@
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { getAreas, areaName } from '@/modules/system/area/api/areaApi';
 import { useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormText,
   ProFormDigit,
   ProFormSelect,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Descriptions, Drawer, Result, Space, Table } from 'antd';
+import { Alert, App, Button, Drawer, Result, Space, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
+import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { MemberProfileDetails } from '../components/MemberProfileDetails';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/memberApi';
 import MemberStatisticsDrawer from './MemberStatisticsDrawer';
@@ -224,7 +226,7 @@ export default function MemberUserPage() {
   ];
   if (!can('member:user:query')) return <Result status="403" title="没有会员查询权限" />;
   return (
-    <PageContainer
+    <AdminListPage
       title="会员管理"
       extra={<Button onClick={() => setStatisticsOpen(true)}>会员统计</Button>}
     >
@@ -243,7 +245,7 @@ export default function MemberUserPage() {
           action={<Button onClick={() => users.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<MemberProfile>
+      <AdminProTable<MemberProfile>
         rowKey="id"
         columns={columns}
         dataSource={users.data?.records ?? []}
@@ -290,53 +292,23 @@ export default function MemberUserPage() {
           />
         )}
         {profile.data && (
-          <Descriptions
-            column={1}
-            items={[
-              ['会员编号', profile.data.id],
-              ['昵称', profile.data.nickname],
-              ['后台备注', profile.data.mark ?? '未记录'],
-              ['真实姓名', profile.data.name ?? '未记录'],
-              [
-                '地区',
-                profile.data.areaId == null
-                  ? '未记录'
-                  : areas.isPending
-                    ? `地区加载中（${profile.data.areaId}）`
-                    : areas.isError
-                      ? `地区加载失败（${profile.data.areaId}）`
-                      : (areaName(areas.data ?? [], profile.data.areaId) ??
-                        `未识别地区（${profile.data.areaId}）`),
-              ],
-              ['手机', profile.data.mobile],
-              ['邮箱', profile.data.email],
-              ['生日', profile.data.birthday],
-              [
-                '等级',
-                profile.data.levelName ??
-                  (profile.data.levelId ? `ID ${profile.data.levelId}` : '未设置'),
-              ],
-              [
-                '分组',
-                profile.data.groupName ??
-                  (profile.data.groupId ? `ID ${profile.data.groupId}` : '未设置'),
-              ],
-              ['会员标签', memberTagsText(profile.data)],
-              ['积分', profile.data.points],
-              ['经验', profile.data.experience],
-              ['创建时间', profile.data.createTime],
-              ['最近成功登录', profile.data.loginDate ?? '未记录'],
-              ['登录连接IP', profile.data.loginIp ?? '未记录'],
-            ].map(([label, children]) => ({
-              key: String(label),
-              label,
-              children: children ?? '未设置',
-            }))}
+          <MemberProfileDetails
+            value={profile.data}
+            tagsText={memberTagsText(profile.data)}
+            areaText={
+              profile.data.areaId == null
+                ? '未记录'
+                : areas.isPending
+                  ? `地区加载中（${profile.data.areaId}）`
+                  : areas.isError
+                    ? `地区加载失败（${profile.data.areaId}）`
+                    : (areaName(areas.data ?? [], profile.data.areaId) ??
+                      `未识别地区（${profile.data.areaId}）`)
+            }
           />
         )}
         {can('member:address:query') && (
-          <>
-            <h3>地址簿</h3>
+          <AdminDetailSection compact title="地址簿">
             {addresses.isError && (
               <Alert
                 type="error"
@@ -345,6 +317,8 @@ export default function MemberUserPage() {
               />
             )}
             <Table<MemberAddress>
+              size="small"
+              scroll={{ x: 'max-content' }}
               rowKey="id"
               loading={addresses.isFetching}
               dataSource={addresses.data ?? []}
@@ -357,7 +331,7 @@ export default function MemberUserPage() {
                 { title: '默认', render: (_, r) => (r.defaultStatus ? '是' : '否') },
               ]}
             />
-          </>
+          </AdminDetailSection>
         )}
       </Drawer>
       {action && (
@@ -469,6 +443,6 @@ export default function MemberUserPage() {
           )}
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

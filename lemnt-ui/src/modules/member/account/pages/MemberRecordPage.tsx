@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Result, Select } from 'antd';
 import { useQuery } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getMemberRecords } from '../api/memberApi';
 import {
@@ -113,7 +115,7 @@ export default function MemberRecordPage() {
   ];
   if (!allowed.length) return <Result status="403" title="没有会员记录查询权限" />;
   return (
-    <PageContainer title="会员记录">
+    <AdminListPage title="会员记录">
       <Select
         aria-label="记录类型"
         value={kind}
@@ -131,7 +133,7 @@ export default function MemberRecordPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<MemberRecord>
+      <AdminProTable<MemberRecord>
         key={kind}
         dateFormatter="string"
         rowKey="id"
@@ -192,6 +194,6 @@ export default function MemberRecordPage() {
           onChange: (pageNum, pageSize) => setQuery({ ...query, pageNum, pageSize }),
         }}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PageContainer, ProFormText, ProFormTextArea } from '@ant-design/pro-components';
+import { ProFormText, ProFormTextArea } from '@ant-design/pro-components';
 import {
   Alert,
   App,
@@ -16,6 +16,7 @@ import {
 } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/diyApi';
 import type { DiyPage, DiyTemplate } from '../types';
@@ -110,13 +111,13 @@ export function DiyPageView() {
   }
   if (!can('mall:promotion:list')) {
     return (
-      <PageContainer title="装修管理">
+      <AdminListPage title="装修管理">
         <Result status="403" title="没有装修管理权限" />
-      </PageContainer>
+      </AdminListPage>
     );
   }
   return (
-    <PageContainer title="装修管理">
+    <AdminListPage title="装修管理">
       {templates.isError && (
         <Alert type="error" title="模板读取失败" description={String(templates.error)} />
       )}
@@ -377,6 +378,6 @@ export function DiyPageView() {
           spellCheck={false}
         />
       </Modal>
-    </PageContainer>
+    </AdminListPage>
   );
 }

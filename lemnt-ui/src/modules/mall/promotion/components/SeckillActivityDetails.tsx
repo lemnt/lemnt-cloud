@@ -1,4 +1,5 @@
-import { Descriptions, Table } from 'antd';
+import { Table, Tag } from 'antd';
+import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { SeckillActivity, SeckillConfig } from '../types';
 
 /** 秒杀活动只读详情，时段编号回填为名称。 */
@@ -14,33 +15,49 @@ export function SeckillActivityDetails({
     .join('、');
   return (
     <>
-      <Descriptions
-        column={1}
+      <AdminDetailSection
+        title="活动基本信息"
         items={[
           { key: 'name', label: '名称', children: value.name },
           { key: 'spu', label: '商品', children: value.spuName ?? value.spuId },
-          { key: 'status', label: '状态', children: value.status === 0 ? '开启' : '关闭' },
-          { key: 'time', label: '活动时间', children: `${value.startTime} 至 ${value.endTime}` },
-          { key: 'config', label: '秒杀时段', children: names || '—' },
           {
-            key: 'limit',
-            label: '限购',
-            children: `总 ${value.totalLimitCount}，单次 ${value.singleLimitCount}`,
+            key: 'status',
+            label: '状态',
+            children: (
+              <Tag color={value.status === 0 ? 'green' : undefined}>
+                {value.status === 0 ? '开启' : '关闭'}
+              </Tag>
+            ),
           },
+          { key: 'start', label: '开始时间', children: value.startTime },
+          { key: 'end', label: '结束时间', children: value.endTime },
+          { key: 'remark', label: '备注', span: 'filled', children: value.remark },
+        ]}
+      />
+      <AdminDetailSection
+        title="时段与限购"
+        items={[
+          { key: 'config', label: '秒杀时段', children: names, span: 'filled' },
+          { key: 'total-limit', label: '总限购数量', children: value.totalLimitCount },
+          { key: 'single-limit', label: '单次限购数量', children: value.singleLimitCount },
           { key: 'stock', label: '库存', children: `${value.stock}/${value.totalStock}` },
-          { key: 'remark', label: '备注', children: value.remark || '—' },
+          { key: 'sort', label: '排序', children: value.sort },
         ]}
       />
-      <Table
-        rowKey="skuId"
-        pagination={false}
-        dataSource={value.products}
-        columns={[
-          { title: 'SKU编号', dataIndex: 'skuId' },
-          { title: '秒杀价（元）', dataIndex: 'seckillPrice' },
-          { title: '剩余库存', dataIndex: 'stock' },
-        ]}
-      />
+      <AdminDetailSection title="SKU秒杀规则">
+        <Table
+          size="small"
+          scroll={{ x: 'max-content' }}
+          rowKey="skuId"
+          pagination={false}
+          dataSource={value.products}
+          columns={[
+            { title: 'SKU编号', dataIndex: 'skuId' },
+            { title: '秒杀价（元）', dataIndex: 'seckillPrice' },
+            { title: '剩余库存', dataIndex: 'stock' },
+          ]}
+        />
+      </AdminDetailSection>
     </>
   );
 }

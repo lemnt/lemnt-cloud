@@ -3,6 +3,7 @@ import { Alert } from 'antd';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import type { PayChannelConfig, PayChannelValues } from '../api/payConfigApi';
+import { PayChannelConfigDetails } from './PayChannelConfigDetails';
 
 export function payChannelEditorValues(loaded?: PayChannelConfig): PayChannelValues {
   return loaded
@@ -35,6 +36,14 @@ export function PayChannelConfigForm({ value, appOptions, readOnly }: PayChannel
     value && !appOptions.some((option) => option.value === value.appId)
       ? [...appOptions, { value: value.appId, label: value.appId }]
       : appOptions;
+  if (readOnly && value)
+    return (
+      <PayChannelConfigDetails
+        value={value}
+        appOptions={availableApps}
+        channelOptions={channelOptions}
+      />
+    );
   return (
     <>
       <FormSection number={1} title="渠道信息">

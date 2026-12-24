@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import {
-  PageContainer,
   ProFormRadio,
   ProFormText,
   ProFormTextArea,
-  ProTable,
   type ActionType,
   type ProColumns,
 } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { request } from '@/api/request';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { AdminModalForm as ModalForm } from '@/shared/components/AdminModalForm';
@@ -53,13 +53,13 @@ export default function ConfigPage() {
   }
   const columns: ProColumns<Config>[] = [
     { title: '参数编号', dataIndex: 'configId', search: false },
-    { title: '参数名称', dataIndex: 'configName' },
-    { title: '参数键名', dataIndex: 'configKey' },
-    { title: '参数键值', dataIndex: 'configValue', search: false, ellipsis: true },
+    { title: '参数名称', dataIndex: 'configName', width: 180, ellipsis: true },
+    { title: '参数键名', dataIndex: 'configKey', width: 220, ellipsis: true },
+    { title: '参数键值', dataIndex: 'configValue', search: false, width: 240, ellipsis: true },
     { title: '系统内置', dataIndex: 'configType', valueEnum: { '1': '是', '0': '否' } },
     { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime', search: false },
     { title: '创建时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
-    { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },
+    { title: '备注', dataIndex: 'remark', search: false, width: 220, ellipsis: true },
     {
       title: '操作',
       valueType: 'option',
@@ -84,8 +84,8 @@ export default function ConfigPage() {
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<Config>
+    <AdminListPage title="参数管理">
+      <AdminProTable<Config>
         search={{ labelWidth: 'auto' }}
         rowKey="configId"
         actionRef={action}
@@ -200,6 +200,6 @@ export default function ConfigPage() {
         />
         <ProFormTextArea name="remark" label="备注" fieldProps={{ maxLength: 500 }} />
       </ModalForm>
-    </PageContainer>
+    </AdminListPage>
   );
 }

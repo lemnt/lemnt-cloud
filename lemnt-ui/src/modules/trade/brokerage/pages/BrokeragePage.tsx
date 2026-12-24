@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Input, Modal, Popconfirm, Result, Space, Tabs } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/brokerageApi';
 import type { BrokerageRecord, BrokerageUser, BrokerageWithdraw } from '../api/brokerageApi';
@@ -69,9 +71,9 @@ export function BrokeragePage() {
   }
   if (!can('trade:brokerage:list')) {
     return (
-      <PageContainer title="分销管理">
+      <AdminListPage title="分销管理">
         <Result status="403" title="没有分销管理权限" />
-      </PageContainer>
+      </AdminListPage>
     );
   }
   const userColumns: ProColumns<BrokerageUser>[] = [
@@ -182,7 +184,7 @@ export function BrokeragePage() {
     },
   ];
   return (
-    <PageContainer
+    <AdminListPage
       title="分销管理"
       extra={[
         can('trade:brokerage:update') && (
@@ -213,7 +215,7 @@ export function BrokeragePage() {
             key: 'users',
             label: '分销用户',
             children: (
-              <ProTable<BrokerageUser>
+              <AdminProTable<BrokerageUser>
                 rowKey="id"
                 options={{ reload: false }}
                 columns={userColumns}
@@ -244,7 +246,7 @@ export function BrokeragePage() {
             key: 'records',
             label: '佣金记录',
             children: (
-              <ProTable<BrokerageRecord>
+              <AdminProTable<BrokerageRecord>
                 rowKey="id"
                 options={{ reload: false }}
                 columns={recordColumns}
@@ -275,7 +277,7 @@ export function BrokeragePage() {
             key: 'withdraws',
             label: '提现审核',
             children: (
-              <ProTable<BrokerageWithdraw>
+              <AdminProTable<BrokerageWithdraw>
                 rowKey="id"
                 options={{ reload: false }}
                 columns={withdrawColumns}
@@ -352,6 +354,6 @@ export function BrokeragePage() {
           onChange={(event) => audit && setAudit({ ...audit, reason: event.target.value })}
         />
       </Modal>
-    </PageContainer>
+    </AdminListPage>
   );
 }

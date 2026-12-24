@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
-import { PageContainer, ProTable } from '@ant-design/pro-components';
+
 import { App, Button, Descriptions, Drawer, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { unlockUser } from '@/modules/system/user/api/userApi';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { cleanLoginLog, deleteLoginLog, getLoginLogList } from '../api/logApi';
@@ -41,7 +43,7 @@ export default function LoginLogPage() {
         '2': { text: '失败', status: 'Error' },
       },
     },
-    { title: '提示消息', dataIndex: 'msg', search: false },
+    { title: '提示消息', dataIndex: 'msg', search: false, width: 220, ellipsis: true },
     { title: '访问时间', dataIndex: 'accessTime', valueType: 'dateTime', search: false },
     { title: '访问时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
     {
@@ -86,8 +88,8 @@ export default function LoginLogPage() {
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<LoginLog, LoginLogSearch>
+    <AdminListPage title="登录日志">
+      <AdminProTable<LoginLog, LoginLogSearch>
         search={{ labelWidth: 'auto' }}
         rowKey="infoId"
         actionRef={action}
@@ -178,6 +180,6 @@ export default function LoginLogPage() {
           }
         />
       </Drawer>
-    </PageContainer>
+    </AdminListPage>
   );
 }

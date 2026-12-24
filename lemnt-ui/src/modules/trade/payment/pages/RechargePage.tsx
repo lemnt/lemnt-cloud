@@ -1,13 +1,9 @@
 import { useState } from 'react';
-import {
-  PageContainer,
-  ProTable,
-  ProFormText,
-  ProFormSelect,
-  type ProColumns,
-} from '@ant-design/pro-components';
+import { ProFormText, ProFormSelect, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/rechargeApi';
@@ -63,6 +59,8 @@ export function RechargePackagePage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 152,
+      fixed: 'right',
       render: (_, row) => (
         <>
           {can(prefix + ':query') && can(prefix + ':update') && (
@@ -98,7 +96,7 @@ export function RechargePackagePage() {
     ? detail.data
     : { name: '', payPrice: '100.00', bonusPrice: '0.00', status: 0 };
   return (
-    <PageContainer title="充值套餐">
+    <AdminListPage title="充值套餐">
       {rows.isError && (
         <Alert
           type="error"
@@ -107,7 +105,7 @@ export function RechargePackagePage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -205,7 +203,7 @@ export function RechargePackagePage() {
           />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -256,6 +254,8 @@ export function WalletRechargePage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 260,
+      fixed: 'right',
       render: (_, row) => (
         <>
           {can(prefix + ':query') && (
@@ -310,7 +310,7 @@ export function WalletRechargePage() {
   if (!can(prefix + ':list')) return <Result status="403" title="没有充值单列表权限" />;
   const value = detail.data;
   return (
-    <PageContainer title="充值单">
+    <AdminListPage title="充值单">
       {summary.isError ? (
         <Alert
           type="error"
@@ -328,7 +328,7 @@ export function WalletRechargePage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -398,6 +398,6 @@ export function WalletRechargePage() {
           )
         )}
       </Drawer>
-    </PageContainer>
+    </AdminListPage>
   );
 }

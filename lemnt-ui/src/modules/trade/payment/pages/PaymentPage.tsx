@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Descriptions, Drawer, Result, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/paymentApi';
 import PaymentTrendDrawer from './PaymentTrendDrawer';
@@ -60,6 +62,8 @@ function TransactionPage({ refund }: { refund: boolean }) {
     {
       title: '操作',
       valueType: 'option',
+      width: 100,
+      fixed: 'right',
       render: (_, row) =>
         can(prefix + ':query') && (
           <Button
@@ -74,7 +78,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
   if (!can(prefix + ':list')) return <Result status="403" title={`没有${title}列表权限`} />;
   const value = detail.data;
   return (
-    <PageContainer title={title}>
+    <AdminListPage title={title}>
       {rows.isError && (
         <Alert
           type="error"
@@ -83,7 +87,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         toolBarRender={() => [
           ...(canViewTrend
@@ -199,7 +203,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
           )
         )}
       </Drawer>
-    </PageContainer>
+    </AdminListPage>
   );
 }
 export function PaymentChannelPage() {
@@ -212,7 +216,7 @@ export function PaymentChannelPage() {
   if (!can('trade:payment-channel:list'))
     return <Result status="403" title="没有支付渠道查询权限" />;
   return (
-    <PageContainer title="支持的支付渠道">
+    <AdminListPage title="支持的支付渠道">
       {rows.isError && (
         <Alert
           type="error"
@@ -230,6 +234,6 @@ export function PaymentChannelPage() {
           { title: '渠道名称', dataIndex: 'name' },
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

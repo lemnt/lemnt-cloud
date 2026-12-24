@@ -45,7 +45,14 @@ function ApplicationRoot() {
         },
         components: {
           Card: { headerFontSize: 16, headerHeight: 56 },
-          Table: { headerBg: isDark ? '#1d1d1d' : '#fafafa' },
+          Table: {
+            cellPaddingBlock: 12,
+            cellPaddingBlockMD: 8,
+            cellPaddingBlockSM: 4,
+            cellPaddingInline: 12,
+            cellPaddingInlineMD: 12,
+            cellPaddingInlineSM: 8,
+          },
           Modal: { titleFontSize: 18, titleLineHeight: 1.5 },
           Drawer: { footerPaddingBlock: 16, footerPaddingInline: 24 },
         },

@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormText,
   ProFormTextArea,
   ProFormSelect,
@@ -10,6 +8,8 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Image, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/bannerApi';
@@ -94,11 +94,13 @@ export function BannerPage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '开启' }, 1: { text: '关闭' } },
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '操作',
       valueType: 'option',
+      width: 196,
+      fixed: 'right',
       render: (_, row) => [
         can('mall:promotion:query') && (
           <Button
@@ -138,7 +140,7 @@ export function BannerPage() {
       }
     : { title: '', url: '', picUrl: '', sort: 0, status: 0, position: 1, memo: null };
   return (
-    <PageContainer title="Banner 管理">
+    <AdminListPage title="Banner 管理">
       {rows.isError && (
         <Alert
           type="error"
@@ -147,7 +149,7 @@ export function BannerPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<Banner>
+      <AdminProTable<Banner>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1000 }}
@@ -273,7 +275,7 @@ export function BannerPage() {
           )}
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 

@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { PageContainer, ProTable } from '@ant-design/pro-components';
+
 import { Alert, App, Button, Modal, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/seckillApi';
@@ -88,7 +90,7 @@ export function SeckillConfigPage() {
       }
     : { name: '', startTime: '09:00:00', endTime: '10:00:00', sliderPicUrlsText: '', status: 0 };
   return (
-    <PageContainer title="秒杀时段">
+    <AdminListPage title="秒杀时段">
       {rows.isError && (
         <Alert
           type="error"
@@ -97,7 +99,7 @@ export function SeckillConfigPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<SeckillConfig>
+      <AdminProTable<SeckillConfig>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 900 }}
@@ -187,7 +189,7 @@ export function SeckillConfigPage() {
           <SeckillConfigForm readOnly={!editable} value={loaded} />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -242,7 +244,7 @@ export function SeckillActivityPage() {
   });
   if (!can('mall:promotion:list')) return <Result status="403" title="没有秒杀活动列表权限" />;
   return (
-    <PageContainer title="秒杀活动">
+    <AdminListPage title="秒杀活动">
       {rows.isError && (
         <Alert
           type="error"
@@ -251,7 +253,7 @@ export function SeckillActivityPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<SeckillActivity>
+      <AdminProTable<SeckillActivity>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}
@@ -292,6 +294,6 @@ export function SeckillActivityPage() {
           ),
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

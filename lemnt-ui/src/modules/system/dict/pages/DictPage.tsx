@@ -1,13 +1,9 @@
 import { useRef, useState } from 'react';
-import {
-  PageContainer,
-  ProFormSelect,
-  ProFormText,
-  ProFormTextArea,
-  ProTable,
-} from '@ant-design/pro-components';
+import { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum, systemStatusOptions } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
@@ -74,7 +70,7 @@ export default function DictPage() {
     }
   }
   const columns: ProColumns<DictType>[] = [
-    { title: '字典名称', dataIndex: 'dictName' },
+    { title: '字典名称', dataIndex: 'dictName', width: 180, ellipsis: true },
     {
       title: '字典类型',
       dataIndex: 'dictType',
@@ -85,7 +81,7 @@ export default function DictPage() {
       ),
     },
     { title: '状态', dataIndex: 'status', valueEnum: systemStatusEnum },
-    { title: '备注', dataIndex: 'remark', search: false },
+    { title: '备注', dataIndex: 'remark', search: false, width: 220, ellipsis: true },
     {
       title: '操作',
       valueType: 'option',
@@ -110,8 +106,8 @@ export default function DictPage() {
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<DictType>
+    <AdminListPage title="字典管理">
+      <AdminProTable<DictType>
         search={{ labelWidth: 'auto' }}
         rowKey="dictId"
         actionRef={action}
@@ -217,6 +213,6 @@ export default function DictPage() {
           onClose={() => setDictionary(undefined)}
         />
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

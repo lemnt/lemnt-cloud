@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import {
-  PageContainer,
-  ProForm,
-  ProFormDigit,
-  ProFormSwitch,
-  ProFormSelect,
-  ProTable,
-} from '@ant-design/pro-components';
+import { ProForm, ProFormDigit, ProFormSwitch, ProFormSelect } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/memberApi';
@@ -45,7 +40,7 @@ export default function MemberConfigPage() {
   if (!can('member:config:query') && !can('member:sign-in-config:query'))
     return <Result status="403" title="没有会员配置查询权限" />;
   return (
-    <PageContainer title="会员配置">
+    <AdminListPage title="会员配置">
       {can('member:config:query') && (
         <>
           <h2>积分交易配置</h2>
@@ -118,7 +113,7 @@ export default function MemberConfigPage() {
               action={<Button onClick={() => signs.refetch()}>重试</Button>}
             />
           )}
-          <ProTable<MemberSignConfig>
+          <AdminProTable<MemberSignConfig>
             rowKey="id"
             search={false}
             dataSource={signs.data ?? []}
@@ -238,6 +233,6 @@ export default function MemberConfigPage() {
           />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

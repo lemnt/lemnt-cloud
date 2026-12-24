@@ -39,18 +39,21 @@ export function UserForm({ isEdit, formData, departmentFieldProps }: UserFormPro
         <div className={formStyles.grid}>
           <ProFormText
             name="phonenumber"
+            formItemProps={{ className: formStyles.thirdWidth }}
             label="手机号码"
             rules={[{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码' }]}
             fieldProps={{ maxLength: 11 }}
           />
           <ProFormText
             name="email"
+            formItemProps={{ className: formStyles.thirdWidth }}
             label="邮箱"
             rules={[{ type: 'email' }]}
             fieldProps={{ maxLength: 50 }}
           />
           <ProFormSelect
             name="sex"
+            formItemProps={{ className: formStyles.thirdWidth }}
             label="性别"
             options={[
               { label: '男', value: '0' },

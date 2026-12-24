@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/combinationApi';
 import type { CombinationActivity, CombinationActivityFilter, CombinationRecord } from '../types';
@@ -52,7 +54,7 @@ export function CombinationActivityPage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '开启' }, 1: { text: '关闭' } },
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '活动时间',
@@ -63,6 +65,8 @@ export function CombinationActivityPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 196,
+      fixed: 'right',
       render: (_, row) => [
         can('mall:promotion:query') && (
           <Button
@@ -115,7 +119,7 @@ export function CombinationActivityPage() {
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有拼团活动列表权限" />;
   return (
-    <PageContainer title="拼团活动">
+    <AdminListPage title="拼团活动">
       {rows.isError && (
         <Alert
           type="error"
@@ -124,7 +128,7 @@ export function CombinationActivityPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<CombinationActivity>
+      <AdminProTable<CombinationActivity>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}
@@ -169,7 +173,7 @@ export function CombinationActivityPage() {
           ),
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -196,7 +200,11 @@ export function CombinationRecordPage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '进行中' }, 1: { text: '成功' }, 2: { text: '失败' } },
+      valueEnum: {
+        0: { text: '进行中', status: 'Processing' },
+        1: { text: '成功', status: 'Success' },
+        2: { text: '失败', status: 'Error' },
+      },
     },
     { title: '团长记录', dataIndex: 'headId', search: false },
     {
@@ -212,7 +220,7 @@ export function CombinationRecordPage() {
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有拼团记录列表权限" />;
   return (
-    <PageContainer title="拼团记录">
+    <AdminListPage title="拼团记录">
       {rows.isError && (
         <Alert
           type="error"
@@ -221,7 +229,7 @@ export function CombinationRecordPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<CombinationRecord>
+      <AdminProTable<CombinationRecord>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1200 }}
@@ -259,6 +267,6 @@ export function CombinationRecordPage() {
           </Button>,
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

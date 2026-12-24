@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import {
-  PageContainer,
   ProFormDigit,
   ProFormSelect,
   ProFormText,
-  ProTable,
   type ProColumns,
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/deliveryApi';
@@ -75,7 +75,10 @@ function DeliveryPage({ template }: { template: boolean }) {
             title: '状态',
             dataIndex: 'status',
             valueType: 'select' as const,
-            valueEnum: { 0: '启用', 1: '停用' },
+            valueEnum: {
+              0: { text: '启用', status: 'Success' },
+              1: { text: '停用', status: 'Default' },
+            },
           },
         ]),
     { title: '排序', dataIndex: 'sort', search: false },
@@ -142,7 +145,7 @@ function DeliveryPage({ template }: { template: boolean }) {
     ? detail.data
     : { code: '', name: '', sort: 0, status: 0 };
   return (
-    <PageContainer title={title}>
+    <AdminListPage title={title}>
       {rows.isError && (
         <Alert
           type="error"
@@ -151,7 +154,7 @@ function DeliveryPage({ template }: { template: boolean }) {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -288,6 +291,6 @@ function DeliveryPage({ template }: { template: boolean }) {
             />
           </AdminModalForm>
         )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

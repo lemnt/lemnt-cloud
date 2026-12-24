@@ -1,16 +1,18 @@
 import {
   ProFormTextArea,
   ProFormDigit,
-  ProFormList,
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Alert, Descriptions, Form, Table } from 'antd';
+import { Alert, Form } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { FormSection } from '@/shared/components/FormSection';
-import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail, getSpuList } from '../../catalog/api/catalogApi';
+import { PromotionRuleList } from './PromotionRuleList';
+import { PointActivityDetails } from './PointActivityDetails';
+import formStyles from '@/shared/components/formSection.module.css';
+import rowStyles from './promotionRuleList.module.css';
 import type { PointActivity, PointActivitySave } from '../types';
 
 export function PointActivityForm({
@@ -20,7 +22,7 @@ export function PointActivityForm({
   readOnly: boolean;
   value?: PointActivity;
 }) {
-  if (readOnly && value) return <PointDetails value={value} />;
+  if (readOnly && value) return <PointActivityDetails value={value} />;
   return (
     <>
       <FormSection number={1} title="活动基本信息">
@@ -37,15 +39,14 @@ export function PointActivityForm({
         </div>
       </FormSection>
       <FormSection number={2} title="SKU兑换规则">
-        <ProFormList
+        <PromotionRuleList
           name="products"
           label="积分商品"
-          min={1}
-          copyIconProps={false}
-          creatorButtonProps={{ creatorButtonText: '添加商品SKU' }}
+          rowTitle="商品 SKU"
+          creatorText="添加商品SKU"
         >
           {(field) => <PointProductLineFields key={field.key} />}
-        </ProFormList>
+        </PromotionRuleList>
       </FormSection>
     </>
   );
@@ -83,10 +84,13 @@ function PointProductLineFields() {
     enabled: !!spuId && can('product:spu:query'),
   });
   return (
-    <div className={formStyles.grid}>
-      {!can('product:spu:query') && <Alert type="warning" title="读取商品SKU需要商品详情权限" />}
+    <div className={`${rowStyles.fields} ${rowStyles.pointFields}`}>
+      {!can('product:spu:query') && (
+        <Alert className={rowStyles.fullRow} type="warning" title="读取商品SKU需要商品详情权限" />
+      )}
       <ProFormSelect
         name="skuId"
+        formItemProps={{ className: rowStyles.pointSku }}
         label="SKU"
         disabled={!spuId || !can('product:spu:query') || skus.isFetching || skus.isError}
         options={
@@ -120,36 +124,5 @@ function PointProductLineFields() {
         rules={[{ required: true }]}
       />
     </div>
-  );
-}
-
-function PointDetails({ value }: { value: PointActivity }) {
-  return (
-    <>
-      <Descriptions
-        column={1}
-        items={[
-          { key: 'spu', label: '商品', children: value.spuName ?? value.spuId },
-          { key: 'status', label: '状态', children: value.status === 0 ? '开启' : '关闭' },
-          { key: 'point', label: '最低积分', children: value.point ?? '—' },
-          { key: 'price', label: '最低补差', children: value.price ?? '—' },
-          { key: 'stock', label: '库存', children: `${value.stock}/${value.totalStock}` },
-          { key: 'sort', label: '排序', children: value.sort },
-          { key: 'remark', label: '备注', children: value.remark || '—' },
-        ]}
-      />
-      <Table
-        rowKey="skuId"
-        pagination={false}
-        dataSource={value.products}
-        columns={[
-          { title: 'SKU编号', dataIndex: 'skuId' },
-          { title: '可兑换次数', dataIndex: 'exchangeCount' },
-          { title: '所需积分', dataIndex: 'point' },
-          { title: '补差金额', dataIndex: 'price' },
-          { title: '库存', dataIndex: 'stock' },
-        ]}
-      />
-    </>
   );
 }

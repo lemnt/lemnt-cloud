@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormText,
   ProFormSelect,
   ProFormDigit,
@@ -10,6 +8,8 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Form, Modal, Popconfirm, Result, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail, getSpuList } from '../../catalog/api/catalogApi';
@@ -84,7 +84,7 @@ export function BargainActivityPage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '开启' }, 1: { text: '关闭' } },
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '活动时间',
@@ -95,6 +95,8 @@ export function BargainActivityPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 196,
+      fixed: 'right',
       render: (_, row) => [
         can('mall:promotion:query') && (
           <Button
@@ -170,7 +172,7 @@ export function BargainActivityPage() {
         randomMaxPrice: '',
       };
   return (
-    <PageContainer title="砍价活动">
+    <AdminListPage title="砍价活动">
       {rows.isError && (
         <Alert
           type="error"
@@ -179,7 +181,7 @@ export function BargainActivityPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<BargainActivity>
+      <AdminProTable<BargainActivity>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1200 }}
@@ -335,7 +337,7 @@ export function BargainActivityPage() {
           )}
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -446,12 +448,18 @@ export function BargainRecordPage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 1: { text: '砍价中' }, 2: { text: '成功' }, 3: { text: '失败' } },
+      valueEnum: {
+        1: { text: '砍价中', status: 'Processing' },
+        2: { text: '成功', status: 'Success' },
+        3: { text: '失败', status: 'Error' },
+      },
     },
     { title: '订单编号', dataIndex: 'orderId', search: false },
     {
       title: '操作',
       valueType: 'option',
+      width: 108,
+      fixed: 'right',
       render: (_, row) => [
         can('mall:promotion:query') && (
           <Button key="helps" type="link" onClick={() => setHelpFor(row)}>
@@ -463,7 +471,7 @@ export function BargainRecordPage() {
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有砍价记录列表权限" />;
   return (
-    <PageContainer title="砍价记录">
+    <AdminListPage title="砍价记录">
       {rows.isError && (
         <Alert
           type="error"
@@ -472,7 +480,7 @@ export function BargainRecordPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<BargainRecord>
+      <AdminProTable<BargainRecord>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}
@@ -537,6 +545,6 @@ export function BargainRecordPage() {
           />
         )}
       </Modal>
-    </PageContainer>
+    </AdminListPage>
   );
 }

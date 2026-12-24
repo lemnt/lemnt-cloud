@@ -1,0 +1,118 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { AdminProTable } from './AdminProTable';
+import type { ProColumns, ProTableProps } from '@ant-design/pro-components';
+
+interface Row {
+  id: string;
+  name: string;
+}
+const { renderTable, screens } = vi.hoisted(() => ({
+  renderTable: vi.fn(),
+  screens: { md: true },
+}));
+vi.mock('@ant-design/pro-components', () => ({
+  ProTable: (props: ProTableProps<Row, Record<string, unknown>>) => {
+    renderTable(props);
+    return <div>列表</div>;
+  },
+}));
+vi.mock('antd', () => ({ Grid: { useBreakpoint: () => screens } }));
+
+const columns: ProColumns<Row>[] = [
+  { title: '编号', dataIndex: 'id' },
+  { title: '名称', dataIndex: 'name' },
+  { title: '信息', dataIndex: 'name' },
+  { title: '操作', fixed: 'right', width: 120, valueType: 'option' },
+  { title: '搜索条件', dataIndex: 'name', hideInTable: true },
+];
+
+it('标准列表提供默认密度、搜索、操作栏与分页，并保持业务请求', () => {
+  const request = vi.fn();
+  renderToStaticMarkup(<AdminProTable<Row> columns={columns} request={request} rowKey="id" />);
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      className: 'admin-pro-table',
+      defaultSize: 'middle',
+      search: { labelWidth: 'auto' },
+      options: { density: true, reload: true, setting: true, fullScreen: false },
+      pagination: expect.objectContaining({
+        defaultCurrent: 1,
+        defaultPageSize: 20,
+        showSizeChanger: true,
+        pageSizeOptions: [10, 20, 50, 100],
+      }),
+      scroll: { x: 'max-content' },
+      request,
+      rowKey: 'id',
+      columns,
+    }),
+  );
+});
+
+it('业务页禁用搜索、分页、操作栏时仍然禁用', () => {
+  renderToStaticMarkup(
+    <AdminProTable<Row> columns={columns} search={false} options={false} pagination={false} />,
+  );
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({ search: false, options: false, pagination: false }),
+  );
+});
+
+it('受控分页、选项、搜索及自定义横向滚动覆盖默认值', () => {
+  const onChange = vi.fn();
+  const onSubmit = vi.fn();
+  renderToStaticMarkup(
+    <AdminProTable<Row>
+      columns={columns}
+      defaultSize="large"
+      search={{ labelWidth: 72 }}
+      options={{ reload: false }}
+      pagination={{ current: 3, pageSize: 10, total: 99, showSizeChanger: false, onChange }}
+      scroll={{ x: 800 }}
+      onSubmit={onSubmit}
+    />,
+  );
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      defaultSize: 'large',
+      search: { labelWidth: 72 },
+      options: expect.objectContaining({ reload: false }),
+      pagination: expect.objectContaining({
+        current: 3,
+        pageSize: 10,
+        total: 99,
+        showSizeChanger: false,
+        onChange,
+      }),
+      scroll: { x: 800 },
+      onSubmit,
+    }),
+  );
+});
+
+it('受控数据源列表默认不显示无效的刷新按钮', () => {
+  renderToStaticMarkup(<AdminProTable<Row> columns={columns} dataSource={[]} />);
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({ options: expect.objectContaining({ reload: false }) }),
+  );
+  renderToStaticMarkup(
+    <AdminProTable<Row> columns={columns} dataSource={[]} options={{ reload: true }} />,
+  );
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({ options: expect.objectContaining({ reload: true }) }),
+  );
+});
+
+it('小屏取消固定操作列，保留宽度和原数据列定义', () => {
+  screens.md = false;
+  try {
+    renderToStaticMarkup(<AdminProTable<Row> columns={columns} />);
+    const props = renderTable.mock.lastCall?.[0] as ProTableProps<Row, Record<string, unknown>>;
+    expect(props.columns?.[3]).toMatchObject({ title: '操作', width: 120, fixed: undefined });
+    expect(columns[3].fixed).toBe('right');
+    expect(props.scroll).toEqual({ x: 'max-content' });
+  } finally {
+    screens.md = true;
+  }
+});

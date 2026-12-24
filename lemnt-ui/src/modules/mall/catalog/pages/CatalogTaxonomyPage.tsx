@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormText,
   ProFormDigit,
   ProFormRadio,
@@ -11,6 +9,8 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/catalogApi';
@@ -152,7 +152,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   ];
   if (!permission('list')) return <Result status="403" title={`没有${label}查询权限`} />;
   return (
-    <PageContainer title={`${label}管理`}>
+    <AdminListPage title={`${label}管理`}>
       {query.isError && (
         <Alert
           type="error"
@@ -161,7 +161,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
           action={<Button onClick={() => query.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<Category | Brand>
+      <AdminProTable<Category | Brand>
         rowKey="id"
         search={false}
         columns={columns}
@@ -245,6 +245,6 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
           rules={[{ required: true }]}
         />
       </AdminModalForm>
-    </PageContainer>
+    </AdminListPage>
   );
 }

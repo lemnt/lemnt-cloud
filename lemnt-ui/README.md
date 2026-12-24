@@ -27,6 +27,14 @@ yarn dev
 
 生产构建使用 `yarn build`，产物为 `dist/`。部署层需要将 `/prod-api` 转发到网关并移除该前缀，同时为前端路由配置 `index.html` 回退。
 
+## 管理页面布局
+
+- 查询、CRUD 列表使用 `AdminListPage` / `AdminProTable`（`src/shared/components`）。统一标题、授权面包屑、查询区、表格密度和分页；业务组件继续自己维护权限、筛选与数据请求。
+- 复杂新增/编辑使用 `AdminEditPage` + `AdminEditForm`，普通编辑内容限宽 1200px，规则/SKU 子表可用 `wide`。使用 `FormSection` 与响应式字段栅格；提交器采用底部固定工具栏，保持 ProForm 校验。
+- 独立路由以 `?id=` 区分编辑态；更新 `router/routes.tsx` 和 `router/pageTrail.ts` 中的注册与对应列表组件键。返回路径用 `useAdminListPath`，草稿离开保护用 `useStandaloneEditGuard`，成功保存后才调用 `markSaved`。
+- 只读信息使用 `AdminDetailSection` 与描述项、必要的紧凑表格；高频快速操作仍使用 `AdminModalForm`，多信息详情可使用抽屉。凭证及支付配置不回显明文。
+- 全局颜色、尺寸、间距由 Ant Design Token 及布局 Token 控制；不要在业务页面重复覆写表格密度或使用固定宽度强行压缩移动端内容。
+
 ## 检查命令
 
 ```bash

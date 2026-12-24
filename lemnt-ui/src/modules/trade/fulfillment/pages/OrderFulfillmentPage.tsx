@@ -2,8 +2,6 @@ import styles from '../fulfillment.module.css';
 import { useState } from 'react';
 import OrderLogPanel from './OrderLogPanel';
 import {
-  PageContainer,
-  ProTable,
   ProFormDigit,
   ProFormText,
   ProFormTextArea,
@@ -11,8 +9,11 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Drawer, Descriptions, Result, Space, Spin, Table, Image } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { checkoutStatusEnum } from '../../../mall/checkout/constants';
 import { checkoutKeys } from '../../../mall/checkout/hooks/checkoutKeys';
 import { canShip, fulfillmentKeys } from '../constants';
@@ -152,7 +153,7 @@ export default function OrderFulfillmentPage() {
   ];
   if (!can('trade:fulfillment:list')) return <Result status="403" title="无订单列表权限" />;
   return (
-    <PageContainer>
+    <AdminListPage title="订单管理">
       <Space orientation="vertical" size="middle" className={styles.stack}>
         <Alert
           title="发货前需支付及库存确认完成。待处理退款申请会阻止发货；申请不代表已退款。"
@@ -234,7 +235,7 @@ export default function OrderFulfillmentPage() {
             )}
           </Spin>
         )}
-        <ProTable<OrderSummary>
+        <AdminProTable<OrderSummary>
           rowKey="orderNo"
           columns={columns}
           dataSource={rows.data?.records ?? []}
@@ -291,9 +292,9 @@ export default function OrderFulfillmentPage() {
         )}
         {can('trade:fulfillment:query') && detail.data && (
           <>
-            <Descriptions
-              bordered
-              column={1}
+            <AdminDetailSection
+              compact
+              title="订单概况"
               items={[
                 { key: 'order', label: '订单编号', children: detail.data.orderNo },
                 {
@@ -327,6 +328,12 @@ export default function OrderFulfillmentPage() {
                   label: '待处理退款',
                   children: detail.data.activeRefund ? '有' : '无',
                 },
+              ]}
+            />
+            <AdminDetailSection
+              compact
+              title="收货与物流"
+              items={[
                 {
                   key: 'shipment',
                   label: '物流信息',
@@ -344,6 +351,7 @@ export default function OrderFulfillmentPage() {
                   key: 'address',
                   label: '详细地址',
                   children: detail.data.shipment?.address ?? '—',
+                  span: 'filled',
                 },
                 {
                   key: 'shipped',
@@ -370,8 +378,9 @@ export default function OrderFulfillmentPage() {
                 {promotions.data.snapshotStatus === 'LEGACY_PARTIAL' && (
                   <Alert type="info" title="历史优惠信息不完整，未知金额不补零" />
                 )}
-                <Descriptions
-                  column={2}
+                <AdminDetailSection
+                  compact
+                  title="优惠归因"
                   items={[
                     {
                       key: 'goods-discount',
@@ -389,101 +398,108 @@ export default function OrderFulfillmentPage() {
                       children: promotions.data.summary.adjustmentAmount ?? '未记录',
                     },
                   ]}
-                />
-                <Table
-                  pagination={false}
-                  rowKey="key"
-                  title={() => '优惠来源与商品行分摊'}
-                  dataSource={promotions.data.promotions.flatMap((promotion, p) =>
-                    promotion.items.map((item, i) => ({
-                      ...item,
-                      key: `${p}:${i}`,
-                      promotionName: promotion.promotionName,
-                    })),
-                  )}
-                  columns={[
-                    {
-                      title: '优惠来源',
-                      dataIndex: 'promotionName',
-                      render: (value: string | null) => value ?? '未记录',
-                    },
-                    { title: '订单明细', dataIndex: 'orderItemId' },
-                    {
-                      title: '商品优惠（元）',
-                      dataIndex: 'discountAmount',
-                      render: (value: string | null) => value ?? '未记录',
-                    },
-                    {
-                      title: '运费优惠（元）',
-                      dataIndex: 'deliveryDiscountPrice',
-                      render: (value: string | null) => value ?? '未记录',
-                    },
-                    {
-                      title: '使用积分',
-                      dataIndex: 'usePoint',
-                      render: (value: string | null) => value ?? '未记录',
-                    },
-                    {
-                      title: '赠送积分',
-                      dataIndex: 'givePoint',
-                      render: (value: string | null) => value ?? '未记录',
-                    },
-                  ]}
-                />
+                >
+                  <Table
+                    size="small"
+                    scroll={{ x: 'max-content' }}
+                    pagination={false}
+                    rowKey="key"
+                    title={() => '优惠来源与商品行分摊'}
+                    dataSource={promotions.data.promotions.flatMap((promotion, p) =>
+                      promotion.items.map((item, i) => ({
+                        ...item,
+                        key: `${p}:${i}`,
+                        promotionName: promotion.promotionName,
+                      })),
+                    )}
+                    columns={[
+                      {
+                        title: '优惠来源',
+                        dataIndex: 'promotionName',
+                        render: (value: string | null) => value ?? '未记录',
+                      },
+                      { title: '订单明细', dataIndex: 'orderItemId' },
+                      {
+                        title: '商品优惠（元）',
+                        dataIndex: 'discountAmount',
+                        render: (value: string | null) => value ?? '未记录',
+                      },
+                      {
+                        title: '运费优惠（元）',
+                        dataIndex: 'deliveryDiscountPrice',
+                        render: (value: string | null) => value ?? '未记录',
+                      },
+                      {
+                        title: '使用积分',
+                        dataIndex: 'usePoint',
+                        render: (value: string | null) => value ?? '未记录',
+                      },
+                      {
+                        title: '赠送积分',
+                        dataIndex: 'givePoint',
+                        render: (value: string | null) => value ?? '未记录',
+                      },
+                    ]}
+                  />
+                </AdminDetailSection>
               </>
             )}
-            <Table
-              rowKey="productId"
-              pagination={false}
-              dataSource={detail.data.items}
-              columns={[
-                {
-                  title: '下单图片',
-                  render: (_, row) =>
-                    row.picUrl && /^https?:\/\//i.test(row.picUrl) ? (
-                      <Image width={48} src={row.picUrl} />
-                    ) : (
-                      '未记录'
-                    ),
-                },
-                { title: '订单项编号', dataIndex: 'orderItemId' },
-                {
-                  title: '评价状态',
-                  render: (_, row) =>
-                    row.commentStatus === true
-                      ? '已评价'
-                      : row.commentStatus === false
-                        ? '未评价'
-                        : '未记录',
-                },
-                { title: '商品', dataIndex: 'productName' },
-                { title: 'SPU', render: (_, row) => row.spuName ?? '未记录' },
-                {
-                  title: '下单规格',
-                  render: (_, row) =>
-                    row.specs == null
-                      ? '未记录'
-                      : row.specs
-                          .map((property) => `${property.specName}：${property.specValueName}`)
-                          .join('；') || '无规格',
-                },
-                { title: '单价（元）', dataIndex: 'unitPrice' },
-                { title: '数量', dataIndex: 'quantity' },
-                {
-                  title: '已退数量',
-                  render: (_, row) =>
-                    refundable.data?.find((item) => item.orderItemId === row.orderItemId)
-                      ?.refundedQuantity ?? '—',
-                },
-                {
-                  title: '可申请数量',
-                  render: (_, row) =>
-                    refundable.data?.find((item) => item.orderItemId === row.orderItemId)
-                      ?.refundableQuantity ?? '—',
-                },
-                { title: '原始小计（元）', dataIndex: 'lineAmount' },
-              ]}
-            />
+            <AdminDetailSection compact title="订单商品">
+              <Table
+                size="small"
+                scroll={{ x: 'max-content' }}
+                rowKey="productId"
+                pagination={false}
+                dataSource={detail.data.items}
+                columns={[
+                  {
+                    title: '下单图片',
+                    render: (_, row) =>
+                      row.picUrl && /^https?:\/\//i.test(row.picUrl) ? (
+                        <Image width={48} src={row.picUrl} />
+                      ) : (
+                        '未记录'
+                      ),
+                  },
+                  { title: '订单项编号', dataIndex: 'orderItemId' },
+                  {
+                    title: '评价状态',
+                    render: (_, row) =>
+                      row.commentStatus === true
+                        ? '已评价'
+                        : row.commentStatus === false
+                          ? '未评价'
+                          : '未记录',
+                  },
+                  { title: '商品', dataIndex: 'productName' },
+                  { title: 'SPU', render: (_, row) => row.spuName ?? '未记录' },
+                  {
+                    title: '下单规格',
+                    render: (_, row) =>
+                      row.specs == null
+                        ? '未记录'
+                        : row.specs
+                            .map((property) => `${property.specName}：${property.specValueName}`)
+                            .join('；') || '无规格',
+                  },
+                  { title: '单价（元）', dataIndex: 'unitPrice' },
+                  { title: '数量', dataIndex: 'quantity' },
+                  {
+                    title: '已退数量',
+                    render: (_, row) =>
+                      refundable.data?.find((item) => item.orderItemId === row.orderItemId)
+                        ?.refundedQuantity ?? '—',
+                  },
+                  {
+                    title: '可申请数量',
+                    render: (_, row) =>
+                      refundable.data?.find((item) => item.orderItemId === row.orderItemId)
+                        ?.refundableQuantity ?? '—',
+                  },
+                  { title: '原始小计（元）', dataIndex: 'lineAmount' },
+                ]}
+              />
+            </AdminDetailSection>
             {refundable.isError && (
               <Alert
                 type="error"
@@ -641,6 +657,6 @@ export default function OrderFulfillmentPage() {
           />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -22,6 +23,7 @@ function numericId(raw: string | null, allowZero = false): number | undefined {
 
 function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: string | null }) {
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
@@ -55,7 +57,7 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
   const guard = useStandaloneEditGuard(save.isPending);
   const title = id === undefined ? '新增菜单' : '修改菜单';
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
@@ -63,7 +65,7 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
   if (!allowed) return <Result status="403" title="没有菜单操作权限" extra={back} />;
   if (items.isError || (id !== undefined && detail.isError))
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Alert
           type="error"
           title="菜单读取失败"
@@ -78,7 +80,7 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
             </Button>
           }
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (
     items.isFetching ||
@@ -87,11 +89,11 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
     (id !== undefined && detail.isPending)
   )
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Spin tip="正在读取菜单…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   if (id !== undefined && !detail.data)
     return <Result status="404" title="菜单不存在或已被删除" extra={back} />;
@@ -116,9 +118,9 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
         icon: '#',
       };
   return (
-    <PageContainer title={title} extra={back}>
+    <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
       {guard.dialog}
-      <ProForm<CreateMenuRequest>
+      <AdminEditForm<CreateMenuRequest>
         initialValues={initial}
         omitNil={false}
         disabled={save.isPending}
@@ -151,13 +153,13 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
           } catch {
             message.warning('菜单已保存，但导航刷新失败，请重新加载');
           }
-          navigate(LIST_PATH, { state: { reloadFromEdit: true } });
+          navigate(listPath, { state: { reloadFromEdit: true } });
           return true;
         }}
       >
         <MenuForm parents={parents} />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

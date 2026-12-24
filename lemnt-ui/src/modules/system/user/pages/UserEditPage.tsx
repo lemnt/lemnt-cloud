@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -20,6 +21,7 @@ interface UserEditorProps {
 
 function UserEditor({ rawId }: UserEditorProps) {
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const { can } = usePermission();
   const { message } = App.useApp();
   const queryClient = useQueryClient();
@@ -48,7 +50,7 @@ function UserEditor({ rawId }: UserEditorProps) {
   const guard = useStandaloneEditGuard(save.isPending);
   const title = id === undefined ? '新增用户' : '修改用户';
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
@@ -56,7 +58,7 @@ function UserEditor({ rawId }: UserEditorProps) {
   if (!allowed) return <Result status="403" title="没有用户操作权限" extra={back} />;
   if (detail.isError || departments.isError)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Alert
           type="error"
           title="用户信息或组织选项读取失败"
@@ -72,23 +74,28 @@ function UserEditor({ rawId }: UserEditorProps) {
             </Button>
           }
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (detail.isPending || detail.isFetching || departments.isPending)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Spin tip="正在读取用户信息…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   const formData = detail.data;
   if (!formData || (id !== undefined && formData.detail?.userId !== id))
     return <Result status="404" title="用户不存在或选项信息不完整" extra={back} />;
   return (
-    <PageContainer title={title} subTitle="管理账号资料、部门与角色配置" extra={back}>
+    <AdminEditPage
+      title={title}
+      subTitle="管理账号资料、部门与角色配置"
+      onBack={() => navigate(listPath)}
+      saving={save.isPending}
+    >
       {guard.dialog}
-      <ProForm<UserFormValues>
+      <AdminEditForm<UserFormValues>
         initialValues={{
           sex: '2',
           status: SystemStatus.Normal,
@@ -126,7 +133,7 @@ function UserEditor({ rawId }: UserEditorProps) {
           } catch {
             message.warning('保存成功，刷新失败，请重新加载');
           }
-          navigate(LIST_PATH, { state: { reloadFromEdit: true } });
+          navigate(listPath, { state: { reloadFromEdit: true } });
           return true;
         }}
       >
@@ -135,8 +142,8 @@ function UserEditor({ rawId }: UserEditorProps) {
           formData={formData}
           departmentFieldProps={departmentFieldProps}
         />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

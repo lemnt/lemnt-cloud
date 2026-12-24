@@ -43,6 +43,7 @@ export function MemberProfileForm({
           <ProFormDatePicker name="birthday" label="生日" />
           <ProFormText
             name="avatar"
+            formItemProps={{ className: formStyles.fullWidth }}
             label="头像HTTPS地址"
             rules={[{ pattern: /^https:\/\// }, { max: 500 }]}
           />

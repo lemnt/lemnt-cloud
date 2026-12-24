@@ -1,14 +1,11 @@
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
 import AfterSaleDetailPanel from './AfterSaleDetailPanel';
-import {
-  PageContainer,
-  ProTable,
-  ProFormTextArea,
-  type ProColumns,
-} from '@ant-design/pro-components';
+import { ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Result, Space, Drawer, Popconfirm } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { fulfillmentKeys, refundStatusEnum } from '../constants';
@@ -140,7 +137,7 @@ export default function RefundRequestPage() {
   ];
   if (!can('trade:after-sale:list')) return <Result status="403" title="无商品售后列表权限" />;
   return (
-    <PageContainer>
+    <AdminListPage title="售后退款">
       <Space orientation="vertical" size="middle" className={styles.stack}>
         <Alert
           title="售后申请待处理不代表已退款；发起退款后以支付退款交易结果为准。退款处理中禁止驳回和发货，驳回后订单可继续发货。"
@@ -155,7 +152,7 @@ export default function RefundRequestPage() {
             action={<Button onClick={() => void rows.refetch()}>重试</Button>}
           />
         )}
-        <ProTable<RefundRequest>
+        <AdminProTable<RefundRequest>
           rowKey="refundNo"
           columns={columns}
           dataSource={rows.data?.records ?? []}
@@ -269,6 +266,6 @@ export default function RefundRequestPage() {
           />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

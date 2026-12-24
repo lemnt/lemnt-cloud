@@ -33,7 +33,7 @@ export function seckillActivityColumns({
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '开启' }, 1: { text: '关闭' } },
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '时段',
@@ -53,6 +53,8 @@ export function seckillActivityColumns({
     {
       title: '操作',
       valueType: 'option',
+      width: 196,
+      fixed: 'right',
       render: (_, row) => [
         can('mall:promotion:query') && (
           <Button key="detail" type="link" onClick={() => onOpen(row.id, true)}>

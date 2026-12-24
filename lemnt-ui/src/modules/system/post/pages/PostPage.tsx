@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react';
 import {
-  PageContainer,
   ProFormDigit,
   ProFormRadio,
   ProFormText,
   ProFormTextArea,
-  ProTable,
   type ActionType,
   type ProColumns,
 } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { userKeys } from '@/modules/system/user/hooks/userKeys';
 import { SystemStatus, systemStatusEnum, systemStatusOptions } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -121,8 +121,8 @@ export default function PostPage() {
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<Post>
+    <AdminListPage title="岗位管理">
+      <AdminProTable<Post>
         search={{ labelWidth: 'auto' }}
         rowKey="postId"
         actionRef={action}
@@ -240,6 +240,6 @@ export default function PostPage() {
           <ProFormTextArea name="remark" label="备注" fieldProps={{ maxLength: 500 }} />
         </ModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
