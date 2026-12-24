@@ -1,0 +1,56 @@
+.productPicker {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  max-width: 640px;
+}
+.productPicker :global(.ant-select) {
+  width: 100%;
+}
+.filters,
+.actions,
+.batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.filters > :global(.ant-input-affix-wrapper) {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.filters > :global(.ant-select) {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.actions {
+  justify-content: space-between;
+}
+.batch > :global(.ant-select) {
+  width: 200px;
+  max-width: 100%;
+}
+.batch > :global(.ant-input),
+.batch > :global(.ant-input-number) {
+  width: 180px;
+  max-width: 100%;
+}
+.rulesTable {
+  min-width: 0;
+}
+.rulesTable :global(.ant-form-item) {
+  margin-bottom: 0;
+}
+.rulesTable :global(.ant-table-cell) {
+  vertical-align: top;
+}
+.rulesTable :global(.ant-input-number),
+.rulesTable :global(.ant-select) {
+  width: 100%;
+}
+.skuLabel {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}

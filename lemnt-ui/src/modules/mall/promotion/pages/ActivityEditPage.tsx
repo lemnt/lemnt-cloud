@@ -1,4 +1,5 @@
-import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminStepForm, type AdminStep } from '@/shared/components/AdminStepForm';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -6,6 +7,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/promotionApi';
 import { ActivityForm, activityEditorValues } from '../components/ActivityForm';
+import { validatePromotionSelection } from '../components/PromotionSkuEditor';
 import { usePromotionEditGuard } from '../hooks/usePromotionEditGuard';
 import type {
   ActivityEditorValues,
@@ -18,6 +20,49 @@ interface ActivityEditPageProps {
   kind: ActivityKind;
   id?: string;
   viewOnly: boolean;
+}
+
+/** 范围步骤只校验实际商品、分类编号；金额和赠券等业务规则仍在提交时校验。 */
+export function validateRewardScope(values: ActivityEditorValues) {
+  if (values.conditionType !== 'PRICE' && values.conditionType !== 'COUNT')
+    throw Error('请选择满减条件');
+  if (
+    values.productScope !== 'ALL' &&
+    values.productScope !== 'SPU_IDS' &&
+    values.productScope !== 'CATEGORY_IDS'
+  )
+    throw Error('请选择商品范围');
+  if (values.productScope !== 'ALL') {
+    if (!Array.isArray(values.productScopeValues) || !values.productScopeValues.length)
+      throw Error('请选择适用商品或分类');
+    values.productScopeValues.forEach(api.activityId);
+  }
+}
+
+function activitySteps(kind: ActivityKind): AdminStep<ActivityEditorValues>[] {
+  const basic: AdminStep<ActivityEditorValues> = {
+    title: '基本信息',
+    fields: ['name', 'startTime', 'endTime', 'remark'],
+  };
+  return kind === 'reward'
+    ? [
+        basic,
+        {
+          title: '适用范围',
+          fields: ['conditionType', 'productScope', 'productScopeValues'],
+          validate: validateRewardScope,
+        },
+        { title: '阶梯优惠规则', fields: ['rules'] },
+      ]
+    : [
+        basic,
+        {
+          title: '选择商品及已有SKU',
+          fields: [],
+          validate: (values) => validatePromotionSelection('discount', values.products),
+        },
+        { title: 'SKU批量折扣规则', fields: ['products'] },
+      ];
 }
 
 function ActivityEditor({ kind, id, viewOnly }: ActivityEditPageProps) {
@@ -94,20 +139,13 @@ function ActivityEditor({ kind, id, viewOnly }: ActivityEditPageProps) {
   return (
     <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
       {guard.dialog}
-      <AdminEditForm<ActivityEditorValues>
+      <AdminStepForm<ActivityEditorValues>
         dateFormatter="string"
         initialValues={activityEditorValues(loaded)}
         disabled={!editable || save.isPending}
-        onValuesChange={guard.markDirty}
-        submitter={
-          editable
-            ? {
-                searchConfig: { submitText: '保存', resetText: '重置' },
-                submitButtonProps: { loading: save.isPending },
-                resetButtonProps: { disabled: save.isPending },
-              }
-            : false
-        }
+        steps={activitySteps(kind)}
+        saving={save.isPending}
+        onDirty={guard.markDirty}
         onFinish={async (values) => {
           if (
             save.isPending ||
@@ -136,7 +174,7 @@ function ActivityEditor({ kind, id, viewOnly }: ActivityEditPageProps) {
         }}
       >
         <ActivityForm kind={kind} value={loaded} readOnly={!editable} />
-      </AdminEditForm>
+      </AdminStepForm>
     </AdminEditPage>
   );
 }

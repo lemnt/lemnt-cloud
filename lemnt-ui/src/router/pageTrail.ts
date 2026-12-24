@@ -6,6 +6,7 @@ export const standalonePageParents: Record<string, string> = {
   '/system/menu/edit': 'system/menu/index',
   '/trade/pay-channel/edit': 'trade/pay-channel/index',
   '/mall/promotion/point-activity/edit': 'mall/promotion/point-activity/index',
+  '/mall/promotion/bargain-activity/edit': 'mall/promotion/bargain-activity/index',
   '/mall/promotion/combination-activity/edit': 'mall/promotion/combination-activity/index',
   '/system/user/edit': 'system/user/index',
   '/system/role/edit': 'system/role/index',
