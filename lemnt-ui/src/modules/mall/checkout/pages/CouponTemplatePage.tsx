@@ -1,40 +1,30 @@
 import { useState } from 'react';
-import {
-  PageContainer,
-  ProTable,
-  ProFormText,
-  ProFormDigit,
-  ProFormSelect,
-  ProFormDateTimePicker,
-  ProFormDependency,
-  type ProColumns,
-} from '@ant-design/pro-components';
+import { PageContainer, ProFormText, ProTable, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getCouponTemplates,
-  createCouponTemplate,
-  updateCouponTemplate,
   deleteCouponTemplate,
   enableCouponTemplate,
   issueCoupon,
   getPublicCouponTemplates,
   setCouponPublicClaim,
 } from '../api/checkoutApi';
-import { getCategoryList, getSpuList } from '../../catalog/api/catalogApi';
 import { positiveId } from '../checkoutDecoders';
 import { checkoutKeys } from '../hooks/checkoutKeys';
-import { couponKindEnum, couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
-import type { CouponTemplate, CouponTemplateCreateRequest } from '../types';
+import { couponKindEnum } from '../constants';
+import type { CouponTemplate } from '../types';
+
+const EDIT_PATH = '/mall/coupon/edit';
 
 export default function CouponTemplatePage() {
   const { can } = usePermission();
   const { message } = App.useApp();
+  const navigate = useNavigate();
   const client = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<CouponTemplate>();
   const [issuing, setIssuing] = useState<CouponTemplate>();
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
@@ -50,7 +40,6 @@ export default function CouponTemplatePage() {
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
       setCouponPublicClaim(id, enabled),
   });
-  const create = useMutation({ mutationFn: createCouponTemplate });
   const enable = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
       enableCouponTemplate(id, enabled),
@@ -107,14 +96,7 @@ export default function CouponTemplatePage() {
       valueType: 'option',
       render: (_, row) => [
         can('mall:coupon-template:edit') && (
-          <Button
-            key="edit"
-            type="link"
-            onClick={() => {
-              setEditing(row);
-              setOpen(true);
-            }}
-          >
+          <Button key="edit" type="link" onClick={() => navigate(`${EDIT_PATH}?id=${row.id}`)}>
             修改
           </Button>
         ),
@@ -228,220 +210,12 @@ export default function CouponTemplatePage() {
         scroll={{ x: 1200 }}
         toolBarRender={() => [
           can('mall:coupon-template:add') && (
-            <Button
-              key="add"
-              type="primary"
-              onClick={() => {
-                setEditing(undefined);
-                setOpen(true);
-              }}
-            >
+            <Button key="add" type="primary" onClick={() => navigate(EDIT_PATH)}>
               新建模板
             </Button>
           ),
         ]}
       />
-      <AdminModalForm<CouponTemplateCreateRequest>
-        key={String(open)}
-        title={editing ? '修改优惠券模板' : '新建优惠券模板'}
-        open={open}
-        onOpenChange={setOpen}
-        initialValues={
-          editing ?? {
-            kind: 'FIXED',
-            threshold: 0,
-            totalCount: 100,
-            takeType: 'ADMIN',
-            takeLimitCount: 1,
-            productScope: 'ALL',
-            productScopeValues: [],
-            validityType: 'DATE',
-            fixedStartTerm: 0,
-            fixedEndTerm: 7,
-          }
-        }
-        modalProps={{ destroyOnHidden: true, maskClosable: false }}
-        submitter={{ submitButtonProps: { loading: create.isPending } }}
-        onFinish={async (values) => {
-          if (
-            create.isPending ||
-            !can(editing ? 'mall:coupon-template:edit' : 'mall:coupon-template:add')
-          )
-            return false;
-          const payload: CouponTemplateCreateRequest = {
-            ...values,
-            fixedAmount: values.kind === 'FIXED' ? values.fixedAmount : undefined,
-            discountPercent: values.kind === 'PERCENT' ? values.discountPercent : undefined,
-            discountLimit: values.kind === 'PERCENT' ? values.discountLimit : undefined,
-          };
-          try {
-            if (editing) await updateCouponTemplate(editing.id, payload);
-            else await create.mutateAsync(payload);
-            message.success('模板已保存');
-            setOpen(false);
-            await refresh();
-            return true;
-          } catch (reason) {
-            message.error(String(reason));
-            return false;
-          }
-        }}
-      >
-        <ProFormText name="code" label="模板编码" rules={[{ required: true }, { max: 64 }]} />
-        <ProFormText name="name" label="名称" rules={[{ required: true }, { max: 100 }]} />
-        <ProFormSelect
-          name="kind"
-          label="类型"
-          options={couponKindOptions}
-          rules={[{ required: true }]}
-        />
-        <ProFormDigit
-          name="threshold"
-          label="商品金额门槛（元）"
-          min={0}
-          max={MAX_COUPON_AMOUNT}
-          fieldProps={{ precision: 2 }}
-          rules={[{ required: true }]}
-        />
-        <ProFormDependency name={['kind']}>
-          {({ kind }) =>
-            kind === 'FIXED' ? (
-              <ProFormDigit
-                name="fixedAmount"
-                label="满减金额（元）"
-                min={0.01}
-                max={MAX_COUPON_AMOUNT}
-                fieldProps={{ precision: 2 }}
-                rules={[{ required: true }]}
-              />
-            ) : (
-              <>
-                <ProFormDigit
-                  name="discountPercent"
-                  label="支付百分比（80表示8折）"
-                  min={1}
-                  max={100}
-                  fieldProps={{ precision: 0 }}
-                  rules={[{ required: true }]}
-                />
-                <ProFormDigit
-                  name="discountLimit"
-                  label="最多优惠金额（元，可不填）"
-                  min={0.01}
-                  max={MAX_COUPON_AMOUNT}
-                  fieldProps={{ precision: 2 }}
-                />
-              </>
-            )
-          }
-        </ProFormDependency>
-        <ProFormDigit
-          name="totalCount"
-          label="总发放数量（-1不限）"
-          min={-1}
-          fieldProps={{ precision: 0 }}
-          rules={[{ required: true }]}
-        />
-        <ProFormText name="description" label="使用说明" rules={[{ max: 500 }]} />
-        <ProFormSelect
-          name="takeType"
-          label="领取方式"
-          options={[
-            { label: '会员领取', value: 'USER' },
-            { label: '后台发放', value: 'ADMIN' },
-          ]}
-          rules={[{ required: true }]}
-        />
-        <ProFormDigit
-          name="takeLimitCount"
-          label="每人限领（-1不限）"
-          min={-1}
-          fieldProps={{ precision: 0 }}
-          rules={[
-            { required: true },
-            {
-              validator: (_, v) =>
-                v === -1 || v > 0 ? Promise.resolve() : Promise.reject(new Error('填写正整数或-1')),
-            },
-          ]}
-        />
-        <ProFormSelect
-          name="productScope"
-          label="适用范围"
-          options={[
-            { label: '全部商品', value: 'ALL' },
-            { label: '指定SPU', value: 'SPU_IDS' },
-            { label: '指定分类', value: 'CATEGORY_IDS' },
-          ]}
-          rules={[{ required: true }]}
-        />
-        <ProFormDependency name={['productScope']}>
-          {({ productScope }) =>
-            productScope !== 'ALL' && (
-              <ProFormSelect
-                key={productScope}
-                name="productScopeValues"
-                label={productScope === 'SPU_IDS' ? '适用商品' : '适用分类'}
-                mode="multiple"
-                showSearch
-                debounceTime={300}
-                request={async ({ keyWords }) =>
-                  productScope === 'CATEGORY_IDS'
-                    ? (await getCategoryList()).map((row) => ({ label: row.name, value: row.id }))
-                    : (await getSpuList({ name: keyWords, pageNum: 1, pageSize: 100 })).data.map(
-                        (row) => ({ label: row.name, value: row.id }),
-                      )
-                }
-                rules={[{ required: true }]}
-              />
-            )
-          }
-        </ProFormDependency>
-        <ProFormSelect
-          name="validityType"
-          label="有效期类型"
-          options={[
-            { label: '固定日期', value: 'DATE' },
-            { label: '领取后生效', value: 'TERM' },
-          ]}
-          rules={[{ required: true }]}
-        />
-        <ProFormDependency name={['validityType']}>
-          {({ validityType }) =>
-            validityType === 'TERM' ? (
-              <>
-                <ProFormDigit
-                  name="fixedStartTerm"
-                  label="领取后生效天数"
-                  min={0}
-                  fieldProps={{ precision: 0 }}
-                  rules={[{ required: true }]}
-                />
-                <ProFormDigit
-                  name="fixedEndTerm"
-                  label="生效后有效天数"
-                  min={1}
-                  fieldProps={{ precision: 0 }}
-                  rules={[{ required: true }]}
-                />
-              </>
-            ) : (
-              <>
-                <ProFormDateTimePicker
-                  name="validFrom"
-                  label="生效时间（数据库时区）"
-                  rules={[{ required: true }]}
-                />
-                <ProFormDateTimePicker
-                  name="validUntil"
-                  label="过期时间（右开边界）"
-                  rules={[{ required: true }]}
-                />
-              </>
-            )
-          }
-        </ProFormDependency>
-      </AdminModalForm>
       <AdminModalForm<{ memberId: string }>
         key={issuing?.id ?? 'issue'}
         title={`发放：${issuing?.name ?? ''}`}

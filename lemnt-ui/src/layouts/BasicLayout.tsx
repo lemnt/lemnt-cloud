@@ -12,7 +12,7 @@ import defaultAvatar from '@/shared/assets/default-avatar.png';
 import HeaderNotice from '@/modules/system/notice/components/HeaderNotice';
 import { getToken } from '../shared/auth/token';
 import { findRoute, type MenuRoute } from '../router/menu';
-import { pages } from '../router/routes';
+import { pages, standalonePages } from '../router/routes';
 import { PageCache } from './PageCache';
 import { MenuIcon } from './MenuIcon';
 import styles from './basicLayout.module.css';
@@ -74,6 +74,7 @@ export default function BasicLayout() {
     );
   if (location.pathname === '/') return <Navigate to="/index" replace />;
   const route = findRoute(session.menus, location.pathname);
+  const standalone = standalonePages[location.pathname];
   const Page =
     location.pathname === '/index'
       ? pages['home/index']
@@ -81,7 +82,9 @@ export default function BasicLayout() {
         ? pages['system/user/profile/index']
         : route?.component
           ? pages[route.component]
-          : undefined;
+          : standalone
+            ? pages[standalone]
+            : undefined;
   return (
     <ProLayout
       {...settings}

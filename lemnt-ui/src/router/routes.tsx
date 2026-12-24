@@ -172,6 +172,10 @@ export const pages: Record<string, ComponentType> = {
   'mall/spu/index': lazy(() => import('../modules/mall/catalog/pages/SpuPage')),
   'mall/coupon/records': lazy(() => import('../modules/mall/checkout/pages/CouponRecordPage')),
   'mall/coupon/index': lazy(() => import('../modules/mall/checkout/pages/CouponTemplatePage')),
+  'mall/coupon/edit': lazy(() => import('../modules/mall/checkout/pages/CouponTemplateEditPage')),
+  'trade/delivery/template/edit': lazy(
+    () => import('../modules/trade/delivery/pages/DeliveryTemplateEditPage'),
+  ),
   'trade/order/index': lazy(
     () => import('../modules/trade/fulfillment/pages/OrderFulfillmentPage'),
   ),
@@ -188,4 +192,10 @@ export const pages: Record<string, ComponentType> = {
   'system/dept/index': lazy(() => import('../modules/system/dept/pages/DeptPage')),
   'system/post/index': lazy(() => import('../modules/system/post/pages/PostPage')),
   'system/config/index': lazy(() => import('../modules/system/config/pages/ConfigPage')),
+};
+
+/** 表单独立页不占菜单，按固定路径解析，权限仍由页面内的 can 校验。 */
+export const standalonePages: Record<string, string> = {
+  '/mall/coupon/edit': 'mall/coupon/edit',
+  '/trade/delivery-templates/edit': 'trade/delivery/template/edit',
 };
