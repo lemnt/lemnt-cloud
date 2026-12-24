@@ -19,6 +19,8 @@ export const standalonePageParents: Record<string, string> = {
   '/mall/promotion/seckill-activity/edit': 'mall/promotion/seckill-activity/index',
   '/mall/coupon/edit': 'mall/coupon/index',
   '/trade/delivery-templates/edit': 'trade/delivery/express-template/index',
+  '/mall/spu/detail': 'mall/spu/index',
+  '/trade/order/detail': 'trade/order/index',
 };
 
 function findTrail(menus: MenuRoute[], matches: (route: MenuRoute) => boolean): MenuRoute[] {

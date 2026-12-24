@@ -40,6 +40,8 @@ function TransactionPage({ refund }: { refund: boolean }) {
     queryKey: ['trade-payment', refund, 'detail', selected],
     queryFn: () => (refund ? api.getRefund(selected ?? '') : api.getPayment(selected ?? '')),
     enabled: !!selected && can(prefix + ':query'),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const columns: ProColumns<PaymentRecord | RefundRecord>[] = [
     ...(refund
@@ -103,7 +105,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
         ]}
         rowKey={(row) => ('refundNo' in row ? row.refundNo : row.paymentNo)}
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
         scroll={{ x: 1000 }}
         onSubmit={(v) => {
@@ -227,7 +229,7 @@ export function PaymentChannelPage() {
       <Table
         rowKey="code"
         loading={rows.isFetching}
-        dataSource={rows.data ?? []}
+        dataSource={rows.isError ? [] : (rows.data ?? [])}
         pagination={false}
         columns={[
           { title: '渠道编码', dataIndex: 'code' },

@@ -1,5 +1,5 @@
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
-import type { MemberProfile } from '../types';
+import { memberSexLabels, type MemberProfile } from '../types';
 
 interface MemberProfileDetailsProps {
   value: MemberProfile;
@@ -17,6 +17,8 @@ export function MemberProfileDetails({ value, areaText, tagsText }: MemberProfil
           { key: 'id', label: '会员编号', children: value.id },
           { key: 'nickname', label: '昵称', children: value.nickname },
           { key: 'name', label: '真实姓名', children: value.name ?? '未记录' },
+          { key: 'sex', label: '性别', children: memberSexLabels[value.sex ?? 0] ?? '未记录' },
+          { key: 'status', label: '状态', children: value.status === 1 ? '启用' : '停用' },
           { key: 'birthday', label: '生日', children: value.birthday ?? '未设置' },
           { key: 'mark', label: '后台备注', children: value.mark ?? '未记录', span: 'filled' },
         ]}

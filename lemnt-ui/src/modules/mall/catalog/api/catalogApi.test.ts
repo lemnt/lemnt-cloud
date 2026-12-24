@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { getSpuList, getCategoryList } from './catalogApi';
+import { getSpuList, getCategoryList, getCategoryTree, getBrandPage } from './catalogApi';
 const { mockedRequest } = vi.hoisted(() => ({ mockedRequest: vi.fn() }));
 vi.mock('@/api/request', () => ({ request: mockedRequest }));
 beforeEach(() => mockedRequest.mockReset());
@@ -219,4 +219,41 @@ it('库存分组独立于上下架状态，查询与统计使用实际库存字�
     data: { onShelf: 1, offShelf: 2, recycled: 3, soldOut: 2, lowStock: 3 },
   });
   expect(await api.getSpuStatusCounts({})).toMatchObject({ soldOut: 2, lowStock: 3 });
+});
+
+it('分类树保留真实父子关系及字符串Long，品牌管理调用服务端分页', async () => {
+  mockedRequest.mockResolvedValueOnce({
+    code: 200,
+    data: [
+      {
+        id: '9007199254740993',
+        name: '根分类',
+        sort: 0,
+        status: 'ENABLED',
+        children: [
+          { id: '9007199254740995', name: '子分类', sort: 0, status: 'DISABLED', children: [] },
+        ],
+      },
+    ],
+  });
+  const tree = await getCategoryTree();
+  expect(tree[0].children?.[0]).toMatchObject({
+    id: '9007199254740995',
+    parentId: '9007199254740993',
+    status: 'DISABLED',
+  });
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/categories/tree' });
+  mockedRequest.mockResolvedValueOnce({
+    code: 200,
+    rows: [{ id: '2', name: '品牌', sort: 0, status: 'ENABLED' }],
+    total: 121,
+  });
+  expect(await getBrandPage({ pageNum: 3, pageSize: 20, status: 'ENABLED' })).toMatchObject({
+    total: 121,
+    data: [{ id: '2' }],
+  });
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/brands/page',
+    params: { pageNum: 3, pageSize: 20, status: 'ENABLED' },
+  });
 });

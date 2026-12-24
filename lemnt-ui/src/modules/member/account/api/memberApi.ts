@@ -54,10 +54,15 @@ export async function getMemberStatistics(params: MemberStatisticsRange) {
 }
 
 export async function getMembers(q: MemberUserPageQuery) {
+  if (q.sex !== undefined && ![0, 1, 2].includes(q.sex)) throw Error('会员性别筛选不合法');
+  if (q.status !== undefined && ![0, 1].includes(q.status)) throw Error('会员状态筛选不合法');
   return decodePage(
     await request<unknown>({
       url: '/member/member-users',
       params: {
+        memberId: q.memberId ? memberId(q.memberId.trim()) : undefined,
+        sex: q.sex,
+        status: q.status,
         mobile: q.mobile?.trim() || undefined,
         email: q.email?.trim() || undefined,
         nickname: q.nickname?.trim() || undefined,

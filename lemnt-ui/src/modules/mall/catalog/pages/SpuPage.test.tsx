@@ -21,6 +21,8 @@ function render(status?: Spu['status'], withCounts = true) {
       introduction: null,
       sliderPicUrls: [],
       sort: 0,
+      salesCount: 0,
+      createTime: '2026-12-01 12:00:00',
       categoryId: '1',
       brandId: '2',
       image: null,
@@ -77,6 +79,9 @@ it('行操作按真实行状态限制，上架不能直接回收，回收站只�
     permissions.add(key);
   const active = render('ON_SHELF');
   expect(active).toContain('下架');
+  expect(active).toContain('编码：SP9');
+  expect(active).toContain('实际净销量');
+  expect(active).toContain('2026-12-01 12:00:00');
   expect(active).not.toContain('移入回收站');
   expect(active).not.toContain('删除商品');
   const off = render('OFF_SHELF');

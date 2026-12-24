@@ -3,7 +3,6 @@ import {
   ProFormText,
   ProFormTextArea,
   ProFormSelect,
-  ProFormList,
   ProFormDigit,
   ProFormSwitch,
 } from '@ant-design/pro-components';
@@ -38,6 +37,7 @@ import {
 } from '../skuMatrix';
 import type { Spu, SpuCreateRequest, SpuUpdateRequest } from '../types';
 import { SkuMatrixFields } from './SkuMatrixFields';
+import { CatalogImageInput } from './CatalogImageInput';
 
 export interface SpuFormValues {
   deliveryTypes: number[];
@@ -184,6 +184,10 @@ export function SpuEditor({
   const client = useQueryClient();
   const [form] = Form.useForm<SpuFormValues>();
   const [step, setStep] = useState(0);
+  const [uploads, setUploads] = useState(0);
+  const uploadBusy = uploads > 0;
+  const uploadState = (busy: boolean) =>
+    setUploads((count) => Math.max(0, count + (busy ? 1 : -1)));
   const [groups, setGroups] = useState<SpecGroup[]>(() => groupsFromSkus(initial.skus ?? []));
   const drafts = useRef(new Map<string, SkuFormValues>());
   const inFlight = useRef(false);
@@ -211,7 +215,7 @@ export function SpuEditor({
       else await createSpu(payload as SpuCreateRequest);
     },
   });
-  const guard = useStandaloneEditGuard(save.isPending);
+  const guard = useStandaloneEditGuard(save.isPending || uploadBusy);
   const canSave =
     can('product:spu:list') &&
     can(value ? 'product:spu:edit' : 'product:spu:add') &&
@@ -219,7 +223,7 @@ export function SpuEditor({
     SPU_REFERENCE_PERMISSIONS.every(can);
   const referenceError = categories.error ?? brands.error ?? templates.error;
   const referencePending = categories.isFetching || brands.isFetching || templates.isFetching;
-  const blocked = !canSave || referencePending || Boolean(referenceError);
+  const blocked = !canSave || referencePending || Boolean(referenceError) || uploadBusy;
 
   function generate() {
     try {
@@ -337,7 +341,7 @@ export function SpuEditor({
     <AdminEditPage
       title={value ? '修改商品' : '新增商品'}
       onBack={onBack}
-      saving={save.isPending}
+      saving={save.isPending || uploadBusy}
       wide
     >
       {guard.dialog}
@@ -373,12 +377,16 @@ export function SpuEditor({
       <AdminEditForm<SpuFormValues>
         form={form}
         initialValues={initial}
-        disabled={!canSave || save.isPending}
+        disabled={!canSave || save.isPending || uploadBusy}
         onValuesChange={guard.markDirty}
         submitter={{
           render: () => [
             step > 0 && (
-              <Button key="prev" disabled={save.isPending} onClick={() => goToStep(step - 1)}>
+              <Button
+                key="prev"
+                disabled={save.isPending || uploadBusy}
+                onClick={() => goToStep(step - 1)}
+              >
                 上一步
               </Button>
             ),
@@ -493,8 +501,9 @@ export function SpuEditor({
               mode={mode}
               onGenerate={generate}
               onDirty={guard.markDirty}
-              disabled={!canSave || save.isPending}
+              disabled={!canSave || save.isPending || uploadBusy}
               subCommission={subCommission === true}
+              onUploadState={uploadState}
             />
           </FormSection>
         </div>
@@ -504,20 +513,51 @@ export function SpuEditor({
             title="图片与详情"
             description="商品主图、最多五张轮播图和详情描述"
           >
-            <ProFormText name="image" label="主图 URL" rules={[{ max: 500 }]} />
-            <ProFormList
-              name="sliderPictures"
-              label="商品轮播图"
-              max={5}
-              copyIconProps={false}
-              creatorButtonProps={{ creatorButtonText: '添加轮播图' }}
-            >
-              <ProFormText
-                name="url"
-                label="图片 URL"
-                rules={[{ required: true, whitespace: true, max: 500 }]}
+            <Form.Item name="image" label="主图 URL" rules={[{ max: 500 }]}>
+              <CatalogImageInput
+                label="主图 URL"
+                disabled={!canSave || save.isPending || uploadBusy}
+                onUploadState={uploadState}
               />
-            </ProFormList>
+            </Form.Item>
+            <Form.List name="sliderPictures">
+              {(fields, { add, remove }) => (
+                <>
+                  <Typography.Text strong>商品轮播图</Typography.Text>
+                  {fields.map((field) => (
+                    <div key={field.key}>
+                      <Form.Item
+                        name={[field.name, 'url']}
+                        label={`图片 URL ${field.name + 1}`}
+                        rules={[{ required: true, whitespace: true, max: 500 }]}
+                      >
+                        <CatalogImageInput
+                          label={`轮播图 URL ${field.name + 1}`}
+                          disabled={!canSave || save.isPending || uploadBusy}
+                          onUploadState={uploadState}
+                        />
+                      </Form.Item>
+                      <Button
+                        danger
+                        type="link"
+                        disabled={!canSave || save.isPending || uploadBusy}
+                        onClick={() => remove(field.name)}
+                      >
+                        移除轮播图
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    block
+                    type="dashed"
+                    disabled={!canSave || save.isPending || uploadBusy || fields.length >= 5}
+                    onClick={() => add({ url: '' })}
+                  >
+                    添加轮播图
+                  </Button>
+                </>
+              )}
+            </Form.List>
             <ProFormTextArea
               name="description"
               label="商品描述"

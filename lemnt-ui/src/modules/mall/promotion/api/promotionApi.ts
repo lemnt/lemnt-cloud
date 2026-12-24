@@ -167,13 +167,17 @@ export function rewardPayload(v: ActivityEditorValues): RewardValues {
       .map((part) => part.trim())
       .filter(Boolean)
       .map((part) => {
-        const [key, count] = part.split(':');
-        activityId(key);
+        const fields = part.split(':');
+        if (fields.length !== 2) throw Error('赠送优惠券配置格式不合法');
+        const [rawKey, count] = fields;
+        const key = activityId(rawKey);
         const value = Number(count);
         if (!Number.isInteger(value) || value < 1 || value > 99)
           throw Error('赠送优惠券数量不合法');
         return [key, value] as const;
       });
+    if (new Set(coupons.map(([key]) => key)).size !== coupons.length)
+      throw Error('同一阶梯中的优惠券模板不可重复');
     const point = row.point == null ? 0 : Number(row.point);
     if (!Number.isInteger(point) || point < 0 || point > 1000000) throw Error('赠送积分不合法');
     return {

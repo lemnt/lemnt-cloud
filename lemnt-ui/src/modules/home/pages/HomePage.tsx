@@ -6,6 +6,7 @@ import { pages } from '@/router/routes';
 import { useSession } from '@/stores/userStore';
 import defaultAvatar from '@/shared/assets/default-avatar.png';
 import { homeShortcuts } from '../homeNavigation';
+import { HomeOperations } from './HomeOperations';
 import styles from './homePage.module.css';
 
 export default function HomePage() {
@@ -35,6 +36,7 @@ export default function HomePage() {
         </div>
       }
     >
+      <HomeOperations />
       <Card title="快捷入口">
         {shortcuts.length ? (
           <Space wrap>

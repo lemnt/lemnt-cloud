@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Descriptions, Drawer, Result, Table } from 'antd';
+import { Alert, App, Button, Descriptions, Drawer, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/walletApi';
+import { WalletTransactions } from '../components/WalletTransactions';
 
 function newRequestNo() {
   return 'ADJ-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -30,13 +31,6 @@ export function WalletPage() {
   const detail = useQuery({
     queryKey: [prefix, 'detail', detailMember],
     queryFn: () => api.getWallet(detailMember ?? ''),
-    enabled: !!detailMember && can(prefix + ':query'),
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-  const transactions = useQuery({
-    queryKey: [prefix, 'transactions', detailMember],
-    queryFn: () => api.getWalletTransactions(detailMember ?? '', { pageNum: 1, pageSize: 50 }),
     enabled: !!detailMember && can(prefix + ':query'),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -96,7 +90,7 @@ export function WalletPage() {
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
         scroll={{ x: 1000 }}
         toolBarRender={() => [
@@ -123,7 +117,7 @@ export function WalletPage() {
         open={!!detailMember}
         title="钱包详情"
         onClose={() => setDetailMember(undefined)}
-        width={760}
+        width="min(100vw, 1000px)"
       >
         {detail.isFetching ? (
           '正在读取…'
@@ -147,22 +141,7 @@ export function WalletPage() {
                   { key: 'recharge', label: '累计充值', children: value.totalRecharge },
                 ]}
               />
-              <Table
-                rowKey={(row) => row.transactionNo}
-                size="small"
-                loading={transactions.isFetching}
-                dataSource={transactions.data?.records ?? []}
-                pagination={false}
-                scroll={{ y: 360 }}
-                columns={[
-                  { title: '流水号', dataIndex: 'transactionNo', ellipsis: true },
-                  { title: '类型', dataIndex: 'bizType' },
-                  { title: '业务单号', dataIndex: 'bizNo', ellipsis: true },
-                  { title: '金额', dataIndex: 'amount' },
-                  { title: '交易后余额', dataIndex: 'balanceAfter' },
-                  { title: '时间', dataIndex: 'createTime' },
-                ]}
-              />
+              <WalletTransactions key={value.memberId} memberId={value.memberId} />
             </>
           )
         )}
@@ -275,7 +254,7 @@ export function WalletTransferPage() {
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
         scroll={{ x: 1000 }}
         toolBarRender={() => [

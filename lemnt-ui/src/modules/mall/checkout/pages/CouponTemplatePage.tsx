@@ -18,6 +18,7 @@ import {
 import { positiveId } from '../checkoutDecoders';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { couponKindEnum } from '../constants';
+import { CouponMemberField } from '../components/CouponMemberPicker';
 import type { CouponTemplate } from '../types';
 
 const EDIT_PATH = '/mall/coupon/edit';
@@ -244,11 +245,19 @@ export default function CouponTemplatePage() {
           }
         }}
       >
-        <ProFormText
-          name="memberId"
-          label="目标会员编号"
-          rules={[{ required: true }, { pattern: /^[1-9]\d{0,18}$/, message: '请输入正整数编号' }]}
-        />
+        {can('member:user:query') ? (
+          <CouponMemberField />
+        ) : (
+          <ProFormText
+            name="memberId"
+            label="目标会员编号"
+            tooltip="无会员查询权限时，仅可按已知编号发放"
+            rules={[
+              { required: true },
+              { pattern: /^[1-9]\d{0,18}$/, message: '请输入正整数编号' },
+            ]}
+          />
+        )}
       </AdminModalForm>
     </AdminListPage>
   );

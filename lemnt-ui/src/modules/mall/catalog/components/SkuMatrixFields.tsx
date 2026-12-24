@@ -16,6 +16,7 @@ import {
   type SpecOption,
 } from '../skuMatrix';
 import styles from './skuMatrix.module.css';
+import { CatalogImageInput } from './CatalogImageInput';
 
 interface PickerProps {
   value: SpecOption[];
@@ -88,6 +89,7 @@ export function SkuMatrixFields({
   onDirty,
   disabled,
   subCommission,
+  onUploadState,
 }: {
   form: FormInstance;
   groups: SpecGroup[];
@@ -97,6 +99,7 @@ export function SkuMatrixFields({
   onDirty: () => void;
   disabled: boolean;
   subCommission: boolean;
+  onUploadState: (busy: boolean) => void;
 }) {
   const rows = (Form.useWatch('skus', { form, preserve: true }) ?? []) as SkuFormValues[];
   const [price, setPrice] = useState<number | null>(null);
@@ -230,7 +233,12 @@ export function SkuMatrixFields({
           批量填库存
         </Button>
       </div>
-      <SkuTable rows={rows} disabled={disabled} subCommission={subCommission} />
+      <SkuTable
+        rows={rows}
+        disabled={disabled}
+        subCommission={subCommission}
+        onUploadState={onUploadState}
+      />
       <Typography.Text type="secondary">
         既有 SKU 编码不可修改。向右滚动可编辑划线价、成本价、条码、尺寸、图片与佣金。
       </Typography.Text>
@@ -242,10 +250,12 @@ function SkuTable({
   rows,
   disabled,
   subCommission,
+  onUploadState,
 }: {
   rows: SkuFormValues[];
   disabled: boolean;
   subCommission: boolean;
+  onUploadState: (busy: boolean) => void;
 }) {
   return (
     <Form.List name="skus">
@@ -269,11 +279,19 @@ function SkuTable({
                 { max, message: `最多 ${max} 个字符` },
               ]}
             >
-              <Input
-                aria-label={`SKU ${row.name + 1} ${title}`}
-                disabled={disabled || (field === 'code' && Boolean(rows[row.name]?.id))}
-                maxLength={max}
-              />
+              {field === 'image' ? (
+                <CatalogImageInput
+                  label={`SKU ${row.name + 1} ${title}`}
+                  disabled={disabled}
+                  onUploadState={onUploadState}
+                />
+              ) : (
+                <Input
+                  aria-label={`SKU ${row.name + 1} ${title}`}
+                  disabled={disabled || (field === 'code' && Boolean(rows[row.name]?.id))}
+                  maxLength={max}
+                />
+              )}
             </Form.Item>
           ),
         });

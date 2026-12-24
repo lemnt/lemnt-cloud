@@ -14,14 +14,13 @@ import com.lemnt.order.application.brokerage.qry.BrokerageRecordPageQry;
 import com.lemnt.order.application.brokerage.qry.BrokerageUserPageQry;
 import com.lemnt.order.application.brokerage.qry.BrokerageWithdrawPageQry;
 
-/**
- * 管理端分销请求及响应转换。
- */
+/** 管理端分销请求及响应转换。 */
 public final class BrokerageConverter {
     private BrokerageConverter() {}
 
     public static BrokerageUserPageQry users(BrokerageUserPageReq req) {
         return new BrokerageUserPageQry(
+                req.userId(),
                 req.bindUserId(),
                 req.brokerageEnabled(),
                 req.pageNum() == null ? 1 : req.pageNum(),
@@ -68,7 +67,11 @@ public final class BrokerageConverter {
                 value.brokeragePrice(),
                 value.frozenPrice(),
                 value.firstLevelCount(),
-                value.secondLevelCount());
+                value.secondLevelCount(),
+                value.nickname(),
+                value.avatar(),
+                value.bindUserTime(),
+                value.brokerageTime());
     }
 
     public static BrokerageRecordRes record(BrokerageRecordDTO value) {
@@ -85,7 +88,8 @@ public final class BrokerageConverter {
                 value.frozenDays(),
                 value.unfreezeTime(),
                 value.sourceUserLevel(),
-                value.createTime());
+                value.createTime(),
+                value.sourceUserId());
     }
 
     public static BrokerageWithdrawRes withdraw(BrokerageWithdrawDTO value) {

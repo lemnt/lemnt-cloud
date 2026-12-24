@@ -4,9 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 会员资料分页查询，不复用流水查询参数。
- */
+/** 会员资料分页查询，不复用流水查询参数。 */
 public record MemberPageQry(
         String mobile,
         String email,
@@ -18,13 +16,16 @@ public record MemberPageQry(
         LocalDateTime loginEndTime,
         LocalDateTime createStartTime,
         LocalDateTime createEndTime,
+        Long memberId,
+        Integer sex,
+        Integer status,
         int pageNum,
         int pageSize)
         implements Serializable {
-    /**
-     * 原调用不附加新筛选。
-     */
+    /** 原调用不附加新筛选。 */
     public MemberPageQry(String mobile, int pageNum, int pageSize) {
-        this(mobile, null, null, null, null, null, null, null, null, null, pageNum, pageSize);
+        this(
+                mobile, null, null, null, null, null, null, null, null, null, null, null, null,
+                pageNum, pageSize);
     }
 }

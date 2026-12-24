@@ -7,7 +7,7 @@ import {
   type ActionType,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Image, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Drawer, Image, Popconfirm, Result, Space, Typography } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -79,7 +79,15 @@ export default function CommentPage() {
     {
       title: '商品快照',
       dataIndex: 'spuName',
-      renderText: (value) => value ?? '未记录',
+      width: 220,
+      render: (_, row) => (
+        <Space align="start">
+          {safeImage(row.skuPicUrl) && (
+            <Image width={48} height={48} src={safeImage(row.skuPicUrl)} alt="商品 SKU 图片" />
+          )}
+          <Typography.Text>{row.spuName ?? '未记录'}</Typography.Text>
+        </Space>
+      ),
     },
     {
       title: '会员昵称快照',
@@ -103,7 +111,38 @@ export default function CommentPage() {
       search: false,
       render: (_, row) => `${row.descriptionScores ?? '未记录'} / ${row.benefitScores ?? '未记录'}`,
     },
-    { title: '评价内容', dataIndex: 'content', search: false, width: 240, ellipsis: true },
+    {
+      title: '评价内容',
+      dataIndex: 'content',
+      search: false,
+      width: 240,
+      render: (_, row) => (
+        <Space orientation="vertical" size={4}>
+          <Typography.Paragraph ellipsis={{ rows: 2, tooltip: row.content }}>
+            {row.content}
+          </Typography.Paragraph>
+          <Image.PreviewGroup>
+            {(row.picUrls ?? [])
+              .filter((url) => safeImage(url))
+              .slice(0, 3)
+              .map((url, index) => (
+                <Image key={index} src={url} alt={`评价图片 ${index + 1}`} width={40} height={40} />
+              ))}
+          </Image.PreviewGroup>
+          {(row.picUrls?.length ?? 0) > 3 && (
+            <Typography.Text type="secondary">更多图片见详情</Typography.Text>
+          )}
+        </Space>
+      ),
+    },
+    {
+      title: '商家回复',
+      dataIndex: 'replyContent',
+      search: false,
+      width: 200,
+      ellipsis: true,
+      renderText: (value) => value ?? '—',
+    },
     {
       title: '可见',
       dataIndex: 'visible',
@@ -200,7 +239,7 @@ export default function CommentPage() {
         columns={columns}
         actionRef={action}
         rowKey="id"
-        scroll={{ x: 1400 }}
+        scroll={{ x: 1700 }}
         pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100] }}
         request={async (params) => {
           const query: ProductCommentQuery = {

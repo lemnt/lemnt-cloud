@@ -38,7 +38,15 @@ function article(row: Article): Article {
 
 const articles = '/mall/promotion/articles';
 const categories = '/mall/promotion/article-categories';
-export async function getArticlePage(params: PageQuery & { title?: string }) {
+export async function getArticlePage(
+  params: PageQuery & {
+    title?: string;
+    categoryId?: string;
+    recommendHot?: boolean;
+    recommendBanner?: boolean;
+    status?: 0 | 1;
+  },
+) {
   const result = await request<Article[]>({ url: articles, params });
   return {
     data: ((result.rows ?? []) as Article[]).map(article),
@@ -61,19 +69,23 @@ export async function getEnabledArticleCategories() {
 export async function getArticle(id: string) {
   return article((await request<Article>({ url: articles + '/' + decodeId(id) })).data);
 }
-export function saveArticle(data: ArticleInput, id?: string) {
-  return request({
+export async function saveArticle(data: ArticleInput, id?: string) {
+  const result = await request<unknown>({
     url: id ? articles + '/' + decodeId(id) : articles,
     method: id ? 'PUT' : 'POST',
     data,
   });
+  if (id ? result.data !== true : !decodeId(result.data)) throw Error('文章未确认保存成功');
+  return result;
 }
-export function saveArticleCategory(data: ArticleCategoryInput, id?: string) {
-  return request({
+export async function saveArticleCategory(data: ArticleCategoryInput, id?: string) {
+  const result = await request<unknown>({
     url: id ? categories + '/' + decodeId(id) : categories,
     method: id ? 'PUT' : 'POST',
     data,
   });
+  if (id ? result.data !== true : !decodeId(result.data)) throw Error('分类未确认保存成功');
+  return result;
 }
 export function deleteArticle(id: string) {
   return request<boolean>({ url: articles + '/' + decodeId(id), method: 'DELETE' });
