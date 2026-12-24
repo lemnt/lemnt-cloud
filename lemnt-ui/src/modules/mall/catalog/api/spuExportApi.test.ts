@@ -64,3 +64,15 @@ it('空文件与越界筛选拒绝下载', async () => {
   await expect(exportSpus({ brandId: '9223372036854775808' })).rejects.toThrow('范围');
   expect(get).not.toHaveBeenCalled();
 });
+
+it('导出与列表共用通用关键词，精确编号保持字符串', async () => {
+  const blob = new Blob(['xlsx'], { type: mime });
+  get.mockResolvedValueOnce({ data: blob, headers: { 'content-type': mime } });
+  await exportSpus({ keyword: ' 9007199254740993 ' });
+  expect(get).toHaveBeenCalledWith(
+    '/spus/export',
+    expect.objectContaining({
+      params: expect.objectContaining({ keyword: '9007199254740993' }),
+    }),
+  );
+});

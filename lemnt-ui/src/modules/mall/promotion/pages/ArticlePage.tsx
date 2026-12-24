@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 
 import { ProFormDigit, ProFormSelect, ProFormText } from '@ant-design/pro-components';
-import { Alert, App, Button, Image, Popconfirm, Result, Space, Tabs } from 'antd';
+import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -56,19 +57,11 @@ function Articles() {
       width: 270,
       ellipsis: true,
       render: (_, row) => (
-        <Space>
-          {row.picUrl && /^https?:\/\//i.test(row.picUrl) && (
-            <Image
-              width={44}
-              height={44}
-              style={{ objectFit: 'cover' }}
-              src={row.picUrl}
-              preview={false}
-              alt="文章封面"
-            />
-          )}
-          {row.title}
-        </Space>
+        <AdminEntityCell
+          title={row.title}
+          description={`文章编号：${row.id}`}
+          image={row.picUrl ?? null}
+        />
       ),
     },
     {

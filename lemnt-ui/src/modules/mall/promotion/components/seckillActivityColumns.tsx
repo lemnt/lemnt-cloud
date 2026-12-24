@@ -1,3 +1,4 @@
+import { ActivityEntity } from './activityListPresentation';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Popconfirm } from 'antd';
 import type { SeckillActivity, SeckillConfig } from '../types';
@@ -19,8 +20,11 @@ export function seckillActivityColumns({
   onChange,
 }: SeckillActivityColumnActions): ProColumns<SeckillActivity>[] {
   return [
-    { title: '活动编号', dataIndex: 'id', search: false },
-    { title: '活动名称', dataIndex: 'name' },
+    {
+      title: '活动名称',
+      dataIndex: 'name',
+      render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
+    },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '秒杀价', dataIndex: 'seckillPrice', search: false },
     {

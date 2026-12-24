@@ -1,4 +1,8 @@
+import { useSession } from '@/stores/userStore';
+import { homeShortcuts } from '@/modules/home/homeNavigation';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { getAreas, areaName } from '@/modules/system/area/api/areaApi';
 import { useState } from 'react';
@@ -8,7 +12,7 @@ import {
   ProFormSelect,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Avatar, Button, Drawer, Result, Space, Table } from 'antd';
+import { Alert, App, Button, Drawer, Result, Space, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
@@ -56,6 +60,8 @@ export default function MemberUserPage() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const menus = useSession((state) => state.menus);
+  const walletPath = homeShortcuts(menus, ['trade/wallet/index'])[0]?.path;
   const [query, setQuery] = useState<MemberUserPageQuery>({ pageNum: 1, pageSize: 20 });
   const [detail, setDetail] = useState<string>();
   const [statisticsOpen, setStatisticsOpen] = useState(false);
@@ -135,13 +141,19 @@ export default function MemberUserPage() {
         ? can('member:group:query')
         : can('member:tag:query');
   const columns: ProColumns<MemberProfile>[] = [
-    { title: '会员编号', dataIndex: 'id', fieldProps: { maxLength: 19 } },
+    { title: '会员编号', dataIndex: 'id', hideInTable: true, fieldProps: { maxLength: 19 } },
     {
-      title: '头像',
-      dataIndex: 'avatar',
+      title: '会员信息',
+      dataIndex: 'nickname',
       search: false,
-      render: (_, row) =>
-        row.avatar && /^https:\/\//i.test(row.avatar) ? <Avatar src={row.avatar} /> : '未设置',
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.nickname || row.name || `会员 ${row.id}`}
+          description={`会员编号：${row.id}`}
+          image={row.avatar ?? null}
+          compact
+        />
+      ),
     },
     { title: '真实姓名', dataIndex: 'name', search: false },
     {
@@ -151,7 +163,7 @@ export default function MemberUserPage() {
       valueEnum: memberSexLabels,
       renderText: (_, row) => memberSexLabels[row.sex ?? 0] ?? '未记录',
     },
-    { title: '昵称', dataIndex: 'nickname' },
+    { title: '昵称', dataIndex: 'nickname', hideInTable: true },
     { title: '邮箱', dataIndex: 'email' },
     { title: '手机号', dataIndex: 'mobile' },
     {
@@ -159,10 +171,14 @@ export default function MemberUserPage() {
       dataIndex: 'status',
       valueType: 'select',
       valueEnum: { 0: '停用', 1: '启用' },
-      renderText: (v) => (v === 1 ? '启用' : '停用'),
+      render: (_, row) => (
+        <AdminStateTag tone={row.status === 1 ? 'success' : 'default'}>
+          {row.status === 1 ? '启用' : '停用'}
+        </AdminStateTag>
+      ),
     },
-    { title: '积分', dataIndex: 'points', search: false },
-    { title: '经验', dataIndex: 'experience', search: false },
+    { title: '积分', dataIndex: 'points', search: false, align: 'right' },
+    { title: '经验', dataIndex: 'experience', search: false, align: 'right' },
     {
       title: '等级',
       dataIndex: 'levelId',
@@ -230,6 +246,14 @@ export default function MemberUserPage() {
               onClick={() => navigate('/member/user/edit?' + new URLSearchParams({ id: row.id }))}
             >
               编辑资料
+            </Button>
+          )}
+          {walletPath && can('trade:wallet:list') && (
+            <Button
+              type="link"
+              onClick={() => navigate(walletPath + '?' + new URLSearchParams({ memberId: row.id }))}
+            >
+              会员钱包
             </Button>
           )}
           {(['points', 'level', 'group', 'tags'] as ActionKind[])

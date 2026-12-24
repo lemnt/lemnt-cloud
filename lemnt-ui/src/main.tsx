@@ -40,14 +40,30 @@ function ApplicationRoot() {
         token: {
           colorPrimary: settings.colorPrimary,
           borderRadius: 6,
+          borderRadiusLG: 10,
           fontSize: 14,
+          fontSizeSM: 12,
+          fontFamily:
+            '-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif',
+          ...(!isDark
+            ? {
+                colorBgLayout: '#F3F6FA',
+                colorText: '#172840',
+                colorTextSecondary: '#61748B',
+                colorTextTertiary: '#8090A5',
+                colorBorderSecondary: '#E5EAF1',
+                colorSuccess: '#168567',
+                colorWarning: '#B76B15',
+                colorError: '#C63D4A',
+              }
+            : {}),
           controlHeight: 32,
         },
         components: {
-          Card: { headerFontSize: 16, headerHeight: 56 },
+          Card: { headerFontSize: 16, headerHeight: 52 },
           Table: {
             cellPaddingBlock: 12,
-            cellPaddingBlockMD: 8,
+            cellPaddingBlockMD: 10,
             cellPaddingBlockSM: 4,
             cellPaddingInline: 12,
             cellPaddingInlineMD: 12,

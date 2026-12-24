@@ -209,6 +209,7 @@ function interactionRecord(value: unknown): import('../types').ProductFavoriteRe
 function spuFilters(params: SpuFilter) {
   return {
     name: params.name?.trim() || undefined,
+    keyword: params.keyword?.trim() || undefined,
     categoryId: params.categoryId ? productId(params.categoryId) : undefined,
     brandId: params.brandId ? productId(params.brandId) : undefined,
   };

@@ -1,0 +1,121 @@
+.notice {
+  margin-bottom: 12px;
+}
+
+.cover {
+  object-fit: cover;
+  border-radius: var(--ant-border-radius, 6px);
+}
+
+.emptyCover {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 54px;
+  height: 66px;
+  border-radius: var(--ant-border-radius, 6px);
+  background: var(--ant-color-fill-tertiary, #f5f5f5);
+  color: var(--ant-color-text-secondary, #666);
+  font-size: 12px;
+}
+
+.contextCard {
+  margin-bottom: 12px;
+}
+
+.context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.contextDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--ant-color-border-secondary, #e8edf4);
+}
+
+.contextTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575px) {
+  .contextDivider {
+    display: none;
+  }
+
+  .contextTitle {
+    flex-basis: 100%;
+  }
+}
+
+.onlineActions {
+  margin-inline-start: auto;
+}
+.pageGallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.pageTile {
+  min-width: 0;
+}
+.tileCover {
+  height: 160px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ant-color-fill-quaternary);
+}
+.tileCover :global(.ant-image) {
+  height: 100%;
+  max-width: 100%;
+}
+.tileCover :global(.ant-image-img) {
+  height: 160px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.tilePlaceholder {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  color: var(--ant-color-text-tertiary);
+}
+.tilePlaceholder :global(.anticon) {
+  font-size: 36px;
+  color: var(--ant-color-primary);
+}
+.tileHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  margin-bottom: 5px;
+}
+.tileActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ant-color-border-secondary);
+}
+.tileActions :global(.ant-btn-link) {
+  padding-inline: 4px;
+}
+.galleryPagination {
+  justify-content: flex-end;
+  margin-top: 18px;
+}

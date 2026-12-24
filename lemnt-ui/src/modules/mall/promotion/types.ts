@@ -358,3 +358,11 @@ export interface DiyPage {
   previewPicUrls: string[];
   property: string;
 }
+
+/** 可回滚的不可变发布快照。 */
+export interface DiyReleaseVersion {
+  id: string;
+  version: number;
+  publishedTime: string;
+  active: boolean;
+}

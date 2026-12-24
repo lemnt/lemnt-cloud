@@ -7,6 +7,7 @@ import { request } from '@/api/request';
 import { useSession } from '@/stores/userStore';
 import { safeRedirect } from '@/shared/auth/permissions';
 import { BrandLogo } from '@/shared/components/BrandLogo';
+import { AuthExperience } from '../components/AuthExperience';
 import { ApplicationFooter } from '@/shared/components/ApplicationFooter';
 import styles from './loginPage.module.css';
 
@@ -58,45 +59,16 @@ export default function LoginPage() {
       theme={{
         algorithm: theme.defaultAlgorithm,
         cssVar: { key: 'login' },
-        token: { colorPrimary: '#6863f5', borderRadius: 10, controlHeightLG: 44 },
+        token: { colorPrimary: '#255CEF', borderRadius: 10, controlHeightLG: 44 },
       }}
     >
       <div className={styles.page}>
-        <div className={styles.scene} aria-hidden="true">
-          <div className={styles.dotField} />
-          <div className={styles.orbit} />
-          <div className={styles.orbLarge} />
-          <div className={styles.orbSmall} />
-          <div className={styles.orbTiny} />
-          <div className={styles.glassPanel}>
-            <div className={styles.panelHeading}>
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.panelChart}>
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.panelLines}>
-              <span />
-              <span />
-            </div>
-          </div>
-          <div className={styles.miniPanel}>
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
         <main className={styles.main}>
+          <AuthExperience />
           <LoginForm<LoginFormValues>
             logo={<BrandLogo />}
-            title="lemnt-cloud 管理平台"
+            title="欢迎回来"
+            subTitle="登录 lemnt-cloud 运营管理中心"
             contentStyle={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
             submitter={{ searchConfig: { submitText: '登 录' } }}
             onFinish={async (values) => {

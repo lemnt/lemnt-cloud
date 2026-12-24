@@ -7,8 +7,11 @@ import {
   ProFormTextArea,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Form, Image, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Form, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
+import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
@@ -36,6 +39,8 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   const client = useQueryClient();
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>();
+  const [newParent, setNewParent] = useState<string>();
   const [editing, setEditing] = useState<Category | Brand>();
   const [isOpening, setIsOpening] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -52,7 +57,9 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     enabled: !isCategory && permission('list'),
   });
   const query = isCategory ? tree : brands;
-  const data: (CategoryTree | Brand)[] = isCategory ? (tree.data ?? []) : (brands.data?.data ?? []);
+  const data: (CategoryTree | Brand)[] = isCategory
+    ? filterAdminTree(tree.data ?? [], selectedCategory, (row) => row.id)
+    : (brands.data?.data ?? []);
   const save = useMutation<unknown, Error, TaxonomyFormValues>({
     mutationFn: (values: TaxonomyFormValues) => {
       if (isCategory) {
@@ -121,14 +128,17 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     }
   }
   const columns: ProColumns<Category | Brand>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: `${label}名称`, dataIndex: 'name' },
     {
-      title: '图片',
-      dataIndex: 'picUrl',
-      search: false,
-      render: (_, row) =>
-        row.picUrl ? <Image src={row.picUrl} width={48} height={48} alt={row.name} /> : '—',
+      title: `${label}名称`,
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.name}
+          description={'编号：' + row.id}
+          image={row.picUrl}
+          compact
+        />
+      ),
     },
     ...(isCategory
       ? [
@@ -136,13 +146,23 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
             title: '父分类',
             render: (_: unknown, row: Category | Brand) =>
               'parentId' in row && row.parentId
-                ? (tree.data?.find((item) => item.id === row.parentId)?.name ?? row.parentId)
+                ? (filterAdminTree(tree.data ?? [], row.parentId, (item) => item.id)[0]?.name ??
+                  row.parentId)
                 : '根分类',
           },
         ]
       : []),
-    { title: '排序', dataIndex: 'sort', search: false },
-    { title: '状态', dataIndex: 'status', valueEnum: taxonomyStatusEnum },
+    { title: '排序', dataIndex: 'sort', search: false, align: 'right' },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueEnum: taxonomyStatusEnum,
+      render: (_, row) => (
+        <AdminStateTag tone={row.status === 'ENABLED' ? 'success' : 'default'}>
+          {row.status === 'ENABLED' ? '启用' : '停用'}
+        </AdminStateTag>
+      ),
+    },
     {
       title: '操作',
       valueType: 'option',
@@ -150,6 +170,20 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
         permission('edit') && permission('query') && (
           <Button key="edit" type="link" disabled={isBusy} onClick={() => edit(row.id)}>
             修改
+          </Button>
+        ),
+        isCategory && permission('add') && (
+          <Button
+            key="child"
+            type="link"
+            disabled={isBusy}
+            onClick={() => {
+              setEditing(undefined);
+              setNewParent(row.id);
+              setOpen(true);
+            }}
+          >
+            新增子分类
           </Button>
         ),
         permission('remove') && (
@@ -168,6 +202,52 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     },
   ];
   if (!permission('list')) return <Result status="403" title={`没有${label}查询权限`} />;
+  const list = (
+    <AdminProTable<Category | Brand>
+      rowKey="id"
+      search={isCategory ? false : undefined}
+      columns={columns}
+      loading={query.isFetching}
+      dataSource={data}
+      pagination={
+        isCategory
+          ? false
+          : {
+              current: brandParams.pageNum,
+              pageSize: brandParams.pageSize,
+              total: brands.data?.total ?? 0,
+              onChange: (pageNum, pageSize) =>
+                setBrandParams((params) => ({ ...params, pageNum, pageSize })),
+            }
+      }
+      onSubmit={(values) =>
+        setBrandParams((params) => ({
+          ...params,
+          name: typeof values.name === 'string' ? values.name : undefined,
+          status:
+            values.status === 'ENABLED' || values.status === 'DISABLED' ? values.status : undefined,
+          pageNum: 1,
+        }))
+      }
+      onReset={() => setBrandParams((params) => ({ pageNum: 1, pageSize: params.pageSize }))}
+      toolBarRender={() => [
+        permission('add') && (
+          <Button
+            key="add"
+            type="primary"
+            disabled={isBusy}
+            onClick={() => {
+              setEditing(undefined);
+              setNewParent(undefined);
+              setOpen(true);
+            }}
+          >
+            新增{label}
+          </Button>
+        ),
+      ]}
+    />
+  );
   return (
     <AdminListPage title={`${label}管理`}>
       {query.isError && (
@@ -178,51 +258,23 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
           action={<Button onClick={() => query.refetch()}>重试</Button>}
         />
       )}
-      <AdminProTable<Category | Brand>
-        rowKey="id"
-        search={isCategory ? false : undefined}
-        columns={columns}
-        loading={query.isFetching}
-        dataSource={data}
-        pagination={
-          isCategory
-            ? false
-            : {
-                current: brandParams.pageNum,
-                pageSize: brandParams.pageSize,
-                total: brands.data?.total ?? 0,
-                onChange: (pageNum, pageSize) =>
-                  setBrandParams((params) => ({ ...params, pageNum, pageSize })),
-              }
-        }
-        onSubmit={(values) =>
-          setBrandParams((params) => ({
-            ...params,
-            name: typeof values.name === 'string' ? values.name : undefined,
-            status:
-              values.status === 'ENABLED' || values.status === 'DISABLED'
-                ? values.status
-                : undefined,
-            pageNum: 1,
-          }))
-        }
-        onReset={() => setBrandParams((params) => ({ pageNum: 1, pageSize: params.pageSize }))}
-        toolBarRender={() => [
-          permission('add') && (
-            <Button
-              key="add"
-              type="primary"
-              disabled={isBusy}
-              onClick={() => {
-                setEditing(undefined);
-                setOpen(true);
-              }}
-            >
-              新增{label}
-            </Button>
-          ),
-        ]}
-      />
+      {isCategory ? (
+        <AdminTreePanel
+          title="分类树"
+          nodes={mapAdminTree(
+            tree.data ?? [],
+            (row) => row.id,
+            (row) => row.name,
+          )}
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          loading={tree.isLoading}
+        >
+          {list}
+        </AdminTreePanel>
+      ) : (
+        list
+      )}
       <AdminModalForm<TaxonomyFormValues>
         key={`${kind}-${editing?.id ?? 'new'}-${open}`}
         title={`${editing ? '修改' : '新增'}${label}`}
@@ -232,7 +284,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
         }}
         initialValues={{
           ...editing,
-          parentId: editing && 'parentId' in editing ? (editing.parentId ?? undefined) : undefined,
+          parentId: editing && 'parentId' in editing ? (editing.parentId ?? undefined) : newParent,
           sort: editing?.sort ?? 0,
           status: editing?.status ?? 'ENABLED',
         }}

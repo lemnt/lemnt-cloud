@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Card, Input, Result, Space, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
+import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getAreas, type AreaNode } from '@/modules/system/area/api/areaApi';
@@ -27,13 +28,22 @@ export default function DeliveryAreaPage() {
   const { can } = usePermission();
   const allowed = can('trade:delivery-template:list');
   const [keyword, setKeyword] = useState('');
+  const [selected, setSelected] = useState<string>();
   const areas = useQuery({ queryKey: ['areas'], queryFn: getAreas, enabled: allowed });
   if (!allowed) return <Result status="403" title="没有配送地区查看权限" />;
   const all = flattenDeliveryAreas(areas.data ?? []);
   const term = keyword.trim().toLowerCase();
+  const selectedRows = selected
+    ? new Set(
+        flattenDeliveryAreas(
+          filterAdminTree(areas.data ?? [], selected, (row) => String(row.id)),
+        ).map((row) => row.id),
+      )
+    : undefined;
+  const scoped = selectedRows ? all.filter((row) => selectedRows.has(row.id)) : all;
   const rows = term
-    ? all.filter((row) => String(row.id).includes(term) || row.path.toLowerCase().includes(term))
-    : all;
+    ? scoped.filter((row) => String(row.id).includes(term) || row.path.toLowerCase().includes(term))
+    : scoped;
   return (
     <AdminListPage title="城市数据">
       <Space orientation="vertical" style={{ width: '100%' }}>
@@ -61,26 +71,38 @@ export default function DeliveryAreaPage() {
             action={<Button onClick={() => areas.refetch()}>重试</Button>}
           />
         )}
-        <Card size="small">
-          <Table<AreaResult>
-            rowKey="id"
-            loading={areas.isFetching}
-            dataSource={rows}
-            columns={[
-              { title: '地区编号', dataIndex: 'id', width: 160 },
-              { title: '名称', dataIndex: 'name', width: 180 },
-              { title: '完整路径', dataIndex: 'path' },
-              { title: '层级', dataIndex: 'level', width: 100 },
-            ]}
-            scroll={{ x: 'max-content' }}
-            pagination={{
-              defaultPageSize: 50,
-              pageSizeOptions: [20, 50, 100],
-              showSizeChanger: true,
-              showTotal: (n) => `共 ${n} 个地区`,
-            }}
-          />
-        </Card>
+        <AdminTreePanel
+          title="地区树"
+          nodes={mapAdminTree(
+            areas.data ?? [],
+            (row) => String(row.id),
+            (row) => row.name,
+          )}
+          selected={selected}
+          onSelect={setSelected}
+          loading={areas.isLoading}
+        >
+          <Card size="small">
+            <Table<AreaResult>
+              rowKey="id"
+              loading={areas.isFetching}
+              dataSource={rows}
+              columns={[
+                { title: '地区编号', dataIndex: 'id', width: 160 },
+                { title: '名称', dataIndex: 'name', width: 180 },
+                { title: '完整路径', dataIndex: 'path' },
+                { title: '层级', dataIndex: 'level', width: 100 },
+              ]}
+              scroll={{ x: 'max-content' }}
+              pagination={{
+                defaultPageSize: 50,
+                pageSizeOptions: [20, 50, 100],
+                showSizeChanger: true,
+                showTotal: (n) => `共 ${n} 个地区`,
+              }}
+            />
+          </Card>
+        </AdminTreePanel>
       </Space>
     </AdminListPage>
   );

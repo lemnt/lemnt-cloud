@@ -8,6 +8,7 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Image, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
@@ -65,21 +66,26 @@ export function BannerPage() {
     }
   }
   const columns: ProColumns<Banner>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    {
-      title: '图片',
-      dataIndex: 'picUrl',
-      search: false,
-      render: (_, row) => <Image src={row.picUrl} width={72} height={36} alt={row.title} />,
-    },
     {
       title: '标题',
       dataIndex: 'title',
       render: (_, row) => (
-        <a href={row.url} target="_blank" rel="noreferrer">
-          {row.title}
-        </a>
+        <AdminEntityCell title={row.title} description={`编号：${row.id}`} image={row.picUrl} />
       ),
+    },
+    {
+      title: '跳转链接',
+      dataIndex: 'url',
+      search: false,
+      ellipsis: true,
+      render: (_, row) =>
+        /^https?:\/\//i.test(row.url) ? (
+          <a href={row.url} target="_blank" rel="noreferrer">
+            {row.url}
+          </a>
+        ) : (
+          row.url
+        ),
     },
     {
       title: '位置',

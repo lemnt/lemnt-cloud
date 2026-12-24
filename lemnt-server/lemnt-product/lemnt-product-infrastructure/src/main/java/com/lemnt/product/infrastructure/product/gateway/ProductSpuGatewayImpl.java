@@ -1,27 +1,25 @@
 package com.lemnt.product.infrastructure.product.gateway;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.*;
 import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductSpuMapper;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Spu 表持久化实现。
- */
+/** Spu 表持久化实现。 */
 @Component
 @RequiredArgsConstructor
 public class ProductSpuGatewayImpl implements ProductSpuGateway {
@@ -59,17 +57,31 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
     }
 
     @Override
-    public ProductSpuStatusCount counts(String name, Long categoryId, Long brandId) {
-        var onShelf = new ProductCatalogFilter(name, "ON_SHELF", 0, 1, categoryId, brandId, null);
-        var offShelf = new ProductCatalogFilter(name, "OFF_SHELF", 0, 1, categoryId, brandId, null);
-        var recycled = new ProductCatalogFilter(name, "RECYCLED", 0, 1, categoryId, brandId, null);
+    public ProductSpuStatusCount counts(
+            String name, Long categoryId, Long brandId, String keyword) {
+        var onShelf =
+                new ProductCatalogFilter(
+                        name, "ON_SHELF", 0, 1, categoryId, brandId, null, keyword);
+        var offShelf =
+                new ProductCatalogFilter(
+                        name, "OFF_SHELF", 0, 1, categoryId, brandId, null, keyword);
+        var recycled =
+                new ProductCatalogFilter(
+                        name, "RECYCLED", 0, 1, categoryId, brandId, null, keyword);
         return new ProductSpuStatusCount(
                 productSpuMapper.selectCount(query(onShelf)),
                 productSpuMapper.selectCount(query(offShelf)),
                 productSpuMapper.selectCount(query(recycled)),
                 productSpuMapper.countStockSpus(
                         new ProductCatalogFilter(
-                                name, null, 0, 1, categoryId, brandId, ProductStockStatus.SOLD_OUT),
+                                name,
+                                null,
+                                0,
+                                1,
+                                categoryId,
+                                brandId,
+                                ProductStockStatus.SOLD_OUT,
+                                keyword),
                         ProductStockStatus.ALERT_STOCK),
                 productSpuMapper.countStockSpus(
                         new ProductCatalogFilter(
@@ -79,7 +91,8 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                                 1,
                                 categoryId,
                                 brandId,
-                                ProductStockStatus.LOW_STOCK),
+                                ProductStockStatus.LOW_STOCK,
+                                keyword),
                         ProductStockStatus.ALERT_STOCK));
     }
 
@@ -251,17 +264,13 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
     }
 
     @Override
-    /**
-     * 数量。
-     */
+    /** 数量。 */
     public long storeCount(StoreFilter f) {
         return productSpuMapper.storeCatalogCount(f);
     }
 
     @Override
-    /**
-     * 已有商品SPU编号集合。
-     */
+    /** 已有商品SPU编号集合。 */
     public List<Long> existingSpuIds(List<Long> ids) {
         return productSpuMapper
                 .selectList(
@@ -275,9 +284,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                 .toList();
     }
 
-    /**
-     * 保存商品主体，不写入 SKU 或属性。
-     */
+    /** 保存商品主体，不写入 SKU 或属性。 */
     @Override
     public ProductSpu insertSpu(ProductSpu value) {
         var row = ProductCatalogConverter.spu(value);
@@ -285,28 +292,32 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
         return ProductCatalogConverter.spu(row, List.of());
     }
 
-    /**
-     * 读取商品主体。
-     */
+    /** 读取商品主体。 */
     @Override
     public ProductSpu findSpu(Long id) {
         return ProductCatalogConverter.spu(productSpuMapper.selectById(id), List.of());
     }
 
-    /**
-     * 检查商品在小程序是否可见。
-     */
+    /** 检查商品在小程序是否可见。 */
     @Override
     public boolean visible(Long id) {
         return productSpuMapper.visible(id) != null;
     }
 
-    /**
-     * 统一商品列表、状态统计和选择查询的过滤条件。
-     */
+    /** 统一商品列表、状态统计和选择查询的过滤条件。 */
     private LambdaQueryWrapper<ProductSpuDO> query(ProductCatalogFilter filter) {
         return Wrappers.<ProductSpuDO>lambdaQuery()
                 .like(filter.name() != null, ProductSpuDO::getName, filter.name())
+                .and(
+                        filter.keyword() != null,
+                        wrapper -> {
+                            wrapper.like(ProductSpuDO::getName, filter.keyword())
+                                    .or()
+                                    .like(ProductSpuDO::getCode, filter.keyword());
+                            if (filter.keywordId() != null) {
+                                wrapper.or().eq(ProductSpuDO::getId, filter.keywordId());
+                            }
+                        })
                 .eq(filter.status() != null, ProductSpuDO::getStatus, filter.status())
                 .ne(ProductSpuDO::getStatus, "DELETED")
                 .eq(filter.categoryId() != null, ProductSpuDO::getCategoryId, filter.categoryId())

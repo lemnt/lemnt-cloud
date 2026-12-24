@@ -5,14 +5,20 @@ function object(value) {
 }
 function id(value, field = '编号') {
   const text = typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : value;
-  if (typeof text !== 'string' || !/^[1-9]\d{0,18}$/.test(text)) throw new Error(`${field}不合法`);
+  if (
+    typeof text !== 'string' ||
+    !/^[1-9]\d{0,18}$/.test(text) ||
+    BigInt(text) > 9223372036854775807n
+  )
+    throw new Error(`${field}不合法`);
   return text;
 }
 function json(value, field) {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${field}不合法`);
   try {
     const parsed = JSON.parse(value);
-    if (!parsed || typeof parsed !== 'object') throw new Error('not-object');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      throw new Error('not-object');
     return parsed;
   } catch (error) {
     throw new Error(`${field}不是合法JSON`);
@@ -26,6 +32,14 @@ function components(property) {
     return { id: row.id, property: object(row.property || {}) };
   });
 }
+function surface(value, field) {
+  if (value == null) return {};
+  try {
+    return json(value, field);
+  } catch (_) {
+    return { __diyError: true };
+  }
+}
 function template(value) {
   if (value == null) return null;
   const row = object(value);
@@ -34,8 +48,8 @@ function template(value) {
     id: id(row.id, '模板编号'),
     name: typeof row.name === 'string' ? row.name : '',
     property,
-    home: row.home == null ? {} : json(row.home, '首页属性'),
-    user: row.user == null ? {} : json(row.user, '我的页面属性'),
+    home: surface(row.home, '首页属性'),
+    user: surface(row.user, '我的页面属性'),
   };
 }
 function page(value) {
@@ -49,7 +63,8 @@ function page(value) {
 function createDiyClient({ request, baseUrl, ready = false }) {
   async function call(path) {
     if (!ready) throw new Error('商城服务暂未启用');
-    if (!/^https:\/\/[^/]+/.test(baseUrl)) throw new Error('请配置合法 HTTPS 服务地址');
+    if (!/^https:\/\/[^/?#]+(?:\/[^?#]*)?$/.test(baseUrl))
+      throw new Error('请配置合法 HTTPS 服务地址');
     const response = await request({
       url: baseUrl.replace(/\/$/, '') + '/mall/app/diy' + path,
       method: 'GET',
@@ -65,7 +80,12 @@ function createDiyClient({ request, baseUrl, ready = false }) {
   return {
     used: () => call('/template/used').then(template),
     template: (key) => call('/template/' + id(key)).then(template),
-    page: (key) => call('/page/' + id(key)).then(page),
+    page: async (key) => {
+      const requestId = id(key);
+      const result = page(await call('/page/' + requestId));
+      if (result.id !== requestId) throw Error('装修页面编号不一致');
+      return result;
+    },
   };
 }
 module.exports = { createDiyClient, template, page, components };

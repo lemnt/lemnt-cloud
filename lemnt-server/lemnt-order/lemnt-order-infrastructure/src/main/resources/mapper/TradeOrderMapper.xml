@@ -8,6 +8,8 @@
             <if test="commentStatus != null">AND o.comment_status=#{commentStatus}</if>
             <if test="memberId != null">AND o.member_id=#{memberId}</if>
             <if test="deliveryType != null">AND COALESCE(o.delivery_type,1)=#{deliveryType}</if>
+            <if test="createdFrom != null">AND o.create_time &gt;= #{createdFrom}</if>
+            <if test="createdBefore != null">AND o.create_time &lt; #{createdBefore}</if>
         </where>
     </sql>
 

@@ -1,5 +1,6 @@
 const config = require('../../config');
 const { createStoreClient } = require('../../services/storefront');
+const { loadDiy, id } = require('../../services/diyRender');
 Page({
   data: {
     ready: config.memberApiReady,
@@ -7,6 +8,10 @@ Page({
     error: '',
     rows: [],
     banners: [],
+    diyItems: [],
+    diyHasHero: false,
+    diyLoading: false,
+    diyError: '',
     categories: [{ id: null, name: '全部分类' }],
     categoryIndex: 0,
     sortIndex: 0,
@@ -23,7 +28,8 @@ Page({
     pageNum: 1,
     total: 0,
   },
-  onLoad() {
+  onLoad(options = {}) {
+    this.requestedCategoryId = id(options.categoryId);
     this.client = createStoreClient({
       baseUrl: config.apiBaseUrl,
       ready: config.memberApiReady,
@@ -36,6 +42,9 @@ Page({
       this.loadBanners();
       return this.load(true);
     }
+  },
+  onShow() {
+    if (this.data.ready) return loadDiy(this, 'home');
   },
   input(e) {
     this.setData({ name: e.detail.value });
@@ -56,6 +65,14 @@ Page({
             })),
           ],
         });
+      }
+      if (this.requestedCategoryId) {
+        const selectedIndex = this.data.categories.findIndex(
+          (c) => c.id === this.requestedCategoryId,
+        );
+        this.requestedCategoryId = '';
+        if (selectedIndex > 0) this.setData({ categoryIndex: selectedIndex });
+        else this.setData({ error: '所选分类已不可用，当前展示全部分类' });
       }
       const pageNum = reset ? 1 : this.data.pageNum;
       const categoryId = this.data.categories[this.data.categoryIndex]?.id;

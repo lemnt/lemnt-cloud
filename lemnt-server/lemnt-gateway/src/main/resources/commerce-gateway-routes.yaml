@@ -621,6 +621,7 @@ spring:
                     _genkey_67: /mall/app/articles
                     _genkey_68: /mall/app/articles/detail
                     _genkey_69: /mall/app/article-categories
+                    _genkey_70: /mall/promotion/diy-templates/{id}/versions
             - id: commerce-promotion-options
               uri: lb://lemnt-promotion
               order: -8
@@ -722,6 +723,8 @@ spring:
                     _genkey_89: /mall/app/articles/detail
                     _genkey_90: /mall/app/article-categories
                     _genkey_91: /mall/app/articles/{id}/browse
+                    _genkey_92: /mall/promotion/diy-templates/{id}/versions
+                    _genkey_93: /mall/promotion/diy-templates/{id}/versions/{versionId}/rollback
             - id: commerce-promotion-post
               uri: lb://lemnt-promotion
               order: -8
@@ -789,3 +792,4 @@ spring:
                     _genkey_27: /mall/promotion/articles/{id}
                     _genkey_28: /mall/promotion/article-categories/{id}
                     _genkey_29: /mall/app/articles/{id}/browse
+                    _genkey_30: /mall/promotion/diy-templates/{id}/versions/{versionId}/rollback

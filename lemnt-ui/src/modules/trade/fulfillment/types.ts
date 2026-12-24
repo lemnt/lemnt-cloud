@@ -6,6 +6,9 @@ export interface Page<T> {
 export interface PageQuery {
   orderNo?: string;
   status?: string;
+  memberId?: string;
+  from?: string;
+  to?: string;
   pageNum: number;
   pageSize: number;
 }

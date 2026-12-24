@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Popconfirm, Result, Progress, Space, Input, Select, Card } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
+import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
@@ -29,6 +31,9 @@ export default function CouponTemplatePage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [issuing, setIssuing] = useState<CouponTemplate>();
+  const [keyword, setKeyword] = useState('');
+  const [kind, setKind] = useState<CouponTemplate['kind']>();
+  const [enabled, setEnabled] = useState<boolean>();
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
     queryFn: getCouponTemplates,
@@ -59,8 +64,13 @@ export default function CouponTemplatePage() {
     }
   }
   const columns: ProColumns<CouponTemplate>[] = [
-    { title: '编号', dataIndex: 'id' },
-    { title: '编码', dataIndex: 'code' },
+    {
+      title: '优惠券模板',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminEntityCell title={row.name} description={`${row.code} · ID ${row.id}`} />
+      ),
+    },
     {
       title: '会员自助领取',
       renderText: (_, row) =>
@@ -70,7 +80,6 @@ export default function CouponTemplatePage() {
             : '未开放'
           : '读取未完成',
     },
-    { title: '名称', dataIndex: 'name' },
     { title: '类型', dataIndex: 'kind', valueEnum: couponKindEnum },
     { title: '门槛（元）', dataIndex: 'threshold' },
     {
@@ -82,8 +91,23 @@ export default function CouponTemplatePage() {
     },
     {
       title: '已发 / 总量',
-      renderText: (_, row) =>
-        `${row.issuedCount} / ${row.totalCount === -1 ? '不限' : row.totalCount}`,
+      render: (_, row) => (
+        <div style={{ minWidth: 100 }}>
+          {row.totalCount > 0 && (
+            <Progress
+              percent={Math.min(
+                100,
+                Math.max(0, Math.floor((row.issuedCount / row.totalCount) * 100)),
+              )}
+              showInfo={false}
+              size="small"
+            />
+          )}
+          <span>
+            {row.issuedCount} / {row.totalCount === -1 ? '不限' : row.totalCount}
+          </span>
+        </div>
+      ),
     },
     {
       title: '有效期',
@@ -93,7 +117,14 @@ export default function CouponTemplatePage() {
           : `${row.validFrom} 至 ${row.validUntil}`,
     },
     { title: '过期时间', dataIndex: 'validUntil' },
-    { title: '启用', renderText: (_, row) => (row.enabled ? '是' : '否') },
+    {
+      title: '状态',
+      render: (_, row) => (
+        <AdminStateTag tone={row.enabled ? 'success' : 'default'}>
+          {row.enabled ? '启用' : '停用'}
+        </AdminStateTag>
+      ),
+    },
     {
       title: '操作',
       valueType: 'option',
@@ -204,12 +235,60 @@ export default function CouponTemplatePage() {
           action={<Button onClick={() => templates.refetch()}>重试</Button>}
         />
       )}
+      <Card size="small" style={{ marginBottom: 12 }}>
+        <Space wrap>
+          <Input.Search
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            allowClear
+            placeholder="搜索优惠券名称、编码或编号"
+            style={{ width: 260 }}
+          />
+          <Select
+            value={kind}
+            onChange={setKind}
+            allowClear
+            placeholder="优惠券类型"
+            style={{ width: 160 }}
+            options={Object.entries(couponKindEnum).map(([value, label]) => ({
+              value,
+              label: typeof label === 'string' ? label : label.text,
+            }))}
+          />
+          <Button
+            onClick={() => {
+              setKeyword('');
+              setKind(undefined);
+              setEnabled(undefined);
+            }}
+          >
+            重置
+          </Button>
+        </Space>
+      </Card>
       <AdminProTable<CouponTemplate>
         rowKey="id"
         search={false}
         columns={columns}
         loading={templates.isFetching}
-        dataSource={templates.data ?? []}
+        dataSource={(templates.data ?? []).filter(
+          (row) =>
+            (!keyword.trim() ||
+              [row.name, row.code, row.id].some((value) =>
+                value.toLowerCase().includes(keyword.trim().toLowerCase()),
+              )) &&
+            (!kind || row.kind === kind) &&
+            (enabled === undefined || row.enabled === enabled),
+        )}
+        statusTabs={{
+          activeKey: enabled === undefined ? 'all' : String(enabled),
+          items: [
+            { key: 'all', label: '全部模板' },
+            { key: 'true', label: '启用' },
+            { key: 'false', label: '停用' },
+          ],
+          onChange: (key) => setEnabled(key === 'all' ? undefined : key === 'true'),
+        }}
         scroll={{ x: 1200 }}
         toolBarRender={() => [
           can('mall:coupon-template:add') && (

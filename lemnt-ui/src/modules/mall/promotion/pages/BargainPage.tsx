@@ -1,3 +1,4 @@
+import { activityStatusTabs, ActivityEntity } from '../components/activityListPresentation';
 import { useState } from 'react';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Modal, Popconfirm, Result, Table } from 'antd';
@@ -43,8 +44,11 @@ export function BargainActivityPage() {
     }
   }
   const columns: ProColumns<BargainActivity>[] = [
-    { title: '活动编号', dataIndex: 'id', search: false },
-    { title: '活动名称', dataIndex: 'name' },
+    {
+      title: '活动名称',
+      dataIndex: 'name',
+      render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
+    },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '起始价', dataIndex: 'bargainFirstPrice', search: false },
     { title: '底价', dataIndex: 'bargainMinPrice', search: false },
@@ -128,21 +132,22 @@ export function BargainActivityPage() {
         />
       )}
       <AdminProTable<BargainActivity>
+        statusTabs={activityStatusTabs(filters.status, (status) => {
+          setFilters((current) => ({ ...current, status }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1200 }}
-        columns={columns}
+        columns={columns.map((column) =>
+          column.dataIndex === 'status' ? { ...column, search: false } : column,
+        )}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status:
-              v.status === 0 || v.status === '0'
-                ? 0
-                : v.status === 1 || v.status === '1'
-                  ? 1
-                  : undefined,
+            status: filters.status,
           });
           setPage({ ...page, pageNum: 1 });
         }}

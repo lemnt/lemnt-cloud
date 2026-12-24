@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Image, Popconfirm, Result, Space, Typography } from 'antd';
+import { Alert, App, Button, Popconfirm, Result, Space } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
+import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getSpuList,
@@ -21,7 +23,6 @@ import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
-import styles from './spuPage.module.css';
 
 /** 按真实状态计数管理商品，回收、恢复及删除保留服务端状态约束。 */
 export default function SpuPage() {
@@ -29,13 +30,26 @@ export default function SpuPage() {
     client = useQueryClient(),
     { message } = App.useApp();
   const [filters, setFilters] = useState<SpuFilter>({});
-  const [status, setStatus] = useState<SpuStatus | SpuStockStatus>('ON_SHELF');
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 10 });
+  const [params, setParams] = useSearchParams();
+  const rawStatus = params.get('status');
+  const status =
+    rawStatus === 'all' ||
+    rawStatus === 'OFF_SHELF' ||
+    rawStatus === 'RECYCLED' ||
+    rawStatus === 'SOLD_OUT' ||
+    rawStatus === 'LOW_STOCK'
+      ? rawStatus
+      : 'ON_SHELF';
+  const [selected, setSelected] = useState<string[]>([]);
+  const [batchBusy, setBatchBusy] = useState(false);
+  const batchLock = useRef(false);
+  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
-  const stockStatus = status === 'SOLD_OUT' || status === 'LOW_STOCK' ? status : undefined;
+  const stockStatus =
+    status === 'SOLD_OUT' || status === 'LOW_STOCK' ? (status as SpuStockStatus) : undefined;
   const query = {
     ...filters,
-    status: stockStatus ? undefined : (status as SpuStatus),
+    status: stockStatus || status === 'all' ? undefined : (status as SpuStatus),
     stockStatus,
     ...page,
   };
@@ -66,7 +80,40 @@ export default function SpuPage() {
   const recycle = useMutation({ mutationFn: recycleSpu });
   const restore = useMutation({ mutationFn: restoreSpu });
   const remove = useMutation({ mutationFn: deleteSpu });
-  const busy = shelf.isPending || recycle.isPending || restore.isPending || remove.isPending;
+  const busy =
+    batchBusy || shelf.isPending || recycle.isPending || restore.isPending || remove.isPending;
+  const selectedRows = (rows.data?.data ?? []).filter((row) => selected.includes(row.id));
+  const canBatchShelf = (onShelf: boolean) =>
+    selectedRows.length > 0 &&
+    selectedRows.length === selected.length &&
+    selectedRows.every((row) => row.status === (onShelf ? 'OFF_SHELF' : 'ON_SHELF'));
+  async function batchShelf(onShelf: boolean) {
+    if (batchLock.current || busy || !can('product:spu:edit') || !canBatchShelf(onShelf)) return;
+    batchLock.current = true;
+    setBatchBusy(true);
+    const failed: string[] = [];
+    const targets = selectedRows.map((row) => row.id);
+    try {
+      // Existing shelf API is called once per selected SPU. Partial failures are not reported as success.
+      for (const id of targets) {
+        try {
+          if (!can('product:spu:edit')) throw Error('没有商品编辑权限');
+          requireWriteSuccess((await updateSpuShelf(id, onShelf)).data);
+        } catch {
+          failed.push(id);
+        }
+      }
+      setSelected(failed);
+      const succeeded = targets.length - failed.length;
+      if (failed.length)
+        message.warning(`已成功 ${succeeded} 件，失败 ${failed.length} 件；请刷新后核验失败商品。`);
+      else message.success(`已${onShelf ? '上架' : '下架'} ${succeeded} 件商品`);
+      await refresh(succeeded > 0);
+    } finally {
+      setBatchBusy(false);
+      batchLock.current = false;
+    }
+  }
   async function refresh(afterWrite = false) {
     try {
       await client.invalidateQueries({ queryKey: catalogKeys.all }, { throwOnError: true });
@@ -81,52 +128,28 @@ export default function SpuPage() {
     await refresh(true);
   }
   const columns: ProColumns<Spu>[] = [
-    { title: '商品名称', dataIndex: 'name', hideInTable: true },
+    {
+      title: '搜索商品',
+      dataIndex: 'keyword',
+      hideInTable: true,
+      fieldProps: { placeholder: '名称 / 编码 / ID', maxLength: 200 },
+    },
     {
       title: '商品信息',
-      width: 300,
+      width: 250,
       search: false,
       render: (_, row) => (
-        <div className={styles.productCell}>
-          {row.image && (
-            <Image
-              width={48}
-              height={48}
-              src={row.image}
-              alt={row.name}
-              className={styles.thumbnail}
-            />
-          )}
-          <Space orientation="vertical" size={2} className={styles.productText}>
-            <Typography.Text strong ellipsis={{ tooltip: row.name }}>
-              {row.name}
-            </Typography.Text>
-            <Typography.Text type="secondary">编码：{row.code}</Typography.Text>
-            <Typography.Text type="secondary">编号：{row.id}</Typography.Text>
-          </Space>
-        </div>
+        <AdminEntityCell
+          title={row.name}
+          image={row.image}
+          description={`编码：${row.code} · 编号：${row.id}`}
+        />
       ),
-    },
-    { title: '最低售价（元）', dataIndex: 'price', search: false },
-    {
-      title: '实际净销量',
-      dataIndex: 'salesCount',
-      search: false,
-      renderText: (value) => value ?? '—',
-    },
-    { title: '可用库存', dataIndex: 'stock', search: false },
-    { title: '排序', dataIndex: 'sort', search: false },
-    { title: '状态', dataIndex: 'status', valueEnum: spuStatusEnum, search: false },
-    {
-      title: '创建时间',
-      dataIndex: 'createTime',
-      search: false,
-      width: 175,
-      renderText: (value) => value ?? '—',
     },
     {
       title: '分类',
       dataIndex: 'categoryId',
+      width: 110,
       valueType: 'select',
       fieldProps: {
         options: categories.data?.map((v) => ({ value: v.id, label: v.name })),
@@ -134,12 +157,21 @@ export default function SpuPage() {
         showSearch: true,
         optionFilterProp: 'label',
       },
-      render: (_, row) =>
-        categories.data?.find((v) => v.id === row.categoryId)?.name ?? `ID: ${row.categoryId}`,
+      render: (_, row) => (
+        <AdminEntityCell
+          title={
+            categories.data?.find((v) => v.id === row.categoryId)?.name ?? `ID: ${row.categoryId}`
+          }
+          description={
+            brands.data?.find((v) => v.id === row.brandId)?.name ?? `品牌 ID: ${row.brandId}`
+          }
+        />
+      ),
     },
     {
       title: '品牌',
       dataIndex: 'brandId',
+      hideInTable: true,
       valueType: 'select',
       fieldProps: {
         options: brands.data?.map((v) => ({ value: v.id, label: v.name })),
@@ -151,10 +183,48 @@ export default function SpuPage() {
         brands.data?.find((v) => v.id === row.brandId)?.name ?? `ID: ${row.brandId}`,
     },
     {
+      title: '最低售价（元）',
+      dataIndex: 'price',
+      search: false,
+      align: 'right',
+      width: 110,
+      renderText: (value) => (value == null ? '—' : '¥ ' + value),
+    },
+    {
+      title: '实际净销量',
+      dataIndex: 'salesCount',
+      search: false,
+      align: 'right',
+      width: 84,
+      renderText: (value) => value ?? '—',
+    },
+    { title: '可用库存', dataIndex: 'stock', search: false, align: 'right', width: 86 },
+    { title: '排序', dataIndex: 'sort', search: false, align: 'right', width: 60 },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      search: false,
+      width: 100,
+      render: (_, row) => (
+        <AdminStateTag
+          tone={row.status === 'ON_SHELF' ? (row.stock === 0 ? 'warning' : 'success') : 'default'}
+        >
+          {row.status === 'ON_SHELF' && row.stock === 0 ? '已售罄' : spuStatusEnum[row.status].text}
+        </AdminStateTag>
+      ),
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      search: false,
+      width: 160,
+      renderText: (value) => value ?? '—',
+    },
+    {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 244,
+      width: 210,
       render: (_, row) => [
         can('product:spu:query') && (
           <Button
@@ -302,17 +372,26 @@ export default function SpuPage() {
           activeKey: status,
           onChange: (value) => {
             if (
+              value === 'all' ||
               value === 'ON_SHELF' ||
               value === 'OFF_SHELF' ||
               value === 'RECYCLED' ||
               value === 'SOLD_OUT' ||
               value === 'LOW_STOCK'
             ) {
-              setStatus(value);
+              const next = new URLSearchParams(params);
+              if (value === 'ON_SHELF') next.delete('status');
+              else next.set('status', value);
+              setParams(next, { replace: true });
+              setSelected([]);
               setPage({ ...page, pageNum: 1 });
             }
           },
           items: [
+            {
+              key: 'all',
+              label: `全部商品（${counts.data ? counts.data.onShelf + counts.data.offShelf + counts.data.recycled : '—'}）`,
+            },
             { key: 'ON_SHELF', label: `出售中（${counts.data?.onShelf ?? '—'}）` },
             { key: 'OFF_SHELF', label: `仓库中（${counts.data?.offShelf ?? '—'}）` },
             { key: 'SOLD_OUT', label: `已售罄（${counts.data?.soldOut ?? '—'}）` },
@@ -325,23 +404,62 @@ export default function SpuPage() {
         columns={columns}
         dataSource={rows.data?.data ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 1500 }}
+        rowSelection={
+          can('product:spu:edit')
+            ? {
+                selectedRowKeys: selectedRows.map((row) => row.id),
+                onChange: (keys) => setSelected(keys.map(String)),
+                getCheckboxProps: (row) => ({ disabled: busy || row.status === 'RECYCLED' }),
+              }
+            : false
+        }
+        tableAlertOptionRender={() => (
+          <Space wrap>
+            <Popconfirm
+              title={`确认批量下架已选 ${selectedRows.length} 件商品？`}
+              onConfirm={() => batchShelf(false)}
+              disabled={busy || !canBatchShelf(false)}
+            >
+              <Button size="small" disabled={busy || !canBatchShelf(false)}>
+                批量下架
+              </Button>
+            </Popconfirm>
+            <Popconfirm
+              title={`确认批量上架已选 ${selectedRows.length} 件商品？`}
+              onConfirm={() => batchShelf(true)}
+              disabled={busy || !canBatchShelf(true)}
+            >
+              <Button size="small" disabled={busy || !canBatchShelf(true)}>
+                批量上架
+              </Button>
+            </Popconfirm>
+            <Button type="link" size="small" onClick={() => setSelected([])}>
+              取消选择
+            </Button>
+          </Space>
+        )}
+        scroll={{ x: 1250 }}
         pagination={{
           current: page.pageNum,
           pageSize: page.pageSize,
           total: rows.data?.total ?? 0,
           pageSizeOptions: [10, 20, 50, 100],
-          onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
+          onChange: (pageNum, pageSize) => {
+            setSelected([]);
+            setPage({ pageNum, pageSize });
+          },
         }}
         onSubmit={(params) => {
+          setSelected([]);
           setFilters({
-            name: typeof params.name === 'string' ? params.name : undefined,
+            keyword: typeof params.keyword === 'string' ? params.keyword : undefined,
             categoryId: typeof params.categoryId === 'string' ? params.categoryId : undefined,
             brandId: typeof params.brandId === 'string' ? params.brandId : undefined,
           });
           setPage({ ...page, pageNum: 1 });
         }}
         onReset={() => {
+          setSelected([]);
           setFilters({});
           setPage({ ...page, pageNum: 1 });
         }}

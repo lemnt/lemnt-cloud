@@ -1,5 +1,5 @@
 import { request } from '@/api/request';
-import type { DiyPage, DiyTemplate } from '../types';
+import type { DiyPage, DiyTemplate, DiyReleaseVersion } from '../types';
 
 const templatePath = '/mall/promotion/diy-templates';
 const pagePath = '/mall/promotion/diy-pages';
@@ -31,8 +31,13 @@ function previews(v: unknown): string[] {
 }
 function property(v: unknown): string {
   const value = text(v, '装修属性');
-  if (!value.trim() || (value[0] !== '{' && value[0] !== '['))
-    throw Error('装修属性必须是JSON对象或数组');
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== 'object') throw Error();
+  } catch {
+    throw Error('装修属性必须是合法JSON对象或数组');
+  }
+  if (value.length > 60000) throw Error('装修属性不能超过60000字');
   return value;
 }
 function template(raw: unknown): DiyTemplate {
@@ -89,16 +94,16 @@ export async function updateDiyTemplate(
   templateId: string,
   data: { name: string; remark?: string | null; previewPicUrls: string[] },
 ) {
-  await request<unknown>({ url: `${templatePath}/${id(templateId)}`, method: 'PUT', data });
+  await confirmed({ url: `${templatePath}/${id(templateId)}`, method: 'PUT', data });
 }
 export async function useDiyTemplate(templateId: string) {
-  await request<unknown>({ url: `${templatePath}/${id(templateId)}/use`, method: 'PUT' });
+  await confirmed({ url: `${templatePath}/${id(templateId)}/use`, method: 'PUT' });
 }
 export async function deleteDiyTemplate(templateId: string) {
-  await request<unknown>({ url: `${templatePath}/${id(templateId)}`, method: 'DELETE' });
+  await confirmed({ url: `${templatePath}/${id(templateId)}`, method: 'DELETE' });
 }
 export async function updateDiyTemplateProperty(templateId: string, value: string) {
-  await request<unknown>({
+  await confirmed({
     url: `${templatePath}/${id(templateId)}/property`,
     method: 'PUT',
     data: { property: property(value) },
@@ -129,15 +134,49 @@ export async function updateDiyPage(
   pageId: string,
   data: { templateId: string; name: string; remark?: string | null; previewPicUrls: string[] },
 ) {
-  await request<unknown>({ url: `${pagePath}/${id(pageId)}`, method: 'PUT', data });
+  await confirmed({ url: `${pagePath}/${id(pageId)}`, method: 'PUT', data });
 }
 export async function deleteDiyPage(pageId: string) {
-  await request<unknown>({ url: `${pagePath}/${id(pageId)}`, method: 'DELETE' });
+  await confirmed({ url: `${pagePath}/${id(pageId)}`, method: 'DELETE' });
 }
 export async function updateDiyPageProperty(pageId: string, value: string) {
-  await request<unknown>({
+  await confirmed({
     url: `${pagePath}/${id(pageId)}/property`,
     method: 'PUT',
     data: { property: property(value) },
+  });
+}
+
+/** 保留后端明确确认的写结果，false 不可当作保存、发布或删除成功。 */
+async function confirmed(config: Parameters<typeof request>[0]) {
+  if ((await request<unknown>(config)).data !== true) throw Error('服务端未确认操作成功');
+  return true;
+}
+
+/** 已发布的不可变历史版本，不读取草稿。 */
+export async function getDiyVersions(templateId: string): Promise<DiyReleaseVersion[]> {
+  const r = await request<unknown>({ url: `${templatePath}/${id(templateId)}/versions` });
+  if (!Array.isArray(r.data)) throw Error('装修版本列表不合法');
+  return r.data.map((entry) => {
+    const row = object(entry);
+    if (
+      !Number.isSafeInteger(row.version) ||
+      Number(row.version) <= 0 ||
+      typeof row.active !== 'boolean'
+    )
+      throw Error('装修版本状态不合法');
+    return {
+      id: id(row.id, '版本编号'),
+      version: Number(row.version),
+      publishedTime: text(row.publishedTime, '发布时间'),
+      active: row.active,
+    };
+  });
+}
+
+export async function rollbackDiyVersion(templateId: string, versionId: string) {
+  await confirmed({
+    url: `${templatePath}/${id(templateId)}/versions/${id(versionId)}/rollback`,
+    method: 'PUT',
   });
 }

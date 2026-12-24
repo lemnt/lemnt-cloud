@@ -199,6 +199,7 @@ export const pages: Record<string, ComponentType> = {
       default: m.DiyPageView,
     })),
   ),
+  'mall/promotion/diy/edit': lazy(() => import('../modules/mall/promotion/pages/DiyDesignerPage')),
   'mall/comment/index': lazy(() => import('../modules/mall/catalog/pages/CommentPage')),
   'member/user/index': lazy(() => import('../modules/member/account/pages/MemberUserPage')),
   'member/level/index': lazy(() =>
@@ -248,6 +249,7 @@ export const pages: Record<string, ComponentType> = {
 
 /** 表单独立页不占菜单，按固定路径解析，权限仍由页面内的 can 校验。 */
 export const standalonePages: Record<string, string> = {
+  '/mall/promotion/diy/edit': 'mall/promotion/diy/edit',
   '/mall/spu/edit': 'mall/spu/edit',
   '/system/menu/edit': 'system/menu/edit',
   '/trade/pay-channel/edit': 'trade/pay-channel/edit',

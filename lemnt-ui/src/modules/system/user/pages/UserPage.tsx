@@ -4,6 +4,7 @@ import { App, Button, Dropdown, Popconfirm } from 'antd';
 import type { MenuProps } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum } from '@/modules/system/constants';
@@ -168,20 +169,29 @@ export default function UserPage() {
     ];
   }
   const columns: ProColumns<User>[] = [
-    { title: '用户编号', dataIndex: 'userId', search: false },
     {
       title: '用户账号',
       dataIndex: 'userName',
-      render: (_, user) =>
-        can('system:user:query') ? (
-          <Button type="link" onClick={() => setDetailUserId(user.userId)}>
-            {user.userName}
+      render: (_, user) => {
+        const entity = (
+          <AdminEntityCell
+            title={user.nickName || user.userName}
+            description={`${user.userName} · ID ${user.userId}`}
+          />
+        );
+        return can('system:user:query') ? (
+          <Button
+            type="link"
+            className="admin-entity-link"
+            onClick={() => setDetailUserId(user.userId)}
+          >
+            {entity}
           </Button>
         ) : (
-          user.userName
-        ),
+          entity
+        );
+      },
     },
-    { title: '用户昵称', dataIndex: 'nickName', search: false },
     { title: '部门', dataIndex: ['dept', 'deptName'], search: false },
     {
       title: '部门筛选',

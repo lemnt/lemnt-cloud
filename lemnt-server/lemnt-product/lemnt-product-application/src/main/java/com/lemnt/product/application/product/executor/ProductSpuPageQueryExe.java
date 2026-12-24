@@ -7,22 +7,20 @@ import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogFilter;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
 import com.lemnt.product.domain.product.model.ProductStockStatus;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
-/**
- * 商品SPU分页查询执行器。
- */
+/** 商品SPU分页查询执行器。 */
 @Component
 @RequiredArgsConstructor
 public class ProductSpuPageQueryExe {
     private final ProductSpuGateway productSpuGateway;
 
-    /**
-     * 执行商品SPU分页查询。
-     */
+    /** 执行商品SPU分页查询。 */
     public ProductSpuPageDTO execute(ProductSpuPageQry query) {
         if (query == null
                 || query.pageNum() < 1
@@ -35,6 +33,10 @@ public class ProductSpuPageQueryExe {
                 query.name() == null || query.name().isBlank()
                         ? null
                         : ProductCatalogValidation.text(query.name(), 200, "商品名称");
+        var keyword =
+                query.keyword() == null || query.keyword().isBlank()
+                        ? null
+                        : ProductCatalogValidation.text(query.keyword(), 200, "商品关键词");
         String status = query.status() == null || query.status().isBlank() ? null : query.status();
         if (status != null && !Set.of("ON_SHELF", "OFF_SHELF", "RECYCLED").contains(status)) {
             throw new IllegalArgumentException("商品状态不合法");
@@ -61,7 +63,8 @@ public class ProductSpuPageQueryExe {
                                 query.pageSize(),
                                 query.categoryId(),
                                 query.brandId(),
-                                stockStatus));
+                                stockStatus,
+                                keyword));
         return new ProductSpuPageDTO(
                 page.records().stream().map(ProductCatalogDTOConverter::spu).toList(),
                 page.total(),

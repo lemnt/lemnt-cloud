@@ -2,51 +2,61 @@
   position: fixed;
   inset: 0;
   overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 90px);
+  align-items: center;
+  padding: clamp(24px, 5vw, 80px);
+  color: #172840;
+  background: #eef3fa;
+}
+.screen-lock-content {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  color: #fff;
-  background: radial-gradient(ellipse at top, #302b63, #0f0c29);
 }
-
 .screen-lock-time {
-  font-size: clamp(40px, 10vw, 72px);
+  font-size: clamp(32px, 5vw, 52px);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
-
 .screen-lock-date {
-  margin: 8px 0 32px;
+  margin: 8px 0 24px;
+  color: #61748b;
 }
-
 .screen-lock-card {
   box-sizing: border-box;
   width: 100%;
   max-width: 400px;
-  padding: 32px;
+  padding: 24px;
   text-align: center;
-  background: rgb(255 255 255 / 10%);
-  border: 1px solid rgb(255 255 255 / 20%);
-  border-radius: 24px;
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(17 33 58 / 6%);
 }
-
 .screen-lock-card h1 {
   margin: 16px 0 8px;
   font-size: 22px;
 }
-
 .screen-lock-card p {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+  color: #61748b;
 }
-
 .screen-lock-error {
   margin-bottom: 16px;
   text-align: left;
 }
-
+@media (max-width: 800px) {
+  .screen-lock {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 16px;
+  }
+}
 @media (max-height: 600px) {
   .screen-lock {
-    justify-content: flex-start;
+    align-items: start;
   }
 }

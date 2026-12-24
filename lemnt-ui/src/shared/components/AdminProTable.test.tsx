@@ -37,7 +37,7 @@ it('标准列表提供默认密度、搜索、操作栏与分页，并保持业�
     expect.objectContaining({
       className: 'admin-pro-table',
       defaultSize: 'middle',
-      search: { labelWidth: 'auto' },
+      search: { labelWidth: 'auto', layout: 'vertical' },
       options: { density: true, reload: true, setting: true, fullScreen: false },
       pagination: expect.objectContaining({
         defaultCurrent: 1,
@@ -79,7 +79,7 @@ it('受控分页、选项、搜索及自定义横向滚动覆盖默认值', () =
   expect(renderTable).toHaveBeenLastCalledWith(
     expect.objectContaining({
       defaultSize: 'large',
-      search: { labelWidth: 72 },
+      search: { labelWidth: 72, layout: 'vertical' },
       options: expect.objectContaining({ reload: false }),
       pagination: expect.objectContaining({
         current: 3,
@@ -142,5 +142,5 @@ it('状态标签作为原生表格卡片头，保留搜索、分页及业务操�
   expect(props.cardProps).toMatchObject({ headerBordered: true });
   expect(props.toolBarRender).toBe(toolBarRender);
   expect(props.onSubmit).toBe(onSubmit);
-  expect(props.search).toEqual({ labelWidth: 'auto' });
+  expect(props.search).toEqual({ labelWidth: 'auto', layout: 'vertical' });
 });
