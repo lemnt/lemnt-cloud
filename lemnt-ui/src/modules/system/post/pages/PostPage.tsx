@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormDigit,
@@ -81,23 +82,23 @@ export default function PostPage() {
     }
   }
   const columns: ProColumns<Post>[] = [
-    { title: '岗位编号', dataIndex: 'postId', search: false },
-    { title: '岗位编码', dataIndex: 'postCode' },
     { title: '岗位名称', dataIndex: 'postName' },
-    { title: '岗位排序', dataIndex: 'postSort', search: false },
+    { title: '岗位编码', dataIndex: 'postCode' },
+    { title: '排序', dataIndex: 'postSort', search: false },
     {
       title: '状态',
       dataIndex: 'status',
       valueEnum: systemStatusEnum,
     },
     { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime', search: false },
+    { title: '岗位编号', dataIndex: 'postId', search: false },
     {
       title: '操作',
       valueType: 'option',
       render: (_, record) => [
         can('edit') && (
           <Button key="edit" type="link" disabled={isBusy} onClick={() => edit(record)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('remove') && (
@@ -113,7 +114,7 @@ export default function PostPage() {
               disabled={isBusy}
               loading={deletion.isPending && deletion.variables?.includes(record.postId)}
             >
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -160,7 +161,7 @@ export default function PostPage() {
                 setOpen(true);
               }}
             >
-              新增
+              新增岗位
             </Button>
           ),
           can('remove') && (

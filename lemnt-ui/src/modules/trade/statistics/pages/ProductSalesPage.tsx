@@ -139,7 +139,7 @@ export default function ProductSalesPage() {
           columns={[
             { title: '日期', dataIndex: 'day' },
             { title: '订单数', dataIndex: 'orderCount', align: 'right' },
-            { title: '已售件数', dataIndex: 'saleQuantity', align: 'right' },
+            { title: '售出件数', dataIndex: 'saleQuantity', align: 'right' },
             {
               title: '销售额（元）',
               dataIndex: 'saleAmount',
@@ -192,14 +192,14 @@ export default function ProductSalesPage() {
           columns={[
             { title: 'SPU编号', dataIndex: 'spuId', align: 'right' },
             { title: '商品名称', dataIndex: 'spuName', width: 240, ellipsis: true },
-            { title: '已售件数', dataIndex: 'saleQuantity', align: 'right' },
+            { title: '售出件数', dataIndex: 'saleQuantity', align: 'right' },
             {
               title: '销售额（元）',
               dataIndex: 'saleAmount',
               align: 'right',
               render: formatStatisticAmount,
             },
-            { title: '涉及订单数', dataIndex: 'orderCount', align: 'right' },
+            { title: '订单数', dataIndex: 'orderCount', align: 'right' },
           ]}
         />
       </AdminStatisticsSection>

@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Result } from 'antd';
@@ -68,12 +69,12 @@ export function WalletPage() {
         <>
           {can(prefix + ':query') && (
             <Button type="link" onClick={() => setDetailMember(row.memberId)}>
-              详情
+              {LIST_ACTION.detail}
             </Button>
           )}
           {can(prefix + ':adjust') && (
             <Button type="link" onClick={() => setAdjustMember(row.memberId)}>
-              调整余额
+              {LIST_ACTION.adjustBalance}
             </Button>
           )}
         </>
@@ -258,8 +259,8 @@ export function WalletTransferPage() {
     { title: '转出会员', dataIndex: 'fromMemberId' },
     { title: '转入会员', dataIndex: 'toMemberId' },
     { title: '金额（元）', dataIndex: 'amount', search: false },
-    { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },
     { title: '状态', dataIndex: 'status', search: false },
+    { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },
     { title: '创建时间', dataIndex: 'createTime', search: false },
     {
       title: '操作',
@@ -269,7 +270,7 @@ export function WalletTransferPage() {
       render: (_, row) =>
         can(prefix + ':query') && (
           <Button type="link" onClick={() => setSelected(row.transferNo)}>
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
     },

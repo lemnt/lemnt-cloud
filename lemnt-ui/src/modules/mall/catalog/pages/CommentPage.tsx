@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormTextArea,
@@ -68,14 +69,42 @@ export default function CommentPage() {
     }
   }
   const columns: ProColumns<ProductCommentRecord>[] = [
-    { title: '评价编号', dataIndex: 'id', search: false },
-    { title: 'SPU编号', dataIndex: 'spuId' },
     {
-      title: '会员编号',
-      dataIndex: 'memberId',
-      renderText: (value) => (value === '0' ? '后台自评' : value),
+      title: '评价时间范围',
+      dataIndex: 'createTimeRange',
+      hideInTable: true,
+      valueType: 'dateTimeRange',
+      search: {
+        transform: (value: string[]) => ({
+          createTimeStart: value[0]?.replace(' ', 'T'),
+          createTimeEnd: value[1]?.replace(' ', 'T'),
+        }),
+      },
     },
-    { title: '订单ID', dataIndex: 'orderId' },
+    {
+      title: '评价内容',
+      dataIndex: 'content',
+      search: false,
+      width: 240,
+      render: (_, row) => (
+        <Space orientation="vertical" size={4}>
+          <Typography.Paragraph ellipsis={{ rows: 2, tooltip: row.content }}>
+            {row.content}
+          </Typography.Paragraph>
+          <Image.PreviewGroup>
+            {(row.picUrls ?? [])
+              .filter((url) => safeImage(url))
+              .slice(0, 3)
+              .map((url, index) => (
+                <Image key={index} src={url} alt={`评价图片 ${index + 1}`} width={40} height={40} />
+              ))}
+          </Image.PreviewGroup>
+          {(row.picUrls?.length ?? 0) > 3 && (
+            <Typography.Text type="secondary">更多图片见详情</Typography.Text>
+          )}
+        </Space>
+      ),
+    },
     {
       title: '商品快照',
       dataIndex: 'spuName',
@@ -107,33 +136,31 @@ export default function CommentPage() {
       },
     },
     {
+      title: '可见',
+      dataIndex: 'visible',
+      valueType: 'select',
+      valueEnum: { true: { text: '显示' }, false: { text: '隐藏' } },
+    },
+    {
+      title: '回复状态',
+      dataIndex: 'replied',
+      valueType: 'select',
+      valueEnum: { true: { text: '已回复' }, false: { text: '未回复' } },
+      render: (_, row) => (row.replyStatus ? '已回复' : '未回复'),
+    },
+    { title: '评价时间', dataIndex: 'createTime', search: false },
+    { title: '评价编号', dataIndex: 'id', search: false },
+    { title: '商品编号', dataIndex: 'spuId' },
+    {
+      title: '会员编号',
+      dataIndex: 'memberId',
+      renderText: (value) => (value === '0' ? '后台自评' : value),
+    },
+    { title: '订单编号', dataIndex: 'orderId' },
+    {
       title: '描述/服务',
       search: false,
       render: (_, row) => `${row.descriptionScores ?? '未记录'} / ${row.benefitScores ?? '未记录'}`,
-    },
-    {
-      title: '评价内容',
-      dataIndex: 'content',
-      search: false,
-      width: 240,
-      render: (_, row) => (
-        <Space orientation="vertical" size={4}>
-          <Typography.Paragraph ellipsis={{ rows: 2, tooltip: row.content }}>
-            {row.content}
-          </Typography.Paragraph>
-          <Image.PreviewGroup>
-            {(row.picUrls ?? [])
-              .filter((url) => safeImage(url))
-              .slice(0, 3)
-              .map((url, index) => (
-                <Image key={index} src={url} alt={`评价图片 ${index + 1}`} width={40} height={40} />
-              ))}
-          </Image.PreviewGroup>
-          {(row.picUrls?.length ?? 0) > 3 && (
-            <Typography.Text type="secondary">更多图片见详情</Typography.Text>
-          )}
-        </Space>
-      ),
     },
     {
       title: '商家回复',
@@ -144,32 +171,6 @@ export default function CommentPage() {
       renderText: (value) => value ?? '—',
     },
     {
-      title: '可见',
-      dataIndex: 'visible',
-      valueType: 'select',
-      valueEnum: { true: { text: '显示' }, false: { text: '隐藏' } },
-    },
-    {
-      title: '已回复',
-      dataIndex: 'replied',
-      valueType: 'select',
-      valueEnum: { true: { text: '是' }, false: { text: '否' } },
-      render: (_, row) => (row.replyStatus ? '是' : '否'),
-    },
-    { title: '评价时间', dataIndex: 'createTime', search: false },
-    {
-      title: '评价时间范围',
-      dataIndex: 'createTimeRange',
-      hideInTable: true,
-      valueType: 'dateTimeRange',
-      search: {
-        transform: (value: string[]) => ({
-          createTimeStart: value[0]?.replace(' ', 'T'),
-          createTimeEnd: value[1]?.replace(' ', 'T'),
-        }),
-      },
-    },
-    {
       title: '操作',
       valueType: 'option',
       width: 210,
@@ -177,7 +178,7 @@ export default function CommentPage() {
       render: (_, row) => [
         can('product:comment:query') ? (
           <Button key="detail" type="link" disabled={busy} onClick={() => show(row)}>
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ) : null,
         can('product:comment:query') && can('product:comment:reply') ? (
@@ -231,7 +232,7 @@ export default function CommentPage() {
                     setCreating(true);
                   }}
                 >
-                  添加自评
+                  新增自评
                 </Button>,
               ]
             : []

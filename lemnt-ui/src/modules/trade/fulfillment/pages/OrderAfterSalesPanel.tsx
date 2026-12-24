@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { Alert, Button, Drawer, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
@@ -52,7 +53,7 @@ export default function OrderAfterSalesPanel({ orderNo }: { orderNo: string }) {
             render: (_, row) =>
               can('trade:after-sale:query') && (
                 <Button type="link" onClick={() => setDetail(row.refundNo)}>
-                  查看
+                  {LIST_ACTION.detail}
                 </Button>
               ),
           },

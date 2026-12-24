@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormText,
@@ -9,7 +10,12 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Form, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
+import {
+  AdminTreePanel,
+  filterAdminTree,
+  mapAdminTree,
+  adminTreeLevels,
+} from '@/shared/components/AdminTreePanel';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminProTable } from '@/shared/components/AdminProTable';
@@ -127,6 +133,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
       operation.current = false;
     }
   }
+  const categoryLevels = adminTreeLevels(tree.data ?? [], (row) => row.id);
   const columns: ProColumns<Category | Brand>[] = [
     {
       title: `${label}名称`,
@@ -143,7 +150,16 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     ...(isCategory
       ? [
           {
+            title: '层级',
+            key: 'level',
+            search: false,
+            align: 'right' as const,
+            render: (_: unknown, row: Category | Brand) => categoryLevels.get(row.id) ?? '—',
+          },
+          {
             title: '父分类',
+            key: 'parent',
+            search: false,
             render: (_: unknown, row: Category | Brand) =>
               'parentId' in row && row.parentId
                 ? (filterAdminTree(tree.data ?? [], row.parentId, (item) => item.id)[0]?.name ??
@@ -151,7 +167,16 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
                 : '根分类',
           },
         ]
-      : []),
+      : [
+          {
+            title: '描述',
+            dataIndex: 'description',
+            search: false,
+            ellipsis: true,
+            renderText: (_: unknown, row: Category | Brand) =>
+              'description' in row ? row.description || '—' : '—',
+          },
+        ]),
     { title: '排序', dataIndex: 'sort', search: false, align: 'right' },
     {
       title: '状态',
@@ -169,7 +194,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
       render: (_, row) => [
         permission('edit') && permission('query') && (
           <Button key="edit" type="link" disabled={isBusy} onClick={() => edit(row.id)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         isCategory && permission('add') && (
@@ -183,7 +208,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
               setOpen(true);
             }}
           >
-            新增子分类
+            {LIST_ACTION.addChildCategory}
           </Button>
         ),
         permission('remove') && (
@@ -194,7 +219,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
             disabled={isBusy}
           >
             <Button type="link" danger disabled={isBusy}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),

@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { activityStatusTabs, ActivityEntity } from '../components/activityListPresentation';
 import { useState } from 'react';
 import type { ProColumns } from '@ant-design/pro-components';
@@ -50,15 +51,14 @@ export function BargainActivityPage() {
       render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
     },
     { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '起始价', dataIndex: 'bargainFirstPrice', search: false },
-    { title: '底价', dataIndex: 'bargainMinPrice', search: false },
+    { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false },
+    { title: '底价（元）', dataIndex: 'bargainMinPrice', search: false },
     {
-      title: '库存',
+      title: '活动库存',
       dataIndex: 'stock',
       search: false,
       render: (_, row) => `${row.stock}/${row.totalStock}`,
     },
-    { title: '成功人数', dataIndex: 'successCount', search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -71,6 +71,7 @@ export function BargainActivityPage() {
       search: false,
       render: (_, row) => `${row.startTime} 至 ${row.endTime}`,
     },
+    { title: '成功人数', dataIndex: 'successCount', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -83,7 +84,7 @@ export function BargainActivityPage() {
             type="link"
             onClick={() => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}&view=1`)}
           >
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
@@ -92,7 +93,7 @@ export function BargainActivityPage() {
             type="link"
             onClick={() => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}`)}
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -102,7 +103,7 @@ export function BargainActivityPage() {
             onConfirm={() => mutate(row.id, false)}
           >
             <Button type="link" disabled={change.isPending}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -113,7 +114,7 @@ export function BargainActivityPage() {
             onConfirm={() => mutate(row.id, true)}
           >
             <Button type="link" danger disabled={change.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -202,11 +203,10 @@ export function BargainRecordPage() {
   });
   const columns: ProColumns<BargainRecord>[] = [
     { title: '记录编号', dataIndex: 'id', search: false },
-    { title: '活动编号', dataIndex: 'activityId', search: true },
+    { title: '发起会员编号', dataIndex: 'userId', search: true },
     { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '会员编号', dataIndex: 'userId', search: true },
-    { title: '起始价', dataIndex: 'bargainFirstPrice', search: false },
-    { title: '当前价', dataIndex: 'bargainPrice', search: false },
+    { title: '当前价（元）', dataIndex: 'bargainPrice', search: false },
+    { title: '订单编号', dataIndex: 'orderId', search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -217,7 +217,8 @@ export function BargainRecordPage() {
         3: { text: '失败', status: 'Error' },
       },
     },
-    { title: '订单编号', dataIndex: 'orderId', search: false },
+    { title: '活动编号', dataIndex: 'activityId', search: true },
+    { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -302,7 +303,7 @@ export function BargainRecordPage() {
             dataSource={helps.data?.records ?? []}
             columns={[
               { title: '助力编号', dataIndex: 'id' },
-              { title: '会员编号', dataIndex: 'userId' },
+              { title: '助力会员编号', dataIndex: 'userId' },
               { title: '砍掉金额（元）', dataIndex: 'reducePrice' },
             ]}
           />

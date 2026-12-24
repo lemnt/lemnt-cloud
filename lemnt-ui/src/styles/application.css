@@ -398,3 +398,38 @@ body {
 .app-shell .admin-pro-table .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-left {
   background: color-mix(in srgb, var(--ant-color-bg-container) 94%, var(--ant-color-primary) 6%);
 }
+
+/* 统一管理列表的列宽分层与留白。小/大密度仍尊重用户的表格密度选项。 */
+.app-shell .admin-work-page .ant-table.ant-table-middle .ant-table-thead > tr > th,
+.app-shell .admin-pro-table .ant-table.ant-table-middle .ant-table-thead > tr > th {
+  height: 44px;
+  padding: 10px 12px;
+}
+.app-shell .admin-work-page .ant-table.ant-table-middle .ant-table-tbody > tr > td,
+.app-shell .admin-pro-table .ant-table.ant-table-middle .ant-table-tbody > tr > td {
+  min-height: 48px;
+  height: 48px;
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+.app-shell .admin-pro-table .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  padding: 6px 10px;
+  height: 40px;
+}
+.app-shell .admin-pro-table .admin-column-metric {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.app-shell .admin-pro-table .admin-column-identifier,
+.app-shell .admin-pro-table .admin-column-time {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.app-shell .admin-pro-table .admin-column-long,
+.app-shell .admin-pro-table .admin-column-entity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-shell .admin-pro-table .admin-column-action .ant-btn-link {
+  padding-inline: 2px;
+}

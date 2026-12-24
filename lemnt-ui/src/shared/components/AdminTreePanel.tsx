@@ -23,6 +23,22 @@ export function filterAdminTree<T extends { children?: T[] }>(
   return [];
 }
 
+/** 层级以完整树为准，筛选子树后仍保留原始层级。 */
+export function adminTreeLevels<T extends { children?: T[] }>(
+  rows: T[],
+  key: (row: T) => string,
+): Map<string, number> {
+  const levels = new Map<string, number>();
+  function visit(nodes: T[], depth: number) {
+    for (const node of nodes) {
+      levels.set(key(node), depth);
+      visit(node.children ?? [], depth + 1);
+    }
+  }
+  visit(rows, 1);
+  return levels;
+}
+
 export function mapAdminTree<T extends { children?: T[] }>(
   rows: T[],
   key: (row: T) => string,

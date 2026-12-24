@@ -5,6 +5,7 @@ export interface User {
   deptId?: number;
   userName: string;
   nickName: string;
+  avatar?: string | null;
   email?: string;
   phonenumber?: string;
   sex: string;

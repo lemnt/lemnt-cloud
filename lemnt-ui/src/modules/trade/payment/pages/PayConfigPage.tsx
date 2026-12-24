@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
   ProFormText,
@@ -52,11 +53,11 @@ export function PayAppPage() {
     }
   }
   const columns: ProColumns<api.PayApp>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
+    { title: '应用名称', dataIndex: 'name' },
     { title: '应用标识', dataIndex: 'appKey' },
-    { title: '应用名', dataIndex: 'name' },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '编号', dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -69,7 +70,7 @@ export function PayAppPage() {
               type="link"
               onClick={() => setEditor({ id: row.id, readOnly: !can(prefix + ':update') })}
             >
-              {can(prefix + ':update') ? '编辑' : '详情'}
+              {can(prefix + ':update') ? LIST_ACTION.edit : LIST_ACTION.detail}
             </Button>
           )}
           {can(prefix + ':update') && (
@@ -106,7 +107,7 @@ export function PayAppPage() {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}
@@ -281,18 +282,18 @@ export function PayChannelConfigPage() {
     }
   }
   const columns: ProColumns<api.PayChannelConfig>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '应用编号', dataIndex: 'appId' },
+    { title: '所属应用编号', dataIndex: 'appId' },
     { title: '渠道编码', dataIndex: 'code' },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     { title: '费率（%）', dataIndex: 'feeRate', search: false },
+    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
+    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '编号', dataIndex: 'id', search: false },
     {
       title: '渠道配置',
       dataIndex: 'configConfigured',
       search: false,
       render: (_, row) => (row.configConfigured ? '已配置' : '未配置'),
     },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -311,7 +312,7 @@ export function PayChannelConfigPage() {
                 )
               }
             >
-              {can(prefix + ':update') ? '编辑' : '详情'}
+              {can(prefix + ':update') ? LIST_ACTION.edit : LIST_ACTION.detail}
             </Button>
           )}
           {can(prefix + ':remove') && (
@@ -329,7 +330,7 @@ export function PayChannelConfigPage() {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}

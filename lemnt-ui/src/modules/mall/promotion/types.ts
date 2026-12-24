@@ -38,6 +38,8 @@ export interface DiscountValues {
 }
 export type RewardActivity = ActivitySummary & RewardValues;
 export type DiscountActivity = ActivitySummary & DiscountValues;
+/** 兼容旧版仅返回活动头的分页响应，规则缺失不能推断为零。 */
+export type ActivityListRow = ActivitySummary & Partial<RewardValues & DiscountValues>;
 /** 表单内部状态，提交时转换为各业务独立请求，隐藏字段不发送。 */
 export interface ActivityEditorValues {
   name: string;

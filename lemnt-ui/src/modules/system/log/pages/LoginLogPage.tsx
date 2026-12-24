@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 
 import { App, Button, Descriptions, Drawer, Popconfirm } from 'antd';
@@ -34,7 +35,7 @@ export default function LoginLogPage() {
   }
   const columns: ProColumns<LoginLog>[] = [
     { title: '用户账号', dataIndex: 'userName' },
-    { title: '登录 IP', dataIndex: 'ipaddr' },
+    { title: '登录IP', dataIndex: 'ipaddr' },
     {
       title: '状态',
       dataIndex: 'status',
@@ -52,7 +53,7 @@ export default function LoginLogPage() {
       render: (_, record) => [
         can('system:logininfor:query') && (
           <Button key="detail" type="link" onClick={() => setDetail(record)}>
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
         can('system:user:edit') && (

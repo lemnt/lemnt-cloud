@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-components';
 import { App, Button, Card, Empty, Popconfirm } from 'antd';
@@ -89,7 +90,7 @@ export default function DictPage() {
       render: (_, row) => [
         can('system:dict:edit') && (
           <Button key="edit" type="link" disabled={isOpening} onClick={() => showForm(row)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('system:dict:remove') && (
@@ -99,7 +100,7 @@ export default function DictPage() {
             onConfirm={() => handleDelete([row.dictId])}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -137,7 +138,7 @@ export default function DictPage() {
             toolBarRender={() => [
               can('system:dict:add') && (
                 <Button key="add" type="primary" loading={isOpening} onClick={() => showForm()}>
-                  新增
+                  新增字典
                 </Button>
               ),
               can('system:dict:remove') && (

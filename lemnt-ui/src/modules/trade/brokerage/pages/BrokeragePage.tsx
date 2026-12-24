@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import {
@@ -212,9 +213,14 @@ export function BrokeragePage() {
   if (!allowed) return <Result status="403" title="没有分销管理权限" />;
 
   const userColumns: ProColumns<BrokerageUser>[] = [
-    { title: '会员编号', dataIndex: 'id', fieldProps: { maxLength: 19 } },
     {
-      title: '会员',
+      title: '上级推广员编号',
+      dataIndex: 'bindUserId',
+      hideInTable: true,
+      fieldProps: { maxLength: 19 },
+    },
+    {
+      title: '推广员',
       dataIndex: 'nickname',
       search: false,
       render: (_, row) => (
@@ -227,28 +233,23 @@ export function BrokeragePage() {
       ),
     },
     {
-      title: '推广员编号',
-      dataIndex: 'bindUserId',
-      hideInTable: true,
-      fieldProps: { maxLength: 19 },
-    },
-    {
       title: '上级推广员',
       dataIndex: 'bindNickname',
       search: false,
       render: (_, row) => row.bindNickname || row.bindUserId || '未绑定',
     },
+    { title: '可用佣金（元）', dataIndex: 'brokeragePrice', search: false, align: 'right' },
+    { title: '冻结佣金（元）', dataIndex: 'frozenPrice', search: false, align: 'right' },
+    { title: '一级推广人数', dataIndex: 'firstLevelCount', search: false },
+    { title: '二级推广人数', dataIndex: 'secondLevelCount', search: false },
     {
-      title: '分销资格',
+      title: '分销状态',
       dataIndex: 'brokerageEnabled',
       valueType: 'select',
       valueEnum: { true: '已开通', false: '未开通' },
       renderText: (_, row) => (row.brokerageEnabled ? '已开通' : '未开通'),
     },
-    { title: '可用佣金（元）', dataIndex: 'brokeragePrice', search: false, align: 'right' },
-    { title: '冻结佣金（元）', dataIndex: 'frozenPrice', search: false, align: 'right' },
-    { title: '一级推广人数', dataIndex: 'firstLevelCount', search: false },
-    { title: '二级推广人数', dataIndex: 'secondLevelCount', search: false },
+    { title: '会员编号', dataIndex: 'id', fieldProps: { maxLength: 19 } },
     { title: '开通时间', dataIndex: 'brokerageTime', search: false },
     { title: '绑定时间', dataIndex: 'bindUserTime', search: false },
     {
@@ -286,7 +287,7 @@ export function BrokeragePage() {
             type="link"
             onClick={() => setBind({ userId: row.id, value: row.bindUserId || '' })}
           >
-            改推广员
+            {LIST_ACTION.changeReferrer}
           </Button>
         ),
       ],
@@ -332,7 +333,7 @@ export function BrokeragePage() {
       width: 244,
       render: (_, row) => [
         <Button key="view" type="link" onClick={() => setWithdrawDetail(row)}>
-          详情
+          {LIST_ACTION.detail}
         </Button>,
         row.status === 0 && can('trade:brokerage:audit') && [1, 2, 3, 4].includes(row.type) && (
           <Button key="pass" type="link" onClick={() => openAudit(row, true)}>
@@ -346,7 +347,7 @@ export function BrokeragePage() {
         ),
         row.status === 0 && can('trade:brokerage:audit') && (
           <Button key="reject" type="link" danger onClick={() => openAudit(row, false)}>
-            驳回
+            {LIST_ACTION.reject}
           </Button>
         ),
       ],

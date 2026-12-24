@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-components';
 import { App, Button, Form, Modal, Popconfirm } from 'antd';
@@ -110,7 +111,7 @@ export default function NoticePage() {
       render: (_, row) => [
         can('system:notice:edit') && (
           <Button key="edit" type="link" disabled={isOpening} onClick={() => showNotice(row)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('system:notice:list') && (
@@ -125,7 +126,7 @@ export default function NoticePage() {
             onConfirm={() => handleDelete([row.noticeId])}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -161,7 +162,7 @@ export default function NoticePage() {
         toolBarRender={() => [
           can('system:notice:add') && (
             <Button key="add" type="primary" loading={isOpening} onClick={() => showNotice()}>
-              新增
+              新增公告
             </Button>
           ),
           can('system:notice:remove') && (

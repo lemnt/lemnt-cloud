@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -174,7 +175,7 @@ export default function OrderFulfillmentPage() {
       initialValue: query.from && query.to ? [query.from, query.to] : undefined,
     },
     {
-      title: '应付（元）',
+      title: '应付金额（元）',
       dataIndex: 'totalAmount',
       search: false,
       align: 'right',
@@ -219,11 +220,11 @@ export default function OrderFulfillmentPage() {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 200,
+      width: 270,
       render: (_, row) => [
         can('trade:fulfillment:query') && (
           <Button key="detail" type="link" onClick={() => setQuickOrder(row)}>
-            查看
+            {LIST_ACTION.detail}
           </Button>
         ),
         can('trade:fulfillment:ship') && canShip(row) && (
@@ -234,18 +235,18 @@ export default function OrderFulfillmentPage() {
               setOperation({ kind: 'ship', orderNo: row.orderNo, requestNo: crypto.randomUUID() })
             }
           >
-            发货
+            {LIST_ACTION.ship}
           </Button>
         ),
         can('trade:order:update') && row.status === 'PENDING_PAYMENT' && (
           <Button key="price" type="link" onClick={() => setPriceOrder(row)}>
-            改价
+            {LIST_ACTION.adjustPrice}
           </Button>
         ),
         can('trade:order:update') &&
           (row.status === 'PENDING_PAYMENT' || row.status === 'PAID') && (
             <Button key="address" type="link" onClick={() => setAddressOrder(row)}>
-              改址
+              {LIST_ACTION.changeAddress}
             </Button>
           ),
       ],

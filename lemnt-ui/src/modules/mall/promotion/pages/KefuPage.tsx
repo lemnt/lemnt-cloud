@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 
 import {
@@ -199,7 +200,7 @@ export function KefuPage() {
                         danger
                         onClick={(event) => event.stopPropagation()}
                       >
-                        删除
+                        {LIST_ACTION.remove}
                       </Button>
                     </Popconfirm>
                   ),

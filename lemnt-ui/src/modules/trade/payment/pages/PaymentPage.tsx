@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Card, Descriptions, Drawer, Result, Table } from 'antd';
@@ -50,16 +51,16 @@ function TransactionPage({ refund }: { refund: boolean }) {
           { title: '售后单号', dataIndex: 'afterSaleNo' },
         ]
       : []),
-    { title: '支付单号', dataIndex: 'paymentNo' },
+    { title: refund ? '原支付单号' : '支付单号', dataIndex: 'paymentNo' },
     { title: '订单号', dataIndex: 'orderNo', search: !refund },
     {
-      title: '渠道',
+      title: '支付渠道',
       dataIndex: 'channel',
       valueType: 'select',
       search: !refund,
       valueEnum: { ALIPAY: '支付宝', WECHAT: '微信支付', WALLET: '钱包余额', SANDBOX: '沙箱' },
     },
-    { title: '金额（元）', dataIndex: 'amount', search: false },
+    { title: refund ? '退款金额（元）' : '支付金额（元）', dataIndex: 'amount', search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: states },
     {
       title: '操作',
@@ -72,7 +73,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
             type="link"
             onClick={() => setSelected('refundNo' in row ? row.refundNo : row.paymentNo)}
           >
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
     },

@@ -209,7 +209,7 @@ export default function TradeStatisticsPage() {
           columns={[
             { title: '日期', dataIndex: 'day' },
             { title: '订单数', dataIndex: 'orderCount', align: 'right' },
-            { title: '已支付订单数', dataIndex: 'paidOrderCount', align: 'right' },
+            { title: '支付订单数', dataIndex: 'paidOrderCount', align: 'right' },
             {
               title: '订单金额（元）',
               dataIndex: 'orderPrice',

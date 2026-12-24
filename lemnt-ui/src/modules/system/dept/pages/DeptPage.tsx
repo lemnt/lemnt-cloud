@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormDigit,
@@ -127,7 +128,7 @@ export default function DeptPage() {
       render: (_, record) => [
         can('edit') && (
           <Button key="edit" type="link" disabled={isBusy} onClick={() => showForm(record)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('add') && (
@@ -137,7 +138,7 @@ export default function DeptPage() {
             disabled={isBusy}
             onClick={() => showForm(undefined, record.deptId)}
           >
-            新增子部门
+            {LIST_ACTION.addChildDepartment}
           </Button>
         ),
         record.parentId !== 0 && can('remove') && (
@@ -162,7 +163,7 @@ export default function DeptPage() {
             }}
           >
             <Button danger type="link" disabled={isBusy} loading={deletingId === record.deptId}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -225,7 +226,7 @@ export default function DeptPage() {
                 loading={isOpening}
                 onClick={() => showForm()}
               >
-                新增
+                新增部门
               </Button>
             ),
             <Button

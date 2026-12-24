@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -135,6 +136,20 @@ export default function SpuPage() {
       fieldProps: { placeholder: '名称 / 编码 / ID', maxLength: 200 },
     },
     {
+      title: '品牌',
+      dataIndex: 'brandId',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        options: brands.data?.map((v) => ({ value: v.id, label: v.name })),
+        disabled: !can('product:brand:list') || !brands.isSuccess,
+        showSearch: true,
+        optionFilterProp: 'label',
+      },
+      render: (_, row) =>
+        brands.data?.find((v) => v.id === row.brandId)?.name ?? `ID: ${row.brandId}`,
+    },
+    {
       title: '商品信息',
       width: 250,
       search: false,
@@ -169,20 +184,6 @@ export default function SpuPage() {
       ),
     },
     {
-      title: '品牌',
-      dataIndex: 'brandId',
-      hideInTable: true,
-      valueType: 'select',
-      fieldProps: {
-        options: brands.data?.map((v) => ({ value: v.id, label: v.name })),
-        disabled: !can('product:brand:list') || !brands.isSuccess,
-        showSearch: true,
-        optionFilterProp: 'label',
-      },
-      render: (_, row) =>
-        brands.data?.find((v) => v.id === row.brandId)?.name ?? `ID: ${row.brandId}`,
-    },
-    {
       title: '最低售价（元）',
       dataIndex: 'price',
       search: false,
@@ -199,7 +200,6 @@ export default function SpuPage() {
       renderText: (value) => value ?? '—',
     },
     { title: '可用库存', dataIndex: 'stock', search: false, align: 'right', width: 86 },
-    { title: '排序', dataIndex: 'sort', search: false, align: 'right', width: 60 },
     {
       title: '状态',
       dataIndex: 'status',
@@ -220,6 +220,7 @@ export default function SpuPage() {
       width: 160,
       renderText: (value) => value ?? '—',
     },
+    { title: '排序', dataIndex: 'sort', search: false, align: 'right', width: 60 },
     {
       title: '操作',
       valueType: 'option',
@@ -232,7 +233,7 @@ export default function SpuPage() {
             type="link"
             onClick={() => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)}
           >
-            详情与库存
+            {LIST_ACTION.detail}
           </Button>
         ),
         can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
@@ -242,7 +243,7 @@ export default function SpuPage() {
             disabled={busy}
             onClick={() => navigate(`/mall/spu/edit?id=${encodeURIComponent(row.id)}`)}
           >
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('product:spu:edit') && row.status !== 'RECYCLED' && (
@@ -286,7 +287,7 @@ export default function SpuPage() {
             }}
           >
             <Button type="link" disabled={busy}>
-              移入回收站
+              {LIST_ACTION.recycle}
             </Button>
           </Popconfirm>
         ),
@@ -307,7 +308,7 @@ export default function SpuPage() {
             }}
           >
             <Button type="link" disabled={busy}>
-              恢复商品
+              {LIST_ACTION.restore}
             </Button>
           </Popconfirm>
         ),
@@ -328,7 +329,7 @@ export default function SpuPage() {
             }}
           >
             <Button type="link" danger disabled={busy}>
-              删除商品
+              {LIST_ACTION.permanentDelete}
             </Button>
           </Popconfirm>
         ),

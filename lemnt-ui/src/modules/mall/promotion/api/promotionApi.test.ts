@@ -181,3 +181,37 @@ it('增改关闭删除使用独立实际路径，false不会误报成功', async
   mockedRequest.mockResolvedValue({ data: false });
   await expect(api.closeActivity('reward', '7')).rejects.toThrow('未确认');
 });
+
+it('分页保留服务端实际规则和长整型商品编号，兼容旧摘要', async () => {
+  mockedRequest.mockResolvedValueOnce({
+    rows: [
+      {
+        ...row,
+        conditionType: 'PRICE',
+        productScope: 'ALL',
+        productScopeValues: [],
+        rules: [{ limit: '100', discountPrice: '15' }],
+      },
+    ],
+    total: 1,
+  });
+  expect(
+    (await api.getActivityPage('reward', { pageNum: 1, pageSize: 20 })).records[0],
+  ).toMatchObject({
+    conditionType: 'PRICE',
+    rules: [{ limit: '100.00', discountPrice: '15.00' }],
+  });
+  mockedRequest.mockResolvedValueOnce({
+    rows: [
+      {
+        ...row,
+        products: [{ spuId: row.id, skuId: '3', discountType: 'PERCENT', discountPercent: 8500 }],
+      },
+      row,
+    ],
+    total: 2,
+  });
+  const data = await api.getActivityPage('discount', { pageNum: 1, pageSize: 20 });
+  expect(data.records[0].products?.[0]).toMatchObject({ spuId: row.id, discountPercent: 8500 });
+  expect(data.records[1].products).toBeUndefined();
+});

@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useEffect, useRef, useState } from 'react';
 import { ProFormText } from '@ant-design/pro-components';
 import { App, Button, Dropdown, Popconfirm } from 'antd';
@@ -137,7 +138,7 @@ export default function UserPage() {
     if (can('system:user:remove')) {
       items.push({
         key: 'delete',
-        label: '删除',
+        label: LIST_ACTION.remove,
         danger: true,
         disabled: remove.isPending,
         onClick: () => {
@@ -156,13 +157,13 @@ export default function UserPage() {
           type="link"
           onClick={() => navigate(`/system/user/edit?id=${user.userId}`)}
         >
-          修改
+          {LIST_ACTION.edit}
         </Button>
       ),
       items.length > 0 && (
         <Dropdown key="more" trigger={['click']} menu={{ items }}>
           <Button type="link" aria-label={`用户 ${user.userName} 更多操作`}>
-            更多
+            {LIST_ACTION.more}
           </Button>
         </Dropdown>
       ),
@@ -170,13 +171,17 @@ export default function UserPage() {
   }
   const columns: ProColumns<User>[] = [
     {
-      title: '用户账号',
+      title: '用户信息',
+      key: 'userInfo',
       dataIndex: 'userName',
+      search: false,
       render: (_, user) => {
         const entity = (
           <AdminEntityCell
             title={user.nickName || user.userName}
             description={`${user.userName} · ID ${user.userId}`}
+            image={user.avatar ?? null}
+            compact
           />
         );
         return can('system:user:query') ? (
@@ -192,6 +197,7 @@ export default function UserPage() {
         );
       },
     },
+    { title: '用户账号', dataIndex: 'userName', hideInTable: true },
     { title: '部门', dataIndex: ['dept', 'deptName'], search: false },
     {
       title: '部门筛选',
@@ -200,7 +206,7 @@ export default function UserPage() {
       valueType: 'treeSelect',
       fieldProps: departmentFieldProps,
     },
-    { title: '手机号码', dataIndex: 'phonenumber' },
+    { title: '手机号', dataIndex: 'phonenumber' },
     {
       title: '状态',
       dataIndex: 'status',
@@ -256,7 +262,7 @@ export default function UserPage() {
         toolBarRender={() => [
           can('system:user:add') && can('system:user:query') && (
             <Button key="add" type="primary" onClick={() => navigate('/system/user/edit')}>
-              新增
+              新增用户
             </Button>
           ),
           can('system:user:remove') && (

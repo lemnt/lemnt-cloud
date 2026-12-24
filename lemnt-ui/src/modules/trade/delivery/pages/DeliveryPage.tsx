@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
   ProFormDigit,
@@ -9,6 +10,7 @@ import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -65,12 +67,23 @@ function DeliveryPage({ template }: { template: boolean }) {
     }
   }
   const columns: ProColumns<api.Express | api.TemplateSummary>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '名称', dataIndex: 'name' },
+    {
+      title: template ? '模板名称' : '快递公司',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.name}
+          description={'编号：' + row.id}
+          image={'logo' in row ? (row.logo ?? null) : undefined}
+          compact
+        />
+      ),
+    },
     ...(template
       ? [{ title: '计费方式', dataIndex: 'chargeMode', valueEnum: modes, search: false }]
       : [
-          { title: '编码', dataIndex: 'code', search: false },
+          { title: '快递编码', dataIndex: 'code', search: false },
+          { title: '排序', dataIndex: 'sort', search: false },
           {
             title: '状态',
             dataIndex: 'status',
@@ -81,7 +94,7 @@ function DeliveryPage({ template }: { template: boolean }) {
             },
           },
         ]),
-    { title: '排序', dataIndex: 'sort', search: false },
+    ...(template ? [{ title: '排序', dataIndex: 'sort', search: false }] : []),
     {
       title: '操作',
       valueType: 'option',
@@ -94,12 +107,12 @@ function DeliveryPage({ template }: { template: boolean }) {
                   type="link"
                   onClick={() => navigate(`${TEMPLATE_EDIT_PATH}?id=${row.id}&view=1`)}
                 >
-                  详情
+                  {LIST_ACTION.detail}
                 </Button>
               )}
               {can(prefix + ':query') && can(prefix + ':update') && (
                 <Button type="link" onClick={() => navigate(`${TEMPLATE_EDIT_PATH}?id=${row.id}`)}>
-                  编辑
+                  {LIST_ACTION.edit}
                 </Button>
               )}
             </>
@@ -107,12 +120,12 @@ function DeliveryPage({ template }: { template: boolean }) {
             <>
               {can(prefix + ':query') && (
                 <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: true })}>
-                  详情
+                  {LIST_ACTION.detail}
                 </Button>
               )}
               {can(prefix + ':query') && can(prefix + ':update') && (
                 <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
-                  编辑
+                  {LIST_ACTION.edit}
                 </Button>
               )}
             </>
@@ -132,7 +145,7 @@ function DeliveryPage({ template }: { template: boolean }) {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}

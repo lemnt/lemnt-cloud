@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useEffect, useRef, useState } from 'react';
 
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
@@ -80,7 +81,7 @@ export default function MenuPage() {
             type="link"
             onClick={() => navigate(`/system/menu/edit?id=${record.menuId}`)}
           >
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         record.menuType !== 'F' && can('system:menu:add') && (
@@ -89,7 +90,7 @@ export default function MenuPage() {
             type="link"
             onClick={() => navigate(`/system/menu/edit?parentId=${record.menuId}`)}
           >
-            新增子菜单
+            {LIST_ACTION.addChildMenu}
           </Button>
         ),
         can('system:menu:remove') && (
@@ -107,7 +108,7 @@ export default function MenuPage() {
             }}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -162,7 +163,7 @@ export default function MenuPage() {
           toolBarRender={() => [
             can('system:menu:add') && (
               <Button key="add" type="primary" onClick={() => navigate('/system/menu/edit')}>
-                新增
+                新增菜单
               </Button>
             ),
             <Button key="expand" onClick={() => setExpanded(expanded.length ? [] : rowIds)}>

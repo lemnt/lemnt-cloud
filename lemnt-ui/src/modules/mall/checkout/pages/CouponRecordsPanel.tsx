@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef } from 'react';
 import { type ActionType, type ProColumns } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
@@ -21,15 +22,15 @@ export default function CouponRecordsPanel() {
   });
   if (!can('mall:coupon:list')) return null;
   const columns: ProColumns<CouponManagementRecord>[] = [
-    { title: '券编号', dataIndex: 'id', search: false },
+    { title: '优惠券编号', dataIndex: 'id', search: false },
+    { title: '模板名称', dataIndex: ['terms', 'name'], search: false },
     { title: '会员编号', dataIndex: 'memberId' },
-    { title: '模板编号', dataIndex: 'templateId' },
-    { title: '券名称', dataIndex: ['terms', 'name'], search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: couponStatusEnum },
+    { title: '使用时间', dataIndex: 'useTime', search: false },
+    { title: '过期时间', dataIndex: ['terms', 'validUntil'], search: false },
+    { title: '模板编号', dataIndex: 'templateId' },
     { title: '生效时间', dataIndex: ['terms', 'validFrom'], search: false },
-    { title: '到期时间', dataIndex: ['terms', 'validUntil'], search: false },
     { title: '使用订单', dataIndex: 'orderNo', search: false },
-    { title: '核销时间', dataIndex: 'useTime', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -53,7 +54,7 @@ export default function CouponRecordsPanel() {
                 }}
               >
                 <Button type="link" danger disabled={revoke.isPending}>
-                  撤回
+                  {LIST_ACTION.revoke}
                 </Button>
               </Popconfirm>,
             ]
