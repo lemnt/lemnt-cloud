@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Input, Result, Space, Table } from 'antd';
+import { Alert, Button, Card, Input, Result, Space, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -41,12 +41,18 @@ export default function DeliveryAreaPage() {
           type="info"
           title="地区编号由系统统一维护，运费模板及自提门店使用同一份地区树。当前服务只提供读取，不支持修改、删除或导入。"
         />
-        <Space wrap>
-          <Input.Search placeholder="按地区名称、全称或编号搜索" allowClear onSearch={setKeyword} />
-          <Button loading={areas.isFetching} onClick={() => areas.refetch()}>
-            刷新
-          </Button>
-        </Space>
+        <Card size="small">
+          <Space wrap>
+            <Input.Search
+              placeholder="按地区名称、全称或编号搜索"
+              allowClear
+              onSearch={setKeyword}
+            />
+            <Button loading={areas.isFetching} onClick={() => areas.refetch()}>
+              刷新
+            </Button>
+          </Space>
+        </Card>
         {areas.isError && (
           <Alert
             type="error"
@@ -55,24 +61,26 @@ export default function DeliveryAreaPage() {
             action={<Button onClick={() => areas.refetch()}>重试</Button>}
           />
         )}
-        <Table<AreaResult>
-          rowKey="id"
-          loading={areas.isFetching}
-          dataSource={rows}
-          columns={[
-            { title: '地区编号', dataIndex: 'id', width: 160 },
-            { title: '名称', dataIndex: 'name', width: 180 },
-            { title: '完整路径', dataIndex: 'path' },
-            { title: '层级', dataIndex: 'level', width: 100 },
-          ]}
-          scroll={{ x: 'max-content' }}
-          pagination={{
-            defaultPageSize: 50,
-            pageSizeOptions: [20, 50, 100],
-            showSizeChanger: true,
-            showTotal: (n) => `共 ${n} 个地区`,
-          }}
-        />
+        <Card size="small">
+          <Table<AreaResult>
+            rowKey="id"
+            loading={areas.isFetching}
+            dataSource={rows}
+            columns={[
+              { title: '地区编号', dataIndex: 'id', width: 160 },
+              { title: '名称', dataIndex: 'name', width: 180 },
+              { title: '完整路径', dataIndex: 'path' },
+              { title: '层级', dataIndex: 'level', width: 100 },
+            ]}
+            scroll={{ x: 'max-content' }}
+            pagination={{
+              defaultPageSize: 50,
+              pageSizeOptions: [20, 50, 100],
+              showSizeChanger: true,
+              showTotal: (n) => `共 ${n} 个地区`,
+            }}
+          />
+        </Card>
       </Space>
     </AdminListPage>
   );

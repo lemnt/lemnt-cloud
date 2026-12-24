@@ -257,7 +257,7 @@ export function SpuEditor({
   function goToStep(index: number) {
     setStep(index);
     if (index !== step)
-      requestAnimationFrame(() => stepAnchor.current?.scrollIntoView({ block: 'start' }));
+      requestAnimationFrame(() => stepAnchor.current?.scrollIntoView({ block: 'nearest' }));
   }
 
   async function validateStep(index: number): Promise<boolean> {
@@ -367,11 +367,12 @@ export function SpuEditor({
           }
         />
       )}
-      <div ref={stepAnchor} style={{ scrollMarginTop: 88 }}>
+      <div ref={stepAnchor} className="admin-step-header">
         <Steps
           current={step}
           items={STEPS.map((title) => ({ title }))}
-          style={{ marginBottom: 24 }}
+          type="navigation"
+          size="small"
         />
       </div>
       <AdminEditForm<SpuFormValues>

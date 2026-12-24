@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { Alert, App, Button, Card, Descriptions, Input, Result, Space, Popconfirm } from 'antd';
-import { PageContainer } from '@ant-design/pro-components';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { useMutation } from '@tanstack/react-query';
 
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -30,9 +30,9 @@ export function PickUpVerifyPage() {
 
   if (!can('trade:fulfillment:query')) {
     return (
-      <PageContainer title="自提核销">
+      <AdminListPage title="自提核销">
         <Result status="403" title="没有自提核销查询权限" />
-      </PageContainer>
+      </AdminListPage>
     );
   }
 
@@ -69,7 +69,7 @@ export function PickUpVerifyPage() {
   }
 
   return (
-    <PageContainer title="自提核销">
+    <AdminListPage title="自提核销">
       <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
         <Alert
           title="请先查询会员出示的8位核销码并核对订单和门店；核销后订单立即完成，不可撤销。"
@@ -129,6 +129,6 @@ export function PickUpVerifyPage() {
           </Card>
         )}
       </Space>
-    </PageContainer>
+    </AdminListPage>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Descriptions, Drawer, Result, Table } from 'antd';
+import { Alert, Button, Card, Descriptions, Drawer, Result, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -226,16 +226,18 @@ export function PaymentChannelPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <Table
-        rowKey="code"
-        loading={rows.isFetching}
-        dataSource={rows.isError ? [] : (rows.data ?? [])}
-        pagination={false}
-        columns={[
-          { title: '渠道编码', dataIndex: 'code' },
-          { title: '渠道名称', dataIndex: 'name' },
-        ]}
-      />
+      <Card size="small">
+        <Table
+          rowKey="code"
+          loading={rows.isFetching}
+          dataSource={rows.isError ? [] : (rows.data ?? [])}
+          pagination={false}
+          columns={[
+            { title: '渠道编码', dataIndex: 'code' },
+            { title: '渠道名称', dataIndex: 'name' },
+          ]}
+        />
+      </Card>
     </AdminListPage>
   );
 }

@@ -6,11 +6,11 @@ import {
   Alert,
   App,
   Button,
+  Card,
   Descriptions,
   Result,
   Space,
   Spin,
-  Tabs,
   Form,
   AutoComplete,
 } from 'antd';
@@ -117,6 +117,8 @@ export default function OrderFulfillmentPage() {
     {
       title: '订单编号',
       dataIndex: 'orderNo',
+      width: 180,
+      ellipsis: true,
       initialValue: query.orderNo,
       fieldProps: { maxLength: 40 },
     },
@@ -134,10 +136,12 @@ export default function OrderFulfillmentPage() {
       renderText: (_, row) => (row.activeRefund ? '有（禁止发货）' : '无'),
     },
     { title: '运单号', dataIndex: 'trackingNo', search: false },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '创建时间', dataIndex: 'createTime', search: false, width: 175 },
     {
       title: '操作',
       valueType: 'option',
+      fixed: 'right',
+      width: 200,
       render: (_, row) => [
         can('trade:fulfillment:query') && (
           <Button
@@ -202,79 +206,87 @@ export default function OrderFulfillmentPage() {
               action={<Button onClick={() => void workload.refetch()}>重试</Button>}
             />
           ) : (
-            <Spin spinning={workload.isFetching}>
-              <Descriptions
-                title="交易待办"
-                size="small"
-                bordered
-                column={{ xs: 2, md: 4 }}
-                items={[
-                  { key: 'ship', label: '待发货', children: workload.data?.shipments ?? '—' },
-                  { key: 'pickup', label: '待自提', children: workload.data?.pickups ?? '—' },
-                  {
-                    key: 'afterSale',
-                    label: '售后待审核',
-                    children: workload.data?.afterSales ?? '—',
-                  },
-                  {
-                    key: 'withdraw',
-                    label: '提现待审核',
-                    children: workload.data?.withdrawals ?? '—',
-                  },
-                ]}
-              />
-            </Spin>
+            <Card size="small" title="交易待办">
+              <Spin spinning={workload.isFetching}>
+                <Descriptions
+                  size="small"
+                  bordered
+                  column={{ xs: 2, md: 4 }}
+                  items={[
+                    { key: 'ship', label: '待发货', children: workload.data?.shipments ?? '—' },
+                    { key: 'pickup', label: '待自提', children: workload.data?.pickups ?? '—' },
+                    {
+                      key: 'afterSale',
+                      label: '售后待审核',
+                      children: workload.data?.afterSales ?? '—',
+                    },
+                    {
+                      key: 'withdraw',
+                      label: '提现待审核',
+                      children: workload.data?.withdrawals ?? '—',
+                    },
+                  ]}
+                />
+              </Spin>
+            </Card>
           ))}
         {canSeeStatistics && (
-          <Spin spinning={statistics.isFetching}>
-            {statistics.isError ? (
-              <Alert
-                type="error"
-                title="订单汇总读取失败"
-                action={<Button onClick={() => void statistics.refetch()}>重试</Button>}
-              />
-            ) : (
-              <Descriptions
-                size="small"
-                bordered
-                column={{ xs: 2, md: 4 }}
-                title={statisticsOrderNo ? `订单 ${statisticsOrderNo} 汇总` : '全部订单汇总'}
-                items={[
-                  { key: 'orders', label: '订单数', children: statistics.data?.orderCount ?? '—' },
-                  {
-                    key: 'pay',
-                    label: '订单应付（元）',
-                    children: statistics.data?.orderPayPrice ?? '—',
-                  },
-                  {
-                    key: 'refunds',
-                    label: '成功支付退款笔数',
-                    children: statistics.data?.afterSaleCount ?? '—',
-                  },
-                  {
-                    key: 'refund',
-                    label: '成功支付退款（元）',
-                    children: statistics.data?.afterSalePrice ?? '—',
-                  },
-                ]}
-              />
-            )}
-          </Spin>
+          <Card
+            size="small"
+            title={statisticsOrderNo ? `订单 ${statisticsOrderNo} 汇总` : '全部订单汇总'}
+          >
+            <Spin spinning={statistics.isFetching}>
+              {statistics.isError ? (
+                <Alert
+                  type="error"
+                  title="订单汇总读取失败"
+                  action={<Button onClick={() => void statistics.refetch()}>重试</Button>}
+                />
+              ) : (
+                <Descriptions
+                  size="small"
+                  bordered
+                  column={{ xs: 2, md: 4 }}
+                  items={[
+                    {
+                      key: 'orders',
+                      label: '订单数',
+                      children: statistics.data?.orderCount ?? '—',
+                    },
+                    {
+                      key: 'pay',
+                      label: '订单应付（元）',
+                      children: statistics.data?.orderPayPrice ?? '—',
+                    },
+                    {
+                      key: 'refunds',
+                      label: '成功支付退款笔数',
+                      children: statistics.data?.afterSaleCount ?? '—',
+                    },
+                    {
+                      key: 'refund',
+                      label: '成功支付退款（元）',
+                      children: statistics.data?.afterSalePrice ?? '—',
+                    },
+                  ]}
+                />
+              )}
+            </Spin>
+          </Card>
         )}
-        <Tabs
-          activeKey={query.status ?? 'all'}
-          items={[
-            { key: 'all', label: '全部' },
-            ...Object.entries(checkoutStatusEnum).map(([key, value]) => ({
-              key,
-              label: value.text,
-            })),
-          ]}
-          onChange={(key) =>
-            setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 })
-          }
-        />
         <AdminProTable<OrderSummary>
+          statusTabs={{
+            activeKey: query.status ?? 'all',
+            items: [
+              { key: 'all', label: '全部' },
+              ...Object.entries(checkoutStatusEnum).map(([key, value]) => ({
+                key,
+                label: value.text,
+              })),
+            ],
+            onChange: (key) =>
+              setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 }),
+          }}
           rowKey="orderNo"
           columns={columns}
           dataSource={rows.data?.records ?? []}

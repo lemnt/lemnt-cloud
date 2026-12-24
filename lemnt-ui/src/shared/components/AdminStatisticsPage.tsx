@@ -13,7 +13,11 @@ interface AdminStatisticsPageProps {
 export function AdminStatisticsPage({ title, children }: AdminStatisticsPageProps) {
   const breadcrumb = useAdminPageBreadcrumb(title);
   return (
-    <PageContainer title={title} breadcrumb={breadcrumb} className="admin-statistics-page">
+    <PageContainer
+      title={title}
+      breadcrumb={breadcrumb}
+      className="admin-work-page admin-statistics-page"
+    >
       <AdminStatisticsContent>{children}</AdminStatisticsContent>
     </PageContainer>
   );

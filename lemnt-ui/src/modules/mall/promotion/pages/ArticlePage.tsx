@@ -311,6 +311,7 @@ export function ArticlePage() {
   return (
     <AdminListPage title="商城文章">
       <Tabs
+        className="admin-section-tabs"
         destroyOnHidden
         items={[
           { key: 'articles', label: '文章', children: <Articles /> },

@@ -17,7 +17,10 @@ vi.mock('@ant-design/pro-components', () => ({
     return <div>列表</div>;
   },
 }));
-vi.mock('antd', () => ({ Grid: { useBreakpoint: () => screens } }));
+vi.mock('antd', () => ({
+  Grid: { useBreakpoint: () => screens },
+  Tabs: () => <div>状态标签</div>,
+}));
 
 const columns: ProColumns<Row>[] = [
   { title: '编号', dataIndex: 'id' },
@@ -115,4 +118,29 @@ it('小屏取消固定操作列，保留宽度和原数据列定义', () => {
   } finally {
     screens.md = true;
   }
+});
+
+it('状态标签作为原生表格卡片头，保留搜索、分页及业务操作', () => {
+  const onChange = vi.fn();
+  const onSubmit = vi.fn();
+  const toolBarRender = vi.fn();
+  renderToStaticMarkup(
+    <AdminProTable<Row>
+      columns={columns}
+      statusTabs={{
+        activeKey: 'active',
+        items: [{ key: 'active', label: '启用' }],
+        onChange,
+      }}
+      toolBarRender={toolBarRender}
+      onSubmit={onSubmit}
+      cardProps={{ title: '数据' }}
+    />,
+  );
+  const props = renderTable.mock.lastCall?.[0] as ProTableProps<Row, Record<string, unknown>>;
+  expect(props.className).toBe('admin-pro-table admin-status-table');
+  expect(props.cardProps).toMatchObject({ headerBordered: true });
+  expect(props.toolBarRender).toBe(toolBarRender);
+  expect(props.onSubmit).toBe(onSubmit);
+  expect(props.search).toEqual({ labelWidth: 'auto' });
 });
