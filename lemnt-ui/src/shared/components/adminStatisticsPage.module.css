@@ -1,0 +1,160 @@
+.content {
+  container: admin-statistics / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ant-margin-md, 16px);
+  min-width: 0;
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  align-items: stretch;
+  gap: var(--ant-margin-md, 16px);
+  min-width: 0;
+}
+
+.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metric {
+  min-width: 0;
+  min-height: 120px;
+  height: 100%;
+}
+
+.metric :global(.ant-pro-card-body) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: var(--ant-padding-md, 16px);
+  min-width: 0;
+}
+
+.metric :global(.ant-statistic-title) {
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size, 14px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.metric :global(.ant-statistic-content) {
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size-heading-3, 24px);
+  line-height: 1.35;
+  font-weight: var(--ant-font-weight-strong, 600);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size-sm, 12px);
+  line-height: 1.5;
+  margin-top: var(--ant-margin-xs, 8px);
+  overflow-wrap: anywhere;
+}
+
+.filterCard :global(.ant-pro-card-body) {
+  padding: var(--ant-padding-md, 16px);
+}
+
+.filter {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 240px) auto;
+  align-items: end;
+  gap: var(--ant-margin-md, 16px);
+}
+
+.filter :global(.ant-form-item) {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.filter :global(.ant-input) {
+  min-width: 0;
+  width: 100%;
+}
+
+.filterAction {
+  justify-self: start;
+}
+
+.section {
+  min-width: 0;
+  width: 100%;
+}
+
+.section :global(.ant-pro-card-header) {
+  flex-wrap: wrap;
+  gap: var(--ant-margin-xs, 8px);
+  padding: var(--ant-padding-sm, 12px) var(--ant-padding-md, 16px);
+}
+
+.section :global(.ant-pro-card-title) {
+  font-weight: var(--ant-font-weight-strong, 600);
+  font-size: var(--ant-font-size-lg, 16px);
+}
+
+.section :global(.ant-pro-card-body) {
+  min-width: 0;
+  padding: var(--ant-padding-md, 16px);
+}
+
+.section :global(.ant-descriptions-view) table {
+  table-layout: fixed;
+}
+
+.section :global(.ant-descriptions-item-label),
+.section :global(.ant-descriptions-item-content) {
+  overflow-wrap: anywhere;
+}
+
+.section :global(.ant-descriptions-item-content) {
+  font-variant-numeric: tabular-nums;
+}
+
+@container admin-statistics (max-width: 880px) {
+  .three,
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container admin-statistics (max-width: 520px) {
+  .grid,
+  .filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filterAction {
+    justify-self: stretch;
+  }
+
+  .filterAction :global(.ant-btn) {
+    width: 100%;
+  }
+
+  .metric {
+    min-height: 100px;
+  }
+
+  .metric :global(.ant-statistic-content) {
+    font-size: var(--ant-font-size-heading-3, 24px);
+  }
+}
+
+/* 大额指标保留完整精度，适度减小字号以避免在逗号/小数位中间断行。 */
+.longValue :global(.ant-statistic-content) {
+  font-size: var(--ant-font-size-heading-4, 20px);
+  font-variant-numeric: tabular-nums;
+}
