@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Image, Popconfirm, Result, Space, Tabs, Typography } from 'antd';
+import { Alert, App, Button, Image, Popconfirm, Result, Space, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -21,6 +21,7 @@ import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
+import styles from './spuPage.module.css';
 
 /** 按真实状态计数管理商品，回收、恢复及删除保留服务端状态约束。 */
 export default function SpuPage() {
@@ -86,25 +87,36 @@ export default function SpuPage() {
       width: 300,
       search: false,
       render: (_, row) => (
-        <Space align="start">
-          {row.image && <Image width={56} height={56} src={row.image} alt={row.name} />}
-          <Space orientation="vertical" size={2}>
-            <Typography.Text strong>{row.name}</Typography.Text>
+        <div className={styles.productCell}>
+          {row.image && (
+            <Image
+              width={48}
+              height={48}
+              src={row.image}
+              alt={row.name}
+              className={styles.thumbnail}
+            />
+          )}
+          <Space orientation="vertical" size={2} className={styles.productText}>
+            <Typography.Text strong ellipsis={{ tooltip: row.name }}>
+              {row.name}
+            </Typography.Text>
             <Typography.Text type="secondary">编码：{row.code}</Typography.Text>
             <Typography.Text type="secondary">编号：{row.id}</Typography.Text>
           </Space>
-        </Space>
+        </div>
       ),
     },
-    { title: '排序', dataIndex: 'sort', search: false },
     { title: '最低售价（元）', dataIndex: 'price', search: false },
-    { title: '可用库存', dataIndex: 'stock', search: false },
     {
       title: '实际净销量',
       dataIndex: 'salesCount',
       search: false,
       renderText: (value) => value ?? '—',
     },
+    { title: '可用库存', dataIndex: 'stock', search: false },
+    { title: '排序', dataIndex: 'sort', search: false },
+    { title: '状态', dataIndex: 'status', valueEnum: spuStatusEnum, search: false },
     {
       title: '创建时间',
       dataIndex: 'createTime',
@@ -138,10 +150,11 @@ export default function SpuPage() {
       render: (_, row) =>
         brands.data?.find((v) => v.id === row.brandId)?.name ?? `ID: ${row.brandId}`,
     },
-    { title: '状态', dataIndex: 'status', valueEnum: spuStatusEnum, search: false },
     {
       title: '操作',
       valueType: 'option',
+      fixed: 'right',
+      width: 244,
       render: (_, row) => [
         can('product:spu:query') && (
           <Button
@@ -284,29 +297,29 @@ export default function SpuPage() {
           action={<Button onClick={() => brands.refetch()}>重试</Button>}
         />
       )}
-      <Tabs
-        activeKey={status}
-        onChange={(value) => {
-          if (
-            value === 'ON_SHELF' ||
-            value === 'OFF_SHELF' ||
-            value === 'RECYCLED' ||
-            value === 'SOLD_OUT' ||
-            value === 'LOW_STOCK'
-          ) {
-            setStatus(value);
-            setPage({ ...page, pageNum: 1 });
-          }
-        }}
-        items={[
-          { key: 'ON_SHELF', label: `出售中（${counts.data?.onShelf ?? '—'}）` },
-          { key: 'OFF_SHELF', label: `仓库中（${counts.data?.offShelf ?? '—'}）` },
-          { key: 'SOLD_OUT', label: `已售罄（${counts.data?.soldOut ?? '—'}）` },
-          { key: 'LOW_STOCK', label: `警戒库存（${counts.data?.lowStock ?? '—'}）` },
-          { key: 'RECYCLED', label: `回收站（${counts.data?.recycled ?? '—'}）` },
-        ]}
-      />
       <AdminProTable<Spu>
+        statusTabs={{
+          activeKey: status,
+          onChange: (value) => {
+            if (
+              value === 'ON_SHELF' ||
+              value === 'OFF_SHELF' ||
+              value === 'RECYCLED' ||
+              value === 'SOLD_OUT' ||
+              value === 'LOW_STOCK'
+            ) {
+              setStatus(value);
+              setPage({ ...page, pageNum: 1 });
+            }
+          },
+          items: [
+            { key: 'ON_SHELF', label: `出售中（${counts.data?.onShelf ?? '—'}）` },
+            { key: 'OFF_SHELF', label: `仓库中（${counts.data?.offShelf ?? '—'}）` },
+            { key: 'SOLD_OUT', label: `已售罄（${counts.data?.soldOut ?? '—'}）` },
+            { key: 'LOW_STOCK', label: `警戒库存（${counts.data?.lowStock ?? '—'}）` },
+            { key: 'RECYCLED', label: `回收站（${counts.data?.recycled ?? '—'}）` },
+          ],
+        }}
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -333,6 +346,11 @@ export default function SpuPage() {
           setPage({ ...page, pageNum: 1 });
         }}
         toolBarRender={() => [
+          can('product:spu:add') && (
+            <Button key="add" type="primary" onClick={() => navigate('/mall/spu/edit')}>
+              新增商品
+            </Button>
+          ),
           can('product:spu:export') && (
             <Button
               key="export"
@@ -369,11 +387,6 @@ export default function SpuPage() {
           >
             刷新
           </Button>,
-          can('product:spu:add') && (
-            <Button key="add" type="primary" onClick={() => navigate('/mall/spu/edit')}>
-              新增商品
-            </Button>
-          ),
         ]}
       />
     </AdminListPage>

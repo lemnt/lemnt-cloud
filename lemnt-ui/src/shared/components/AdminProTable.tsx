@@ -1,6 +1,22 @@
 import { ProTable } from '@ant-design/pro-components';
-import { Grid } from 'antd';
+import { Grid, Tabs } from 'antd';
+import type { ReactNode } from 'react';
 import type { ParamsType, ProTableProps } from '@ant-design/pro-components';
+
+export interface AdminTableStatusTabs {
+  activeKey: string;
+  items: { key: string; label: ReactNode }[];
+  onChange: (key: string) => void;
+}
+
+type AdminProTableProps<Data extends object, Params extends ParamsType, ValueType> = ProTableProps<
+  Data,
+  Params,
+  ValueType
+> & {
+  /** 同一批数据的状态筛选，显示在查询卡片之后、表格操作之前。 */
+  statusTabs?: AdminTableStatusTabs;
+};
 
 /**
  * 管理列表统一紧凑密度、搜索与分页外观。
@@ -18,8 +34,10 @@ export function AdminProTable<
   pagination,
   scroll,
   columns,
+  statusTabs,
+  cardProps,
   ...props
-}: ProTableProps<DataType, Params, ValueType>) {
+}: AdminProTableProps<DataType, Params, ValueType>) {
   const screens = Grid.useBreakpoint();
   const visibleColumnCount = columns?.filter((column) => !column.hideInTable).length ?? 0;
   // 小屏完整保留横向滚动，固定操作列不挤占可读区域。
@@ -31,7 +49,23 @@ export function AdminProTable<
     <ProTable<DataType, Params, ValueType>
       {...props}
       columns={displayColumns}
-      className={['admin-pro-table', className].filter(Boolean).join(' ')}
+      className={['admin-pro-table', statusTabs && 'admin-status-table', className]
+        .filter(Boolean)
+        .join(' ')}
+      cardProps={
+        statusTabs && cardProps !== false
+          ? {
+              ...cardProps,
+              title: (
+                <>
+                  {cardProps?.title}
+                  <Tabs {...statusTabs} className="admin-table-status-tabs" />
+                </>
+              ),
+              headerBordered: true,
+            }
+          : cardProps
+      }
       defaultSize={defaultSize}
       search={search === false ? false : { labelWidth: 'auto', ...search }}
       options={

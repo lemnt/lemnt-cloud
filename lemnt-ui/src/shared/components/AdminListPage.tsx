@@ -10,7 +10,7 @@ export function AdminListPage({ title, breadcrumb, className, ...props }: PageCo
       {...props}
       title={title || pageBreadcrumb.items?.at(-1)?.title}
       breadcrumb={breadcrumb ?? pageBreadcrumb}
-      className={['admin-list-page', className].filter(Boolean).join(' ')}
+      className={['admin-work-page', 'admin-list-page', className].filter(Boolean).join(' ')}
     />
   );
 }

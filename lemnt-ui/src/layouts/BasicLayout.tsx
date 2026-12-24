@@ -177,8 +177,8 @@ export default function BasicLayout() {
           colorBgMenuItemSelected: token.colorPrimaryBg,
         },
         pageContainer: {
-          paddingInlinePageContainerContent: screens.sm === false ? 12 : 24,
-          paddingBlockPageContainerContent: screens.sm === false ? 12 : 24,
+          paddingInlinePageContainerContent: screens.sm === false ? 12 : 16,
+          paddingBlockPageContainerContent: screens.sm === false ? 12 : 16,
         },
       }}
       onMenuHeaderClick={() => navigate('/index')}

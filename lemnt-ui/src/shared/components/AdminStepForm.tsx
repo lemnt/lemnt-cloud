@@ -65,7 +65,7 @@ export function AdminStepForm<Values extends object>({
   function goTo(index: number) {
     setStep(index);
     if (index !== step)
-      requestAnimationFrame(() => anchor.current?.scrollIntoView({ block: 'start' }));
+      requestAnimationFrame(() => anchor.current?.scrollIntoView({ block: 'nearest' }));
   }
 
   function showError(reason: unknown, fallback: number) {
@@ -126,11 +126,12 @@ export function AdminStepForm<Values extends object>({
 
   return (
     <StepContext.Provider value={{ step, onDirty, initialValues: props.initialValues }}>
-      <div ref={anchor} style={{ scrollMarginTop: 88 }}>
+      <div ref={anchor} className="admin-step-header">
         <Steps
           current={step}
           items={steps.map(({ title }) => ({ title }))}
-          style={{ marginBottom: 24 }}
+          type="navigation"
+          size="small"
         />
       </div>
       <AdminEditForm<Values>

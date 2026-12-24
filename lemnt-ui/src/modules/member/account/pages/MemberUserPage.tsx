@@ -217,6 +217,8 @@ export default function MemberUserPage() {
     {
       title: '操作',
       valueType: 'option',
+      fixed: 'right',
+      width: 240,
       render: (_, row) => (
         <Space wrap>
           <Button type="link" onClick={() => setDetail(row.id)}>

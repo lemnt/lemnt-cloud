@@ -20,6 +20,7 @@ body {
 
 .app-shell .ant-pro-layout-content {
   min-height: calc(100dvh - 160px);
+  min-width: 0;
 }
 
 .application .ant-pro-global-footer-copyright {
@@ -31,126 +32,278 @@ body {
   background: var(--ant-color-bg-layout, #f5f5f5);
 }
 
+/* 业务工作区：标题、独立查询区和操作卡片保持对齐，不影响双色侧栏。 */
+.app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
+  margin: 12px 16px 12px;
+  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
+  border-radius: var(--ant-border-radius, 6px);
+  background: var(--ant-color-bg-container, #fff);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  padding: 10px 16px;
+}
+
+.app-shell .admin-work-page .ant-page-header-breadcrumb {
+  padding-block-start: 0;
+  font-size: 12px;
+}
+
+.app-shell .admin-work-page .ant-page-header-breadcrumb + .ant-page-header-heading {
+  margin-block-start: 2px;
+  padding-block-start: 0;
+}
+
+.app-shell .admin-work-page .ant-page-header-heading {
+  align-items: center;
+  padding-block-start: 0;
+  gap: 4px 12px;
+}
+
+.app-shell .admin-work-page .ant-page-header-heading-title {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.app-shell .admin-work-page .ant-pro-page-container-children-container {
+  min-width: 0;
+}
+
+.app-shell .admin-work-page .ant-pro-page-container-children-container > .ant-alert {
+  margin-bottom: 12px;
+}
+
 .app-shell .ant-pro-table-search,
 .app-shell .ant-pro-table > .ant-pro-card,
 .app-shell .ant-pro-page-container-children-container > .ant-card {
-  border-radius: var(--ant-border-radius-lg);
+  border-radius: var(--ant-border-radius, 6px);
 }
 
-/* 搜索卡片与表格卡片保持同一层级：描边 + 细阴影，避免大面积纯白 */
-.app-shell .ant-pro-table-search {
-  margin-bottom: var(--ant-margin-md, 16px);
-  border: 1px solid var(--ant-color-split, rgb(5 5 5 / 6%));
+/* 筛选卡片独立在数据卡片前，紧凑显示且保留 ProTable 原生折叠与重置。 */
+.app-shell .admin-pro-table .ant-pro-table-search {
+  margin-bottom: 12px;
+  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
   background: var(--ant-color-bg-container, #fff);
   box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
 }
 
-.app-shell .ant-pro-table > .ant-pro-card:not(.ant-pro-table-search) {
-  overflow: hidden;
-  border: 1px solid var(--ant-color-split, rgb(5 5 5 / 6%));
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 4%),
-    0 12px 32px -24px rgb(15 23 42 / 18%);
+.app-shell .admin-pro-table .ant-pro-table-search .ant-pro-query-filter {
+  padding: 14px 16px 2px;
 }
 
-.app-shell .ant-pro-table-search .ant-form-item-label > label {
+.app-shell .admin-pro-table .ant-pro-table-search .ant-form-item-label > label {
   color: var(--ant-color-text-secondary, #718098);
   font-size: 13px;
   font-weight: 500;
 }
 
-.app-shell .ant-pro-table-search .ant-form-item {
-  margin-bottom: var(--ant-margin-md, 16px);
+.app-shell .admin-pro-table .ant-pro-table-search .ant-form-item {
+  margin-bottom: 12px;
 }
 
-/* 工具栏：标题主色竖条作为视觉锚点，按钮区与标题拉开层级 */
-.app-shell .ant-pro-table-list-toolbar {
-  padding-block: var(--ant-padding-xs, 8px);
+.app-shell .admin-pro-table > .ant-pro-card:not(.ant-pro-table-search) {
+  min-width: 0;
+  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
+  border-radius: var(--ant-border-radius, 6px);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
 }
 
-.app-shell .ant-pro-table-list-toolbar-title {
-  display: flex;
-  align-items: center;
-  gap: var(--ant-margin-xs, 8px);
-  font-size: 16px;
-  font-weight: 600;
+.app-shell .admin-pro-table > .ant-pro-card:not(.ant-pro-table-search) > .ant-pro-card-body {
+  min-width: 0;
+  padding-inline: 16px;
+  padding-block-end: 12px;
 }
 
-.app-shell .ant-pro-table-list-toolbar-title:not(:empty)::before {
-  width: 3px;
-  height: 16px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--ant-color-primary), var(--ant-color-primary-hover));
-  content: '';
+/* 商品/订单状态：在同一张数据卡片内，先状态、再操作、最后数据。 */
+.app-shell .admin-status-table > .ant-pro-card > .ant-pro-card-header {
+  min-width: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
 }
 
-.app-shell .ant-pro-table-list-toolbar-right .ant-btn {
+.app-shell .admin-status-table > .ant-pro-card > .ant-pro-card-header .ant-pro-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-shell .admin-table-status-tabs > .ant-tabs-nav {
+  margin: 0;
+}
+
+.app-shell .admin-table-status-tabs > .ant-tabs-nav::before {
+  border-bottom: 0;
+}
+
+.app-shell .admin-table-status-tabs .ant-tabs-tab {
+  padding-block: 13px;
+  font-weight: 500;
+}
+
+/* 文章、分销等不同业务子页签是独立的导航行，不和各自筛选混用。 */
+.app-shell .admin-section-tabs > .ant-tabs-nav {
+  padding-inline: 16px;
+  margin-bottom: 12px;
+  background: var(--ant-color-bg-container, #fff);
+  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
   border-radius: var(--ant-border-radius, 6px);
 }
 
-/* 表头：次级文字色与浅底，让内容成为视觉主体 */
-.app-shell .ant-pro-table .ant-table-thead > tr > th {
-  border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  background: var(--ant-color-fill-quaternary, #fafbfd);
-  color: var(--ant-color-text-secondary, #718098);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
+.app-shell .admin-section-tabs > .ant-tabs-nav::before {
+  border-bottom: 0;
 }
 
-.app-shell .ant-pro-table .ant-table-thead > tr > th::before {
+/* 业务按钮靠左，密度/列设置靠右；保留原工具栏的标题和搜索。 */
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar {
+  padding-block: 4px;
+}
+
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar-container {
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-block: 8px;
+}
+
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar-left:empty {
   display: none;
 }
 
-/* 数据行：等宽数字对齐金额与编号，隔行淡底，悬浮回到主色淡底 */
-.app-shell .ant-pro-table .ant-table-tbody > tr > td {
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar-right {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar-right > div {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.app-shell .admin-pro-table .ant-pro-table-list-toolbar-setting-items {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+.app-shell .ant-pro-table .ant-pro-table-list-toolbar-right .ant-btn {
+  border-radius: var(--ant-border-radius, 6px);
+}
+
+/* CRMEB 风格浅主色表头、白底数据行和细分隔线，继续使用 Ant Design 主题 token。 */
+.app-shell .admin-work-page .ant-table-thead > tr > th,
+.app-shell .admin-pro-table .ant-table-thead > tr > th {
+  border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
+  background: var(--ant-color-primary-bg, #e6f4ff);
+  color: var(--ant-color-text-secondary, #536176);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.app-shell .admin-work-page .ant-table-thead > tr > th::before,
+.app-shell .admin-pro-table .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+.app-shell .admin-work-page .ant-table-tbody > tr > td,
+.app-shell .admin-pro-table .ant-table-tbody > tr > td {
   font-variant-numeric: tabular-nums;
 }
 
-.app-shell
-  .ant-pro-table
-  .ant-table-tbody
-  > tr.ant-table-row:nth-child(even):not(.ant-table-row-selected)
-  > td {
-  background: var(--ant-color-fill-quaternary, #fafbfd);
-}
-
-.app-shell .ant-pro-table .ant-table-tbody > tr.ant-table-row:hover > td {
+.app-shell .admin-pro-table .ant-table-tbody > tr.ant-table-row:hover > td {
   background: var(--ant-color-primary-bg, #edf5ff);
 }
 
-.app-shell .ant-pro-table .ant-table-tbody .ant-btn-link {
+.app-shell .admin-pro-table .ant-table-tbody .ant-btn-link {
   padding-inline: var(--ant-padding-xxs, 4px);
 }
 
-.app-shell .ant-pro-table .ant-pagination-total-text,
-.app-shell .ant-pro-table .ant-empty-description {
+.app-shell .admin-pro-table .ant-pagination-total-text,
+.app-shell .admin-pro-table .ant-empty-description {
   color: var(--ant-color-text-tertiary);
   font-size: 13px;
 }
 
-.app-shell .ant-pro-page-container-children-container {
+/* 分步编辑仍由各自的校验器控制前进、后退和提交，不开放越级跳步。 */
+.app-shell .admin-step-header {
   min-width: 0;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+  scroll-margin-top: 88px;
+  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
+  border-radius: var(--ant-border-radius, 6px);
+  background: var(--ant-color-bg-container, #fff);
 }
 
-/* ProTable density controls use AntD's size-specific cell tokens. Narrow tables
- * scroll inside their cards, rather than compressing Chinese titles to one character. */
+/* 大表在卡片内横向滚动；不要压缩列名或让整个工作区横向移动。 */
+.admin-pro-table,
 .admin-pro-table .ant-table-wrapper {
   min-width: 0;
 }
 
 @media (max-width: 575px) {
+  .app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
+    margin-inline: 12px;
+  }
+
+  .app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
+    padding-inline: 12px;
+  }
+
+  .app-shell .admin-pro-table .ant-pro-table-search .ant-pro-query-filter {
+    padding: 12px 12px 0;
+  }
+
+  .app-shell .admin-pro-table > .ant-pro-card:not(.ant-pro-table-search) > .ant-pro-card-body,
+  .app-shell .admin-status-table > .ant-pro-card > .ant-pro-card-header {
+    padding-inline: 12px;
+  }
+
   .admin-pro-table .ant-table-container {
     overflow-x: auto;
   }
 
-  .admin-pro-table .ant-pro-table-list-toolbar-container {
-    flex-wrap: wrap;
-    gap: var(--ant-margin-xs, 8px);
+  .app-shell .admin-step-header {
+    padding: 8px 12px;
+  }
+}
+
+/* ProTable 会在列设置中保留桌面固定列。窗口变窄时仅取消 sticky 显示，
+ * 不重挂载列表、不清空筛选或用户的列设置；恢复桌面宽度后自动恢复。 */
+@media (max-width: 767px) {
+  .app-shell
+    .admin-pro-table
+    :is(
+      .ant-table-cell-fix-start,
+      .ant-table-cell-fix-end,
+      .ant-table-cell-fix-left,
+      .ant-table-cell-fix-right
+    ) {
+    position: static !important;
+    inset-inline-start: auto !important;
+    inset-inline-end: auto !important;
+    z-index: auto !important;
   }
 
-  .admin-pro-table .ant-pro-table-search .ant-form-item {
-    margin-bottom: var(--ant-margin-sm, 12px);
+  .app-shell
+    .admin-pro-table
+    :is(
+      .ant-table-cell-fix-start,
+      .ant-table-cell-fix-end,
+      .ant-table-cell-fix-left,
+      .ant-table-cell-fix-right
+    )::before,
+  .app-shell
+    .admin-pro-table
+    :is(
+      .ant-table-cell-fix-start,
+      .ant-table-cell-fix-end,
+      .ant-table-cell-fix-left,
+      .ant-table-cell-fix-right
+    )::after {
+    display: none;
   }
 }

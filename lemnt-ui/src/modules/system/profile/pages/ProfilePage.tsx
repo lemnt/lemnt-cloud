@@ -41,7 +41,7 @@ export default function ProfilePage() {
     }));
   }
   return (
-    <PageContainer title={false}>
+    <PageContainer title={false} className="admin-work-page">
       <Card>
         <Space orientation="vertical" style={{ width: '100%' }}>
           <Avatar size={80} src={data.user.avatar || defaultAvatar}>

@@ -378,6 +378,7 @@ export function BrokeragePage() {
       }
     >
       <Tabs
+        className="admin-section-tabs"
         activeKey={tab}
         onChange={setTab}
         items={[
