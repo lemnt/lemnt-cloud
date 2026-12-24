@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterAdminTree, mapAdminTree } from './AdminTreePanel';
+import { filterAdminTree, mapAdminTree, adminTreeLevels } from './AdminTreePanel';
 
 describe('真实树导航', () => {
   interface Row {
@@ -17,6 +17,12 @@ describe('真实树导航', () => {
     );
     expect(filterAdminTree(rows, 'missing', (row) => row.id)).toEqual([]);
     expect(rows[0].children).toHaveLength(1);
+  });
+  it('原始分类层级不会因选中子树而变成根层级', () => {
+    const levels = adminTreeLevels(rows, (row) => row.id);
+    expect(levels.get(rows[0].id)).toBe(1);
+    expect(levels.get(rows[0].children![0].id)).toBe(2);
+    expect(levels.get('missing')).toBeUndefined();
   });
   it('不丢失长整型编号或提供不在数据内的节点', () => {
     expect(

@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, ProFormSelect, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result } from 'antd';
@@ -50,12 +51,12 @@ export function RechargePackagePage() {
     }
   }
   const columns: ProColumns<api.RechargePackage>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '套餐名', dataIndex: 'name' },
+    { title: '套餐名称', dataIndex: 'name' },
     { title: '支付金额', dataIndex: 'payPrice', search: false },
     { title: '赠送金额', dataIndex: 'bonusPrice', search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '套餐编号', dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -65,7 +66,7 @@ export function RechargePackagePage() {
         <>
           {can(prefix + ':query') && can(prefix + ':update') && (
             <Button type="link" onClick={() => setEditor({ id: row.id })}>
-              编辑
+              {LIST_ACTION.edit}
             </Button>
           )}
           {can(prefix + ':remove') && (
@@ -83,7 +84,7 @@ export function RechargePackagePage() {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}
@@ -118,7 +119,7 @@ export function RechargePackagePage() {
           </Button>,
           can(prefix + ':create') && (
             <Button key="create" type="primary" onClick={() => setEditor({ id: null })}>
-              新增套餐
+              新增充值套餐
             </Button>
           ),
         ]}
@@ -256,10 +257,10 @@ export function WalletRechargePage() {
     { title: '充值单号', dataIndex: 'rechargeNo', search: false },
     { title: '会员编号', dataIndex: 'memberId' },
     { title: '支付金额', dataIndex: 'payPrice', search: false },
-    { title: '赠送金额', dataIndex: 'bonusPrice', search: false },
     { title: '到账金额', dataIndex: 'totalPrice', search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: rechargeStatusEnum },
     { title: '到账时间', dataIndex: 'paidTime', search: false },
+    { title: '赠送金额', dataIndex: 'bonusPrice', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -269,7 +270,7 @@ export function WalletRechargePage() {
         <>
           {can(prefix + ':query') && (
             <Button type="link" onClick={() => setSelected(row.rechargeNo)}>
-              详情
+              {LIST_ACTION.detail}
             </Button>
           )}
           {can(prefix + ':confirm') && row.status === 'PENDING' && row.channelCode !== 'WECHAT' && (

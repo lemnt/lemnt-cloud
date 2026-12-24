@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
   ProFormText,
@@ -67,11 +68,18 @@ export function BannerPage() {
   }
   const columns: ProColumns<Banner>[] = [
     {
-      title: '标题',
+      title: 'Banner标题',
       dataIndex: 'title',
       render: (_, row) => (
         <AdminEntityCell title={row.title} description={`编号：${row.id}`} image={row.picUrl} />
       ),
+    },
+    {
+      title: '投放位置',
+      dataIndex: 'position',
+      valueType: 'select',
+      valueEnum: POSITIONS,
+      search: false,
     },
     {
       title: '跳转链接',
@@ -87,15 +95,8 @@ export function BannerPage() {
           row.url
         ),
     },
-    {
-      title: '位置',
-      dataIndex: 'position',
-      valueType: 'select',
-      valueEnum: POSITIONS,
-      search: false,
-    },
-    { title: '排序', dataIndex: 'sort', search: false },
     { title: '点击量', dataIndex: 'browseCount', search: false },
+    { title: '排序', dataIndex: 'sort', search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -114,18 +115,18 @@ export function BannerPage() {
             type="link"
             onClick={() => setEditor({ id: row.id, readOnly: true })}
           >
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
         can('mall:promotion:update') && (
           <Button key="edit" type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('mall:promotion:delete') && (
           <Popconfirm key="delete" title="确认删除该 Banner？" onConfirm={() => destroy(row.id)}>
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),

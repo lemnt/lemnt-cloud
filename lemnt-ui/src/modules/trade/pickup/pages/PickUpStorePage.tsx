@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Card, Input, Popconfirm, Result, Space } from 'antd';
@@ -54,9 +55,8 @@ export function PickUpStorePage() {
     );
   }
   const columns: ProColumns<PickUpStore>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
     { title: '门店名称', dataIndex: 'name', width: 170, ellipsis: true },
-    { title: '电话', dataIndex: 'phone', search: false },
+    { title: '联系电话', dataIndex: 'phone', search: false },
     { title: '地址', dataIndex: 'detailAddress', search: false, width: 240, ellipsis: true },
     {
       title: '营业时间',
@@ -76,6 +76,7 @@ export function PickUpStorePage() {
       valueType: 'select',
       valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
+    { title: '门店编号', dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -86,7 +87,7 @@ export function PickUpStorePage() {
             type="link"
             onClick={() => navigate(`/trade/pick-up-store/edit?id=${encodeURIComponent(row.id)}`)}
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('trade:pick-up-store:update') && (
@@ -95,7 +96,7 @@ export function PickUpStorePage() {
             type="link"
             onClick={() => setBind({ id: row.id, value: row.verifyUserIds.join(',') })}
           >
-            绑定店员
+            {LIST_ACTION.bindClerks}
           </Button>
         ),
         can('trade:pick-up-store:delete') && (
@@ -113,7 +114,7 @@ export function PickUpStorePage() {
             }}
           >
             <Button type="link" danger>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),

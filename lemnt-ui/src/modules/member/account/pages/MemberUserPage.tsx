@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useSession } from '@/stores/userStore';
 import { homeShortcuts } from '@/modules/home/homeNavigation';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
@@ -142,63 +143,7 @@ export default function MemberUserPage() {
         : can('member:tag:query');
   const columns: ProColumns<MemberProfile>[] = [
     { title: '会员编号', dataIndex: 'id', hideInTable: true, fieldProps: { maxLength: 19 } },
-    {
-      title: '会员信息',
-      dataIndex: 'nickname',
-      search: false,
-      render: (_, row) => (
-        <AdminEntityCell
-          title={row.nickname || row.name || `会员 ${row.id}`}
-          description={`会员编号：${row.id}`}
-          image={row.avatar ?? null}
-          compact
-        />
-      ),
-    },
-    { title: '真实姓名', dataIndex: 'name', search: false },
-    {
-      title: '性别',
-      dataIndex: 'sex',
-      valueType: 'select',
-      valueEnum: memberSexLabels,
-      renderText: (_, row) => memberSexLabels[row.sex ?? 0] ?? '未记录',
-    },
     { title: '昵称', dataIndex: 'nickname', hideInTable: true },
-    { title: '邮箱', dataIndex: 'email' },
-    { title: '手机号', dataIndex: 'mobile' },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: '停用', 1: '启用' },
-      render: (_, row) => (
-        <AdminStateTag tone={row.status === 1 ? 'success' : 'default'}>
-          {row.status === 1 ? '启用' : '停用'}
-        </AdminStateTag>
-      ),
-    },
-    { title: '积分', dataIndex: 'points', search: false, align: 'right' },
-    { title: '经验', dataIndex: 'experience', search: false, align: 'right' },
-    {
-      title: '等级',
-      dataIndex: 'levelId',
-      renderText: (_, row) => row.levelName ?? (row.levelId ? `ID ${row.levelId}` : '未设置'),
-      valueType: 'select',
-      fieldProps: {
-        options: (levels.data ?? []).map((v) => ({ label: v.name, value: v.id })),
-        disabled: !can('member:level:query'),
-      },
-    },
-    {
-      title: '分组',
-      dataIndex: 'groupId',
-      renderText: (_, row) => row.groupName ?? (row.groupId ? `ID ${row.groupId}` : '未设置'),
-      valueType: 'select',
-      fieldProps: {
-        options: (groups.data ?? []).map((v) => ({ label: v.name, value: v.id })),
-        disabled: !can('member:group:query'),
-      },
-    },
     {
       title: '标签（任一命中）',
       dataIndex: 'tagIds',
@@ -210,14 +155,6 @@ export default function MemberUserPage() {
         disabled: !can('member:tag:query'),
       },
     },
-    {
-      title: '会员标签',
-      dataIndex: 'tagNames',
-      search: false,
-      renderText: (_, row) => memberTagsText(row),
-    },
-    { title: '注册时间', dataIndex: 'createTime', search: false },
-    { title: '最后登录时间', dataIndex: 'loginDate', search: false },
     {
       title: '注册时间范围',
       dataIndex: 'createRange',
@@ -231,6 +168,70 @@ export default function MemberUserPage() {
       valueType: 'dateTimeRange',
     },
     {
+      title: '会员信息',
+      dataIndex: 'nickname',
+      search: false,
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.nickname || row.name || `会员 ${row.id}`}
+          description={`会员编号：${row.id}`}
+          image={row.avatar ?? null}
+          compact
+        />
+      ),
+    },
+    { title: '手机号', dataIndex: 'mobile' },
+    {
+      title: '等级',
+      dataIndex: 'levelId',
+      renderText: (_, row) => row.levelName ?? (row.levelId ? `ID ${row.levelId}` : '未设置'),
+      valueType: 'select',
+      fieldProps: {
+        options: (levels.data ?? []).map((v) => ({ label: v.name, value: v.id })),
+        disabled: !can('member:level:query'),
+      },
+    },
+    { title: '积分', dataIndex: 'points', search: false, align: 'right' },
+    { title: '经验', dataIndex: 'experience', search: false, align: 'right' },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueType: 'select',
+      valueEnum: { 0: '停用', 1: '启用' },
+      render: (_, row) => (
+        <AdminStateTag tone={row.status === 1 ? 'success' : 'default'}>
+          {row.status === 1 ? '启用' : '停用'}
+        </AdminStateTag>
+      ),
+    },
+    { title: '最近登录', dataIndex: 'loginDate', search: false },
+    { title: '真实姓名', dataIndex: 'name', search: false },
+    {
+      title: '性别',
+      dataIndex: 'sex',
+      valueType: 'select',
+      valueEnum: memberSexLabels,
+      renderText: (_, row) => memberSexLabels[row.sex ?? 0] ?? '未记录',
+    },
+    { title: '邮箱', dataIndex: 'email' },
+    {
+      title: '分组',
+      dataIndex: 'groupId',
+      renderText: (_, row) => row.groupName ?? (row.groupId ? `ID ${row.groupId}` : '未设置'),
+      valueType: 'select',
+      fieldProps: {
+        options: (groups.data ?? []).map((v) => ({ label: v.name, value: v.id })),
+        disabled: !can('member:group:query'),
+      },
+    },
+    {
+      title: '会员标签',
+      dataIndex: 'tagNames',
+      search: false,
+      renderText: (_, row) => memberTagsText(row),
+    },
+    { title: '注册时间', dataIndex: 'createTime', search: false },
+    {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
@@ -238,14 +239,14 @@ export default function MemberUserPage() {
       render: (_, row) => (
         <Space wrap>
           <Button type="link" onClick={() => setDetail(row.id)}>
-            详情
+            {LIST_ACTION.detail}
           </Button>
           {can('member:user:update') && (
             <Button
               type="link"
               onClick={() => navigate('/member/user/edit?' + new URLSearchParams({ id: row.id }))}
             >
-              编辑资料
+              {LIST_ACTION.edit}
             </Button>
           )}
           {walletPath && can('trade:wallet:list') && (

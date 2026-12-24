@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { activityStatusTabs, ActivityEntity } from '../components/activityListPresentation';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -52,19 +53,19 @@ export function CombinationActivityPage() {
       render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
     },
     { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '拼团价', dataIndex: 'combinationPrice', search: false },
+    { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false },
     { title: '成团人数', dataIndex: 'userSize', search: false },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
-    },
     {
       title: '活动时间',
       dataIndex: 'startTime',
       search: false,
       render: (_, row) => `${row.startTime} 至 ${row.endTime}`,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueType: 'select',
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '操作',
@@ -82,7 +83,7 @@ export function CombinationActivityPage() {
               )
             }
           >
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
@@ -93,7 +94,7 @@ export function CombinationActivityPage() {
               navigate(`/mall/promotion/combination-activity/edit?id=${encodeURIComponent(row.id)}`)
             }
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -103,7 +104,7 @@ export function CombinationActivityPage() {
             onConfirm={() => mutate(row.id, false)}
           >
             <Button type="link" disabled={change.isPending}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -114,7 +115,7 @@ export function CombinationActivityPage() {
             onConfirm={() => mutate(row.id, true)}
           >
             <Button type="link" danger disabled={change.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -198,9 +199,14 @@ export function CombinationRecordPage() {
   });
   const columns: ProColumns<CombinationRecord>[] = [
     { title: '记录编号', dataIndex: 'id', search: false },
-    { title: '活动编号', dataIndex: 'activityId', search: true },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '会员', dataIndex: 'nickname', search: false },
+    { title: '团长记录编号', dataIndex: 'headId', search: false },
+    {
+      title: '参与人数',
+      dataIndex: 'userCount',
+      search: false,
+      render: (_, row) => `${row.userCount}/${row.userSize}`,
+    },
+    { title: '订单编号', dataIndex: 'orderId', search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -211,16 +217,11 @@ export function CombinationRecordPage() {
         2: { text: '失败', status: 'Error' },
       },
     },
-    { title: '团长记录', dataIndex: 'headId', search: false },
-    {
-      title: '人数',
-      dataIndex: 'userCount',
-      search: false,
-      render: (_, row) => `${row.userCount}/${row.userSize}`,
-    },
-    { title: '拼团价', dataIndex: 'combinationPrice', search: false },
-    { title: '订单编号', dataIndex: 'orderId', search: false },
-    { title: '过期时间', dataIndex: 'expireTime', search: false },
+    { title: '到期时间', dataIndex: 'expireTime', search: false },
+    { title: '活动编号', dataIndex: 'activityId', search: true },
+    { title: '商品', dataIndex: 'spuName', search: false },
+    { title: '会员', dataIndex: 'nickname', search: false },
+    { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false },
     { title: '结束时间', dataIndex: 'endTime', search: false },
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有拼团记录列表权限" />;

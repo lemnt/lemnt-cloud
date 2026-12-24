@@ -28,8 +28,8 @@ export default function MemberRecordPage() {
     enabled: can(recordPermissions[kind]),
   });
   const columns: ProColumns<MemberRecord>[] = [
-    { title: '记录ID', dataIndex: 'id', search: false },
-    { title: '会员ID', dataIndex: 'memberId' },
+    { title: '记录编号', dataIndex: 'id', search: false },
+    { title: '会员编号', dataIndex: 'memberId' },
     ...(['signin-records', 'point-records'].includes(kind)
       ? [{ title: '会员昵称', dataIndex: 'nickname' }]
       : []),
@@ -37,7 +37,7 @@ export default function MemberRecordPage() {
       ? [
           { title: '日期', dataIndex: 'signDate', search: false },
           {
-            title: '连续第几天',
+            title: '连续签到天数',
             dataIndex: 'day',
             valueType: 'digit' as const,
             fieldProps: { min: 1, precision: 0 },
@@ -48,7 +48,7 @@ export default function MemberRecordPage() {
         ]
       : kind === 'level-records'
         ? [
-            { title: '等级ID', dataIndex: 'levelId' },
+            { title: '等级编号', dataIndex: 'levelId' },
             { title: '变更后会员经验', dataIndex: 'experience' },
             { title: '变更时等级', dataIndex: 'level' },
             { title: '变更时折扣', dataIndex: 'discountPercent' },
@@ -77,7 +77,7 @@ export default function MemberRecordPage() {
             ...(kind === 'experience-records'
               ? [
                   {
-                    title: '经验业务类型',
+                    title: '业务类型',
                     dataIndex: 'experienceBizType',
                     valueType: 'select' as const,
                     valueEnum: experienceBusinessTypeEnum,
@@ -86,7 +86,7 @@ export default function MemberRecordPage() {
                   { title: '经验描述', dataIndex: 'description' },
                 ]
               : []),
-            { title: '变更量', dataIndex: 'delta' },
+            { title: '变更值', dataIndex: 'delta' },
             { title: '变更后余额', dataIndex: 'balance' },
             { title: '原业务码', dataIndex: 'bizType' },
             { title: '业务编号', dataIndex: 'bizNo' },

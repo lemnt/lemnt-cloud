@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
 import AfterSaleDetailPanel from './AfterSaleDetailPanel';
@@ -59,19 +60,19 @@ export default function RefundRequestPage() {
     }
   }
   const columns: ProColumns<RefundRequest>[] = [
-    { title: '商品售后', dataIndex: 'refundNo', search: false },
+    { title: '售后单号', dataIndex: 'refundNo', search: false },
     { title: '订单编号', dataIndex: 'orderNo', fieldProps: { maxLength: 40 } },
-    { title: '会员', dataIndex: 'memberId', search: false },
+    { title: '会员编号', dataIndex: 'memberId', search: false },
     { title: '申请金额（元）', dataIndex: 'amount', search: false },
+    { title: '申请原因', dataIndex: 'reason', search: false },
+    { title: '状态', dataIndex: 'status', valueEnum: refundStatusEnum, initialValue: 'REQUESTED' },
+    { title: '申请时间', dataIndex: 'requestedAt', search: false },
     {
       title: '本次售后数量',
       dataIndex: 'quantity',
       search: false,
       render: (_, row) => row.quantity ?? '未记录',
     },
-    { title: '状态', dataIndex: 'status', valueEnum: refundStatusEnum, initialValue: 'REQUESTED' },
-    { title: '申请原因', dataIndex: 'reason', search: false },
-    { title: '登记时间', dataIndex: 'requestedAt', search: false },
     { title: '驳回原因', dataIndex: 'decisionReason', search: false },
     { title: '处理时间', dataIndex: 'decidedAt', search: false },
     {
@@ -80,7 +81,7 @@ export default function RefundRequestPage() {
       render: (_, row) => [
         can('trade:after-sale:query') && (
           <Button key="detail" type="link" onClick={() => setDetailNo(row.refundNo)}>
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
         can('trade:after-sale:agree') && row.status === 'REQUESTED' && (
@@ -90,7 +91,7 @@ export default function RefundRequestPage() {
             onConfirm={() => act(row.refundNo, 'agree')}
           >
             <Button type="link" disabled={operate.isPending}>
-              同意
+              {LIST_ACTION.approveRequest}
             </Button>
           </Popconfirm>
         ),
@@ -101,7 +102,7 @@ export default function RefundRequestPage() {
             disabled={reject.isPending}
             onClick={() => setRejecting(row)}
           >
-            驳回申请
+            {LIST_ACTION.rejectRequest}
           </Button>
         ),
         can('trade:after-sale:receive') && row.status === 'RETURNED' && (
@@ -111,13 +112,13 @@ export default function RefundRequestPage() {
             onConfirm={() => act(row.refundNo, 'receive')}
           >
             <Button type="link" disabled={operate.isPending}>
-              确认收货
+              {LIST_ACTION.confirmReceipt}
             </Button>
           </Popconfirm>
         ),
         can('trade:after-sale:refuse') && row.status === 'RETURNED' && (
           <Button key="refuse" type="link" onClick={() => setRefusing(row)}>
-            拒收
+            {LIST_ACTION.rejectReturn}
           </Button>
         ),
         can('trade:after-sale:refund') &&

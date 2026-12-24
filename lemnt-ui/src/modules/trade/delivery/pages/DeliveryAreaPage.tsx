@@ -89,7 +89,7 @@ export default function DeliveryAreaPage() {
               dataSource={rows}
               columns={[
                 { title: '地区编号', dataIndex: 'id', width: 160 },
-                { title: '名称', dataIndex: 'name', width: 180 },
+                { title: '地区名称', dataIndex: 'name', width: 180 },
                 { title: '完整路径', dataIndex: 'path' },
                 { title: '层级', dataIndex: 'level', width: 100 },
               ]}

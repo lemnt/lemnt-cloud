@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result, Table } from 'antd';
@@ -48,7 +49,7 @@ export function PayNotifyTaskPage() {
     }
   }
   const columns: ProColumns<api.PayNotifyTask>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
+    { title: '任务编号', dataIndex: 'id', search: false },
     { title: '类型', dataIndex: 'type', valueType: 'select', valueEnum: typeEnum },
     { title: '业务单号', dataIndex: 'bizNo' },
     { title: '订单号', dataIndex: 'orderNo' },
@@ -71,7 +72,7 @@ export function PayNotifyTaskPage() {
         <>
           {can(prefix + ':query') && (
             <Button type="link" onClick={() => setSelected(row.id)}>
-              详情
+              {LIST_ACTION.detail}
             </Button>
           )}
           {can(prefix + ':retry') && row.status !== 'SUCCESS' && (
@@ -89,7 +90,7 @@ export function PayNotifyTaskPage() {
               }}
             >
               <Button type="link" disabled={retry.isPending}>
-                重发
+                {LIST_ACTION.retryDispatch}
               </Button>
             </Popconfirm>
           )}

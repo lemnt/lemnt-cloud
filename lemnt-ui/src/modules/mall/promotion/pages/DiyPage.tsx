@@ -1,3 +1,5 @@
+import { AdminRowActions } from '@/shared/components/AdminRowActions';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { ArrowLeftOutlined, AppstoreOutlined, UnorderedListOutlined } from '@ant-design/icons';
@@ -260,7 +262,7 @@ export function DiyPageView() {
             disabled={write.isPending}
             onClick={() => setEditor({ kind: 'template', row })}
           >
-            编辑资料
+            {LIST_ACTION.edit}
           </Button>
         ),
         editAllowed && (
@@ -312,7 +314,7 @@ export function DiyPageView() {
             }
           >
             <Button type="link" danger disabled={write.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -336,7 +338,7 @@ export function DiyPageView() {
         type="link"
         onClick={() => navigate(DESIGNER + '?id=' + encodeURIComponent(row.id) + '&view=1')}
       >
-        预览草稿
+        {LIST_ACTION.previewDraft}
       </Button>
     ),
     editAllowed && (
@@ -346,7 +348,7 @@ export function DiyPageView() {
         disabled={write.isPending}
         onClick={() => setEditor({ kind: 'page', templateId: row.templateId, row })}
       >
-        编辑资料
+        {LIST_ACTION.edit}
       </Button>
     ),
     can('mall:promotion:delete') && !CORE_NAMES.has(row.name) && (
@@ -363,7 +365,7 @@ export function DiyPageView() {
         }
       >
         <Button type="link" danger disabled={write.isPending}>
-          删除
+          {LIST_ACTION.remove}
         </Button>
       </Popconfirm>
     ),
@@ -727,7 +729,9 @@ export function DiyPageView() {
                               </Typography.Text>
                             </div>
                           )}
-                          <div className={styles.tileActions}>{pageActions(row)}</div>
+                          <div className={styles.tileActions}>
+                            <AdminRowActions>{pageActions(row)}</AdminRowActions>
+                          </div>
                         </Card>
                       ))}
                   </div>

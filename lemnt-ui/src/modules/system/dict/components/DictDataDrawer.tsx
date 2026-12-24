@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormDigit,
@@ -109,7 +110,7 @@ export function DictDataDrawer({ dictionary, onClose, embedded }: DictDataDrawer
       render: (_, row) => [
         can('system:dict:edit') && (
           <Button key="edit" type="link" disabled={isOpening} onClick={() => showForm(row)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('system:dict:remove') && (
@@ -119,7 +120,7 @@ export function DictDataDrawer({ dictionary, onClose, embedded }: DictDataDrawer
             onConfirm={() => handleDelete([row.dictCode])}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -154,7 +155,7 @@ export function DictDataDrawer({ dictionary, onClose, embedded }: DictDataDrawer
         toolBarRender={() => [
           can('system:dict:add') && (
             <Button key="add" type="primary" loading={isOpening} onClick={() => showForm()}>
-              新增
+              新增字典项
             </Button>
           ),
           can('system:dict:remove') && (

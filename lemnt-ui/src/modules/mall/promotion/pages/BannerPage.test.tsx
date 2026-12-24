@@ -59,7 +59,13 @@ it('列表、新增、编辑和删除权限相互独立', () => {
   permissions.add('mall:promotion:query');
   expect(render(<BannerPage />)).toContain('详情');
   permissions.add('mall:promotion:delete');
-  expect(render(<BannerPage />)).toContain('删除');
+  const more = render(<BannerPage />);
+  expect(more).toContain('aria-label="更多操作"');
+  expect(more).not.toContain('>删除<');
+  permissions.delete('mall:promotion:update');
+  expect(render(<BannerPage />)).toContain('>删除<');
+  permissions.delete('mall:promotion:delete');
+  expect(render(<BannerPage />)).not.toContain('>删除<');
 });
 
 it('Banner 页面已注册菜单 component 键', () => {

@@ -39,8 +39,63 @@ export function resolveTableState(
 export function isNumericMeasure(title: unknown): boolean {
   return (
     typeof title === 'string' &&
-    /^(?:(?:实际净|累计|可用|冻结|申请时总|已|待|实收|支付|退款|商品|赠送|使用|奖励|变更后|应到账|应付|最低|最高|起始|当前|成本|拼团|秒杀|销售|到账|首|续|补差)*)(?:金额|售价|价格|价|库存|销量|数量|积分|经验|余额|佣金|手续费|销售额|人数|件数|笔数|次数|排序|浏览次数|点击量)(?:（元）|\(元\)|（%）|\(%\))?$/.test(
+    /^(?:(?:实际净|累计|可用|冻结|申请时总|已|待|实收|支付|退款|商品|赠送|使用|奖励|变更后|应到账|应付|最低|最高|起始|当前|成本|拼团|秒杀|销售|到账|首|续|补差|活动|底|售出|成团|参与|一级推广|二级推广|成功)*)(?:金额|售价|价格|价|库存|销量|数量|积分|经验|余额|佣金|手续费|销售额|人数|件数|笔数|次数|排序|浏览次数|浏览量|点击量|订单数|层级|费率|支付比例|等级序号|经验门槛|净消费|充值)(?:（元）|\(元\)|（%）|\(%\))?$/.test(
       title,
     )
   );
+}
+
+export type AdminColumnKind =
+  'action' | 'entity' | 'identifier' | 'metric' | 'status' | 'time' | 'long' | 'normal';
+
+/** 按业务语义分配列宽，而不是按每页数据最长值把整张表撑大。 */
+export function adminColumnKind(title: unknown, isAction = false): AdminColumnKind {
+  if (isAction) return 'action';
+  if (typeof title !== 'string') return 'normal';
+  if (
+    /(?:名称|信息|标题|模板|商品快照|会员昵称快照)$/.test(title) ||
+    /^(商品|推广员|会员|文章|快递公司|规格值)$/.test(title)
+  )
+    return 'entity';
+  if (
+    /(?:编号|单号|订单号|运单号|交易号|ID|IP|编码|键名|权限标识|组件注册键|用户账号)$/.test(title)
+  )
+    return 'identifier';
+  if (isNumericMeasure(title)) return 'metric';
+  if (/(?:状态|类型|可见|配置|资格|计费方式)$/.test(title)) return 'status';
+  if (/(?:时间|日期|有效期|营业时间)$/.test(title)) return 'time';
+  if (/(?:备注|描述|内容|规则|链接|地址|原因|说明|消息|完整路径|响应|键值)$/.test(title))
+    return 'long';
+  return 'normal';
+}
+
+const columnWidths: Record<AdminColumnKind, number> = {
+  action: 180,
+  entity: 224,
+  identifier: 164,
+  metric: 96,
+  status: 112,
+  time: 172,
+  long: 220,
+  normal: 128,
+};
+
+/** 业务显式尺寸仍可加宽；操作列已有折叠，不再保留 300px 以上的空白。 */
+export function adminColumnWidth(
+  kind: AdminColumnKind,
+  title: unknown,
+  width?: number | string,
+): number | string {
+  const base =
+    kind === 'time' && (title === '活动时间' || title === '有效期' || title === '营业时间')
+      ? 252
+      : kind === 'metric' &&
+          typeof title === 'string' &&
+          /金额|余额|佣金|售价|价格|销售额|价（元）/.test(title)
+        ? 120
+        : columnWidths[kind];
+  if (kind === 'action')
+    return typeof width === 'number' ? Math.min(196, Math.max(100, width)) : base;
+  if (typeof width === 'string') return width;
+  return Math.max(base, width ?? 0);
 }

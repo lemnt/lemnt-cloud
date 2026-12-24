@@ -2,6 +2,7 @@ import { request } from '@/api/request';
 import type {
   ActivityKind,
   ActivitySummary,
+  ActivityListRow,
   ActivityFilter,
   ActivityEditorValues,
   RewardValues,
@@ -53,7 +54,10 @@ function summary(raw: unknown): ActivitySummary {
     remark: v.remark == null ? null : text(v.remark),
   };
 }
-export async function getActivityPage(kind: ActivityKind, q: ActivityFilter) {
+export async function getActivityPage(
+  kind: ActivityKind,
+  q: ActivityFilter,
+): Promise<{ records: ActivityListRow[]; total: number }> {
   const r = await request<unknown>({
     url: path(kind),
     params: {
@@ -66,10 +70,24 @@ export async function getActivityPage(kind: ActivityKind, q: ActivityFilter) {
   const total = r.total;
   if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0)
     throw Error('活动总数不合法');
-  return { records: array(r.rows).map(summary), total };
+  return {
+    records: array(r.rows).map((raw) => {
+      const row = object(raw);
+      if (kind === 'reward' && row.rules != null && row.productScopeValues != null)
+        return decodeReward(row);
+      if (kind === 'discount' && row.products != null) return decodeDiscount(row);
+      return summary(row);
+    }),
+    total,
+  };
 }
 export async function getReward(id: string): Promise<RewardActivity> {
-  const v = object((await request<unknown>({ url: `${path('reward')}/${activityId(id)}` })).data);
+  return decodeReward(
+    (await request<unknown>({ url: `${path('reward')}/${activityId(id)}` })).data,
+  );
+}
+function decodeReward(raw: unknown): RewardActivity {
+  const v = object(raw);
   if (v.conditionType !== 'PRICE' && v.conditionType !== 'COUNT') throw Error('满减条件不合法');
   if (!['ALL', 'SPU_IDS', 'CATEGORY_IDS'].includes(String(v.productScope)))
     throw Error('商品范围不合法');
@@ -109,7 +127,12 @@ export async function getReward(id: string): Promise<RewardActivity> {
   };
 }
 export async function getDiscount(id: string): Promise<DiscountActivity> {
-  const v = object((await request<unknown>({ url: `${path('discount')}/${activityId(id)}` })).data);
+  return decodeDiscount(
+    (await request<unknown>({ url: `${path('discount')}/${activityId(id)}` })).data,
+  );
+}
+function decodeDiscount(raw: unknown): DiscountActivity {
+  const v = object(raw);
   return {
     ...summary(v),
     products: array(v.products).map((raw) => {

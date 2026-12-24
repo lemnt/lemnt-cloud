@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProForm, ProFormDigit, ProFormSwitch, ProFormSelect } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
@@ -130,7 +131,7 @@ export default function MemberConfigPage() {
                   <>
                     {can('member:sign-in-config:update') && (
                       <Button type="link" onClick={() => setEditing(v)}>
-                        编辑
+                        {LIST_ACTION.edit}
                       </Button>
                     )}
                     {can('member:sign-in-config:delete') && (
@@ -147,7 +148,7 @@ export default function MemberConfigPage() {
                         }}
                       >
                         <Button type="link" danger disabled={remove.isPending}>
-                          删除
+                          {LIST_ACTION.remove}
                         </Button>
                       </Popconfirm>
                     )}

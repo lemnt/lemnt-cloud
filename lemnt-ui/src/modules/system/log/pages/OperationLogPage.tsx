@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { FieldCode } from '@ant-design/pro-components';
 import { App, Button, Descriptions, Drawer, Popconfirm, Typography } from 'antd';
@@ -52,7 +53,7 @@ export default function OperationLogPage() {
     { title: '请求方式', dataIndex: 'requestMethod', search: false },
     { title: '主机地址', dataIndex: 'operIp', search: false },
     {
-      title: '操作状态',
+      title: '状态',
       dataIndex: 'status',
       valueEnum: { 1: { text: '成功', status: 'Success' }, 2: { text: '失败', status: 'Error' } },
     },
@@ -64,7 +65,7 @@ export default function OperationLogPage() {
       render: (_, record) => [
         can('system:operlog:query') && (
           <Button key="detail" type="link" onClick={() => setDetail(record)}>
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
       ],

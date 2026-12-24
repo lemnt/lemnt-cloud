@@ -45,10 +45,17 @@ it('标准列表提供默认密度、搜索、操作栏与分页，并保持业�
         showSizeChanger: true,
         pageSizeOptions: [10, 20, 50, 100],
       }),
-      scroll: { x: 'max-content' },
+      scroll: { x: 732 },
+      tableLayout: 'fixed',
       request,
       rowKey: 'id',
-      columns,
+      columns: [
+        expect.objectContaining({ title: '编号', width: 164 }),
+        expect.objectContaining({ title: '名称', minWidth: 224, width: undefined }),
+        expect.objectContaining({ title: '信息', width: 224 }),
+        expect.objectContaining({ title: '操作', width: 120 }),
+        columns[4],
+      ],
     }),
   );
 });
@@ -114,7 +121,7 @@ it('小屏取消固定操作列，保留宽度和原数据列定义', () => {
     const props = renderTable.mock.lastCall?.[0] as ProTableProps<Row, Record<string, unknown>>;
     expect(props.columns?.[3]).toMatchObject({ title: '操作', width: 120, fixed: undefined });
     expect(columns[3].fixed).toBe('right');
-    expect(props.scroll).toEqual({ x: 'max-content' });
+    expect(props.scroll).toEqual({ x: 732 });
   } finally {
     screens.md = true;
   }

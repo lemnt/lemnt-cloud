@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 
 import { ProFormDigit, ProFormSelect, ProFormText } from '@ant-design/pro-components';
@@ -52,7 +53,7 @@ function Articles() {
   });
   const columns: ProColumns<Article>[] = [
     {
-      title: '文章',
+      title: '文章标题',
       dataIndex: 'title',
       width: 270,
       ellipsis: true,
@@ -78,12 +79,7 @@ function Articles() {
         'ID: ' + row.categoryId,
     },
     { title: '作者', dataIndex: 'author', search: false, width: 128, ellipsis: true },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      valueEnum: { 0: { text: '启用', status: 'Success' }, 1: { text: '停用', status: 'Default' } },
-    },
-    { title: '浏览次数', dataIndex: 'browseCount', search: false },
+    { title: '浏览量', dataIndex: 'browseCount', search: false },
     {
       title: '热门推荐',
       dataIndex: 'recommendHot',
@@ -99,6 +95,11 @@ function Articles() {
       renderText: (_, row) => (row.recommendBanner ? '是' : '否'),
     },
     {
+      title: '状态',
+      dataIndex: 'status',
+      valueEnum: { 0: { text: '启用', status: 'Success' }, 1: { text: '停用', status: 'Default' } },
+    },
+    {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
@@ -110,7 +111,7 @@ function Articles() {
               navigate('/mall/promotion/article/edit?id=' + encodeURIComponent(row.id) + '&view=1')
             }
           >
-            查看
+            {LIST_ACTION.detail}
           </Button>
         ),
         can('mall:promotion:update') && can('mall:promotion:query') ? (
@@ -121,7 +122,7 @@ function Articles() {
               navigate(`/mall/promotion/article/edit?id=${encodeURIComponent(row.id)}`)
             }
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ) : null,
         can('mall:promotion:delete') ? (
@@ -135,7 +136,7 @@ function Articles() {
             }}
           >
             <Button type="link" danger>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ) : null,
@@ -208,7 +209,18 @@ function Categories() {
   const table = useRef<ActionType>(null);
   const [editor, setEditor] = useState<ArticleCategory | 'new' | null>(null);
   const columns: ProColumns<ArticleCategory>[] = [
-    { title: '名称', dataIndex: 'name' },
+    {
+      title: '分类名称',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.name}
+          description={'编号：' + row.id}
+          image={row.picUrl ?? null}
+          compact
+        />
+      ),
+    },
     { title: '排序', dataIndex: 'sort', search: false },
     {
       title: '状态',
@@ -222,7 +234,7 @@ function Categories() {
       render: (_, row) => [
         can('mall:promotion:update') ? (
           <Button type="link" key="edit" onClick={() => setEditor(row)}>
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ) : null,
         can('mall:promotion:delete') ? (
@@ -239,7 +251,7 @@ function Categories() {
             }}
           >
             <Button type="link" danger>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ) : null,

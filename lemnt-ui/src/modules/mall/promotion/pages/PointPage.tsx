@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { activityStatusTabs } from '../components/activityListPresentation';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -44,12 +45,11 @@ export function PointActivityPage() {
     }
   }
   const columns: ProColumns<PointActivity>[] = [
-    { title: '活动编号', dataIndex: 'id', search: false },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '所需积分', dataIndex: 'point', search: false },
-    { title: '补差金额', dataIndex: 'price', search: false },
+    { title: '补差金额（元）', dataIndex: 'price', search: false },
     {
-      title: '库存',
+      title: '活动库存',
       dataIndex: 'stock',
       search: false,
       render: (_, row) => `${row.stock}/${row.totalStock}`,
@@ -61,6 +61,7 @@ export function PointActivityPage() {
       valueType: 'select',
       valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
+    { title: '活动编号', dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -77,7 +78,7 @@ export function PointActivityPage() {
               )
             }
           >
-            详情
+            {LIST_ACTION.detail}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
@@ -88,7 +89,7 @@ export function PointActivityPage() {
               navigate(`/mall/promotion/point-activity/edit?id=${encodeURIComponent(row.id)}`)
             }
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -98,7 +99,7 @@ export function PointActivityPage() {
             onConfirm={() => mutate(row.id, false)}
           >
             <Button type="link" disabled={change.isPending}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -109,7 +110,7 @@ export function PointActivityPage() {
             onConfirm={() => mutate(row.id, true)}
           >
             <Button type="link" danger disabled={change.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),

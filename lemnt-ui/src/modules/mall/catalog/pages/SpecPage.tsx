@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
@@ -80,8 +81,18 @@ function SpecManager({ parentId }: { parentId?: string }) {
     }
   }
   const columns: ProColumns<api.ProductSpec>[] = [
+    { title: valueMode ? '规格值' : '规格名称', dataIndex: 'name' },
+    ...(valueMode
+      ? [
+          {
+            title: '所属规格',
+            key: 'spec',
+            search: false,
+            render: () => parent.data?.name ?? parentId ?? '—',
+          },
+        ]
+      : []),
     { title: '编号', dataIndex: 'id', search: false },
-    { title: '名称', dataIndex: 'name' },
     { title: '备注', dataIndex: 'remark', search: false, render: (_, row) => row.remark || '—' },
     {
       title: '创建时间',
@@ -110,12 +121,12 @@ function SpecManager({ parentId }: { parentId?: string }) {
         <>
           {can(prefix + ':query') && (
             <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: true })}>
-              详情
+              {LIST_ACTION.detail}
             </Button>
           )}
           {can(prefix + ':edit') && can(prefix + ':query') && (
             <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
-              编辑
+              {LIST_ACTION.edit}
             </Button>
           )}
           {!valueMode && can('product:spec-value:list') && (
@@ -123,7 +134,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
               type="link"
               onClick={() => navigate('/spec-values?specId=' + encodeURIComponent(row.id))}
             >
-              规格值
+              {LIST_ACTION.manageSpecValues}
             </Button>
           )}
           {can(prefix + ':remove') && (
@@ -145,7 +156,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}

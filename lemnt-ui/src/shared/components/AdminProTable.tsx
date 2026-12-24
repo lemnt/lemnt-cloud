@@ -1,6 +1,13 @@
 import { ProTable } from '@ant-design/pro-components';
 import { AdminStateTag } from './AdminStateTag';
-import { resolveTableState, isNumericMeasure } from './adminTablePresentation';
+import {
+  resolveTableState,
+  isNumericMeasure,
+  adminColumnKind,
+  adminColumnWidth,
+} from './adminTablePresentation';
+import { AdminRowActions } from './AdminRowActions';
+import { isValidElement } from 'react';
 import { Grid, Tabs } from 'antd';
 import type { ReactNode } from 'react';
 import type { ParamsType, ProTableProps } from '@ant-design/pro-components';
@@ -41,10 +48,63 @@ export function AdminProTable<
   ...props
 }: AdminProTableProps<DataType, Params, ValueType>) {
   const screens = Grid.useBreakpoint();
-  const visibleColumnCount = columns?.filter((column) => !column.hideInTable).length ?? 0;
+  const visible = columns?.filter((column) => !column.hideInTable) ?? [];
+  // 默认一列核心实体/文本吸收剩余宽度，避免金额、状态、操作平均摊宽。
+  const flexible = visible.find(
+    (column) =>
+      !column.fixed &&
+      !column.children?.length &&
+      ['entity', 'long'].includes(adminColumnKind(column.title)),
+  );
+  let contentWidth = 0;
   // 小屏完整保留横向滚动，固定操作列不挤占可读区域。
   const displayColumns = columns?.map((source) => {
     const column = { ...source };
+    if (!column.hideInTable && !column.children?.length) {
+      const action =
+        column.valueType === 'option' ||
+        (column.title === '操作' && !column.dataIndex && !!column.render);
+      const kind = adminColumnKind(column.title, action);
+      const width = adminColumnWidth(
+        kind,
+        column.title,
+        typeof column.width === 'number' || typeof column.width === 'string'
+          ? column.width
+          : undefined,
+      );
+      contentWidth += typeof width === 'number' ? width : 128;
+      column.className = [column.className, `admin-column-${kind}`].filter(Boolean).join(' ');
+      if (source === flexible && typeof width === 'number' && !column.fixed) {
+        column.width = undefined;
+        column.minWidth = width;
+      } else {
+        column.width = width;
+      }
+      if (
+        column.ellipsis === undefined &&
+        !column.render &&
+        !column.renderText &&
+        !column.valueEnum &&
+        (kind === 'long' || kind === 'entity')
+      )
+        column.ellipsis = { showTitle: true };
+      if (action && column.render) {
+        const render = column.render;
+        column.render = (...args) => {
+          const value = render(...args);
+          if (
+            value &&
+            typeof value === 'object' &&
+            !isValidElement(value) &&
+            !Array.isArray(value) &&
+            'props' in value &&
+            'children' in value
+          )
+            return { ...value, children: <AdminRowActions>{value.children}</AdminRowActions> };
+          return <AdminRowActions>{value as ReactNode}</AdminRowActions>;
+        };
+      }
+    }
     if (screens.md === false && column.fixed) column.fixed = undefined;
     if (column.align == null && isNumericMeasure(column.title)) column.align = 'right';
     if (
@@ -61,6 +121,14 @@ export function AdminProTable<
     }
     return column;
   });
+  const minScrollWidth = contentWidth + (props.rowSelection ? 48 : 0) + (props.expandable ? 48 : 0);
+  const x =
+    typeof scroll?.x === 'number'
+      ? Math.max(scroll.x, minScrollWidth)
+      : scroll?.x === undefined || scroll.x === 'max-content'
+        ? minScrollWidth || undefined
+        : scroll.x;
+  const displayScroll = visible.length >= 2 || scroll ? { ...scroll, x } : undefined;
   return (
     <ProTable<DataType, Params, ValueType>
       {...props}
@@ -101,7 +169,8 @@ export function AdminProTable<
               ...pagination,
             }
       }
-      scroll={scroll ?? (visibleColumnCount >= 4 ? { x: 'max-content' } : undefined)}
+      tableLayout={props.tableLayout ?? 'fixed'}
+      scroll={displayScroll}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result, Progress, Space, Input, Select, Card } from 'antd';
@@ -71,17 +72,7 @@ export default function CouponTemplatePage() {
         <AdminEntityCell title={row.name} description={`${row.code} · ID ${row.id}`} />
       ),
     },
-    {
-      title: '会员自助领取',
-      renderText: (_, row) =>
-        publicClaims.isSuccess
-          ? publicClaims.data.includes(row.id)
-            ? '已开放'
-            : '未开放'
-          : '读取未完成',
-    },
     { title: '类型', dataIndex: 'kind', valueEnum: couponKindEnum },
-    { title: '门槛（元）', dataIndex: 'threshold' },
     {
       title: '优惠规则',
       renderText: (_, row) =>
@@ -90,7 +81,7 @@ export default function CouponTemplatePage() {
           : `支付 ${row.discountPercent}%${row.discountLimit ? `，最多减 ${row.discountLimit} 元` : ''}`,
     },
     {
-      title: '已发 / 总量',
+      title: '发放进度',
       render: (_, row) => (
         <div style={{ minWidth: 100 }}>
           {row.totalCount > 0 && (
@@ -116,7 +107,6 @@ export default function CouponTemplatePage() {
           ? `领取 ${row.fixedStartTerm} 天后生效，有效 ${row.fixedEndTerm} 天`
           : `${row.validFrom} 至 ${row.validUntil}`,
     },
-    { title: '过期时间', dataIndex: 'validUntil' },
     {
       title: '状态',
       render: (_, row) => (
@@ -126,12 +116,23 @@ export default function CouponTemplatePage() {
       ),
     },
     {
+      title: '会员自助领取',
+      renderText: (_, row) =>
+        publicClaims.isSuccess
+          ? publicClaims.data.includes(row.id)
+            ? '已开放'
+            : '未开放'
+          : '读取未完成',
+    },
+    { title: '门槛（元）', dataIndex: 'threshold' },
+    { title: '过期时间', dataIndex: 'validUntil' },
+    {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
         can('mall:coupon-template:edit') && (
           <Button key="edit" type="link" onClick={() => navigate(`${EDIT_PATH}?id=${row.id}`)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('mall:coupon-template:remove') && (
@@ -149,7 +150,7 @@ export default function CouponTemplatePage() {
             }}
           >
             <Button type="link" danger>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -186,7 +187,7 @@ export default function CouponTemplatePage() {
             disabled={!row.enabled || row.takeType !== 'ADMIN' || issue.isPending}
             onClick={() => setIssuing(row)}
           >
-            发放给会员
+            {LIST_ACTION.issueCoupon}
           </Button>
         ),
         can('mall:coupon-template:edit') && (
@@ -293,7 +294,7 @@ export default function CouponTemplatePage() {
         toolBarRender={() => [
           can('mall:coupon-template:add') && (
             <Button key="add" type="primary" onClick={() => navigate(EDIT_PATH)}>
-              新建模板
+              新增优惠券模板
             </Button>
           ),
         ]}
