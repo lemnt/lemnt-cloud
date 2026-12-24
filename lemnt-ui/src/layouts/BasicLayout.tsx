@@ -16,6 +16,8 @@ import { pages, standalonePages } from '../router/routes';
 import { resolvePageTrail } from '../router/pageTrail';
 import { PageCache } from './PageCache';
 import { MenuIcon } from './MenuIcon';
+import { DualSidebar, PRIMARY_SIDER_WIDTH, SECONDARY_SIDER_WIDTH } from './DualSidebar';
+import { buildNavigationDomains, findNavigationDomain, domainEntryPath } from './navigationDomains';
 import styles from './basicLayout.module.css';
 
 function navigation(routes: MenuRoute[]): {
@@ -40,13 +42,14 @@ export default function BasicLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
-  const [collapsed, setCollapsed] = useState<boolean>();
+  const [mobileCollapsed, setMobileCollapsed] = useState(true);
+  const [panelPreference, setPanelPreference] = useState<{ compact: boolean; expanded: boolean }>();
   const settings = useLayoutSettings((state) => state.settings);
   const { message } = App.useApp();
   const { token } = theme.useToken();
   useEffect(() => {
     // 以真实路由切换为准；独立页使用父级菜单路径仅用于导航高亮。
-    if (screens.md === false) queueMicrotask(() => setCollapsed(true));
+    if (screens.md === false) queueMicrotask(() => setMobileCollapsed(true));
   }, [location.key, screens.md]);
   if (!getToken())
     return (
@@ -86,6 +89,15 @@ export default function BasicLayout() {
   const menuPath = standalone
     ? resolvePageTrail(session.menus, location.pathname).at(-1)?.path
     : location.pathname;
+  const domains = buildNavigationDomains(session.menus);
+  const activeDomain = findNavigationDomain(domains, menuPath);
+  const isMobile = screens.md === false;
+  const isCompact = screens.lg === false;
+  const panelExpanded =
+    panelPreference?.compact === isCompact ? panelPreference.expanded : !isCompact;
+  const isPanelOpen = Boolean(activeDomain?.hasPanel && panelExpanded);
+  const setPanelExpanded = (expanded: boolean) =>
+    setPanelPreference({ compact: isCompact, expanded });
   const Page =
     location.pathname === '/index'
       ? pages['home/index']
@@ -103,9 +115,33 @@ export default function BasicLayout() {
       title="lemnt-cloud 管理平台"
       logo={<BrandLogo />}
       locale="zh-CN"
-      collapsed={collapsed}
-      onCollapse={setCollapsed}
-      siderWidth={256}
+      layout="mix"
+      splitMenus={false}
+      fixSiderbar
+      breakpoint={false}
+      collapsed={isMobile ? mobileCollapsed : false}
+      onCollapse={setMobileCollapsed}
+      siderWidth={isMobile ? 256 : PRIMARY_SIDER_WIDTH + (isPanelOpen ? SECONDARY_SIDER_WIDTH : 0)}
+      collapsedButtonRender={isMobile ? undefined : false}
+      menuContentRender={(props, defaultDom) =>
+        props.isMobile ? (
+          defaultDom
+        ) : (
+          <DualSidebar
+            domains={domains}
+            activeDomain={activeDomain}
+            selectedPath={menuPath}
+            isPanelOpen={isPanelOpen}
+            onTogglePanel={() => setPanelExpanded(!isPanelOpen)}
+            onSelectDomain={(domain) => {
+              setPanelExpanded(true);
+              if (domain.key === activeDomain?.key) return;
+              const path = domainEntryPath(domain);
+              if (path) navigate(path);
+            }}
+          />
+        )
+      }
       menu={{ locale: false }}
       menuProps={{
         classNames: { popup: { root: styles.menuPopup } },
@@ -113,6 +149,8 @@ export default function BasicLayout() {
       }}
       token={{
         sider: {
+          paddingInlineLayoutMenu: 0,
+          paddingBlockLayoutMenu: 0,
           colorMenuBackground: token.colorBgContainer,
           colorBgMenuItemCollapsedElevated: token.colorBgElevated,
           colorBgMenuItemHover: token.colorPrimaryBg,
