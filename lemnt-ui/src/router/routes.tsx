@@ -105,6 +105,19 @@ export const pages: Record<string, ComponentType> = {
       default: m.SeckillActivityPage,
     })),
   ),
+  'mall/promotion/reward-activity/edit': lazy(() =>
+    import('../modules/mall/promotion/pages/ActivityEditPage').then((m) => ({
+      default: m.RewardActivityEditPage,
+    })),
+  ),
+  'mall/promotion/discount-activity/edit': lazy(() =>
+    import('../modules/mall/promotion/pages/ActivityEditPage').then((m) => ({
+      default: m.DiscountActivityEditPage,
+    })),
+  ),
+  'mall/promotion/seckill-activity/edit': lazy(
+    () => import('../modules/mall/promotion/pages/SeckillActivityEditPage'),
+  ),
   'mall/promotion/combination-activity/index': lazy(() =>
     import('../modules/mall/promotion/pages/CombinationPage').then((m) => ({
       default: m.CombinationActivityPage,
@@ -196,6 +209,9 @@ export const pages: Record<string, ComponentType> = {
 
 /** 表单独立页不占菜单，按固定路径解析，权限仍由页面内的 can 校验。 */
 export const standalonePages: Record<string, string> = {
+  '/mall/promotion/reward-activity/edit': 'mall/promotion/reward-activity/edit',
+  '/mall/promotion/discount-activity/edit': 'mall/promotion/discount-activity/edit',
+  '/mall/promotion/seckill-activity/edit': 'mall/promotion/seckill-activity/edit',
   '/mall/coupon/edit': 'mall/coupon/edit',
   '/trade/delivery-templates/edit': 'trade/delivery/template/edit',
 };

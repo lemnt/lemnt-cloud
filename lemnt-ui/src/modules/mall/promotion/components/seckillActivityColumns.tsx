@@ -59,7 +59,7 @@ export function seckillActivityColumns({
             详情
           </Button>
         ),
-        row.status === 0 && can('mall:promotion:update') && (
+        row.status === 0 && can('mall:promotion:update') && can('mall:promotion:query') && (
           <Button key="edit" type="link" onClick={() => onOpen(row.id, false)}>
             编辑
           </Button>
