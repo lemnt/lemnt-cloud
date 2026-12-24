@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  PageContainer,
-  ProFormDependency,
-  ProFormSelect,
-  ProTable,
-} from '@ant-design/pro-components';
-import { App, Button, Form, Popconfirm } from 'antd';
+import { ProFormDependency, ProFormSelect } from '@ant-design/pro-components';
+import { App, Button, Dropdown, Form, Popconfirm } from 'antd';
+import type { MenuProps } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
@@ -42,7 +40,7 @@ export default function RolePage() {
   const [isOpening, setIsOpening] = useState(false);
   const [authRole, setAuthRole] = useState<Role>();
   const { can } = usePermission();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -102,6 +100,75 @@ export default function RolePage() {
       message.error(String(error));
     }
   }
+  function renderRoleActions(role: Role) {
+    if (role.roleId === 1) return [];
+    const items: MenuProps['items'] = [];
+    if (can('system:role:edit')) {
+      items.push({
+        key: 'users',
+        label: '分配用户',
+        onClick: () => setAuthRole(role),
+      });
+      const statusLabel = role.status === SystemStatus.Normal ? '停用' : '启用';
+      items.push({
+        key: 'status',
+        label: statusLabel,
+        disabled: status.isPending,
+        onClick: () => {
+          modal.confirm({
+            title: `确认${statusLabel}该角色？`,
+            onOk: async () => {
+              try {
+                await status.mutateAsync(role);
+                message.success('状态已更新');
+                await refresh();
+              } catch (error) {
+                message.error(String(error));
+              }
+            },
+          });
+        },
+      });
+    }
+    if (can('system:role:remove')) {
+      items.push({
+        key: 'delete',
+        label: '删除',
+        danger: true,
+        disabled: remove.isPending,
+        onClick: () => {
+          modal.confirm({
+            title: '确认删除该角色？',
+            okButtonProps: { danger: true },
+            onOk: () => handleDelete([role.roleId]),
+          });
+        },
+      });
+    }
+    return [
+      can('system:role:edit') && can('system:role:query') && (
+        <Button
+          key="edit"
+          type="link"
+          onClick={() => navigate(`/system/role/edit?id=${role.roleId}`)}
+        >
+          修改/菜单权限
+        </Button>
+      ),
+      can('system:role:edit') && (
+        <Button key="scope" type="link" disabled={isOpening} onClick={() => showScope(role)}>
+          数据权限
+        </Button>
+      ),
+      items.length > 0 && (
+        <Dropdown key="more" trigger={['click']} menu={{ items }}>
+          <Button type="link" aria-label={`角色 ${role.roleName} 更多操作`}>
+            更多
+          </Button>
+        </Dropdown>
+      ),
+    ];
+  }
   const columns: ProColumns<Role>[] = [
     { title: '角色编号', dataIndex: 'roleId', search: false },
     { title: '角色名称', dataIndex: 'roleName' },
@@ -116,75 +183,19 @@ export default function RolePage() {
     {
       title: '操作',
       valueType: 'option',
-      render: (_, role) =>
-        role.roleId === 1
-          ? []
-          : [
-              can('system:role:edit') && can('system:role:query') && (
-                <Button
-                  key="edit"
-                  type="link"
-                  onClick={() => navigate(`/system/role/edit?id=${role.roleId}`)}
-                >
-                  修改/菜单权限
-                </Button>
-              ),
-              can('system:role:edit') && (
-                <Button
-                  key="scope"
-                  type="link"
-                  disabled={isOpening}
-                  onClick={() => showScope(role)}
-                >
-                  数据权限
-                </Button>
-              ),
-              can('system:role:edit') && (
-                <Button key="users" type="link" onClick={() => setAuthRole(role)}>
-                  分配用户
-                </Button>
-              ),
-              can('system:role:edit') && (
-                <Popconfirm
-                  key="status"
-                  title={`确认${role.status === SystemStatus.Normal ? '停用' : '启用'}该角色？`}
-                  onConfirm={async () => {
-                    try {
-                      await status.mutateAsync(role);
-                      message.success('状态已更新');
-                      await refresh();
-                    } catch (error) {
-                      message.error(String(error));
-                    }
-                  }}
-                >
-                  <Button type="link" disabled={status.isPending}>
-                    {role.status === SystemStatus.Normal ? '停用' : '启用'}
-                  </Button>
-                </Popconfirm>
-              ),
-              can('system:role:remove') && (
-                <Popconfirm
-                  key="delete"
-                  title="确认删除该角色？"
-                  onConfirm={() => handleDelete([role.roleId])}
-                >
-                  <Button type="link" danger disabled={remove.isPending}>
-                    删除
-                  </Button>
-                </Popconfirm>
-              ),
-            ],
+      width: 244,
+      fixed: 'right',
+      render: (_, role) => renderRoleActions(role),
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<Role>
+    <AdminListPage title="角色管理">
+      <AdminProTable<Role>
         search={{ labelWidth: 'auto' }}
         rowKey="roleId"
         actionRef={action}
         columns={columns}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: 960 }}
         rowSelection={{
           selectedRowKeys: selected,
           onChange: (keys) => setSelected(keys.map(Number)),
@@ -283,6 +294,6 @@ export default function RolePage() {
         </ModalForm>
       )}
       {authRole && <RoleUsers role={authRole} onClose={() => setAuthRole(undefined)} />}
-    </PageContainer>
+    </AdminListPage>
   );
 }

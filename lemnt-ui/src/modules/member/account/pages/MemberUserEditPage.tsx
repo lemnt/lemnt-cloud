@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -33,6 +34,7 @@ function MemberUserEditor({ id }: { id?: string }) {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const allowed = can('member:user:query') && can('member:user:update');
   const detail = useQuery({
     queryKey: memberKeys.detail(id),
@@ -60,7 +62,7 @@ function MemberUserEditor({ id }: { id?: string }) {
   });
   const guard = useStandaloneEditGuard(save.isPending);
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
@@ -69,28 +71,28 @@ function MemberUserEditor({ id }: { id?: string }) {
   if (!id) return <Result status="404" title="会员编号不合法" extra={back} />;
   if (detail.isError)
     return (
-      <PageContainer title="编辑会员资料" extra={back}>
+      <AdminEditPage title="编辑会员资料" onBack={() => navigate(listPath)} saving={save.isPending}>
         <Alert
           type="error"
           title="会员资料读取失败"
           description={String(detail.error)}
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (!detail.data || (detail.isFetching && !detail.isFetchedAfterMount))
     return (
-      <PageContainer title="编辑会员资料" extra={back}>
+      <AdminEditPage title="编辑会员资料" onBack={() => navigate(listPath)} saving={save.isPending}>
         <Spin tip="正在读取会员资料…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
 
   return (
-    <PageContainer title="编辑会员资料" extra={back}>
+    <AdminEditPage title="编辑会员资料" onBack={() => navigate(listPath)} saving={save.isPending}>
       {guard.dialog}
-      <ProForm<MemberProfileValues>
+      <AdminEditForm<MemberProfileValues>
         dateFormatter="string"
         initialValues={valuesOf(detail.data)}
         disabled={save.isPending}
@@ -117,7 +119,7 @@ function MemberUserEditor({ id }: { id?: string }) {
           } catch {
             message.warning('保存成功，但列表刷新失败，请手动刷新');
           }
-          navigate(LIST_PATH);
+          navigate(listPath);
           return true;
         }}
       >
@@ -127,8 +129,8 @@ function MemberUserEditor({ id }: { id?: string }) {
           areasError={areas.isError}
           onRetryAreas={() => areas.refetch()}
         />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

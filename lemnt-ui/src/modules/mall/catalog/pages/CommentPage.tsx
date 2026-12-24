@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormTextArea,
   ProFormText,
   ProFormDigit,
@@ -11,6 +9,8 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Drawer, Image, Popconfirm, Result } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/commentApi';
@@ -103,7 +103,7 @@ export default function CommentPage() {
       search: false,
       render: (_, row) => `${row.descriptionScores ?? '未记录'} / ${row.benefitScores ?? '未记录'}`,
     },
-    { title: '评价内容', dataIndex: 'content', search: false, ellipsis: true },
+    { title: '评价内容', dataIndex: 'content', search: false, width: 240, ellipsis: true },
     {
       title: '可见',
       dataIndex: 'visible',
@@ -133,6 +133,8 @@ export default function CommentPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 210,
+      fixed: 'right',
       render: (_, row) => [
         can('product:comment:query') ? (
           <Button key="detail" type="link" disabled={busy} onClick={() => show(row)}>
@@ -176,9 +178,9 @@ export default function CommentPage() {
   ];
   if (!can('product:comment:list')) return <Result status="403" title="无商品评价查询权限" />;
   return (
-    <PageContainer title="商品评价">
+    <AdminListPage title="商品评价">
       {error ? <Alert type="error" showIcon message={error} /> : null}
-      <ProTable<ProductCommentRecord>
+      <AdminProTable<ProductCommentRecord>
         toolBarRender={() =>
           can('product:comment:create')
             ? [
@@ -421,6 +423,6 @@ export default function CommentPage() {
           rules={[{ required: true, whitespace: true }, { max: 1000 }]}
         />
       </AdminModalForm>
-    </PageContainer>
+    </AdminListPage>
   );
 }

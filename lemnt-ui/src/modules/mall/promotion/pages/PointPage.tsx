@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/pointApi';
 import type { PointActivity, PointActivityFilter } from '../types';
@@ -56,11 +58,13 @@ export function PointActivityPage() {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '开启' }, 1: { text: '关闭' } },
+      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '操作',
       valueType: 'option',
+      width: 196,
+      fixed: 'right',
       render: (_, row) => [
         can('mall:promotion:query') && (
           <Button
@@ -113,7 +117,7 @@ export function PointActivityPage() {
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有积分商城活动列表权限" />;
   return (
-    <PageContainer title="积分商城">
+    <AdminListPage title="积分商城">
       {rows.isError && (
         <Alert
           type="error"
@@ -122,7 +126,7 @@ export function PointActivityPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<PointActivity>
+      <AdminProTable<PointActivity>
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1000 }}
@@ -165,6 +169,6 @@ export function PointActivityPage() {
           ),
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

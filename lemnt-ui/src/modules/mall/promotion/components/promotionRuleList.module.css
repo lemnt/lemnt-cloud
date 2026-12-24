@@ -1,0 +1,98 @@
+.row {
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-block-end: 12px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--ant-color-border-secondary, #edf0f5);
+  border-radius: 8px;
+  background: var(--ant-color-bg-container, #fff);
+}
+
+.rowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-block-end: 12px;
+  font-weight: 600;
+}
+
+.rowAction :global(.ant-pro-form-list-action) {
+  height: auto;
+  margin-block-end: 0;
+  line-height: normal;
+}
+
+.fields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.fields > *,
+.fields :global(.ant-form-item-control),
+.fields :global(.ant-form-item-control-input-content) {
+  min-width: 0;
+}
+
+.row .fields > :global(.ant-form-item) {
+  margin-block-end: 0;
+}
+
+.fields :global(.ant-select),
+.fields :global(.ant-input-number),
+.fields :global(.ant-picker) {
+  width: 100%;
+}
+
+.row .fullRow {
+  grid-column: 1 / -1;
+}
+
+.row .fields > :global(.ant-alert) {
+  margin-block-end: 0;
+}
+
+@container (min-width: 480px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .combinationFields {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 680px) {
+  .seckillFields {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .discountFields {
+    grid-template-columns: repeat(2, minmax(0, 1.3fr)) minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .rewardFields,
+  .pointFields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.row .pointSku {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 900px) {
+  .pointFields {
+    grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  }
+
+  .row .pointSku {
+    grid-column: auto;
+  }
+}

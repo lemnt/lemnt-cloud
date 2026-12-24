@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -20,6 +21,7 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const isEditing = id !== null;
   const allowed =
     can(PREFIX + ':list') &&
@@ -47,28 +49,28 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
   const guard = useStandaloneEditGuard(save.isPending);
   const title = (isEditing ? (editable ? '编辑' : '查看') : '新增') + '渠道配置';
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
   if (!allowed) return <Result status="403" title="没有支付渠道配置操作权限" extra={back} />;
   if (isEditing && detail.isError)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Alert
           type="error"
           title="详情读取失败，未打开编辑表单"
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (isEditing && (detail.isPending || detail.isFetching))
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Spin tip="正在读取详情…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   if (isEditing && !detail.data)
     return <Result status="404" title="渠道配置不存在或已删除" extra={back} />;
@@ -77,8 +79,14 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
     label: row.name + '（' + row.appKey + '）',
   }));
   const appsReady = isEditing || (canListApps && apps.isSuccess);
+  if (!editable && detail.data)
+    return (
+      <AdminEditPage title={title} onBack={() => navigate(listPath)}>
+        <PayChannelConfigForm value={detail.data} appOptions={appOptions} readOnly />
+      </AdminEditPage>
+    );
   return (
-    <PageContainer title={title} extra={back}>
+    <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
       {guard.dialog}
       {!isEditing && !canListApps && (
         <Alert type="warning" title="读取所属应用需要支付应用列表权限，暂不能保存" />
@@ -90,7 +98,7 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
           action={apps.isError ? <Button onClick={() => apps.refetch()}>重试</Button> : undefined}
         />
       )}
-      <ProForm<api.PayChannelValues>
+      <AdminEditForm<api.PayChannelValues>
         initialValues={payChannelEditorValues(detail.data)}
         disabled={!editable || save.isPending}
         onValuesChange={guard.markDirty}
@@ -128,13 +136,13 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
             message.warning('操作已成功，刷新失败请重试');
           }
           save.reset();
-          navigate(LIST_PATH);
+          navigate(listPath);
           return true;
         }}
       >
         <PayChannelConfigForm value={detail.data} appOptions={appOptions} readOnly={!editable} />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

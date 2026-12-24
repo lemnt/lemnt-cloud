@@ -1,4 +1,6 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
+import { PickUpStoreDetails } from '../components/PickUpStoreDetails';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -15,6 +17,7 @@ function PickUpStoreEditor({ id, viewOnly }: { id?: string; viewOnly: boolean })
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const allowed =
     can('trade:pick-up-store:list') &&
     (id ? can('trade:pick-up-store:query') : !viewOnly && can('trade:pick-up-store:create'));
@@ -36,21 +39,21 @@ function PickUpStoreEditor({ id, viewOnly }: { id?: string; viewOnly: boolean })
   const guard = useStandaloneEditGuard(save.isPending);
   const title = id ? (editable ? '编辑门店' : '查看门店') : '新增门店';
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
   if (!allowed) return <Result status="403" title="没有自提门店操作权限" extra={back} />;
   if (id && detail.isError && !detail.isFetching && !save.isSuccess)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Alert
           type="error"
           title="详情读取失败"
           description={String(detail.error)}
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (
     id &&
@@ -58,22 +61,28 @@ function PickUpStoreEditor({ id, viewOnly }: { id?: string; viewOnly: boolean })
     (detail.isPending || (detail.isFetching && !detail.isFetchedAfterMount))
   )
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Spin tip="正在读取门店…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   if (id && !detail.data)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Result status="404" title="门店不存在或已被删除" extra={back} />
-      </PageContainer>
+      </AdminEditPage>
+    );
+  if (!editable && detail.data)
+    return (
+      <AdminEditPage title={title} onBack={() => navigate(listPath)}>
+        <PickUpStoreDetails value={detail.data} />
+      </AdminEditPage>
     );
   return (
-    <PageContainer title={title} extra={back}>
+    <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
       {guard.dialog}
-      <ProForm<StoreForm>
+      <AdminEditForm<StoreForm>
         initialValues={storeFormValues(detail.data)}
         disabled={!editable || save.isPending}
         onValuesChange={guard.markDirty}
@@ -113,19 +122,20 @@ function PickUpStoreEditor({ id, viewOnly }: { id?: string; viewOnly: boolean })
           } catch {
             message.warning('操作成功，刷新失败，请重新加载');
           }
-          navigate(LIST_PATH);
+          navigate(listPath);
           return true;
         }}
       >
         <PickUpStoreForm />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 
 export default function PickUpStoreEditPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const id = params.get('id') ?? undefined;
   const viewOnly = params.get('view') === '1';
   if (id !== undefined && (!/^[1-9]\d{0,18}$/.test(id) || BigInt(id) > 9223372036854775807n))
@@ -133,7 +143,7 @@ export default function PickUpStoreEditPage() {
       <Result
         status="error"
         title="编号不合法"
-        extra={<Button onClick={() => navigate(LIST_PATH)}>返回列表</Button>}
+        extra={<Button onClick={() => navigate(listPath)}>返回列表</Button>}
       />
     );
   return <PickUpStoreEditor key={`${id ?? 'new'}-${viewOnly}`} id={id} viewOnly={viewOnly} />;

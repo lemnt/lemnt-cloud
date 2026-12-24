@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { PageContainer } from '@ant-design/pro-components';
+
 import { Alert, App, Avatar, Badge, Button, Card, Empty, Input, List, Space, Tag } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/kefuApi';
 import type { KefuConversation } from '../types';
@@ -80,13 +81,13 @@ export function KefuPage() {
   }
   if (!can('mall:promotion:list')) {
     return (
-      <PageContainer title="客服管理">
+      <AdminListPage title="客服管理">
         <Alert type="error" title="没有客服会话列表权限" />
-      </PageContainer>
+      </AdminListPage>
     );
   }
   return (
-    <PageContainer
+    <AdminListPage
       title="客服管理"
       extra={[
         <Button
@@ -248,6 +249,6 @@ export function KefuPage() {
           )}
         </Card>
       </div>
-    </PageContainer>
+    </AdminListPage>
   );
 }

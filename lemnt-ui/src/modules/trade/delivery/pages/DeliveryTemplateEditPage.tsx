@@ -1,6 +1,5 @@
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import {
-  PageContainer,
-  ProForm,
   ProFormDependency,
   ProFormDigit,
   ProFormList,
@@ -9,81 +8,108 @@ import {
   ProFormTreeSelect,
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Result, Spin, TreeSelect } from 'antd';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AdminEditForm, AdminEditPage } from '@/shared/components/AdminEditPage';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
 import { getAreas, areaOptions } from '@/modules/system/area/api/areaApi';
 import * as api from '../api/deliveryApi';
+import { DeliveryTemplateDetails } from '../components/DeliveryTemplateDetails';
+import styles from './deliveryTemplateEditPage.module.css';
 
 const LIST_PATH = '/trade/delivery-templates';
 
 const DEFAULTS: api.TemplateValues = { name: '', sort: 0, chargeMode: 1, charges: [], frees: [] };
 
 /** 运费模板独立编辑页，计费与包邮规则为可增删的子表。 */
-export default function DeliveryTemplateEditPage() {
+interface DeliveryTemplateEditorProps {
+  id?: string;
+  viewOnly: boolean;
+}
+
+function DeliveryTemplateEditor({ id, viewOnly }: DeliveryTemplateEditorProps) {
   const { can } = usePermission();
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const id = params.get('id') ?? undefined;
-  const readOnly = params.get('view') === '1' || (!!id && !can('trade:delivery-template:update'));
+  const listPath = useAdminListPath(LIST_PATH);
+  const cache = useQueryClient();
+  const isEditing = id !== undefined;
+  const readOnly = viewOnly || (isEditing && !can('trade:delivery-template:update'));
+  const allowed =
+    can('trade:delivery-template:list') &&
+    (isEditing
+      ? can('trade:delivery-template:query')
+      : !viewOnly && can('trade:delivery-template:create'));
+  const back = () => navigate(listPath);
   const detail = useQuery({
     queryKey: ['trade:delivery-template', 'detail', id],
     queryFn: () => api.getTemplate(id ?? ''),
-    enabled: !!id && can('trade:delivery-template:list'),
+    enabled: isEditing && allowed,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
   const areas = useQuery({
     queryKey: ['areas'],
     queryFn: getAreas,
-    enabled: can('trade:delivery-template:list'),
+    enabled: allowed,
   });
   const save = useMutation({
     mutationFn: (values: api.TemplateValues) => api.saveTemplate(id ?? null, values),
   });
-  const title = id ? (readOnly ? '查看运费模板' : '编辑运费模板') : '新增运费模板';
-  if (!can('trade:delivery-template:list'))
-    return <Result status="403" title="没有运费模板列表权限" />;
-  if (id && detail.isFetching)
+  const guard = useStandaloneEditGuard(save.isPending);
+  const title = isEditing ? (readOnly ? '查看运费模板' : '编辑运费模板') : '新增运费模板';
+  if (!allowed)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} wide onBack={back}>
+        <Result status="403" title="没有运费模板操作权限" />
+      </AdminEditPage>
+    );
+  if (isEditing && (detail.isFetching || detail.isPending))
+    return (
+      <AdminEditPage title={title} wide onBack={back} saving={save.isPending}>
         <Spin tip="正在读取模板规则…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
-  if (detail.isError)
+  if (isEditing && detail.isError)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} wide onBack={back} saving={save.isPending}>
         <Alert
           type="error"
           title="模板规则读取失败"
           description={String(detail.error)}
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
-  if (id && !detail.data)
+  if (isEditing && !detail.data)
     return (
-      <PageContainer title={title}>
-        <Result
-          status="404"
-          title="运费模板不存在或已被删除"
-          extra={<Button onClick={() => navigate(LIST_PATH)}>返回列表</Button>}
-        />
-      </PageContainer>
+      <AdminEditPage title={title} wide onBack={back} saving={save.isPending}>
+        <Result status="404" title="运费模板不存在或已被删除" />
+      </AdminEditPage>
+    );
+  if (readOnly && detail.data)
+    return (
+      <AdminEditPage title={title} wide onBack={back}>
+        <DeliveryTemplateDetails value={detail.data} areas={areas.data ?? []} />
+      </AdminEditPage>
     );
   return (
-    <PageContainer title={title}>
-      <ProForm<api.TemplateValues>
+    <AdminEditPage title={title} wide onBack={back} saving={save.isPending}>
+      {guard.dialog}
+      <AdminEditForm<api.TemplateValues>
         initialValues={detail.data ?? DEFAULTS}
-        disabled={readOnly}
+        disabled={readOnly || save.isPending}
+        onValuesChange={guard.markDirty}
         onFinish={async (values) => {
-          if (save.isPending || readOnly) return false;
-          if (!can(id ? 'trade:delivery-template:update' : 'trade:delivery-template:create')) {
+          if (save.isPending || readOnly || !allowed) return false;
+          if (
+            !can(isEditing ? 'trade:delivery-template:update' : 'trade:delivery-template:create')
+          ) {
             message.error('没有运费模板保存权限');
             return false;
           }
@@ -93,13 +119,22 @@ export default function DeliveryTemplateEditPage() {
           }
           try {
             await save.mutateAsync(values);
-            message.success('已保存');
-            navigate(LIST_PATH);
-            return true;
           } catch (error) {
             message.error(String(error));
             return false;
           }
+          guard.markSaved();
+          message.success('已保存');
+          try {
+            await cache.invalidateQueries(
+              { queryKey: ['trade:delivery-template'] },
+              { throwOnError: true },
+            );
+          } catch {
+            message.warning('操作已成功，刷新失败请重试');
+          }
+          back();
+          return true;
         }}
         submitter={
           readOnly
@@ -107,12 +142,7 @@ export default function DeliveryTemplateEditPage() {
             : {
                 searchConfig: { submitText: '保存', resetText: '重置' },
                 submitButtonProps: { loading: save.isPending, disabled: !areas.isSuccess },
-                render: (_, dom) => [
-                  <Button key="back" onClick={() => navigate(LIST_PATH)}>
-                    返回列表
-                  </Button>,
-                  ...dom,
-                ],
+                resetButtonProps: { disabled: save.isPending },
               }
         }
       >
@@ -177,27 +207,36 @@ export default function DeliveryTemplateEditPage() {
               startPrice: '0.00',
               extraPrice: '0.00',
             }}
-            creatorButtonProps={readOnly ? false : { creatorButtonText: '添加计费区域' }}
+            creatorButtonProps={
+              readOnly || save.isPending ? false : { creatorButtonText: '添加计费区域' }
+            }
+            alwaysShowItemLabel
+            containerClassName={styles.ruleContainer}
+            onAfterAdd={guard.markDirty}
+            onAfterRemove={guard.markDirty}
             copyIconProps={false}
-            deleteIconProps={readOnly ? false : undefined}
+            deleteIconProps={readOnly || save.isPending ? false : undefined}
           >
             <ProFormText name="id" hidden />
-            <ProFormTreeSelect
-              name="areaIds"
-              label="配送区域"
-              fieldProps={{
-                treeData: areaOptions(areas.data ?? []),
-                treeCheckable: true,
-                showCheckedStrategy: TreeSelect.SHOW_CHILD,
-                showSearch: true,
-                treeNodeFilterProp: 'title',
-              }}
-              rules={[{ required: true, type: 'array', min: 1 }]}
-            />
-            <ProFormText name="startCount" label="首量" rules={[{ required: true }]} />
-            <ProFormText name="startPrice" label="首费（元）" rules={[{ required: true }]} />
-            <ProFormText name="extraCount" label="续量" rules={[{ required: true }]} />
-            <ProFormText name="extraPrice" label="续费（元）" rules={[{ required: true }]} />
+            <div className={styles.chargeFields}>
+              <ProFormTreeSelect
+                name="areaIds"
+                label="配送区域"
+                fieldProps={{
+                  treeData: areaOptions(areas.data ?? []),
+                  treeCheckable: true,
+                  showCheckedStrategy: TreeSelect.SHOW_CHILD,
+                  showSearch: true,
+                  treeNodeFilterProp: 'title',
+                  maxTagCount: 'responsive',
+                }}
+                rules={[{ required: true, type: 'array', min: 1 }]}
+              />
+              <ProFormText name="startCount" label="首量" rules={[{ required: true }]} />
+              <ProFormText name="startPrice" label="首费（元）" rules={[{ required: true }]} />
+              <ProFormText name="extraCount" label="续量" rules={[{ required: true }]} />
+              <ProFormText name="extraPrice" label="续费（元）" rules={[{ required: true }]} />
+            </div>
           </ProFormList>
         </FormSection>
         <FormSection
@@ -210,35 +249,55 @@ export default function DeliveryTemplateEditPage() {
             label="包邮区域"
             max={100}
             creatorRecord={{ areaIds: [], freeCount: 0, freePrice: '0.00' }}
-            creatorButtonProps={readOnly ? false : { creatorButtonText: '添加包邮区域' }}
+            creatorButtonProps={
+              readOnly || save.isPending ? false : { creatorButtonText: '添加包邮区域' }
+            }
+            alwaysShowItemLabel
+            containerClassName={styles.ruleContainer}
+            onAfterAdd={guard.markDirty}
+            onAfterRemove={guard.markDirty}
             copyIconProps={false}
-            deleteIconProps={readOnly ? false : undefined}
+            deleteIconProps={readOnly || save.isPending ? false : undefined}
           >
             <ProFormText name="id" hidden />
-            <ProFormTreeSelect
-              name="areaIds"
-              label="包邮区域"
-              fieldProps={{
-                treeData: areaOptions(areas.data ?? []),
-                treeCheckable: true,
-                showCheckedStrategy: TreeSelect.SHOW_CHILD,
-                showSearch: true,
-                treeNodeFilterProp: 'title',
-              }}
-              rules={[{ required: true, type: 'array', min: 1 }]}
-            />
-            <ProFormDigit
-              name="freeCount"
-              label="包邮数量门槛"
-              min={0}
-              max={2147483647}
-              fieldProps={{ precision: 0 }}
-              rules={[{ required: true }]}
-            />
-            <ProFormText name="freePrice" label="包邮金额门槛（元）" rules={[{ required: true }]} />
+            <div className={styles.freeFields}>
+              <ProFormTreeSelect
+                name="areaIds"
+                label="包邮区域"
+                fieldProps={{
+                  treeData: areaOptions(areas.data ?? []),
+                  treeCheckable: true,
+                  showCheckedStrategy: TreeSelect.SHOW_CHILD,
+                  showSearch: true,
+                  treeNodeFilterProp: 'title',
+                  maxTagCount: 'responsive',
+                }}
+                rules={[{ required: true, type: 'array', min: 1 }]}
+              />
+              <ProFormDigit
+                name="freeCount"
+                label="包邮数量门槛"
+                min={0}
+                max={2147483647}
+                fieldProps={{ precision: 0 }}
+                rules={[{ required: true }]}
+              />
+              <ProFormText
+                name="freePrice"
+                label="包邮金额门槛（元）"
+                rules={[{ required: true }]}
+              />
+            </div>
           </ProFormList>
         </FormSection>
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
+}
+
+export default function DeliveryTemplateEditPage() {
+  const [params] = useSearchParams();
+  const id = params.get('id') ?? undefined;
+  const viewOnly = params.get('view') === '1';
+  return <DeliveryTemplateEditor key={String(id) + '-' + viewOnly} id={id} viewOnly={viewOnly} />;
 }

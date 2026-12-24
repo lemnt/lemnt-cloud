@@ -1,17 +1,17 @@
 import {
   ProFormDateTimePicker,
   ProFormDigit,
-  ProFormList,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
 import { FormSection } from '@/shared/components/FormSection';
-import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuList } from '../../catalog/api/catalogApi';
 import type { SeckillActivity, SeckillConfig } from '../types';
 import { SeckillActivityDetails } from './SeckillActivityDetails';
+import { PromotionRuleList } from './PromotionRuleList';
+import formStyles from '@/shared/components/formSection.module.css';
 import { SeckillProductFields } from './SeckillProductFields';
 
 /** 秒杀活动表单，商品取自商品中心，价格低于原价由后端再次校验。 */
@@ -92,15 +92,14 @@ export function SeckillActivityForm({
         </div>
       </FormSection>
       <FormSection number={3} title="SKU秒杀规则">
-        <ProFormList
+        <PromotionRuleList
           name="products"
           label="秒杀商品"
-          min={1}
-          copyIconProps={false}
-          creatorButtonProps={{ creatorButtonText: '添加商品SKU' }}
+          rowTitle="商品 SKU"
+          creatorText="添加商品SKU"
         >
           {(field) => <SeckillProductFields key={field.key} />}
-        </ProFormList>
+        </PromotionRuleList>
       </FormSection>
     </>
   );

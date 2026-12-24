@@ -1,13 +1,9 @@
 import { useState } from 'react';
-import {
-  PageContainer,
-  ProTable,
-  ProFormText,
-  ProFormTextArea,
-  type ProColumns,
-} from '@ant-design/pro-components';
+import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Result, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/walletApi';
@@ -66,6 +62,8 @@ export function WalletPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 172,
+      fixed: 'right',
       render: (_, row) => (
         <>
           {can(prefix + ':query') && (
@@ -85,7 +83,7 @@ export function WalletPage() {
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包列表权限" />;
   const value = detail.data;
   return (
-    <PageContainer title="会员钱包">
+    <AdminListPage title="会员钱包">
       {rows.isError && (
         <Alert
           type="error"
@@ -94,7 +92,7 @@ export function WalletPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -217,7 +215,7 @@ export function WalletPage() {
           />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -251,6 +249,8 @@ export function WalletTransferPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 100,
+      fixed: 'right',
       render: (_, row) =>
         can(prefix + ':query') && (
           <Button type="link" onClick={() => setSelected(row.transferNo)}>
@@ -262,7 +262,7 @@ export function WalletTransferPage() {
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包转账列表权限" />;
   const value = detail.data;
   return (
-    <PageContainer title="钱包转账">
+    <AdminListPage title="钱包转账">
       {rows.isError && (
         <Alert
           type="error"
@@ -271,7 +271,7 @@ export function WalletTransferPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -328,6 +328,6 @@ export function WalletTransferPage() {
           )
         )}
       </Drawer>
-    </PageContainer>
+    </AdminListPage>
   );
 }

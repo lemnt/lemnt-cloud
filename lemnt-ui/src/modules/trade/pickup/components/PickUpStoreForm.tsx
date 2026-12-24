@@ -83,6 +83,7 @@ export function PickUpStoreForm() {
           <ProFormText name="areaId" label="地区编号" rules={[{ required: true }]} />
           <ProFormText
             name="detailAddress"
+            formItemProps={{ className: formStyles.fullWidth }}
             label="详细地址"
             rules={[{ required: true }, { max: 255 }]}
           />

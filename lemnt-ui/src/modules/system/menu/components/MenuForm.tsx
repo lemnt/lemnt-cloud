@@ -50,73 +50,75 @@ export function MenuForm({ parents }: { parents: Menu[] }) {
         </div>
       </FormSection>
       <FormSection number={2} title="路由与权限" description="配置组件注册键、路由地址与访问权限">
-        <ProFormDependency name={['menuType', 'isFrame']}>
-          {({ menuType, isFrame }) => (
-            <>
-              {menuType !== 'F' && (
-                <>
-                  <ProFormText name="icon" label="图标标识" />
-                  <ProFormRadio.Group
-                    name="isFrame"
-                    label="是否外链"
-                    options={[
-                      { label: '是', value: '0' },
-                      { label: '否', value: '1' },
-                    ]}
-                  />
-                  <ProFormText
-                    name="path"
-                    label="路由地址"
-                    rules={[
-                      { required: true },
-                      ...(isFrame === '0'
-                        ? [
-                            {
-                              pattern: /^https?:\/\//,
-                              message: '外链必须以 http:// 或 https:// 开头',
-                            },
-                          ]
-                        : []),
-                    ]}
-                  />
-                  <ProFormRadio.Group
-                    name="visible"
-                    label="显示状态"
-                    options={[
-                      { label: '显示', value: '0' },
-                      { label: '隐藏', value: '1' },
-                    ]}
-                  />
-                </>
-              )}
-              {menuType === 'C' && (
-                <>
-                  <ProFormText
-                    name="component"
-                    label="组件注册键"
-                    placeholder="例如 system/menu/index"
-                    tooltip="必须使用已注册的前端组件键，不能填写文件路径。"
-                  />
-                  <ProFormText name="routeName" label="路由名称" />
-                  <ProFormText name="query" label="路由参数" fieldProps={{ maxLength: 255 }} />
-                  <ProFormRadio.Group
-                    name="isCache"
-                    label="是否缓存"
-                    tooltip="控制菜单页返回时是否保留页面状态；独立表单不保活。"
-                    options={[
-                      { label: '缓存', value: '0' },
-                      { label: '不缓存', value: '1' },
-                    ]}
-                  />
-                </>
-              )}
-              {menuType !== 'M' && (
-                <ProFormText name="perms" label="权限标识" fieldProps={{ maxLength: 100 }} />
-              )}
-            </>
-          )}
-        </ProFormDependency>
-        <ProFormRadio.Group name="status" label="菜单状态" options={systemStatusOptions} />
+        <div className={formStyles.grid}>
+          <ProFormDependency name={['menuType', 'isFrame']}>
+            {({ menuType, isFrame }) => (
+              <>
+                {menuType !== 'F' && (
+                  <>
+                    <ProFormText name="icon" label="图标标识" />
+                    <ProFormRadio.Group
+                      name="isFrame"
+                      label="是否外链"
+                      options={[
+                        { label: '是', value: '0' },
+                        { label: '否', value: '1' },
+                      ]}
+                    />
+                    <ProFormText
+                      name="path"
+                      label="路由地址"
+                      rules={[
+                        { required: true },
+                        ...(isFrame === '0'
+                          ? [
+                              {
+                                pattern: /^https?:\/\//,
+                                message: '外链必须以 http:// 或 https:// 开头',
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                    <ProFormRadio.Group
+                      name="visible"
+                      label="显示状态"
+                      options={[
+                        { label: '显示', value: '0' },
+                        { label: '隐藏', value: '1' },
+                      ]}
+                    />
+                  </>
+                )}
+                {menuType === 'C' && (
+                  <>
+                    <ProFormText
+                      name="component"
+                      label="组件注册键"
+                      placeholder="例如 system/menu/index"
+                      tooltip="必须使用已注册的前端组件键，不能填写文件路径。"
+                    />
+                    <ProFormText name="routeName" label="路由名称" />
+                    <ProFormText name="query" label="路由参数" fieldProps={{ maxLength: 255 }} />
+                    <ProFormRadio.Group
+                      name="isCache"
+                      label="是否缓存"
+                      tooltip="控制菜单页返回时是否保留页面状态；独立表单不保活。"
+                      options={[
+                        { label: '缓存', value: '0' },
+                        { label: '不缓存', value: '1' },
+                      ]}
+                    />
+                  </>
+                )}
+                {menuType !== 'M' && (
+                  <ProFormText name="perms" label="权限标识" fieldProps={{ maxLength: 100 }} />
+                )}
+              </>
+            )}
+          </ProFormDependency>
+          <ProFormRadio.Group name="status" label="菜单状态" options={systemStatusOptions} />
+        </div>
       </FormSection>
     </>
   );

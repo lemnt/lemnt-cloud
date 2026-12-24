@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -47,6 +48,7 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const allowed =
     can('mall:promotion:list') &&
     (id ? can('mall:promotion:query') : !viewOnly && can('mall:promotion:create'));
@@ -74,38 +76,44 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
   const guard = usePromotionEditGuard(save.isPending);
   const title = `${id ? (editable ? '编辑' : '查看') : '新增'}秒杀活动`;
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
   if (!allowed) return <Result status="403" title="没有秒杀活动操作权限" extra={back} />;
   if (id && !loaded && detail.isError)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
         <Alert
           type="error"
           title="详情读取失败"
           description={String(detail.error)}
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (id && !loaded && detail.isPending)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
         <Spin tip="正在读取活动…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   if (id && !loaded)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
         <Result status="404" title="活动不存在或已被删除" extra={back} />
-      </PageContainer>
+      </AdminEditPage>
+    );
+  if (!editable && loaded)
+    return (
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} wide>
+        <SeckillActivityForm readOnly value={loaded} configs={configs.data ?? []} />
+      </AdminEditPage>
     );
   return (
-    <PageContainer title={title} extra={back}>
+    <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
       {guard.dialog}
       {editable && !can('mall:promotion:query') && (
         <Alert type="warning" title="读取秒杀时段需要活动查询权限，暂不能保存" />
@@ -119,7 +127,7 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
           }
         />
       )}
-      <ProForm<SeckillActivitySave>
+      <AdminEditForm<SeckillActivitySave>
         dateFormatter="string"
         initialValues={valuesOf(loaded)}
         disabled={!editable || save.isPending}
@@ -158,13 +166,13 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
           } catch {
             message.warning('操作成功，刷新失败，请重新加载');
           }
-          navigate(LIST_PATH);
+          navigate(listPath);
           return true;
         }}
       >
         <SeckillActivityForm readOnly={!editable} value={loaded} configs={configs.data ?? []} />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

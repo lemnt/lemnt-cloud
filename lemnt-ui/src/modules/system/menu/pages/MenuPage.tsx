@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { PageContainer, ProTable } from '@ant-design/pro-components';
+
 import { App, Button, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { useSession } from '@/stores/userStore';
 import { systemStatusEnum } from '@/modules/system/constants';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -105,8 +107,8 @@ export default function MenuPage() {
   ];
 
   return (
-    <PageContainer title={false}>
-      <ProTable<Menu, MenuQuery>
+    <AdminListPage title="菜单管理">
+      <AdminProTable<Menu, MenuQuery>
         search={{ labelWidth: 'auto' }}
         rowKey="menuId"
         actionRef={action}
@@ -138,6 +140,6 @@ export default function MenuPage() {
           </Button>,
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

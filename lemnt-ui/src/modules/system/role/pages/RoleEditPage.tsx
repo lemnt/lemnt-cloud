@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -19,6 +20,7 @@ interface RoleEditorProps {
 
 function RoleEditor({ rawId }: RoleEditorProps) {
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const { can } = usePermission();
   const { message } = App.useApp();
   const queryClient = useQueryClient();
@@ -53,7 +55,7 @@ function RoleEditor({ rawId }: RoleEditorProps) {
   const guard = useStandaloneEditGuard(save.isPending);
   const title = id === undefined ? '新增角色' : '修改角色';
   const back = (
-    <Button disabled={save.isPending} onClick={() => navigate(LIST_PATH)}>
+    <Button disabled={save.isPending} onClick={() => navigate(listPath)}>
       返回列表
     </Button>
   );
@@ -61,7 +63,7 @@ function RoleEditor({ rawId }: RoleEditorProps) {
   if (!allowed) return <Result status="403" title="没有角色操作权限" extra={back} />;
   if (detail.isError || tree.isError)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Alert
           title="角色信息或菜单权限读取失败"
           type="error"
@@ -77,7 +79,7 @@ function RoleEditor({ rawId }: RoleEditorProps) {
           }
           description={String(detail.error ?? tree.error)}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (
     tree.isPending ||
@@ -85,11 +87,11 @@ function RoleEditor({ rawId }: RoleEditorProps) {
     (id !== undefined && (detail.isPending || detail.isFetching))
   )
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
         <Spin tip="正在读取角色信息…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   if (!tree.data || (id !== undefined && detail.data?.roleId !== id))
     return <Result status="404" title="角色不存在或权限信息不完整" extra={back} />;
@@ -103,9 +105,14 @@ function RoleEditor({ rawId }: RoleEditorProps) {
     menuIds: tree.data.checkedKeys,
   };
   return (
-    <PageContainer title={title} subTitle="配置角色信息与权限范围" extra={back}>
+    <AdminEditPage
+      title={title}
+      subTitle="配置角色信息与权限范围"
+      onBack={() => navigate(listPath)}
+      saving={save.isPending}
+    >
       {guard.dialog}
-      <ProForm<CreateRoleRequest>
+      <AdminEditForm<CreateRoleRequest>
         initialValues={initial}
         disabled={save.isPending}
         onValuesChange={guard.markDirty}
@@ -142,13 +149,13 @@ function RoleEditor({ rawId }: RoleEditorProps) {
           } catch {
             message.warning('保存成功，刷新失败，请重新加载');
           }
-          navigate(LIST_PATH, { state: { reloadFromEdit: true } });
+          navigate(listPath, { state: { reloadFromEdit: true } });
           return true;
         }}
       >
         <RoleForm disabled={save.isPending} nodes={nodes} />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

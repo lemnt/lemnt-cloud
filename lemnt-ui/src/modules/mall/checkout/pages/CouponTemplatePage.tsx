@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { PageContainer, ProFormText, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
@@ -181,7 +183,7 @@ export default function CouponTemplatePage() {
   if (!can('mall:coupon-template:list'))
     return <Result status="403" title="没有优惠券模板查询权限" />;
   return (
-    <PageContainer title="优惠券模板与发放">
+    <AdminListPage title="优惠券模板与发放">
       <Alert
         type="info"
         title="后台授权操作；领取次数、适用范围和有效期按模板配置；已发券保留领取时的权益。"
@@ -201,7 +203,7 @@ export default function CouponTemplatePage() {
           action={<Button onClick={() => templates.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<CouponTemplate>
+      <AdminProTable<CouponTemplate>
         rowKey="id"
         search={false}
         columns={columns}
@@ -248,6 +250,6 @@ export default function CouponTemplatePage() {
           rules={[{ required: true }, { pattern: /^[1-9]\d{0,18}$/, message: '请输入正整数编号' }]}
         />
       </AdminModalForm>
-    </PageContainer>
+    </AdminListPage>
   );
 }

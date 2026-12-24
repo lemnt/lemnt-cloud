@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  PageContainer,
-  ProTable,
   ProFormText,
   ProFormDigit,
   ProFormSelect,
@@ -9,6 +7,8 @@ import {
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/memberApi';
@@ -73,7 +73,10 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
             title: '状态',
             dataIndex: 'status',
             valueType: 'select' as const,
-            valueEnum: { 0: { text: '停用' }, 1: { text: '启用' } },
+            valueEnum: {
+              0: { text: '停用', status: 'Default' },
+              1: { text: '启用', status: 'Success' },
+            },
             renderText: (v: unknown) => (v === 1 ? '启用' : '停用'),
           },
         ]
@@ -81,6 +84,8 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
     {
       title: '操作',
       valueType: 'option',
+      width: 144,
+      fixed: 'right',
       render: (_, r) => [
         can(prefix + ':update') && (
           <Button key="edit" type="link" onClick={() => setEditing(r)}>
@@ -111,7 +116,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
   ];
   if (!can(prefix + ':query')) return <Result status="403" title={`没有${label}查询权限`} />;
   return (
-    <PageContainer title={`会员${label}`}>
+    <AdminListPage title={`会员${label}`}>
       {rows.isError && (
         <Alert
           type="error"
@@ -120,7 +125,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<MemberMetadata>
+      <AdminProTable<MemberMetadata>
         rowKey="id"
         search={{}}
         columns={columns.map((column) => ({
@@ -246,7 +251,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
           )}
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
 export function MemberLevelPage() {

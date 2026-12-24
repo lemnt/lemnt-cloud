@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ProLayout } from '@ant-design/pro-components';
 import { FullscreenOutlined, LockOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
-import { App, Button, Dropdown, Grid, Result, Spin, Tooltip, Typography } from 'antd';
+import { App, Button, Dropdown, Grid, Result, Spin, Tooltip, Typography, theme } from 'antd';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/stores/userStore';
 import { useScreenLock } from '@/stores/screenLockStore';
@@ -13,6 +13,7 @@ import HeaderNotice from '@/modules/system/notice/components/HeaderNotice';
 import { getToken } from '../shared/auth/token';
 import { findRoute, type MenuRoute } from '../router/menu';
 import { pages, standalonePages } from '../router/routes';
+import { resolvePageTrail } from '../router/pageTrail';
 import { PageCache } from './PageCache';
 import { MenuIcon } from './MenuIcon';
 import styles from './basicLayout.module.css';
@@ -42,6 +43,11 @@ export default function BasicLayout() {
   const [collapsed, setCollapsed] = useState<boolean>();
   const settings = useLayoutSettings((state) => state.settings);
   const { message } = App.useApp();
+  const { token } = theme.useToken();
+  useEffect(() => {
+    // 以真实路由切换为准；独立页使用父级菜单路径仅用于导航高亮。
+    if (screens.md === false) queueMicrotask(() => setCollapsed(true));
+  }, [location.key, screens.md]);
   if (!getToken())
     return (
       <Navigate
@@ -74,7 +80,12 @@ export default function BasicLayout() {
     );
   if (location.pathname === '/') return <Navigate to="/index" replace />;
   const route = findRoute(session.menus, location.pathname);
-  const standalone = standalonePages[location.pathname];
+  const standalone = Object.hasOwn(standalonePages, location.pathname)
+    ? standalonePages[location.pathname]
+    : undefined;
+  const menuPath = standalone
+    ? resolvePageTrail(session.menus, location.pathname).at(-1)?.path
+    : location.pathname;
   const Page =
     location.pathname === '/index'
       ? pages['home/index']
@@ -94,45 +105,46 @@ export default function BasicLayout() {
       locale="zh-CN"
       collapsed={collapsed}
       onCollapse={setCollapsed}
-      onPageChange={() => {
-        // 等路由实际切换后收起手机导航，未保存确认取消时仍保留菜单。
-        if (screens.md === false) setCollapsed(true);
-      }}
       siderWidth={256}
       menu={{ locale: false }}
       menuProps={{
         classNames: { popup: { root: styles.menuPopup } },
-        selectedKeys: [location.pathname],
+        selectedKeys: menuPath ? [menuPath] : [],
       }}
       token={{
         sider: {
-          colorMenuBackground: '#fff',
-          colorBgMenuItemCollapsedElevated: '#fff',
-          colorBgMenuItemHover: '#f1f6ff',
-          colorBgMenuItemActive: '#e6f0ff',
-          colorBgMenuItemSelected: '#e6f0ff',
-          colorTextMenu: '#475569',
-          colorTextMenuSecondary: '#94a3b8',
-          colorTextMenuTitle: '#1e293b',
-          colorTextMenuSelected: '#1677ff',
-          colorTextSubMenuSelected: '#1677ff',
-          colorTextMenuItemHover: '#1677ff',
-          colorTextMenuActive: '#1677ff',
-          colorMenuItemDivider: '#edf0f5',
-          colorBgCollapsedButton: '#fff',
-          colorTextCollapsedButton: '#1677ff',
-          colorTextCollapsedButtonHover: '#1454b8',
+          colorMenuBackground: token.colorBgContainer,
+          colorBgMenuItemCollapsedElevated: token.colorBgElevated,
+          colorBgMenuItemHover: token.colorPrimaryBg,
+          colorBgMenuItemActive: token.colorPrimaryBgHover,
+          colorBgMenuItemSelected: token.colorPrimaryBg,
+          colorTextMenu: token.colorTextSecondary,
+          colorTextMenuSecondary: token.colorTextTertiary,
+          colorTextMenuTitle: token.colorText,
+          colorTextMenuSelected: token.colorPrimary,
+          colorTextSubMenuSelected: token.colorPrimary,
+          colorTextMenuItemHover: token.colorPrimaryHover,
+          colorTextMenuActive: token.colorPrimaryActive,
+          colorMenuItemDivider: token.colorBorderSecondary,
+          colorBgCollapsedButton: token.colorBgContainer,
+          colorTextCollapsedButton: token.colorPrimary,
+          colorTextCollapsedButtonHover: token.colorPrimaryHover,
         },
         header: {
-          colorTextMenuSelected: '#1677ff',
-          colorBgMenuItemSelected: 'rgba(22, 119, 255, 0.08)',
+          heightLayoutHeader: 56,
+          colorTextMenuSelected: token.colorPrimary,
+          colorBgMenuItemSelected: token.colorPrimaryBg,
+        },
+        pageContainer: {
+          paddingInlinePageContainerContent: screens.sm === false ? 12 : 24,
+          paddingBlockPageContainerContent: screens.sm === false ? 12 : 24,
         },
       }}
       onMenuHeaderClick={() => navigate('/index')}
       headerRender={settings.headerRender}
       menuRender={settings.menuRender}
       footerRender={settings.footerRender === false ? false : () => <ApplicationFooter />}
-      location={location}
+      location={{ ...location, pathname: menuPath ?? '/' }}
       actionsRender={() => [
         <HeaderNotice key="notice" />,
         <Tooltip key="fullscreen" title="全屏">

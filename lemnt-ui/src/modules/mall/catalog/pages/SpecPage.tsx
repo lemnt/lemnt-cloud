@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  PageContainer,
-  ProTable,
-  ProFormText,
-  ProFormTextArea,
-  type ProColumns,
-} from '@ant-design/pro-components';
+import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { catalogKeys } from '../hooks/catalogKeys';
@@ -160,7 +156,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
   if (!can(prefix + ':list')) return <Result status="403" title={`没有${title}列表权限`} />;
   const initial = editor?.id ? detail.data : { name: '', remark: '' };
   return (
-    <PageContainer title={title}>
+    <AdminListPage title={title}>
       {parentId && (
         <Alert
           type="info"
@@ -183,7 +179,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable<api.ProductSpec>
+      <AdminProTable<api.ProductSpec>
         dateFormatter="string"
         options={{ reload: false }}
         rowKey="id"
@@ -285,6 +281,6 @@ function SpecManager({ parentId }: { parentId?: string }) {
           <ProFormTextArea name="remark" label="备注" rules={[{ max: 500 }]} />
         </AdminModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

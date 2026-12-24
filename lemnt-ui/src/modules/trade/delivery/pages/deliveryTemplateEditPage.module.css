@@ -1,0 +1,44 @@
+.ruleContainer {
+  min-width: 0;
+  flex: 1;
+}
+
+.chargeFields,
+.freeFields {
+  display: grid;
+  gap: 0 16px;
+  min-width: 0;
+  align-items: start;
+}
+
+.chargeFields {
+  grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(90px, 1fr));
+}
+
+.freeFields {
+  grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(130px, 1fr));
+}
+
+.chargeFields > *,
+.freeFields > * {
+  min-width: 0;
+}
+
+@media (max-width: 1279px) {
+  .chargeFields,
+  .freeFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chargeFields > :first-child,
+  .freeFields > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .chargeFields,
+  .freeFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

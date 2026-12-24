@@ -1,13 +1,9 @@
 import { useRef, useState } from 'react';
-import {
-  PageContainer,
-  ProFormSelect,
-  ProFormText,
-  ProFormTextArea,
-  ProTable,
-} from '@ant-design/pro-components';
+import { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-components';
 import { App, Button, Form, Modal, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
@@ -98,7 +94,14 @@ export default function NoticePage() {
       ),
     },
     { title: '类型', dataIndex: 'noticeType', valueEnum: { '1': '通知', '2': '公告' } },
-    { title: '状态', dataIndex: 'status', valueEnum: { '1': '正常', '2': '关闭' } },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueEnum: {
+        '1': { text: '正常', status: 'Success' },
+        '2': { text: '关闭', status: 'Default' },
+      },
+    },
     { title: '创建者', dataIndex: 'createBy', search: false },
     { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime', search: false },
     {
@@ -130,8 +133,8 @@ export default function NoticePage() {
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<Notice>
+    <AdminListPage title="通知公告">
+      <AdminProTable<Notice>
         search={{ labelWidth: 'auto' }}
         rowKey="noticeId"
         actionRef={action}
@@ -263,6 +266,6 @@ export default function NoticePage() {
           onClose={() => setReaders(undefined)}
         />
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

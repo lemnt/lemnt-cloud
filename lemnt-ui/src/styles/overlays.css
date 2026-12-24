@@ -5,7 +5,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: 14px;
+  border-radius: var(--ant-border-radius-lg, 8px);
   box-shadow: 0 24px 80px rgb(15 23 42 / 18%);
 }
 .ant-modal .admin-overlay-container .admin-overlay-header {
@@ -33,18 +33,18 @@
   inset-inline-end: 20px;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--ant-border-radius, 6px);
 }
 .ant-modal .admin-overlay-container .admin-overlay-body {
   min-height: 0;
-  padding: 24px;
+  padding: var(--ant-padding-lg, 24px);
   overflow: auto;
   overscroll-behavior: contain;
 }
 .ant-modal .admin-overlay-container .admin-overlay-footer {
   flex-shrink: 0;
   margin: 0;
-  padding: 16px 24px;
+  padding: var(--ant-padding-md, 16px) var(--ant-padding-lg, 24px);
   border-top: 1px solid var(--ant-color-border-secondary, #e8edf4);
   background: var(--ant-color-fill-quaternary, #fafbfd);
 }
@@ -69,7 +69,7 @@
   flex-shrink: 0;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  border-radius: var(--ant-border-radius-lg, 8px);
   background: var(--ant-color-primary-bg, #edf5ff);
   color: var(--ant-color-primary, #1677ff);
   font-size: 20px;
@@ -90,7 +90,7 @@
   line-height: 1.7;
 }
 .admin-form-modal .ant-form-item {
-  margin-bottom: 22px;
+  margin-bottom: var(--ant-margin-md, 16px);
 }
 .admin-form-modal .ant-form-item-label > label {
   font-size: 13px;
@@ -109,21 +109,21 @@
   margin-bottom: 0;
 }
 .admin-form-modal .ant-alert {
-  margin-bottom: 20px;
+  margin-bottom: var(--ant-margin-md, 16px);
 }
 .admin-overlay-body .ant-table-thead > tr > th {
   background: var(--ant-color-fill-tertiary, #f2f5f9);
   font-size: 13px;
 }
 .admin-overlay-body .ant-table-wrapper {
-  margin-top: 16px;
+  margin-top: var(--ant-margin-md, 16px);
   overflow: auto;
 }
 /* 弹窗内只读详情与抽屉同款卡片化，避免字段直接铺在白底上 */
 .admin-overlay-body .ant-descriptions {
   padding: 20px;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: 10px;
+  border-radius: var(--ant-border-radius-lg, 8px);
   background: var(--ant-color-bg-container, #fff);
 }
 .admin-overlay-body .ant-descriptions-item-label {
@@ -139,7 +139,7 @@
   margin-top: 20px;
 }
 .admin-overlay-container:has(.ant-modal-confirm-body-wrapper) {
-  border-radius: 12px;
+  border-radius: var(--ant-border-radius-lg, 8px);
 }
 .ant-modal-confirm .admin-overlay-container {
   padding: 28px;
@@ -169,7 +169,7 @@
   font-weight: 600;
 }
 .admin-popconfirm .ant-popconfirm-buttons {
-  margin-top: 16px;
+  margin-top: var(--ant-margin-md, 16px);
 }
 .admin-popconfirm .ant-btn {
   min-width: 64px;
@@ -178,7 +178,7 @@
   border-inline-start: 1px solid var(--ant-color-border-secondary, #e8edf4);
 }
 .ant-drawer .admin-drawer-container .admin-drawer-header {
-  padding: 24px;
+  padding: var(--ant-padding-lg, 24px);
   border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
 }
 .admin-drawer-header .ant-drawer-title {
@@ -194,10 +194,10 @@
   height: 32px;
   margin-inline-start: 16px;
   margin-inline-end: 0;
-  border-radius: 8px;
+  border-radius: var(--ant-border-radius, 6px);
 }
 .ant-drawer .admin-drawer-container .admin-drawer-body {
-  padding: 24px;
+  padding: var(--ant-padding-lg, 24px);
   background: var(--ant-color-bg-layout, #f5f7fa);
   overscroll-behavior: contain;
 }
@@ -207,7 +207,7 @@
 .admin-drawer-body .ant-descriptions {
   padding: 20px;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: 10px;
+  border-radius: var(--ant-border-radius-lg, 8px);
   background: var(--ant-color-bg-container, #fff);
 }
 .admin-drawer-body .ant-descriptions-item-label {
@@ -223,14 +223,14 @@
 .ant-drawer .admin-drawer-container .admin-drawer-footer {
   display: flex;
   justify-content: flex-end;
-  padding: 16px 24px;
+  padding: var(--ant-padding-md, 16px) var(--ant-padding-lg, 24px);
   border-top: 1px solid var(--ant-color-border-secondary, #e8edf4);
   background: var(--ant-color-bg-container, #fff);
 }
 @media (max-width: 767px) {
   .ant-modal .admin-overlay-container {
     max-height: calc(100dvh - 32px);
-    border-radius: 12px;
+    border-radius: var(--ant-border-radius-lg, 8px);
   }
   .ant-modal .admin-overlay-container .admin-overlay-header {
     padding: 20px 52px 18px 16px;

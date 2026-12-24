@@ -1,6 +1,5 @@
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import {
-  PageContainer,
-  ProForm,
   ProFormDateTimePicker,
   ProFormDependency,
   ProFormDigit,
@@ -10,13 +9,16 @@ import {
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AdminEditForm, AdminEditPage } from '@/shared/components/AdminEditPage';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
 import { getCategoryList, getSpuList } from '../../catalog/api/catalogApi';
 import { createCouponTemplate, getCouponTemplates, updateCouponTemplate } from '../api/checkoutApi';
 import { couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
 import { checkoutKeys } from '../hooks/checkoutKeys';
+import { CouponTemplateDetails } from '../components/CouponTemplateDetails';
 import type { CouponTemplate, CouponTemplateCreateRequest } from '../types';
 
 const LIST_PATH = '/mall/coupon';
@@ -72,79 +74,106 @@ function valuesOf(template: CouponTemplate): CouponTemplateCreateRequest {
 }
 
 /** 优惠券模板独立编辑页，新建与修改共用同一表单。 */
-export default function CouponTemplateEditPage() {
+interface CouponTemplateEditorProps {
+  id?: string;
+  viewOnly: boolean;
+}
+
+function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   const { can } = usePermission();
   const { message } = App.useApp();
   const navigate = useNavigate();
+  const listPath = useAdminListPath(LIST_PATH);
   const client = useQueryClient();
-  const [params] = useSearchParams();
-  const id = params.get('id') ?? undefined;
-  const readOnly = params.get('view') === '1' || (!!id && !can('mall:coupon-template:edit'));
+  const isEditing = id !== undefined;
+  const readOnly = viewOnly || (isEditing && !can('mall:coupon-template:edit'));
+  const allowed =
+    can('mall:coupon-template:list') &&
+    (isEditing || (!viewOnly && can('mall:coupon-template:add')));
+  const back = () => navigate(listPath);
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
     queryFn: getCouponTemplates,
-    enabled: can('mall:coupon-template:list'),
+    enabled: isEditing && allowed,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const save = useMutation({
     mutationFn: async (values: CouponTemplateCreateRequest) => {
-      if (id) await updateCouponTemplate(id, payload(values));
-      else await createCouponTemplate(payload(values));
+      if (isEditing) {
+        if (!(await updateCouponTemplate(id, payload(values))))
+          throw new Error('模板未确认保存成功');
+      } else await createCouponTemplate(payload(values));
     },
   });
-  const title = id ? (readOnly ? '查看优惠券模板' : '修改优惠券模板') : '新建优惠券模板';
-  if (!can('mall:coupon-template:list'))
-    return <Result status="403" title="没有优惠券模板查询权限" />;
-  if (id && templates.isFetching)
+  const guard = useStandaloneEditGuard(save.isPending);
+  const title = isEditing ? (readOnly ? '查看优惠券模板' : '修改优惠券模板') : '新建优惠券模板';
+  if (!allowed)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} onBack={back}>
+        <Result status="403" title="没有优惠券模板操作权限" />
+      </AdminEditPage>
+    );
+  if (isEditing && (templates.isFetching || templates.isPending))
+    return (
+      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
         <Spin tip="正在读取模板…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
-  const current = id ? templates.data?.find((row) => row.id === id) : undefined;
-  if (templates.isError)
+  const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
+  if (isEditing && templates.isError)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
         <Alert
           type="error"
           title="模板读取失败"
           description={String(templates.error)}
           action={<Button onClick={() => templates.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
-  if (id && !current)
+  if (isEditing && !current)
     return (
-      <PageContainer title={title}>
-        <Result
-          status="404"
-          title="模板不存在或已被删除"
-          extra={<Button onClick={() => navigate(LIST_PATH)}>返回列表</Button>}
-        />
-      </PageContainer>
+      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+        <Result status="404" title="模板不存在或已被删除" />
+      </AdminEditPage>
+    );
+  if (readOnly && current)
+    return (
+      <AdminEditPage title={title} onBack={back}>
+        <CouponTemplateDetails value={current} />
+      </AdminEditPage>
     );
   return (
-    <PageContainer title={title}>
-      <ProForm<CouponTemplateCreateRequest>
+    <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      {guard.dialog}
+      <AdminEditForm<CouponTemplateCreateRequest>
         initialValues={current ? valuesOf(current) : DEFAULTS}
-        disabled={readOnly}
+        disabled={readOnly || save.isPending}
+        onValuesChange={guard.markDirty}
         onFinish={async (values) => {
-          if (save.isPending) return false;
-          if (!can(id ? 'mall:coupon-template:edit' : 'mall:coupon-template:add')) {
+          if (save.isPending || readOnly || !allowed) return false;
+          if (!can(isEditing ? 'mall:coupon-template:edit' : 'mall:coupon-template:add')) {
             message.error('没有优惠券模板保存权限');
             return false;
           }
           try {
             await save.mutateAsync(values);
-            message.success('模板已保存');
-            await client.invalidateQueries({ queryKey: checkoutKeys.all });
-            navigate(LIST_PATH);
-            return true;
           } catch (reason) {
             message.error(String(reason));
             return false;
           }
+          guard.markSaved();
+          message.success('模板已保存');
+          try {
+            await client.invalidateQueries({ queryKey: checkoutKeys.all }, { throwOnError: true });
+          } catch {
+            message.warning('操作已成功，刷新失败请重试');
+          }
+          back();
+          return true;
         }}
         submitter={
           readOnly
@@ -152,12 +181,7 @@ export default function CouponTemplateEditPage() {
             : {
                 searchConfig: { submitText: '保存', resetText: '重置' },
                 submitButtonProps: { loading: save.isPending },
-                render: (_, dom) => [
-                  <Button key="back" onClick={() => navigate(LIST_PATH)}>
-                    返回列表
-                  </Button>,
-                  ...dom,
-                ],
+                resetButtonProps: { disabled: save.isPending },
               }
         }
       >
@@ -179,8 +203,8 @@ export default function CouponTemplateEditPage() {
               fieldProps={{ precision: 2 }}
               rules={[{ required: true }]}
             />
-            <ProFormText name="description" label="使用说明" rules={[{ max: 500 }]} />
           </div>
+          <ProFormText name="description" label="使用说明" rules={[{ max: 500 }]} />
         </FormSection>
         <FormSection number={2} title="优惠规则" description="满减与折扣互斥，按类型只提交对应字段">
           <div className={formStyles.grid}>
@@ -297,16 +321,16 @@ export default function CouponTemplateEditPage() {
           title="有效期"
           description="固定日期按数据库时区，领取后生效按天数计算"
         >
+          <ProFormSelect
+            name="validityType"
+            label="有效期类型"
+            options={[
+              { label: '固定日期', value: 'DATE' },
+              { label: '领取后生效', value: 'TERM' },
+            ]}
+            rules={[{ required: true }]}
+          />
           <div className={formStyles.grid}>
-            <ProFormSelect
-              name="validityType"
-              label="有效期类型"
-              options={[
-                { label: '固定日期', value: 'DATE' },
-                { label: '领取后生效', value: 'TERM' },
-              ]}
-              rules={[{ required: true }]}
-            />
             <ProFormDependency name={['validityType']}>
               {({ validityType }) =>
                 validityType === 'TERM' ? (
@@ -344,7 +368,15 @@ export default function CouponTemplateEditPage() {
             </ProFormDependency>
           </div>
         </FormSection>
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
+}
+
+/** 新建、修改与查看使用同一个页面，查询参数变化时重置表单状态。 */
+export default function CouponTemplateEditPage() {
+  const [params] = useSearchParams();
+  const id = params.get('id') ?? undefined;
+  const viewOnly = params.get('view') === '1';
+  return <CouponTemplateEditor key={String(id) + '-' + viewOnly} id={id} viewOnly={viewOnly} />;
 }

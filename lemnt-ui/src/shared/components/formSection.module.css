@@ -1,20 +1,21 @@
 .section {
   min-width: 0;
-  padding: 24px;
+  padding: var(--ant-padding-lg, 24px);
+  container-type: inline-size;
   border: 1px solid var(--ant-color-border-secondary, #edf0f5);
-  border-radius: 12px;
+  border-radius: var(--ant-border-radius-lg, 8px);
   background: var(--ant-color-bg-container, #fff);
 }
 
 .section + .section {
-  margin-top: 20px;
+  margin-top: var(--ant-margin-md, 16px);
 }
 
 .heading {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 24px;
+  gap: var(--ant-margin-xs, 8px);
+  margin-bottom: var(--ant-margin-md, 16px);
 }
 
 .number {
@@ -22,7 +23,7 @@
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--ant-border-radius-lg, 8px);
   color: var(--ant-color-primary, #1677ff);
   background: var(--ant-color-primary-bg, #e6f4ff);
   font-weight: 600;
@@ -33,6 +34,7 @@
   margin: 2px 0 0;
   font-size: 16px;
   line-height: 24px;
+  font-weight: 600;
 }
 
 .heading p {
@@ -43,12 +45,21 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--ant-margin-lg, 24px);
 }
 
 .grid > * {
   min-width: 0;
+  grid-column: span 6;
+}
+
+.grid > .fullWidth {
+  grid-column: 1 / -1;
+}
+
+.grid > .thirdWidth {
+  grid-column: span 4;
 }
 
 .section :global(.ant-picker),
@@ -63,5 +74,28 @@
 
   .grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > *,
+  .grid > .thirdWidth {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 880px) and (min-width: 601px) {
+  .grid > .thirdWidth {
+    grid-column: span 6;
+  }
+}
+
+/* 以真实内容区而非仅窗口宽度判断，折叠菜单及分组内容均可适配。 */
+@container (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > *,
+  .grid > .thirdWidth {
+    grid-column: 1 / -1;
   }
 }

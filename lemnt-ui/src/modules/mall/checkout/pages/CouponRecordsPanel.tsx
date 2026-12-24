@@ -1,7 +1,8 @@
 import { useRef } from 'react';
-import { ProTable, type ActionType, type ProColumns } from '@ant-design/pro-components';
+import { type ActionType, type ProColumns } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getCouponRecords, revokeCoupon } from '../api/checkoutApi';
 import { couponStatusEnum } from '../constants';
@@ -32,6 +33,8 @@ export default function CouponRecordsPanel() {
     {
       title: '操作',
       valueType: 'option',
+      width: 100,
+      fixed: 'right',
       render: (_, row) =>
         can('mall:coupon:remove') && (row.status === 'AVAILABLE' || row.status === 'EXPIRED')
           ? [
@@ -58,7 +61,7 @@ export default function CouponRecordsPanel() {
     },
   ];
   return (
-    <ProTable<CouponManagementRecord>
+    <AdminProTable<CouponManagementRecord>
       headerTitle="发券记录"
       rowKey="id"
       actionRef={action}

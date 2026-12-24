@@ -1,4 +1,5 @@
-import { Alert, Button, Descriptions, Image, Spin, Table } from 'antd';
+import { Alert, Button, Image, Spin, Table } from 'antd';
+import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { useQuery } from '@tanstack/react-query';
 import { getAfterSale, getAfterSaleLogs, getAfterSalePromotions } from '../api/fulfillmentApi';
 import { fulfillmentKeys, refundStatusEnum, benefitStatusLabels } from '../constants';
@@ -41,65 +42,88 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
         />
       )}
       {detail.data && (
-        <Descriptions
-          column={1}
-          bordered
-          items={[
-            { key: 'no', label: '售后单号', children: detail.data.refundNo },
-            { key: 'order', label: '订单编号', children: detail.data.orderNo },
-            { key: 'member', label: '会员编号', children: detail.data.memberId },
-            { key: 'amount', label: '退款金额', children: `${detail.data.amount} 元` },
-            {
-              key: 'state',
-              label: '当前状态',
-              children: refundStatusEnum[detail.data.status].text,
-            },
-            {
-              key: 'way',
-              label: '售后方式',
-              children:
-                detail.data.type === 'RETURN_REFUND'
-                  ? '退货退款'
-                  : detail.data.type === 'REFUND_ONLY'
-                    ? '仅退款'
-                    : '—',
-            },
-            { key: 'spu', label: '下单商品', children: detail.data.spuName ?? '未记录' },
-            { key: 'sku', label: 'SKU 编号', children: detail.data.skuId ?? '未记录' },
-            {
-              key: 'spec',
-              label: '下单规格',
-              children:
-                detail.data.specs == null
-                  ? '未记录'
-                  : detail.data.specs
-                      .map((property) => `${property.specName}：${property.specValueName}`)
-                      .join('；') || '无规格',
-            },
-            {
-              key: 'pic',
-              label: '下单图片',
-              children:
-                detail.data.picUrl && /^https?:\/\//i.test(detail.data.picUrl) ? (
-                  <Image width={64} src={detail.data.picUrl} />
-                ) : (
-                  '未记录'
-                ),
-            },
-            { key: 'quantity', label: '商品数量', children: detail.data.quantity ?? '—' },
-            { key: 'reason', label: '申请原因', children: detail.data.reason },
-            { key: 'decision', label: '处理原因', children: detail.data.decisionReason ?? '—' },
-            { key: 'carrier', label: '退货承运商', children: detail.data.returnCarrierCode ?? '—' },
-            { key: 'tracking', label: '退货运单', children: detail.data.returnTrackingNo ?? '—' },
-            { key: 'shipped', label: '寄回时间', children: detail.data.returnShippedAt ?? '—' },
-            {
-              key: 'received',
-              label: '收到退货时间',
-              children: detail.data.returnReceivedAt ?? '—',
-            },
-            { key: 'refund', label: '退款成功时间', children: detail.data.refundTime ?? '—' },
-          ]}
-        />
+        <>
+          <AdminDetailSection
+            compact
+            title="售后单概况"
+            items={[
+              { key: 'no', label: '售后单号', children: detail.data.refundNo },
+              { key: 'order', label: '订单编号', children: detail.data.orderNo },
+              { key: 'member', label: '会员编号', children: detail.data.memberId },
+              { key: 'amount', label: '退款金额', children: `${detail.data.amount} 元` },
+              {
+                key: 'state',
+                label: '当前状态',
+                children: refundStatusEnum[detail.data.status].text,
+              },
+              {
+                key: 'way',
+                label: '售后方式',
+                children:
+                  detail.data.type === 'RETURN_REFUND'
+                    ? '退货退款'
+                    : detail.data.type === 'REFUND_ONLY'
+                      ? '仅退款'
+                      : '—',
+              },
+            ]}
+          />
+          <AdminDetailSection
+            compact
+            title="下单商品"
+            items={[
+              { key: 'spu', label: '下单商品', children: detail.data.spuName ?? '未记录' },
+              { key: 'sku', label: 'SKU 编号', children: detail.data.skuId ?? '未记录' },
+              {
+                key: 'spec',
+                label: '下单规格',
+                children:
+                  detail.data.specs == null
+                    ? '未记录'
+                    : detail.data.specs
+                        .map((property) => `${property.specName}：${property.specValueName}`)
+                        .join('；') || '无规格',
+              },
+              {
+                key: 'pic',
+                label: '下单图片',
+                children:
+                  detail.data.picUrl && /^https?:\/\//i.test(detail.data.picUrl) ? (
+                    <Image width={64} src={detail.data.picUrl} />
+                  ) : (
+                    '未记录'
+                  ),
+              },
+              { key: 'quantity', label: '商品数量', children: detail.data.quantity ?? '—' },
+            ]}
+          />
+          <AdminDetailSection
+            compact
+            title="售后处理"
+            items={[
+              { key: 'reason', label: '申请原因', children: detail.data.reason, span: 'filled' },
+              {
+                key: 'decision',
+                label: '处理原因',
+                children: detail.data.decisionReason ?? '—',
+                span: 'filled',
+              },
+              {
+                key: 'carrier',
+                label: '退货承运商',
+                children: detail.data.returnCarrierCode ?? '—',
+              },
+              { key: 'tracking', label: '退货运单', children: detail.data.returnTrackingNo ?? '—' },
+              { key: 'shipped', label: '寄回时间', children: detail.data.returnShippedAt ?? '—' },
+              {
+                key: 'received',
+                label: '收到退货时间',
+                children: detail.data.returnReceivedAt ?? '—',
+              },
+              { key: 'refund', label: '退款成功时间', children: detail.data.refundTime ?? '—' },
+            ]}
+          />
+        </>
       )}
       {promotions.isLoading && <Spin />}
       {promotions.isError && (
@@ -114,9 +138,9 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
           {promotions.data.snapshotStatus === 'LEGACY_PARTIAL' && (
             <Alert type="info" title="历史退款分摊未完整记录" />
           )}
-          <Descriptions
-            column={1}
-            bordered
+          <AdminDetailSection
+            compact
+            title="退款优惠与权益"
             items={[
               {
                 key: 'discount',
@@ -144,30 +168,33 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
                 children: benefitStatusLabels[promotions.data.benefitStatus],
               },
             ]}
-          />
-          <Table
-            pagination={false}
-            rowKey={(_, index) => String(index)}
-            dataSource={promotions.data.promotions}
-            columns={[
-              {
-                title: '原优惠来源',
-                dataIndex: 'promotionName',
-                render: (value: string | null) => value ?? '未记录',
-              },
-              {
-                title: '商品优惠归因（元）',
-                dataIndex: 'discountAmount',
-                render: (value: string | null) => value ?? '未记录',
-              },
-              {
-                title: '运费优惠归因（元）',
-                dataIndex: 'deliveryDiscountPrice',
-                render: (value: string | null) => value ?? '未记录',
-              },
-            ]}
-          />
-          <Alert type="info" title="优惠归因不叠加退款；应返积分需结合权益处理状态查看" />
+          >
+            <Table
+              size="small"
+              scroll={{ x: 'max-content' }}
+              pagination={false}
+              rowKey={(_, index) => String(index)}
+              dataSource={promotions.data.promotions}
+              columns={[
+                {
+                  title: '原优惠来源',
+                  dataIndex: 'promotionName',
+                  render: (value: string | null) => value ?? '未记录',
+                },
+                {
+                  title: '商品优惠归因（元）',
+                  dataIndex: 'discountAmount',
+                  render: (value: string | null) => value ?? '未记录',
+                },
+                {
+                  title: '运费优惠归因（元）',
+                  dataIndex: 'deliveryDiscountPrice',
+                  render: (value: string | null) => value ?? '未记录',
+                },
+              ]}
+            />
+            <Alert type="info" title="优惠归因不叠加退款；应返积分需结合权益处理状态查看" />
+          </AdminDetailSection>
         </>
       )}
       {logs.isError ? (
@@ -177,29 +204,32 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
           action={<Button onClick={() => logs.refetch()}>重试</Button>}
         />
       ) : (
-        <Table
-          rowKey="id"
-          title={() => '操作记录'}
-          loading={logs.isFetching}
-          dataSource={logs.data ?? []}
-          pagination={false}
-          columns={[
-            { title: '时间', dataIndex: 'createTime' },
-            {
-              title: '操作人',
-              render: (_, row) =>
-                row.userType === 0
-                  ? '系统'
-                  : `${row.userType === 1 ? '会员' : '后台用户'} ${row.userId}`,
-            },
-            { title: '操作', dataIndex: 'content' },
-            {
-              title: '状态变化',
-              render: (_, row) =>
-                `${row.beforeStatus == null ? '—' : states[row.beforeStatus]} → ${states[row.afterStatus]}`,
-            },
-          ]}
-        />
+        <AdminDetailSection compact title="操作记录">
+          <Table
+            size="small"
+            scroll={{ x: 'max-content' }}
+            rowKey="id"
+            loading={logs.isFetching}
+            dataSource={logs.data ?? []}
+            pagination={false}
+            columns={[
+              { title: '时间', dataIndex: 'createTime' },
+              {
+                title: '操作人',
+                render: (_, row) =>
+                  row.userType === 0
+                    ? '系统'
+                    : `${row.userType === 1 ? '会员' : '后台用户'} ${row.userId}`,
+              },
+              { title: '操作', dataIndex: 'content' },
+              {
+                title: '状态变化',
+                render: (_, row) =>
+                  `${row.beforeStatus == null ? '—' : states[row.beforeStatus]} → ${states[row.afterStatus]}`,
+              },
+            ]}
+          />
+        </AdminDetailSection>
       )}
     </>
   );

@@ -1,4 +1,5 @@
-import { PageContainer, ProForm } from '@ant-design/pro-components';
+import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -24,7 +25,7 @@ function ActivityEditor({ kind, id, viewOnly }: ActivityEditPageProps) {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const cache = useQueryClient();
-  const listPath = `/mall/promotion/${kind}-activity`;
+  const listPath = useAdminListPath(`/mall/promotion/${kind}-activity`);
   const label = kind === 'reward' ? '满减活动' : '折扣活动';
   const allowed =
     can('mall:promotion:list') &&
@@ -61,33 +62,39 @@ function ActivityEditor({ kind, id, viewOnly }: ActivityEditPageProps) {
   if (!allowed) return <Result status="403" title="没有活动操作权限" extra={back} />;
   if (id && !loaded && detail.isError)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
         <Alert
           type="error"
           title="详情读取失败"
           description={String(detail.error)}
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
-      </PageContainer>
+      </AdminEditPage>
     );
   if (id && !loaded && detail.isPending)
     return (
-      <PageContainer title={title} extra={back}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
         <Spin tip="正在读取活动…">
           <div style={{ height: 160 }} />
         </Spin>
-      </PageContainer>
+      </AdminEditPage>
     );
   if (id && !loaded)
     return (
-      <PageContainer title={title}>
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
         <Result status="404" title="活动不存在或已被删除" extra={back} />
-      </PageContainer>
+      </AdminEditPage>
+    );
+  if (!editable && loaded)
+    return (
+      <AdminEditPage title={title} onBack={() => navigate(listPath)} wide>
+        <ActivityForm kind={kind} value={loaded} readOnly />
+      </AdminEditPage>
     );
   return (
-    <PageContainer title={title} extra={back}>
+    <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
       {guard.dialog}
-      <ProForm<ActivityEditorValues>
+      <AdminEditForm<ActivityEditorValues>
         dateFormatter="string"
         initialValues={activityEditorValues(loaded)}
         disabled={!editable || save.isPending}
@@ -129,8 +136,8 @@ function ActivityEditor({ kind, id, viewOnly }: ActivityEditPageProps) {
         }}
       >
         <ActivityForm kind={kind} value={loaded} readOnly={!editable} />
-      </ProForm>
-    </PageContainer>
+      </AdminEditForm>
+    </AdminEditPage>
   );
 }
 

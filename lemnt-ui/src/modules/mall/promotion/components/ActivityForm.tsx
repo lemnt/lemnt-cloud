@@ -2,18 +2,20 @@ import {
   ProFormDateTimePicker,
   ProFormDependency,
   ProFormDigit,
-  ProFormList,
   ProFormSelect,
   ProFormSwitch,
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { Alert, Button, Descriptions, Form, Table } from 'antd';
+import { Alert, Button, Form } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { FormSection } from '@/shared/components/FormSection';
-import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getCategoryList, getSpuList, getSpuDetail } from '../../catalog/api/catalogApi';
+import { PromotionRuleList } from './PromotionRuleList';
+import { ActivityDetails } from './ActivityDetails';
+import formStyles from '@/shared/components/formSection.module.css';
+import rowStyles from './promotionRuleList.module.css';
 import type {
   ActivityEditorValues,
   ActivityKind,
@@ -84,62 +86,6 @@ export function ActivityForm({
   );
 }
 
-function ActivityDetails({ value }: { value: RewardActivity | DiscountActivity }) {
-  return (
-    <>
-      <Descriptions
-        column={1}
-        items={[
-          { key: 'name', label: '名称', children: value.name },
-          { key: 'status', label: '状态', children: value.status === 0 ? '开启' : '关闭' },
-          { key: 'time', label: '活动时间', children: `${value.startTime} 至 ${value.endTime}` },
-          { key: 'remark', label: '备注', children: value.remark || '—' },
-        ]}
-      />
-      {'rules' in value ? (
-        <>
-          <p>
-            适用范围：
-            {value.productScope === 'ALL'
-              ? '全部商品'
-              : `${value.productScope === 'SPU_IDS' ? '商品' : '分类'} ${value.productScopeValues.join('、')}`}
-          </p>
-          {value.rules.map((rule, i) => (
-            <p key={i}>
-              满 {rule.limit} {value.conditionType === 'PRICE' ? '元' : '件'}，减{' '}
-              {rule.discountPrice} 元{rule.freeDelivery ? '，包邮' : ''}
-              {rule.point ? `，赠 ${rule.point} 积分` : ''}
-              {rule.giveCouponTemplateCounts && Object.keys(rule.giveCouponTemplateCounts).length
-                ? `，赠券 ${Object.entries(rule.giveCouponTemplateCounts)
-                    .map(([key, count]) => `${key}×${count}`)
-                    .join('、')}`
-                : ''}
-            </p>
-          ))}
-        </>
-      ) : (
-        <Table
-          rowKey="skuId"
-          pagination={false}
-          dataSource={value.products}
-          columns={[
-            { title: '商品编号', dataIndex: 'spuId' },
-            { title: 'SKU编号', dataIndex: 'skuId' },
-            {
-              title: '优惠',
-              render: (_, row) =>
-                row.discountType === 'PRICE'
-                  ? `每件减 ${row.discountPrice} 元`
-                  : row.discountPercent == null
-                    ? '折扣未记录'
-                    : `${row.discountPercent / 1000} 折`,
-            },
-          ]}
-        />
-      )}
-    </>
-  );
-}
 function RewardFields() {
   const { can } = usePermission();
   const form = Form.useFormInstance<ActivityEditorValues>();
@@ -204,14 +150,13 @@ function RewardFields() {
           )
         }
       </ProFormDependency>
-      <ProFormList
+      <PromotionRuleList
         name="rules"
         label="满减阶梯（门槛递增）"
-        min={1}
-        copyIconProps={false}
-        creatorButtonProps={{ creatorButtonText: '添加阶梯' }}
+        rowTitle="阶梯"
+        creatorText="添加阶梯"
       >
-        <div className={formStyles.grid}>
+        <div className={`${rowStyles.fields} ${rowStyles.rewardFields}`}>
           <ProFormText
             name="limit"
             label={condition === 'COUNT' ? '优惠门槛（件）' : '优惠门槛（元）'}
@@ -222,11 +167,12 @@ function RewardFields() {
           <ProFormDigit name="point" label="赠送积分" min={0} fieldProps={{ precision: 0 }} />
           <ProFormText
             name="couponCounts"
+            formItemProps={{ className: rowStyles.fullRow }}
             label="赠送优惠券（模板ID:数量，逗号分隔）"
             placeholder="例如 3:1,5:2"
           />
         </div>
-      </ProFormList>
+      </PromotionRuleList>
     </>
   );
 }
@@ -237,15 +183,14 @@ function DiscountFields() {
       {(!can('product:spu:list') || !can('product:spu:query')) && (
         <Alert type="warning" title="选择活动SKU需要商品列表及详情查询权限" />
       )}
-      <ProFormList
+      <PromotionRuleList
         name="products"
         label="折扣商品"
-        min={1}
-        copyIconProps={false}
-        creatorButtonProps={{ creatorButtonText: '添加商品SKU' }}
+        rowTitle="商品 SKU"
+        creatorText="添加商品SKU"
       >
         {(field) => <DiscountProductFields index={field.name} />}
-      </ProFormList>
+      </PromotionRuleList>
     </>
   );
 }
@@ -261,7 +206,7 @@ function DiscountProductFields({ index }: { index: number }) {
     enabled: !!spuId && can('product:spu:query'),
   });
   return (
-    <div className={formStyles.grid}>
+    <div className={`${rowStyles.fields} ${rowStyles.discountFields}`}>
       <ProFormSelect
         name="spuId"
         label="商品"
@@ -281,6 +226,7 @@ function DiscountProductFields({ index }: { index: number }) {
       />
       {skus.isError && (
         <Alert
+          className={rowStyles.fullRow}
           type="error"
           title="SKU读取失败"
           action={<Button onClick={() => skus.refetch()}>重试</Button>}

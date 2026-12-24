@@ -1,4 +1,5 @@
 import { Alert, Button, Table } from 'antd';
+import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { useQuery } from '@tanstack/react-query';
 import { getOrderLogs } from '../api/fulfillmentApi';
 import { fulfillmentKeys } from '../constants';
@@ -27,28 +28,31 @@ export default function OrderLogPanel({ orderNo }: { orderNo: string }) {
       />
     );
   return (
-    <Table
-      rowKey="id"
-      title={() => '操作记录'}
-      loading={logs.isFetching}
-      dataSource={logs.data ?? []}
-      pagination={false}
-      columns={[
-        { title: '发生时间', dataIndex: 'createTime' },
-        {
-          title: '操作人',
-          render: (_, row) =>
-            row.userType === 0
-              ? '系统'
-              : `${row.userType === 1 ? '会员' : '后台用户'} ${row.userId}`,
-        },
-        { title: '操作', dataIndex: 'content' },
-        {
-          title: '状态变化',
-          render: (_, row) =>
-            `${row.beforeStatus === null ? '—' : states[row.beforeStatus]} → ${states[row.afterStatus]}`,
-        },
-      ]}
-    />
+    <AdminDetailSection compact title="操作记录">
+      <Table
+        size="small"
+        scroll={{ x: 'max-content' }}
+        rowKey="id"
+        loading={logs.isFetching}
+        dataSource={logs.data ?? []}
+        pagination={false}
+        columns={[
+          { title: '发生时间', dataIndex: 'createTime' },
+          {
+            title: '操作人',
+            render: (_, row) =>
+              row.userType === 0
+                ? '系统'
+                : `${row.userType === 1 ? '会员' : '后台用户'} ${row.userId}`,
+          },
+          { title: '操作', dataIndex: 'content' },
+          {
+            title: '状态变化',
+            render: (_, row) =>
+              `${row.beforeStatus === null ? '—' : states[row.beforeStatus]} → ${states[row.afterStatus]}`,
+          },
+        ]}
+      />
+    </AdminDetailSection>
   );
 }

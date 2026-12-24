@@ -1,16 +1,12 @@
 import { useRef, useState } from 'react';
 
-import {
-  PageContainer,
-  ProFormDigit,
-  ProFormSelect,
-  ProFormText,
-  ProTable,
-} from '@ant-design/pro-components';
+import { ProFormDigit, ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import {
@@ -43,9 +39,14 @@ function Articles() {
     enabled: can('mall:promotion:list'),
   });
   const columns: ProColumns<Article>[] = [
-    { title: '标题', dataIndex: 'title' },
-    { title: '作者', dataIndex: 'author', search: false },
-    { title: '状态', dataIndex: 'status', search: false, valueEnum: { 0: '启用', 1: '停用' } },
+    { title: '标题', dataIndex: 'title', width: 240, ellipsis: true },
+    { title: '作者', dataIndex: 'author', search: false, width: 128, ellipsis: true },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      search: false,
+      valueEnum: { 0: { text: '启用', status: 'Success' }, 1: { text: '停用', status: 'Default' } },
+    },
     { title: '浏览次数', dataIndex: 'browseCount', search: false },
     {
       title: '操作',
@@ -85,7 +86,7 @@ function Articles() {
       {articles.isError && (
         <Alert type="error" title="文章列表读取失败" description={String(articles.error)} />
       )}
-      <ProTable<Article>
+      <AdminProTable<Article>
         rowKey="id"
         columns={columns}
         loading={articles.isFetching}
@@ -133,7 +134,12 @@ function Categories() {
   const columns: ProColumns<ArticleCategory>[] = [
     { title: '名称', dataIndex: 'name' },
     { title: '排序', dataIndex: 'sort', search: false },
-    { title: '状态', dataIndex: 'status', search: false, valueEnum: { 0: '启用', 1: '停用' } },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      search: false,
+      valueEnum: { 0: { text: '启用', status: 'Success' }, 1: { text: '停用', status: 'Default' } },
+    },
     {
       title: '操作',
       valueType: 'option',
@@ -166,7 +172,7 @@ function Categories() {
   ];
   return (
     <>
-      <ProTable<ArticleCategory>
+      <AdminProTable<ArticleCategory>
         rowKey="id"
         columns={columns}
         actionRef={table}
@@ -220,7 +226,7 @@ export function ArticlePage() {
   const { can } = usePermission();
   if (!can('mall:promotion:list')) return <Result status="403" title="没有文章列表权限" />;
   return (
-    <PageContainer title="商城文章">
+    <AdminListPage title="商城文章">
       <Tabs
         destroyOnHidden
         items={[
@@ -228,6 +234,6 @@ export function ArticlePage() {
           { key: 'categories', label: '文章分类', children: <Categories /> },
         ]}
       />
-    </PageContainer>
+    </AdminListPage>
   );
 }

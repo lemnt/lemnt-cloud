@@ -1,0 +1,27 @@
+.section {
+  min-width: 0;
+  width: 100%;
+}
+
+.section + .section {
+  margin-top: 12px;
+}
+
+.section :global(.ant-descriptions-view) table {
+  table-layout: fixed;
+}
+
+.section :global(.ant-descriptions-item-content),
+.section :global(.ant-descriptions-item-label) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.section :global(.ant-descriptions-item-content) {
+  white-space: pre-wrap;
+}
+
+.extra {
+  margin-top: 12px;
+  min-width: 0;
+}

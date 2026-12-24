@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { PageContainer, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/payNotifyApi';
 
@@ -63,6 +65,8 @@ export function PayNotifyTaskPage() {
     {
       title: '操作',
       valueType: 'option',
+      width: 150,
+      fixed: 'right',
       render: (_, row) => (
         <>
           {can(prefix + ':query') && (
@@ -96,7 +100,7 @@ export function PayNotifyTaskPage() {
   if (!can(prefix + ':list')) return <Result status="403" title="没有派发任务列表权限" />;
   const value = detail.data;
   return (
-    <PageContainer title="支付派发任务">
+    <AdminListPage title="支付派发任务">
       {rows.isError && (
         <Alert
           type="error"
@@ -105,7 +109,7 @@ export function PayNotifyTaskPage() {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <ProTable
+      <AdminProTable
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -197,6 +201,6 @@ export function PayNotifyTaskPage() {
           )
         )}
       </Drawer>
-    </PageContainer>
+    </AdminListPage>
   );
 }

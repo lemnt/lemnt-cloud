@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
-import { FieldCode, PageContainer, ProTable } from '@ant-design/pro-components';
+import { FieldCode } from '@ant-design/pro-components';
 import { App, Button, Descriptions, Drawer, Popconfirm, Typography } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { cleanOperationLog, deleteOperationLog, getOperationLogList } from '../api/logApi';
 import { logKeys } from '../hooks/logKeys';
@@ -44,7 +46,7 @@ export default function OperationLogPage() {
     action.current?.reload();
   }
   const columns: ProColumns<OperationLog>[] = [
-    { title: '模块标题', dataIndex: 'title' },
+    { title: '模块标题', dataIndex: 'title', width: 180, ellipsis: true },
     { title: '业务类型', dataIndex: 'businessType', valueEnum: businessTypes },
     { title: '操作人员', dataIndex: 'operName' },
     { title: '请求方式', dataIndex: 'requestMethod', search: false },
@@ -69,8 +71,8 @@ export default function OperationLogPage() {
     },
   ];
   return (
-    <PageContainer title={false}>
-      <ProTable<OperationLog, OperationLogSearch>
+    <AdminListPage title="操作日志">
+      <AdminProTable<OperationLog, OperationLogSearch>
         search={{ labelWidth: 'auto' }}
         rowKey="operId"
         actionRef={action}
@@ -208,6 +210,6 @@ export default function OperationLogPage() {
           }
         />
       </Drawer>
-    </PageContainer>
+    </AdminListPage>
   );
 }

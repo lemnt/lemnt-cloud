@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react';
 import {
-  PageContainer,
   ProFormDigit,
   ProFormRadio,
   ProFormText,
   ProFormTreeSelect,
-  ProTable,
   type ActionType,
   type ProColumns,
 } from '@ant-design/pro-components';
 import { App, Button, InputNumber, Popconfirm } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum, systemStatusOptions } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { deptKeys } from '../hooks/deptKeys';
@@ -162,8 +162,8 @@ export default function DeptPage() {
   ];
 
   return (
-    <PageContainer title={false}>
-      <ProTable<DeptNode>
+    <AdminListPage title="部门管理">
+      <AdminProTable<DeptNode>
         search={{ labelWidth: 'auto' }}
         rowKey="deptId"
         actionRef={action}
@@ -308,6 +308,6 @@ export default function DeptPage() {
           <ProFormRadio.Group name="status" label="状态" options={systemStatusOptions} />
         </ModalForm>
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

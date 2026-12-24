@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { PageContainer, ProFormText, ProTable } from '@ant-design/pro-components';
-import { App, Button, Popconfirm } from 'antd';
+import { ProFormText } from '@ant-design/pro-components';
+import { App, Button, Dropdown, Popconfirm } from 'antd';
+import type { MenuProps } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
@@ -29,7 +32,7 @@ export default function UserPage() {
   const [roleUser, setRoleUser] = useState<User>();
   const [detailUserId, setDetailUserId] = useState<number>();
   const { can } = usePermission();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -69,6 +72,101 @@ export default function UserPage() {
       message.error(String(error));
     }
   }
+  function renderUserActions(user: User) {
+    if (user.userId === 1) return [];
+    const items: MenuProps['items'] = [];
+    if (can('system:user:query') && can('system:user:edit')) {
+      items.push({
+        key: 'roles',
+        label: '分配角色',
+        onClick: () => setRoleUser(user),
+      });
+    }
+    if (can('system:user:edit')) {
+      const statusLabel = user.status === SystemStatus.Normal ? '停用' : '启用';
+      items.push({
+        key: 'status',
+        label: statusLabel,
+        disabled: status.isPending,
+        onClick: () => {
+          modal.confirm({
+            title: `确认${statusLabel}该用户？`,
+            onOk: async () => {
+              try {
+                await status.mutateAsync(user);
+                message.success('状态已更新');
+                await refresh();
+              } catch (error) {
+                message.error(String(error));
+              }
+            },
+          });
+        },
+      });
+      items.push({
+        key: 'unlock',
+        label: '解锁',
+        disabled: unlock.isPending,
+        onClick: () => {
+          modal.confirm({
+            title: '确认清除该用户的登录失败次数限制？',
+            onOk: async () => {
+              if (unlockOperation.current) return;
+              unlockOperation.current = true;
+              try {
+                if (!(await unlock.mutateAsync(user.userName)).data) throw new Error('解锁未成功');
+                message.success('用户已解锁');
+              } catch (error) {
+                message.error(String(error));
+              } finally {
+                unlockOperation.current = false;
+              }
+            },
+          });
+        },
+      });
+    }
+    if (can('system:user:resetPwd')) {
+      items.push({
+        key: 'password',
+        label: '重置密码',
+        onClick: () => setPasswordUser(user),
+      });
+    }
+    if (can('system:user:remove')) {
+      items.push({
+        key: 'delete',
+        label: '删除',
+        danger: true,
+        disabled: remove.isPending,
+        onClick: () => {
+          modal.confirm({
+            title: '确认删除该用户？',
+            okButtonProps: { danger: true },
+            onOk: () => handleDelete([user.userId]),
+          });
+        },
+      });
+    }
+    return [
+      can('system:user:edit') && can('system:user:query') && (
+        <Button
+          key="edit"
+          type="link"
+          onClick={() => navigate(`/system/user/edit?id=${user.userId}`)}
+        >
+          修改
+        </Button>
+      ),
+      items.length > 0 && (
+        <Dropdown key="more" trigger={['click']} menu={{ items }}>
+          <Button type="link" aria-label={`用户 ${user.userName} 更多操作`}>
+            更多
+          </Button>
+        </Dropdown>
+      ),
+    ];
+  }
   const columns: ProColumns<User>[] = [
     { title: '用户编号', dataIndex: 'userId', search: false },
     {
@@ -103,94 +201,20 @@ export default function UserPage() {
     {
       title: '操作',
       valueType: 'option',
-      render: (_, user) =>
-        user.userId === 1
-          ? []
-          : [
-              can('system:user:edit') && can('system:user:query') && (
-                <Button
-                  key="edit"
-                  type="link"
-                  onClick={() => navigate(`/system/user/edit?id=${user.userId}`)}
-                >
-                  修改
-                </Button>
-              ),
-              can('system:user:query') && can('system:user:edit') && (
-                <Button key="roles" type="link" onClick={() => setRoleUser(user)}>
-                  分配角色
-                </Button>
-              ),
-              can('system:user:edit') && (
-                <Popconfirm
-                  key="status"
-                  title={`确认${user.status === SystemStatus.Normal ? '停用' : '启用'}该用户？`}
-                  onConfirm={async () => {
-                    try {
-                      await status.mutateAsync(user);
-                      message.success('状态已更新');
-                      await refresh();
-                    } catch (error) {
-                      message.error(String(error));
-                    }
-                  }}
-                >
-                  <Button type="link" disabled={status.isPending}>
-                    {user.status === SystemStatus.Normal ? '停用' : '启用'}
-                  </Button>
-                </Popconfirm>
-              ),
-              can('system:user:edit') && (
-                <Popconfirm
-                  key="unlock"
-                  title="确认清除该用户的登录失败次数限制？"
-                  onConfirm={async () => {
-                    if (unlockOperation.current) return;
-                    unlockOperation.current = true;
-                    try {
-                      if (!(await unlock.mutateAsync(user.userName)).data)
-                        throw new Error('解锁未成功');
-                      message.success('用户已解锁');
-                    } catch (error) {
-                      message.error(String(error));
-                    } finally {
-                      unlockOperation.current = false;
-                    }
-                  }}
-                >
-                  <Button type="link" disabled={unlock.isPending}>
-                    解锁
-                  </Button>
-                </Popconfirm>
-              ),
-              can('system:user:resetPwd') && (
-                <Button key="password" type="link" onClick={() => setPasswordUser(user)}>
-                  重置密码
-                </Button>
-              ),
-              can('system:user:remove') && (
-                <Popconfirm
-                  key="delete"
-                  title="确认删除该用户？"
-                  onConfirm={() => handleDelete([user.userId])}
-                >
-                  <Button type="link" danger disabled={remove.isPending}>
-                    删除
-                  </Button>
-                </Popconfirm>
-              ),
-            ],
+      width: 136,
+      fixed: 'right',
+      render: (_, user) => renderUserActions(user),
     },
   ];
 
   return (
-    <PageContainer title={false}>
+    <AdminListPage title="用户管理">
       {departments.error && (
         <Button onClick={() => departments.refetch()}>部门加载失败，点击重试</Button>
       )}
-      <ProTable<User>
+      <AdminProTable<User>
         search={{ labelWidth: 'auto' }}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: 1100 }}
         rowKey="userId"
         actionRef={action}
         columns={columns}
@@ -278,6 +302,6 @@ export default function UserPage() {
           onClose={() => setDetailUserId(undefined)}
         />
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }
