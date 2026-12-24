@@ -1,7 +1,8 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import {
-  activityStatusTabs,
+  activityLifecycleTabs,
+  ActivityLifecycleTag,
   ActivityEntity,
   rewardRuleOverview,
   discountRuleOverview,
@@ -25,7 +26,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
   const navigate = useNavigate();
   const editPath = `/mall/promotion/${kind}-activity/edit`;
   const label = kind === 'reward' ? '满减赠活动' : '限时折扣活动';
-  const [filters, setFilters] = useAdminListState<Pick<ActivityFilter, 'name' | 'status'>>(
+  const [filters, setFilters] = useAdminListState<Pick<ActivityFilter, 'name' | 'lifecycle'>>(
     'filters',
     {},
   );
@@ -117,9 +118,9 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
       : []),
     {
       title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
     { title: '备注', dataIndex: 'remark', search: false },
     {
@@ -176,22 +177,20 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
       <AdminProTable<ActivityListRow>
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
-        statusTabs={activityStatusTabs(filters.status, (status) => {
-          setFilters((current) => ({ ...current, status }));
+        statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
+          setFilters((current) => ({ ...current, lifecycle }));
           setPage((current) => ({ ...current, pageNum: 1 }));
         })}
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1000 }}
-        columns={columns.map((column) =>
-          column.dataIndex === 'status' ? { ...column, search: false } : column,
-        )}
+        columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status: filters.status,
+            lifecycle: filters.lifecycle,
           });
           setPage({ ...page, pageNum: 1 });
         }}

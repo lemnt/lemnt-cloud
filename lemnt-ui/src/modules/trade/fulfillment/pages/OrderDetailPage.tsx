@@ -1,8 +1,14 @@
 import { Alert, Button, Result, Space, Spin, Table, Image } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import {
+  BusinessDetailLink,
+  useBusinessBack,
+  validBusinessKey,
+} from '@/shared/components/BusinessDetailLink';
+import { RelatedPayments } from '@/modules/trade/payment/components/PaymentRelations';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { checkoutStatusEnum } from '../../../mall/checkout/constants';
@@ -16,15 +22,18 @@ import styles from '../fulfillment.module.css';
 export default function OrderDetailPage() {
   const [params] = useSearchParams();
   const no = params.get('orderNo') ?? '';
-  const navigate = useNavigate();
   const location = useLocation();
   const listPath = useAdminListPath('/trade/order');
   const { can } = usePermission();
   const allowed = can('trade:fulfillment:list') && can('trade:fulfillment:query');
-  const detailNo = no.trim() && no.length <= 40 ? no : undefined;
+  const detailNo = validBusinessKey('order', no) ? no : undefined;
   const detail = useQuery({
     queryKey: fulfillmentKeys.detail(detailNo),
-    queryFn: () => getOrder(detailNo!),
+    queryFn: async () => {
+      const value = await getOrder(detailNo!);
+      if (value.orderNo !== detailNo) throw Error('返回的订单编号不匹配');
+      return value;
+    },
     enabled: !!detailNo && allowed,
     gcTime: 0,
   });
@@ -48,22 +57,23 @@ export default function OrderDetailPage() {
     typeof location.state?.returnSearch === 'string' && location.state.returnSearch.startsWith('?')
       ? location.state.returnSearch
       : '';
-  const back = () =>
-    navigate(returnSearch ? listPath.split(/[?#]/, 1)[0] + returnSearch : listPath);
+  const { back, backText } = useBusinessBack(
+    returnSearch ? listPath.split(/[?#]/, 1)[0] + returnSearch : listPath,
+  );
   if (!allowed)
     return (
-      <AdminEditPage title="订单详情" onBack={back}>
+      <AdminEditPage title="订单详情" onBack={back} backText={backText}>
         <Result status="403" title="没有订单详情权限" />
       </AdminEditPage>
     );
   if (!detailNo)
     return (
-      <AdminEditPage title="订单详情" onBack={back}>
+      <AdminEditPage title="订单详情" onBack={back} backText={backText}>
         <Result status="404" title="订单编号不合法" />
       </AdminEditPage>
     );
   return (
-    <AdminEditPage title="订单详情" wide onBack={back}>
+    <AdminEditPage title="订单详情" wide onBack={back} backText={backText}>
       <Space orientation="vertical" size="middle" className={styles.stack}>
         <Alert title="收件信息仅用于履约，订单价格与优惠以历史快照为准。" type="info" showIcon />
         {detail.isFetching && <Spin />}
@@ -75,13 +85,17 @@ export default function OrderDetailPage() {
             action={<Button onClick={() => void detail.refetch()}>重试</Button>}
           />
         )}
-        {can('trade:fulfillment:query') && detail.data && (
+        {can('trade:fulfillment:query') && detail.data && !detail.isError && (
           <>
             <AdminDetailSection
               title="订单概况"
               items={[
                 { key: 'order', label: '订单编号', children: detail.data.orderNo },
-                { key: 'member', label: '会员编号', children: detail.data.memberId },
+                {
+                  key: 'member',
+                  label: '会员编号',
+                  children: <BusinessDetailLink target="member" value={detail.data.memberId} />,
+                },
                 {
                   key: 'state',
                   label: '状态',
@@ -271,7 +285,14 @@ export default function OrderDetailPage() {
                           : '未记录',
                   },
                   { title: '商品', dataIndex: 'productName' },
-                  { title: 'SPU', render: (_, row) => row.spuName ?? '未记录' },
+                  {
+                    title: 'SPU',
+                    render: (_, row) => (
+                      <BusinessDetailLink target="spu" value={row.spuId}>
+                        {row.spuName ?? '未记录'}
+                      </BusinessDetailLink>
+                    ),
+                  },
                   {
                     title: '下单规格',
                     render: (_, row) =>
@@ -310,7 +331,11 @@ export default function OrderDetailPage() {
               <Alert type="info" title="该订单有售后处理中，完成后可继续申请剩余商品" />
             )}
             <OrderRemarkPanel orderNo={detail.data.orderNo} />
-            <OrderAfterSalesPanel orderNo={detail.data.orderNo} />
+            <RelatedPayments key={'pay:' + detail.data.orderNo} orderNo={detail.data.orderNo} />
+            <OrderAfterSalesPanel
+              key={'after:' + detail.data.orderNo}
+              orderNo={detail.data.orderNo}
+            />
             <OrderLogPanel orderNo={detail.data.orderNo} />
           </>
         )}

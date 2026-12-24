@@ -5,6 +5,7 @@ import com.lemnt.promotion.application.promotion.dto.RewardActivityDTO;
 import com.lemnt.promotion.application.promotion.qry.RewardActivityPageQry;
 import com.lemnt.promotion.application.promotion.service.ActivityManagementService;
 import com.lemnt.promotion.domain.promotion.model.ActivityFilter;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,11 @@ public class RewardActivityPageQueryExe {
     public PageResult<RewardActivityDTO> execute(RewardActivityPageQry query) {
         return service.pageReward(
                 new ActivityFilter(
-                        query.name(), query.status(), query.pageNum(), query.pageSize()));
+                        query.name(),
+                        query.status(),
+                        query.lifecycle(),
+                        ActivityLifecycle.now(),
+                        query.pageNum(),
+                        query.pageSize()));
     }
 }

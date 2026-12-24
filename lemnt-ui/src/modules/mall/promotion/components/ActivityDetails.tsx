@@ -1,4 +1,5 @@
-import { Table, Tag } from 'antd';
+import { ActivityLifecycleTag } from './activityListPresentation';
+import { Table } from 'antd';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { RewardActivity, DiscountActivity } from '../types';
 
@@ -11,12 +12,13 @@ export function ActivityDetails({ value }: { value: RewardActivity | DiscountAct
           { key: 'name', label: '名称', children: value.name },
           {
             key: 'status',
-            label: '状态',
-            children: (
-              <Tag color={value.status === 0 ? 'green' : undefined}>
-                {value.status === 0 ? '开启' : '关闭'}
-              </Tag>
-            ),
+            label: '启停状态',
+            children: value.status === 0 ? '开启' : '关闭',
+          },
+          {
+            key: 'lifecycle',
+            label: '生命周期',
+            children: <ActivityLifecycleTag row={value} />,
           },
           { key: 'start', label: '开始时间', children: value.startTime },
           { key: 'end', label: '结束时间', children: value.endTime },

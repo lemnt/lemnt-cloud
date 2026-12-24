@@ -17,6 +17,11 @@ public class ProductStockReservationGatewayImpl implements ProductStockReservati
     private final ProductStockReservationMapper stockReservationMapper;
 
     @Override
+    public long activeQuantity(Long productId) {
+        return stockReservationMapper.activeQuantity(productId);
+    }
+
+    @Override
     public boolean hasActive(Long productId) {
         return stockReservationMapper.selectCount(
                         Wrappers.lambdaQuery(ProductStockReservationDO.class)

@@ -193,6 +193,18 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
     }
 
     @Override
+    public boolean moveCategory(Long id, Long expectedCategoryId, Long targetCategoryId) {
+        return productSpuMapper.update(
+                        null,
+                        Wrappers.<ProductSpuDO>lambdaUpdate()
+                                .eq(ProductSpuDO::getId, id)
+                                .eq(ProductSpuDO::getCategoryId, expectedCategoryId)
+                                .in(ProductSpuDO::getStatus, "ON_SHELF", "OFF_SHELF")
+                                .set(ProductSpuDO::getCategoryId, targetCategoryId))
+                == 1;
+    }
+
+    @Override
     public boolean shelf(Long id, boolean onShelf) {
         return productSpuMapper.update(
                         null,

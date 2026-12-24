@@ -1,5 +1,9 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
+import com.lemnt.product.application.product.cmd.ProductStockAdjustCmd;
+import com.lemnt.product.application.product.cmd.ProductSpuCategoryMoveCmd;
+import com.lemnt.product.adapter.admin.product.req.ProductStockAdjustmentReq;
+import com.lemnt.product.adapter.admin.product.req.ProductSpuCategoryMoveReq;
 import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.application.product.qry.*;
 
@@ -40,5 +44,21 @@ public final class ProductManagementReqConverter {
                 req.categoryId(),
                 req.brandId(),
                 req.stockStatus());
+    }
+
+    public static ProductSpuCategoryMoveCmd move(Long id, ProductSpuCategoryMoveReq req) {
+        return new ProductSpuCategoryMoveCmd(id, req.expectedCategoryId(), req.targetCategoryId());
+    }
+
+    public static ProductStockAdjustCmd adjust(
+            Long id, Long skuId, Long operatorId, ProductStockAdjustmentReq req) {
+        return new ProductStockAdjustCmd(
+                id,
+                skuId,
+                operatorId,
+                req.requestNo(),
+                req.expectedStock(),
+                req.delta(),
+                req.reason());
     }
 }

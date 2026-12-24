@@ -11,10 +11,12 @@ import com.lemnt.promotion.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.promotion.domain.product.model.ProductSpu;
 import com.lemnt.promotion.domain.promotion.gateway.BargainActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.BargainRecordGateway;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import com.lemnt.promotion.domain.promotion.model.BargainActivity;
 import com.lemnt.promotion.domain.promotion.model.BargainFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -207,7 +209,7 @@ public class BargainActivityManagementService {
         return dto(activity(id));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResult<BargainActivityDTO> page(BargainActivityPageQry qry) {
         require(
                 qry.pageNum() != null
@@ -216,10 +218,19 @@ public class BargainActivityManagementService {
                         && qry.pageSize() >= 1
                         && qry.pageSize() <= 100,
                 "分页参数不合法");
+        var asOf = ActivityLifecycle.now();
         var page =
                 activities.page(
-                        new BargainFilter(qry.name(), qry.status(), qry.pageNum(), qry.pageSize()));
-        return PageResult.of(page.getRecords().stream().map(this::dto).toList(), page.getTotal());
+                        new BargainFilter(
+                                qry.name(),
+                                qry.status(),
+                                qry.lifecycle(),
+                                asOf,
+                                qry.pageNum(),
+                                qry.pageSize()));
+        return PageResult.of(
+                page.getRecords().stream().map(value -> dto(value, asOf)).toList(),
+                page.getTotal());
     }
 
     @Transactional(readOnly = true)
@@ -239,6 +250,10 @@ public class BargainActivityManagementService {
     }
 
     private BargainActivityDTO dto(BargainActivity value) {
+        return dto(value, ActivityLifecycle.now());
+    }
+
+    private BargainActivityDTO dto(BargainActivity value, LocalDateTime asOf) {
         var spu = spus.findSpu(value.spuId());
         var sku = skus.catalogSku(value.skuId());
         return new BargainActivityDTO(
@@ -247,6 +262,7 @@ public class BargainActivityManagementService {
                 value.startTime(),
                 value.endTime(),
                 value.status(),
+                ActivityLifecycle.at(value.status(), value.startTime(), value.endTime(), asOf),
                 value.spuId(),
                 spu == null ? null : spu.name(),
                 spu == null ? null : spu.image(),

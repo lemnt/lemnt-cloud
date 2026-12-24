@@ -1,3 +1,4 @@
+import { assertActivityLifecyclePage, decodeActivityLifecycle } from '../activityLifecycle';
 import { request } from '@/api/request';
 import type {
   ActivityKind,
@@ -9,6 +10,8 @@ import type {
   DiscountValues,
   RewardActivity,
   DiscountActivity,
+  RewardOverview,
+  DiscountOverview,
 } from '../types';
 
 const path = (kind: ActivityKind) => `/mall/promotion/${kind}-activities`;
@@ -49,11 +52,65 @@ function summary(raw: unknown): ActivitySummary {
     id: activityId(v.id),
     name: text(v.name),
     status: v.status,
+    lifecycle: decodeActivityLifecycle(v.lifecycle),
     startTime: text(v.startTime),
     endTime: text(v.endTime),
     remark: v.remark == null ? null : text(v.remark),
   };
 }
+function overviewCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+    throw Error('活动规则数量不合法');
+  return value;
+}
+
+function decodeRewardOverview(raw: unknown): RewardOverview {
+  const v = object(raw);
+  const ruleCount = overviewCount(v.ruleCount);
+  if (!ruleCount) return { ruleCount };
+  if (typeof v.firstFreeDelivery !== 'boolean' || typeof v.firstCouponGift !== 'boolean')
+    throw Error('满减首档概览不合法');
+  return {
+    ruleCount,
+    first: {
+      limit: decimal(v.firstLimit),
+      discountPrice: decimal(v.firstDiscountPrice),
+      freeDelivery: v.firstFreeDelivery,
+      point: v.firstPoint == null ? 0 : overviewCount(v.firstPoint),
+      couponGift: v.firstCouponGift,
+    },
+  };
+}
+
+function decodeDiscountOverview(raw: unknown): DiscountOverview {
+  const v = object(raw);
+  const ruleCount = overviewCount(v.ruleCount);
+  const productCount = overviewCount(v.productCount);
+  if (productCount > ruleCount || (ruleCount > 0 && productCount === 0))
+    throw Error('折扣商品数量不合法');
+  if (!ruleCount) return { ruleCount, productCount };
+  const type = v.firstDiscountType;
+  if (type === 'PRICE') {
+    return {
+      ruleCount,
+      productCount,
+      first: {
+        discountType: type,
+        discountPrice: decimal(v.firstDiscountPrice),
+        discountPercent: null,
+      },
+    };
+  }
+  if (type !== 'PERCENT') throw Error('折扣示例类型不合法');
+  const rate = overviewCount(v.firstDiscountPercent);
+  if (rate < 1 || rate > 9999) throw Error('折扣示例比例不合法');
+  return {
+    ruleCount,
+    productCount,
+    first: { discountType: type, discountPercent: rate, discountPrice: null },
+  };
+}
+
 export async function getActivityPage(
   kind: ActivityKind,
   q: ActivityFilter,
@@ -63,6 +120,7 @@ export async function getActivityPage(
     params: {
       name: q.name?.trim() || undefined,
       status: q.status,
+      lifecycle: q.lifecycle,
       pageNum: q.pageNum,
       pageSize: q.pageSize,
     },
@@ -70,16 +128,31 @@ export async function getActivityPage(
   const total = r.total;
   if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0)
     throw Error('活动总数不合法');
-  return {
-    records: array(r.rows).map((raw) => {
-      const row = object(raw);
-      if (kind === 'reward' && row.rules != null && row.productScopeValues != null)
-        return decodeReward(row);
-      if (kind === 'discount' && row.products != null) return decodeDiscount(row);
-      return summary(row);
-    }),
-    total,
-  };
+  return assertActivityLifecyclePage(
+    {
+      records: array(r.rows).map((raw): ActivityListRow => {
+        const row = object(raw);
+        if (row.overview != null) {
+          if (kind === 'reward') {
+            if (row.conditionType !== 'PRICE' && row.conditionType !== 'COUNT')
+              throw Error('满减条件不合法');
+            return {
+              ...summary(row),
+              conditionType: row.conditionType,
+              rewardOverview: decodeRewardOverview(row.overview),
+            };
+          }
+          return { ...summary(row), discountOverview: decodeDiscountOverview(row.overview) };
+        }
+        if (kind === 'reward' && row.rules != null && row.productScopeValues != null)
+          return decodeReward(row);
+        if (kind === 'discount' && row.products != null) return decodeDiscount(row);
+        return summary(row);
+      }),
+      total,
+    },
+    q.lifecycle,
+  );
 }
 export async function getReward(id: string): Promise<RewardActivity> {
   return decodeReward(

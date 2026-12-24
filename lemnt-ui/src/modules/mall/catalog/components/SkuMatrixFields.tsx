@@ -119,7 +119,11 @@ export function SkuMatrixFields({
   const batchSet = (field: 'price' | 'stock', value: number | null) => {
     if (value === null || !matches) return;
     form.setFields(
-      rows.map((_, index) => ({ name: ['skus', index, field], value, errors: [], warnings: [] })),
+      rows.flatMap((row, index) =>
+        field === 'stock' && row.id
+          ? []
+          : [{ name: ['skus', index, field], value, errors: [], warnings: [] }],
+      ),
     );
     onDirty();
   };
@@ -218,16 +222,16 @@ export function SkuMatrixFields({
         </Button>
         <InputNumber
           aria-label="批量可用库存"
-          placeholder="批量可用库存"
+          placeholder="新增SKU批量库存"
           min={0}
           max={MAX_STOCK}
           precision={0}
           value={stock}
-          disabled={disabled || !matches}
+          disabled={disabled || !matches || rows.every((row) => Boolean(row.id))}
           onChange={setStock}
         />
         <Button
-          disabled={disabled || !matches || stock === null}
+          disabled={disabled || !matches || stock === null || rows.every((row) => Boolean(row.id))}
           onClick={() => batchSet('stock', stock)}
         >
           批量填库存
@@ -240,7 +244,8 @@ export function SkuMatrixFields({
         onUploadState={onUploadState}
       />
       <Typography.Text type="secondary">
-        既有 SKU 编码不可修改。向右滚动可编辑划线价、成本价、条码、尺寸、图片与佣金。
+        既有 SKU
+        编码不可修改，可用库存由商品列表的调整库存入口独立维护（此处仅显示读取时库存）。向右滚动可编辑划线价、成本价、条码、尺寸、图片与佣金。
       </Typography.Text>
     </>
   );
@@ -336,7 +341,7 @@ function SkuTable({
             >
               <InputNumber
                 aria-label={`SKU ${row.name + 1} ${title}`}
-                disabled={disabled}
+                disabled={disabled || (field === 'stock' && Boolean(rows[row.name]?.id))}
                 min={0}
                 max={max}
                 precision={precision}

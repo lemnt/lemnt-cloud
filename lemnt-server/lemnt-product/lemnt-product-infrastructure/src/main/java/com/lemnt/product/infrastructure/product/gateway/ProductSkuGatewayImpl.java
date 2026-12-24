@@ -117,7 +117,6 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
                                 .set(ProductSkuDO::getPrice, row.getPrice())
                                 .set(ProductSkuDO::getMainImage, row.getMainImage())
                                 .set(ProductSkuDO::getSpecs, row.getSpecs())
-                                .set(ProductSkuDO::getStock, row.getStock())
                                 .set(ProductSkuDO::getWeight, row.getWeight())
                                 .set(ProductSkuDO::getVolume, row.getVolume())
                                 .set(ProductSkuDO::getMarketPrice, row.getMarketPrice())
@@ -236,6 +235,18 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
     @Override
     public Product lockById(Long id) {
         return toDomain(productSkuMapper.lockById(id));
+    }
+
+    @Override
+    public boolean adjustAvailableStock(Long id, int expectedStock, int targetStock) {
+        return productSkuMapper.update(
+                        new ProductSkuDO(),
+                        Wrappers.<ProductSkuDO>lambdaUpdate()
+                                .eq(ProductSkuDO::getId, id)
+                                .eq(ProductSkuDO::getStock, expectedStock)
+                                .in(ProductSkuDO::getStatus, "ON_SHELF", "OFF_SHELF")
+                                .set(ProductSkuDO::getStock, targetStock))
+                == 1;
     }
 
     /**

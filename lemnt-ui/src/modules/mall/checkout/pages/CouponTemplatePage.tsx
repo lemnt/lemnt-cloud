@@ -1,7 +1,7 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
-import { ProFormText, type ProColumns } from '@ant-design/pro-components';
+import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result, Progress, Space, Input, Select, Card } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -9,20 +9,18 @@ import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
-import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { listContextEpoch } from '@/shared/listContext/listContextMemory';
 import {
   getCouponTemplates,
   deleteCouponTemplate,
   enableCouponTemplate,
-  issueCoupon,
   getPublicCouponTemplates,
   setCouponPublicClaim,
 } from '../api/checkoutApi';
-import { positiveId } from '../checkoutDecoders';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { couponKindEnum } from '../constants';
-import { CouponMemberField } from '../components/CouponMemberPicker';
+import { CouponBatchIssueDialog } from '../components/CouponBatchIssueDialog';
 import type { CouponTemplate } from '../types';
 
 const EDIT_PATH = '/mall/coupon/edit';
@@ -33,6 +31,7 @@ export default function CouponTemplatePage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [issuing, setIssuing] = useState<CouponTemplate>();
+  const [recovering, setRecovering] = useState(false);
   const [keyword, setKeyword] = useAdminListState('keyword', '');
   const [kind, setKind] = useAdminListState<CouponTemplate['kind'] | undefined>('kind', undefined);
   const [enabled, setEnabled] = useAdminListState<boolean | undefined>('enabled', undefined);
@@ -53,10 +52,6 @@ export default function CouponTemplatePage() {
   const enable = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
       enableCouponTemplate(id, enabled),
-  });
-  const issue = useMutation({
-    mutationFn: ({ memberId, templateId }: { memberId: string; templateId: string }) =>
-      issueCoupon(memberId, templateId),
   });
   async function refresh() {
     try {
@@ -93,7 +88,7 @@ export default function CouponTemplatePage() {
       title: '发放进度',
       render: (_, row) => (
         <div style={{ minWidth: 100 }}>
-          {row.totalCount > 0 && (
+          {row.takeType === 'USER' && row.totalCount > 0 && (
             <Progress
               percent={Math.min(
                 100,
@@ -104,7 +99,8 @@ export default function CouponTemplatePage() {
             />
           )}
           <span>
-            {row.issuedCount} / {row.totalCount === -1 ? '不限' : row.totalCount}
+            {row.issuedCount} /{' '}
+            {row.takeType !== 'USER' || row.totalCount === -1 ? '不限' : row.totalCount}
           </span>
         </div>
       ),
@@ -193,7 +189,7 @@ export default function CouponTemplatePage() {
           <Button
             key="issue"
             type="link"
-            disabled={!row.enabled || row.takeType !== 'ADMIN' || issue.isPending}
+            disabled={!row.enabled || row.takeType !== 'ADMIN'}
             onClick={() => setIssuing(row)}
           >
             {LIST_ACTION.issueCoupon}
@@ -302,6 +298,11 @@ export default function CouponTemplatePage() {
         }}
         scroll={{ x: 1200 }}
         toolBarRender={() => [
+          can('mall:coupon:issue') && (
+            <Button key="recover" onClick={() => setRecovering(true)}>
+              查询发券批次
+            </Button>
+          ),
           can('mall:coupon-template:add') && (
             <Button key="add" type="primary" onClick={() => navigate(EDIT_PATH)}>
               新增优惠券模板
@@ -309,46 +310,17 @@ export default function CouponTemplatePage() {
           ),
         ]}
       />
-      <AdminModalForm<{ memberId: string }>
-        key={issuing?.id ?? 'issue'}
-        title={`发放：${issuing?.name ?? ''}`}
-        open={Boolean(issuing)}
-        onOpenChange={(value) => {
-          if (!value) setIssuing(undefined);
-        }}
-        modalProps={{ destroyOnHidden: true, maskClosable: false }}
-        submitter={{ submitButtonProps: { loading: issue.isPending } }}
-        onFinish={async ({ memberId }) => {
-          if (!issuing || issue.isPending || !can('mall:coupon:issue')) return false;
-          try {
-            const coupon = await issue.mutateAsync({
-              memberId: positiveId(memberId.trim()),
-              templateId: issuing.id,
-            });
-            message.success(`已发放优惠券 ${coupon.id}，状态 ${coupon.status}`);
+      {can('mall:coupon:issue') && (issuing || recovering) && (
+        <CouponBatchIssueDialog
+          key={listContextEpoch() + ':' + (issuing?.id ?? 'recover')}
+          template={issuing}
+          onRefresh={refresh}
+          onClose={() => {
             setIssuing(undefined);
-            await refresh();
-            return true;
-          } catch (reason) {
-            message.error(String(reason));
-            return false;
-          }
-        }}
-      >
-        {can('member:user:query') ? (
-          <CouponMemberField />
-        ) : (
-          <ProFormText
-            name="memberId"
-            label="目标会员编号"
-            tooltip="无会员查询权限时，仅可按已知编号发放"
-            rules={[
-              { required: true },
-              { pattern: /^[1-9]\d{0,18}$/, message: '请输入正整数编号' },
-            ]}
-          />
-        )}
-      </AdminModalForm>
+            setRecovering(false);
+          }}
+        />
+      )}
     </AdminListPage>
   );
 }

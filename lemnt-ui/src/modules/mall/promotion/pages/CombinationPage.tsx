@@ -1,6 +1,10 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { activityStatusTabs, ActivityEntity } from '../components/activityListPresentation';
+import {
+  activityLifecycleTabs,
+  ActivityLifecycleTag,
+  ActivityEntity,
+} from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +21,7 @@ export function CombinationActivityPage() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const [filters, setFilters] = useAdminListState<
-    Pick<CombinationActivityFilter, 'name' | 'status' | 'spuId'>
+    Pick<CombinationActivityFilter, 'name' | 'lifecycle' | 'spuId'>
   >('filters', {});
   const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
@@ -76,9 +80,9 @@ export function CombinationActivityPage() {
     },
     {
       title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
     {
       title: '操作',
@@ -136,22 +140,20 @@ export function CombinationActivityPage() {
       <AdminProTable<CombinationActivity>
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
-        statusTabs={activityStatusTabs(filters.status, (status) => {
-          setFilters((current) => ({ ...current, status }));
+        statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
+          setFilters((current) => ({ ...current, lifecycle }));
           setPage((current) => ({ ...current, pageNum: 1 }));
         })}
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}
-        columns={columns.map((column) =>
-          column.dataIndex === 'status' ? { ...column, search: false } : column,
-        )}
+        columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status: filters.status,
+            lifecycle: filters.lifecycle,
             spuId: typeof v.spuId === 'string' ? v.spuId : undefined,
           });
           setPage({ ...page, pageNum: 1 });

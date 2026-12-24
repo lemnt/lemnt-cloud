@@ -1,5 +1,6 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
@@ -11,7 +12,6 @@ import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/walletApi';
-import { WalletTransactions } from '../components/WalletTransactions';
 
 function newRequestNo() {
   return 'ADJ-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -41,19 +41,11 @@ export function WalletPage() {
   };
   const setPage = (value: { pageNum: number; pageSize: number }) =>
     setWalletPage({ ...value, memberId: linkedId });
-  const [detailMember, setDetailMember] = useState<string>();
   const [adjustMember, setAdjustMember] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
     queryFn: () => api.getWallets({ ...filters, ...page }),
     enabled: can(prefix + ':list') && !invalidLinkedId,
-  });
-  const detail = useQuery({
-    queryKey: [prefix, 'detail', detailMember],
-    queryFn: () => api.getWallet(detailMember ?? ''),
-    enabled: !!detailMember && can(prefix + ':query'),
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
   });
   const adjust = useMutation({
     mutationFn: (values: api.WalletAdjustValues) => api.adjustWallet(adjustMember ?? '', values),
@@ -71,13 +63,17 @@ export function WalletPage() {
       dataIndex: 'id',
       search: false,
       render: (_, row) => (
-        <AdminDetailLink
-          value={row.id}
-          onDetail={can(prefix + ':query') ? () => setDetailMember(row.memberId) : undefined}
-        />
+        <BusinessDetailLink target="wallet" value={row.memberId}>
+          {row.id}
+        </BusinessDetailLink>
       ),
     },
-    { title: '会员编号', dataIndex: 'memberId', initialValue: rawId || undefined },
+    {
+      title: '会员编号',
+      dataIndex: 'memberId',
+      initialValue: rawId || undefined,
+      render: (_, row) => <BusinessDetailLink target="member" value={row.memberId} />,
+    },
     { title: '可用余额', dataIndex: 'balance', search: false },
     { title: '冻结金额', dataIndex: 'freezePrice', search: false },
     { title: '累计净消费', dataIndex: 'totalExpense', search: false },
@@ -100,7 +96,6 @@ export function WalletPage() {
     },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包列表权限" />;
-  const value = detail.data;
   return (
     <AdminListPage title="会员钱包">
       {invalidLinkedId && <Alert type="warning" title="会员编号不合法，请重置筛选或输入正确编号" />}
@@ -150,39 +145,6 @@ export function WalletPage() {
           onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
         }}
       />
-      <Drawer
-        open={!!detailMember}
-        title="钱包详情"
-        onClose={() => setDetailMember(undefined)}
-        width="min(100vw, 1000px)"
-      >
-        {detail.isFetching ? (
-          '正在读取…'
-        ) : detail.isError ? (
-          <Alert
-            type="error"
-            title="详情读取失败"
-            description={String(detail.error)}
-            action={<Button onClick={() => detail.refetch()}>重试</Button>}
-          />
-        ) : (
-          value && (
-            <>
-              <Descriptions
-                column={2}
-                items={[
-                  { key: 'member', label: '会员编号', children: value.memberId },
-                  { key: 'balance', label: '可用余额', children: value.balance },
-                  { key: 'freeze', label: '冻结金额', children: value.freezePrice },
-                  { key: 'expense', label: '累计净消费', children: value.totalExpense },
-                  { key: 'recharge', label: '累计充值', children: value.totalRecharge },
-                ]}
-              />
-              <WalletTransactions key={value.memberId} memberId={value.memberId} />
-            </>
-          )
-        )}
-      </Drawer>
       {adjustMember && (
         <AdminModalForm<api.WalletAdjustValues>
           key={adjustMember}
@@ -295,8 +257,16 @@ export function WalletTransferPage() {
         />
       ),
     },
-    { title: '转出会员', dataIndex: 'fromMemberId' },
-    { title: '转入会员', dataIndex: 'toMemberId' },
+    {
+      title: '转出会员',
+      dataIndex: 'fromMemberId',
+      render: (_, row) => <BusinessDetailLink target="member" value={row.fromMemberId} />,
+    },
+    {
+      title: '转入会员',
+      dataIndex: 'toMemberId',
+      render: (_, row) => <BusinessDetailLink target="member" value={row.toMemberId} />,
+    },
     { title: '金额（元）', dataIndex: 'amount', search: false },
     { title: '状态', dataIndex: 'status', search: false },
     { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },

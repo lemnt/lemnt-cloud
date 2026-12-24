@@ -1,5 +1,5 @@
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { ActivityEntity } from './activityListPresentation';
+import { ActivityEntity, ActivityLifecycleTag } from './activityListPresentation';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Popconfirm } from 'antd';
 import type { SeckillActivity, SeckillConfig } from '../types';
@@ -55,9 +55,9 @@ export function seckillActivityColumns({
     },
     {
       title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} seckill />,
     },
     {
       title: '活动时间',

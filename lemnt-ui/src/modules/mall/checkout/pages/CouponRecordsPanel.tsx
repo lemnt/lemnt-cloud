@@ -4,6 +4,7 @@ import { type ActionType, type ProColumns } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getCouponRecords, revokeCoupon } from '../api/checkoutApi';
 import { couponStatusEnum } from '../constants';
@@ -23,7 +24,16 @@ export default function CouponRecordsPanel() {
   if (!can('mall:coupon:list')) return null;
   const columns: ProColumns<CouponManagementRecord>[] = [
     { title: '优惠券编号', dataIndex: 'id', search: false },
-    { title: '模板名称', dataIndex: ['terms', 'name'], search: false },
+    {
+      title: '模板名称（发放时）',
+      dataIndex: ['terms', 'name'],
+      search: false,
+      render: (_, row) => (
+        <BusinessDetailLink target="couponTemplate" value={row.templateId}>
+          {row.terms?.name ?? row.templateId}
+        </BusinessDetailLink>
+      ),
+    },
     { title: '会员编号', dataIndex: 'memberId' },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: couponStatusEnum },
     { title: '使用时间', dataIndex: 'useTime', search: false },

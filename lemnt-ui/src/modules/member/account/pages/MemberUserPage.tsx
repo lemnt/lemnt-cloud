@@ -6,7 +6,7 @@ import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminListPage } from '@/shared/components/AdminListPage';
-import { getAreas, areaName } from '@/modules/system/area/api/areaApi';
+import { getAreas } from '@/modules/system/area/api/areaApi';
 import { useState } from 'react';
 import {
   ProFormText,
@@ -14,18 +14,17 @@ import {
   ProFormSelect,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Result, Space, Table } from 'antd';
+import { Alert, App, Button, Result, Space } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { businessDetailPath } from '@/shared/components/BusinessDetailLink';
+import { memberTagsText } from '../memberProfileSummary';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
-import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
-import { MemberProfileDetails } from '../components/MemberProfileDetails';
-import { MemberRelatedData } from '../components/MemberRelatedData';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/memberApi';
 import MemberStatisticsDrawer from './MemberStatisticsDrawer';
 import { memberKeys, memberSexLabels } from '../types';
-import type { MemberProfile, MemberUserPageQuery, MemberAddress } from '../types';
+import type { MemberProfile, MemberUserPageQuery } from '../types';
 
 type ActionKind = 'points' | 'level' | 'group' | 'tags';
 interface Action {
@@ -52,23 +51,18 @@ const permissions: Record<ActionKind, string> = {
   group: 'member:user:update',
   tags: 'member:user:update',
 };
-/** 只展示已读取的真实标签名，区分未知与已知无绑定。 */
-function memberTagsText(profile: MemberProfile) {
-  if (profile.tagNames?.length) return profile.tagNames.join('、');
-  return profile.tagIds === undefined ? '未读取' : profile.tagIds.length ? '名称未记录' : '未设置';
-}
 export default function MemberUserPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
   const menus = useSession((state) => state.menus);
   const walletPath = homeShortcuts(menus, ['trade/wallet/index'])[0]?.path;
   const [query, setQuery] = useAdminListState<MemberUserPageQuery>('query', {
     pageNum: 1,
     pageSize: 20,
   });
-  const [detail, setDetail] = useState<string>();
   const [statisticsOpen, setStatisticsOpen] = useState(false);
   const [action, setAction] = useState<Action>();
   const [frozen, setFrozen] = useState<Values>();
@@ -82,16 +76,6 @@ export default function MemberUserPage() {
     queryFn: getAreas,
     enabled: can('member:user:query'),
     staleTime: Infinity,
-  });
-  const profile = useQuery({
-    queryKey: memberKeys.detail(detail),
-    queryFn: () => api.getMember(detail!),
-    enabled: !!detail && can('member:user:query'),
-  });
-  const addresses = useQuery({
-    queryKey: [...memberKeys.detail(detail), 'addresses'],
-    queryFn: () => api.getMemberAddresses(detail!),
-    enabled: !!detail && can('member:address:query'),
   });
   const levels = useQuery({
     queryKey: memberKeys.metadata('levels'),
@@ -175,15 +159,20 @@ export default function MemberUserPage() {
       title: '会员信息',
       dataIndex: 'nickname',
       search: false,
-      render: (_, row) => (
-        <AdminEntityCell
-          title={row.nickname || row.name || `会员 ${row.id}`}
-          onDetail={can('member:user:query') ? () => setDetail(row.id) : undefined}
-          description={`会员编号：${row.id}`}
-          image={row.avatar ?? null}
-          compact
-        />
-      ),
+      render: (_, row) => {
+        const to = businessDetailPath('member', row.id, menus, can);
+        return (
+          <AdminEntityCell
+            title={row.nickname || row.name || `会员 ${row.id}`}
+            onDetail={
+              to ? () => navigate(to, { state: { businessOrigin: location.pathname } }) : undefined
+            }
+            description={`会员编号：${row.id}`}
+            image={row.avatar ?? null}
+            compact
+          />
+        );
+      },
     },
     { title: '手机号', dataIndex: 'mobile' },
     {
@@ -254,7 +243,11 @@ export default function MemberUserPage() {
           {walletPath && can('trade:wallet:list') && (
             <Button
               type="link"
-              onClick={() => navigate(walletPath + '?' + new URLSearchParams({ memberId: row.id }))}
+              onClick={() => {
+                const to = businessDetailPath('wallet', row.id, menus, can);
+                if (to) navigate(to, { state: { businessOrigin: location.pathname } });
+                else navigate(walletPath + '?' + new URLSearchParams({ memberId: row.id }));
+              }}
             >
               会员钱包
             </Button>
@@ -327,65 +320,6 @@ export default function MemberUserPage() {
           onChange: (pageNum, pageSize) => setQuery({ ...query, pageNum, pageSize }),
         }}
       />
-      <Drawer
-        title="会员详情"
-        open={!!detail}
-        onClose={() => setDetail(undefined)}
-        width="min(960px, 100vw)"
-        destroyOnHidden
-      >
-        {profile.isFetching && <p>正在读取会员资料…</p>}
-        {profile.isError && (
-          <Alert
-            type="error"
-            title="详情读取失败"
-            action={<Button onClick={() => profile.refetch()}>重试</Button>}
-          />
-        )}
-        {profile.data && !profile.isError && (
-          <MemberProfileDetails
-            value={profile.data}
-            tagsText={memberTagsText(profile.data)}
-            areaText={
-              profile.data.areaId == null
-                ? '未记录'
-                : areas.isPending
-                  ? `地区加载中（${profile.data.areaId}）`
-                  : areas.isError
-                    ? `地区加载失败（${profile.data.areaId}）`
-                    : (areaName(areas.data ?? [], profile.data.areaId) ??
-                      `未识别地区（${profile.data.areaId}）`)
-            }
-          />
-        )}
-        {can('member:address:query') && (
-          <AdminDetailSection compact title="地址簿">
-            {addresses.isError && (
-              <Alert
-                type="error"
-                title="地址读取失败"
-                action={<Button onClick={() => addresses.refetch()}>重试</Button>}
-              />
-            )}
-            <Table<MemberAddress>
-              size="small"
-              scroll={{ x: 'max-content' }}
-              rowKey="id"
-              loading={addresses.isFetching}
-              dataSource={addresses.data ?? []}
-              pagination={false}
-              columns={[
-                { title: '姓名', dataIndex: 'name' },
-                { title: '手机号', dataIndex: 'mobile' },
-                { title: '地区', render: (_, r) => r.areaName || `未识别地区（${r.areaId}）` },
-                { title: '详细地址', dataIndex: 'detailAddress' },
-                { title: '默认', render: (_, r) => (r.defaultStatus ? '是' : '否') },
-              ]}
-            />
-          </AdminDetailSection>
-        )}
-        {detail && <MemberRelatedData key={detail} memberId={detail} />}
-      </Drawer>
       {action && (
         <AdminModalForm<Values>
           key={

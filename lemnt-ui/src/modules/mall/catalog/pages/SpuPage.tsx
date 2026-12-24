@@ -24,6 +24,8 @@ import { exportSpus } from '../api/spuExportApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
+import { SpuBulkOperationModal } from '../components/SpuBulkOperationModal';
+import { MAX_BULK_SPUS_FOR_STOCK } from '../batchProductOperations';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
 
 /** 按真实状态计数管理商品，回收、恢复及删除保留服务端状态约束。 */
@@ -43,6 +45,10 @@ export default function SpuPage() {
       ? rawStatus
       : 'ON_SHELF';
   const [selected, setSelected] = useState<string[]>([]);
+  const [bulkOperation, setBulkOperation] = useState<{
+    mode: 'stock' | 'category';
+    products: Spu[];
+  }>();
   const [batchBusy, setBatchBusy] = useState(false);
   const batchLock = useRef(false);
   const [pageState, setPageState] = useAdminListState('page', { status, pageNum: 1, pageSize: 20 });
@@ -89,8 +95,19 @@ export default function SpuPage() {
   const restore = useMutation({ mutationFn: restoreSpu });
   const remove = useMutation({ mutationFn: deleteSpu });
   const busy =
-    batchBusy || shelf.isPending || recycle.isPending || restore.isPending || remove.isPending;
+    Boolean(bulkOperation) ||
+    batchBusy ||
+    shelf.isPending ||
+    recycle.isPending ||
+    restore.isPending ||
+    remove.isPending;
   const selectedRows = (rows.data?.data ?? []).filter((row) => selected.includes(row.id));
+  const batchReady =
+    selectedRows.length > 0 &&
+    selectedRows.length === selected.length &&
+    rows.isSuccess &&
+    !rows.isFetching &&
+    selectedRows.every((row) => row.status !== 'RECYCLED');
   const canBatchShelf = (onShelf: boolean) =>
     selectedRows.length > 0 &&
     selectedRows.length === selected.length &&
@@ -273,6 +290,16 @@ export default function SpuPage() {
             </Button>
           </Popconfirm>
         ),
+        can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
+          <Button
+            key="stock"
+            type="link"
+            disabled={busy || rows.isFetching || !rows.isSuccess}
+            onClick={() => setBulkOperation({ mode: 'stock', products: [row] })}
+          >
+            调整库存
+          </Button>
+        ),
         can('product:spu:edit') && row.status === 'OFF_SHELF' && (
           <Popconfirm
             key="recycle"
@@ -439,6 +466,24 @@ export default function SpuPage() {
                 批量上架
               </Button>
             </Popconfirm>
+            {can('product:spu:query') && (
+              <Button
+                size="small"
+                disabled={busy || !batchReady || selectedRows.length > MAX_BULK_SPUS_FOR_STOCK}
+                onClick={() => setBulkOperation({ mode: 'stock', products: [...selectedRows] })}
+              >
+                批量调整库存
+              </Button>
+            )}
+            {can('product:category:list') && (
+              <Button
+                size="small"
+                disabled={busy || !batchReady || !categories.isSuccess || categories.isFetching}
+                onClick={() => setBulkOperation({ mode: 'category', products: [...selectedRows] })}
+              >
+                批量移动分类
+              </Button>
+            )}
             <Button type="link" size="small" onClick={() => setSelected([])}>
               取消选择
             </Button>
@@ -513,6 +558,18 @@ export default function SpuPage() {
           </Button>,
         ]}
       />
+      {bulkOperation && (
+        <SpuBulkOperationModal
+          mode={bulkOperation.mode}
+          products={bulkOperation.products}
+          categories={categories.data ?? []}
+          onClose={() => setBulkOperation(undefined)}
+          onFinished={async (anyApplied) => {
+            setSelected([]);
+            await refresh(anyApplied);
+          }}
+        />
+      )}
     </AdminListPage>
   );
 }

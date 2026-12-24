@@ -14,6 +14,7 @@ import com.lemnt.promotion.domain.promotion.gateway.DiscountActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.DiscountProductGateway;
 import com.lemnt.promotion.domain.promotion.gateway.RewardActivityGateway;
 import com.lemnt.promotion.domain.promotion.model.ActivityFilter;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import com.lemnt.promotion.domain.promotion.model.DiscountActivity;
 import com.lemnt.promotion.domain.promotion.model.DiscountProduct;
 import com.lemnt.promotion.domain.promotion.model.RewardActivity;
@@ -282,24 +283,26 @@ public class ActivityManagementService {
     @Transactional(readOnly = true)
     public RewardActivityDTO detailReward(Long id) {
         var value = reward(id);
-        return rewardDto(value);
+        return rewardDto(value, ActivityLifecycle.now());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResult<RewardActivityDTO> pageReward(ActivityFilter filter) {
         require(
                 filter.pageNum() >= 1 && filter.pageSize() >= 1 && filter.pageSize() <= 100,
                 "分页参数不合法");
         var page = rewards.page(filter);
         return PageResult.of(
-                page.getRecords().stream().map(this::rewardDto).toList(), page.getTotal());
+                page.getRecords().stream().map(value -> rewardDto(value, filter.asOf())).toList(),
+                page.getTotal());
     }
 
-    private RewardActivityDTO rewardDto(RewardActivity value) {
+    private RewardActivityDTO rewardDto(RewardActivity value, LocalDateTime asOf) {
         return new RewardActivityDTO(
                 value.id(),
                 value.name(),
                 value.status(),
+                ActivityLifecycle.at(value.status(), value.startTime(), value.endTime(), asOf),
                 value.startTime(),
                 value.endTime(),
                 value.remark(),
@@ -367,24 +370,26 @@ public class ActivityManagementService {
     @Transactional(readOnly = true)
     public DiscountActivityDTO detailDiscount(Long id) {
         var value = discount(id);
-        return discountDto(value);
+        return discountDto(value, ActivityLifecycle.now());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResult<DiscountActivityDTO> pageDiscount(ActivityFilter filter) {
         require(
                 filter.pageNum() >= 1 && filter.pageSize() >= 1 && filter.pageSize() <= 100,
                 "分页参数不合法");
         var page = discounts.page(filter);
         return PageResult.of(
-                page.getRecords().stream().map(this::discountDto).toList(), page.getTotal());
+                page.getRecords().stream().map(value -> discountDto(value, filter.asOf())).toList(),
+                page.getTotal());
     }
 
-    private DiscountActivityDTO discountDto(DiscountActivity value) {
+    private DiscountActivityDTO discountDto(DiscountActivity value, LocalDateTime asOf) {
         return new DiscountActivityDTO(
                 value.id(),
                 value.name(),
                 value.status(),
+                ActivityLifecycle.at(value.status(), value.startTime(), value.endTime(), asOf),
                 value.startTime(),
                 value.endTime(),
                 value.remark(),

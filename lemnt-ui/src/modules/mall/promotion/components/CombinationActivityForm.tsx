@@ -6,6 +6,7 @@ import {
 } from '@ant-design/pro-components';
 import { AdminFormStep } from '@/shared/components/AdminStepForm';
 import { FormSection } from '@/shared/components/FormSection';
+import { CombinationRulePreview } from './CampaignRulePreviews';
 import { CombinationActivityDetails } from './CombinationActivityDetails';
 import { PromotionSpuSelect, PromotionSkuSelector, PromotionSkuTable } from './PromotionSkuEditor';
 import type { CombinationActivity, CombinationActivitySave } from '../types';
@@ -81,6 +82,7 @@ export function CombinationActivityForm({
               rules={[{ required: true }]}
             />
           </div>
+          <CombinationRulePreview />
         </FormSection>
         <FormSection number={4} title="SKU拼团价格">
           <PromotionSkuTable kind="combination" />

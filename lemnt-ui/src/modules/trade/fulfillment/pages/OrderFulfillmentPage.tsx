@@ -1,4 +1,5 @@
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
@@ -174,6 +175,7 @@ export default function OrderFulfillmentPage() {
       dataIndex: 'memberId',
       initialValue: query.memberId,
       fieldProps: { maxLength: 19 },
+      render: (_, row) => <BusinessDetailLink target="member" value={row.memberId} />,
     },
     {
       title: '下单时间范围',

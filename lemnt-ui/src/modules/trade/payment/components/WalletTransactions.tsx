@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Select, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { BusinessDetailLink, type BusinessTarget } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getWalletTransactions, type WalletTransaction } from '../api/walletApi';
 
@@ -13,6 +14,13 @@ export const walletBizLabels: Record<string, string> = {
   UPDATE_BALANCE: '调整余额',
   TRANSFER: '转账',
   BROKERAGE_WITHDRAW: '佣金提现',
+};
+
+const walletBusinessTargets: Record<string, BusinessTarget> = {
+  PAYMENT: 'payment',
+  PAYMENT_REFUND: 'paymentRefund',
+  RECHARGE: 'recharge',
+  RECHARGE_REFUND: 'recharge',
 };
 
 export function WalletTransactions({ memberId }: { memberId: string }) {
@@ -71,7 +79,21 @@ export function WalletTransactions({ memberId }: { memberId: string }) {
             render: (value: string) => walletBizLabels[value] ?? value,
           },
           { title: '说明', dataIndex: 'title' },
-          { title: '业务单号', dataIndex: 'bizNo', width: 140 },
+          {
+            title: '业务单号',
+            dataIndex: 'bizNo',
+            width: 140,
+            render: (_, row) => (
+              <BusinessDetailLink
+                target={
+                  Object.hasOwn(walletBusinessTargets, row.bizType)
+                    ? walletBusinessTargets[row.bizType]
+                    : undefined
+                }
+                value={row.bizNo}
+              />
+            ),
+          },
           { title: '金额（元）', dataIndex: 'amount', align: 'right' },
           { title: '交易后余额（元）', dataIndex: 'balanceAfter', align: 'right' },
           { title: '时间', dataIndex: 'createTime', width: 145 },

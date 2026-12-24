@@ -16,6 +16,7 @@ import { getCategoryList, getSpuList } from '../../catalog/api/catalogApi';
 import { PromotionRuleList } from './PromotionRuleList';
 import { PromotionSkuSelector, PromotionSkuTable } from './PromotionSkuEditor';
 import { ActivityDetails } from './ActivityDetails';
+import { RewardRulePreview } from './CampaignRulePreviews';
 import { RewardCouponFields } from './RewardCouponFields';
 import formStyles from '@/shared/components/formSection.module.css';
 import rowStyles from './promotionRuleList.module.css';
@@ -98,6 +99,7 @@ export function ActivityForm({
           <AdminFormStep index={2}>
             <FormSection number={3} title="阶梯优惠规则">
               <RewardRuleFields />
+              <RewardRulePreview />
             </FormSection>
           </AdminFormStep>
         </>

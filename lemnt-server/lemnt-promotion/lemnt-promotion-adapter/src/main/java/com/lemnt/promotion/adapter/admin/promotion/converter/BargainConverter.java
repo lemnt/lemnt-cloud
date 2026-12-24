@@ -62,6 +62,7 @@ public final class BargainConverter {
         return new BargainActivityPageQry(
                 req.name(),
                 req.status(),
+                req.lifecycle(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
     }
@@ -91,6 +92,7 @@ public final class BargainConverter {
                 dto.startTime(),
                 dto.endTime(),
                 dto.status(),
+                dto.lifecycle(),
                 dto.spuId(),
                 dto.spuName(),
                 dto.picUrl(),

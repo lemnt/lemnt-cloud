@@ -23,6 +23,9 @@ public interface ProductCategoryGateway {
      */
     ProductCategory category(Long id);
 
+    /** 锁定目标分类，和启停操作串行。 */
+    ProductCategory lockCategory(Long id);
+
     /** 查询指定启用分类；null表示全部，空集合返回空，按sort/id稳定升序。 */
     List<ProductCategory> listEnableCategories(List<Long> ids);
 

@@ -11,6 +11,7 @@ interface AdminEditPageProps {
   title: ReactNode;
   subTitle?: ReactNode;
   onBack: () => void;
+  backText?: string;
   saving?: boolean;
   wide?: boolean;
   extra?: ReactNode;
@@ -24,6 +25,7 @@ export function AdminEditPage({
   title,
   subTitle,
   onBack,
+  backText = '返回列表',
   saving = false,
   wide = false,
   extra,
@@ -36,7 +38,7 @@ export function AdminEditPage({
       title={
         <span className={styles.heading}>
           <Button type="text" icon={<ArrowLeftOutlined />} disabled={saving} onClick={onBack}>
-            返回列表
+            {backText}
           </Button>
           <span aria-hidden="true" className={styles.headingDivider} />
           <span className={styles.headingTitle}>{title}</span>

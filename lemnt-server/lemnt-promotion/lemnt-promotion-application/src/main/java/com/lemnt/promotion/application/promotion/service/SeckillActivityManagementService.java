@@ -14,11 +14,13 @@ import com.lemnt.promotion.domain.product.model.ProductSku;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillConfigGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillProductGateway;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import com.lemnt.promotion.domain.promotion.model.SeckillActivity;
 import com.lemnt.promotion.domain.promotion.model.SeckillFilter;
 import com.lemnt.promotion.domain.promotion.model.SeckillProduct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -248,7 +250,7 @@ public class SeckillActivityManagementService {
         return dto(activity(id));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResult<SeckillActivityDTO> page(SeckillActivityPageQry qry) {
         require(
                 qry.pageNum() != null
@@ -257,18 +259,27 @@ public class SeckillActivityManagementService {
                         && qry.pageSize() >= 1
                         && qry.pageSize() <= 100,
                 "分页参数不合法");
+        var asOf = ActivityLifecycle.now();
         var page =
                 activities.page(
                         new SeckillFilter(
                                 qry.name(),
                                 qry.status(),
+                                qry.lifecycle(),
+                                asOf,
                                 qry.configId(),
                                 qry.pageNum(),
                                 qry.pageSize()));
-        return PageResult.of(page.getRecords().stream().map(this::dto).toList(), page.getTotal());
+        return PageResult.of(
+                page.getRecords().stream().map(value -> dto(value, asOf)).toList(),
+                page.getTotal());
     }
 
     private SeckillActivityDTO dto(SeckillActivity value) {
+        return dto(value, ActivityLifecycle.now());
+    }
+
+    private SeckillActivityDTO dto(SeckillActivity value, LocalDateTime asOf) {
         var spu = spus.findSpu(value.spuId());
         var lines = products.byActivityId(value.id());
         var min =
@@ -284,6 +295,7 @@ public class SeckillActivityManagementService {
                 min,
                 value.name(),
                 value.status(),
+                ActivityLifecycle.at(value.status(), value.startTime(), value.endTime(), asOf),
                 value.remark(),
                 value.startTime(),
                 value.endTime(),

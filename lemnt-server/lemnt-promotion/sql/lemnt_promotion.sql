@@ -321,6 +321,19 @@ CREATE TABLE IF NOT EXISTS promotion_coupon (
     UNIQUE KEY uk_mall_coupon_gift (source_order_no, template_id, member_id, gift_sequence)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员持券及领取时规则快照';
 
+CREATE TABLE IF NOT EXISTS promotion_coupon_admin_issue (
+    operator_id BIGINT NOT NULL COMMENT '后台操作员编号',
+    request_no VARCHAR(64) NOT NULL COMMENT '同次确认生成的幂等请求编号',
+    template_id BIGINT NOT NULL COMMENT '来源优惠券模板编号',
+    template_rule_hash CHAR(64) NOT NULL COMMENT '确认时模板规则摘要',
+    member_ids LONGTEXT NOT NULL COMMENT '确认的目标会员编号JSON数组',
+    quantity INT NOT NULL COMMENT '每会员发券张数',
+    outcomes LONGTEXT NOT NULL COMMENT '已完成会员结果JSON数组，撤回券后保留',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY(operator_id, request_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '后台优惠券批次幂等发放事实';
+
 CREATE TABLE IF NOT EXISTS promotion_discount_product (
     id BIGINT NOT NULL PRIMARY KEY COMMENT '主键编号',
     activity_id BIGINT NOT NULL COMMENT '活动编号',

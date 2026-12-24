@@ -60,19 +60,26 @@ public class CombinationActivityGatewayImpl implements CombinationActivityGatewa
         var page =
                 mapper.selectPage(
                         new Page<CombinationActivityDO>(filter.pageNum(), filter.pageSize()),
-                        Wrappers.<CombinationActivityDO>lambdaQuery()
-                                .like(
-                                        filter.name() != null && !filter.name().isBlank(),
-                                        CombinationActivityDO::getName,
-                                        filter.name())
-                                .eq(
-                                        filter.status() != null,
+                        ActivityLifecycleQuery.apply(
+                                        Wrappers.<CombinationActivityDO>lambdaQuery()
+                                                .like(
+                                                        filter.name() != null
+                                                                && !filter.name().isBlank(),
+                                                        CombinationActivityDO::getName,
+                                                        filter.name())
+                                                .eq(
+                                                        filter.status() != null,
+                                                        CombinationActivityDO::getStatus,
+                                                        filter.status())
+                                                .eq(
+                                                        filter.spuId() != null,
+                                                        CombinationActivityDO::getSpuId,
+                                                        filter.spuId()),
+                                        filter.lifecycle(),
+                                        filter.asOf(),
                                         CombinationActivityDO::getStatus,
-                                        filter.status())
-                                .eq(
-                                        filter.spuId() != null,
-                                        CombinationActivityDO::getSpuId,
-                                        filter.spuId())
+                                        CombinationActivityDO::getStartTime,
+                                        CombinationActivityDO::getEndTime)
                                 .orderByDesc(CombinationActivityDO::getId));
         return PageResult.of(
                 page.getRecords().stream().map(CombinationConverter::model).toList(),
