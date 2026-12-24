@@ -1,37 +1,30 @@
-import { getAreas, areaOptions, areaName } from '@/modules/system/area/api/areaApi';
+import { getAreas, areaName } from '@/modules/system/area/api/areaApi';
 import { useState } from 'react';
 import {
   PageContainer,
   ProTable,
   ProFormText,
-  ProFormTextArea,
   ProFormDigit,
   ProFormSelect,
-  ProFormTreeSelect,
-  ProFormDatePicker,
   type ProColumns,
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Result, Space, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/memberApi';
 import MemberStatisticsDrawer from './MemberStatisticsDrawer';
-import { memberKeys, memberStatusOptions } from '../types';
-import type {
-  MemberProfile,
-  MemberProfileValues,
-  MemberUserPageQuery,
-  MemberAddress,
-} from '../types';
+import { memberKeys } from '../types';
+import type { MemberProfile, MemberUserPageQuery, MemberAddress } from '../types';
 
-type ActionKind = 'edit' | 'points' | 'level' | 'group' | 'tags';
+type ActionKind = 'points' | 'level' | 'group' | 'tags';
 interface Action {
   kind: ActionKind;
   row?: MemberProfile;
   requestNo: string;
 }
-interface Values extends MemberProfileValues {
+interface Values {
   delta: number;
   reason: string;
   levelId?: string;
@@ -39,14 +32,12 @@ interface Values extends MemberProfileValues {
   tagIds?: string[];
 }
 const labels: Record<ActionKind, string> = {
-  edit: '编辑资料',
   points: '调整积分',
   level: '调整等级',
   group: '设置分组',
   tags: '设置标签',
 };
 const permissions: Record<ActionKind, string> = {
-  edit: 'member:user:update',
   points: 'member:user:update-point',
   level: 'member:user:update-level',
   group: 'member:user:update',
@@ -61,6 +52,7 @@ export default function MemberUserPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
+  const navigate = useNavigate();
   const [query, setQuery] = useState<MemberUserPageQuery>({ pageNum: 1, pageSize: 20 });
   const [detail, setDetail] = useState<string>();
   const [statisticsOpen, setStatisticsOpen] = useState(false);
@@ -112,8 +104,6 @@ export default function MemberUserPage() {
       if (!can(permissions[operation.kind])) throw Error('没有操作权限');
       const id = operation.row?.id;
       switch (operation.kind) {
-        case 'edit':
-          return api.updateMember(id!, v);
         case 'points':
           return api.adjustMember(id!, operation.kind, {
             delta: v.delta,
@@ -213,7 +203,15 @@ export default function MemberUserPage() {
           <Button type="link" onClick={() => setDetail(row.id)}>
             详情
           </Button>
-          {(['edit', 'points', 'level', 'group', 'tags'] as ActionKind[])
+          {can('member:user:update') && (
+            <Button
+              type="link"
+              onClick={() => navigate('/member/user/edit?' + new URLSearchParams({ id: row.id }))}
+            >
+              编辑资料
+            </Button>
+          )}
+          {(['points', 'level', 'group', 'tags'] as ActionKind[])
             .filter((k) => can(permissions[k]))
             .map((k) => (
               <Button key={k} type="link" onClick={() => open(k, row)}>
@@ -379,8 +377,6 @@ export default function MemberUserPage() {
             ...action.row,
             levelId: action.row?.levelId ?? undefined,
             groupId: action.row?.groupId ?? undefined,
-            status: action.row?.status ?? 1,
-            sex: action.row?.sex ?? 0,
             tagIds: selectedTags.data ?? [],
           }}
           modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !mutation.isPending }}
@@ -430,66 +426,6 @@ export default function MemberUserPage() {
           )}
           {action.kind === 'tags' && selectedTags.isError && (
             <Alert type="error" title="原有标签读取失败，禁止覆盖" />
-          )}
-          {action.kind === 'edit' && (
-            <>
-              <ProFormText
-                name="mobile"
-                label="手机号"
-                rules={[
-                  { required: true },
-                  { pattern: /^[+]?[0-9]{7,20}$/, message: '请输入有效手机号' },
-                ]}
-              />
-              <ProFormText name="nickname" label="昵称" rules={[{ required: true }, { max: 80 }]} />
-              <ProFormText name="name" label="真实姓名" rules={[{ max: 30 }]} />
-              <ProFormTreeSelect
-                name="areaId"
-                label="地区（留空保留原值）"
-                disabled={!areas.isSuccess}
-                fieldProps={{
-                  treeData: areaOptions(areas.data ?? []),
-                  showSearch: true,
-                  treeNodeFilterProp: 'title',
-                  loading: areas.isFetching,
-                }}
-              />
-              {areas.isError ? (
-                <Alert
-                  type="error"
-                  message="地区加载失败，未修改原地区"
-                  action={<Button onClick={() => areas.refetch()}>重试</Button>}
-                />
-              ) : null}
-
-              <ProFormTextArea name="mark" label="后台备注" rules={[{ max: 255 }]} />
-              <ProFormText name="email" label="邮箱" rules={[{ type: 'email' }, { max: 254 }]} />
-              <ProFormText
-                name="avatar"
-                label="头像HTTPS地址"
-                rules={[{ pattern: /^https:\/\// }, { max: 500 }]}
-              />
-              {action.kind === 'edit' && (
-                <>
-                  <ProFormSelect
-                    name="sex"
-                    label="性别"
-                    options={[
-                      { label: '未知', value: 0 },
-                      { label: '男', value: 1 },
-                      { label: '女', value: 2 },
-                    ]}
-                  />
-                  <ProFormDatePicker name="birthday" label="生日" />
-                  <ProFormSelect
-                    name="status"
-                    label="状态"
-                    options={memberStatusOptions}
-                    rules={[{ required: true }]}
-                  />
-                </>
-              )}
-            </>
           )}
           {['points'].includes(action.kind) && (
             <ProFormDigit

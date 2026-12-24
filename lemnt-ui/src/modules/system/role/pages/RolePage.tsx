@@ -1,24 +1,20 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   PageContainer,
   ProFormDependency,
-  ProFormDigit,
   ProFormSelect,
-  ProFormText,
   ProTable,
 } from '@ant-design/pro-components';
 import { App, Button, Form, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { SystemStatus, systemStatusEnum, systemStatusOptions } from '@/modules/system/constants';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SystemStatus, systemStatusEnum } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
-  createRole,
   deleteRole,
   getRoleDepartments,
   getRoleDetail,
   getRoleList,
-  getRoleMenus,
-  updateRole,
   updateRoleScope,
   updateRoleStatus,
 } from '../api/roleApi';
@@ -26,13 +22,10 @@ import { RolePermissionTree } from '../components/RolePermissionTree';
 import { RoleUsers } from '../components/RoleUsers';
 import { roleKeys } from '../hooks/roleKeys';
 import { permissionIds } from '../types';
-import { FormSection } from '@/shared/components/FormSection';
 import { AdminModalForm as ModalForm } from '@/shared/components/AdminModalForm';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import type { CreateRoleRequest, PermissionNode, Role, RoleScopeRequest } from '../types';
-import styles from '../components/rolePermissionTree.module.css';
+import type { PermissionNode, Role, RoleScopeRequest } from '../types';
 
-const statusOptions = systemStatusOptions;
 const scopeOptions = [
   { label: '全部数据', value: '1' },
   { label: '自定义数据', value: '2' },
@@ -43,9 +36,6 @@ const scopeOptions = [
 
 export default function RolePage() {
   const action = useRef<ActionType | undefined>(undefined);
-  const [initial, setInitial] = useState<CreateRoleRequest>();
-  const [editingId, setEditingId] = useState<number>();
-  const [nodes, setNodes] = useState<PermissionNode[]>([]);
   const [scope, setScope] = useState<RoleScopeRequest>();
   const [depts, setDepts] = useState<PermissionNode[]>([]);
   const [selected, setSelected] = useState<number[]>([]);
@@ -54,10 +44,15 @@ export default function RolePage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const queryClient = useQueryClient();
-  const save = useMutation({
-    mutationFn: (values: CreateRoleRequest) =>
-      editingId === undefined ? createRole(values) : updateRole({ ...values, roleId: editingId }),
-  });
+  const navigate = useNavigate();
+  const location = useLocation();
+  const consumedLocation = useRef(location.key);
+  useEffect(() => {
+    if (consumedLocation.current === location.key) return;
+    consumedLocation.current = location.key;
+    // 列表可能保活，保存回跳时重新读取当前分页而不丢失过滤条件。
+    if (location.state?.reloadFromEdit) void action.current?.reload();
+  }, [location.key, location.state]);
   const remove = useMutation({ mutationFn: deleteRole });
   const status = useMutation({
     mutationFn: (role: Role) =>
@@ -72,37 +67,6 @@ export default function RolePage() {
     await queryClient.invalidateQueries({ queryKey: roleKeys.all });
     setSelected([]);
     action.current?.reload();
-  }
-  async function showForm(role?: Role) {
-    setIsOpening(true);
-    try {
-      const [detail, tree] = await Promise.all([
-        role
-          ? queryClient.fetchQuery({
-              queryKey: roleKeys.detail(role.roleId),
-              queryFn: () => getRoleDetail(role.roleId),
-            })
-          : Promise.resolve(undefined),
-        queryClient.fetchQuery({
-          queryKey: roleKeys.menus(role?.roleId),
-          queryFn: () => getRoleMenus(role?.roleId),
-        }),
-      ]);
-      setEditingId(detail?.roleId);
-      setNodes(tree.menus);
-      setInitial({
-        roleName: detail?.roleName ?? '',
-        roleKey: detail?.roleKey ?? '',
-        roleSort: detail?.roleSort ?? 0,
-        dataScope: detail?.dataScope ?? '1',
-        status: detail?.status ?? SystemStatus.Normal,
-        menuIds: tree.checkedKeys,
-      });
-    } catch (error) {
-      message.error(String(error));
-    } finally {
-      setIsOpening(false);
-    }
   }
   async function showScope(role: Role) {
     setIsOpening(true);
@@ -156,8 +120,12 @@ export default function RolePage() {
         role.roleId === 1
           ? []
           : [
-              can('system:role:edit') && (
-                <Button key="edit" type="link" disabled={isOpening} onClick={() => showForm(role)}>
+              can('system:role:edit') && can('system:role:query') && (
+                <Button
+                  key="edit"
+                  type="link"
+                  onClick={() => navigate(`/system/role/edit?id=${role.roleId}`)}
+                >
                   修改/菜单权限
                 </Button>
               ),
@@ -241,7 +209,7 @@ export default function RolePage() {
         onRequestError={(error) => message.error(error.message)}
         toolBarRender={() => [
           can('system:role:add') && (
-            <Button key="add" type="primary" loading={isOpening} onClick={() => showForm()}>
+            <Button key="add" type="primary" onClick={() => navigate('/system/role/edit')}>
               新增
             </Button>
           ),
@@ -259,81 +227,6 @@ export default function RolePage() {
           ),
         ]}
       />
-      {initial && (
-        <ModalForm<CreateRoleRequest>
-          description="配置角色信息与权限范围"
-          open
-          title={editingId === undefined ? '新增角色' : '修改角色'}
-          width={900}
-          initialValues={initial}
-          onOpenChange={(open) => {
-            if (!open && !save.isPending) setInitial(undefined);
-          }}
-          disabled={save.isPending}
-          modalProps={{
-            destroyOnHidden: true,
-            mask: { closable: false },
-            closable: !save.isPending,
-            keyboard: !save.isPending,
-          }}
-          submitter={{
-            submitButtonProps: { loading: save.isPending },
-            resetButtonProps: { disabled: save.isPending },
-          }}
-          onFinish={async (values) => {
-            try {
-              const result = await save.mutateAsync({
-                ...initial,
-                ...values,
-                menuIds: permissionIds(values.menuIds ?? [], nodes),
-              });
-              if (!result.data) throw new Error('角色保存未成功');
-              setInitial(undefined);
-              message.success('保存成功');
-              await refresh();
-              return true;
-            } catch (error) {
-              message.error(String(error));
-              return false;
-            }
-          }}
-        >
-          <FormSection number={1} title="角色信息">
-            <div className={styles.fields}>
-              <ProFormText
-                name="roleName"
-                label="角色名称"
-                rules={[{ required: true, whitespace: true }]}
-                fieldProps={{ maxLength: 30 }}
-              />
-              <ProFormText
-                name="roleKey"
-                label="权限标识"
-                rules={[{ required: true, whitespace: true }]}
-                fieldProps={{ maxLength: 100 }}
-              />
-              <ProFormDigit
-                name="roleSort"
-                label="排序"
-                min={0}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormSelect
-                name="status"
-                label="状态"
-                options={statusOptions}
-                rules={[{ required: true }]}
-              />
-            </div>
-          </FormSection>
-          <FormSection number={2} title="菜单权限" description="勾选此角色可以访问的菜单与操作">
-            <Form.Item name="menuIds" label="菜单权限">
-              <RolePermissionTree nodes={nodes} disabled={save.isPending} />
-            </Form.Item>
-          </FormSection>
-        </ModalForm>
-      )}
       {scope && (
         <ModalForm<RoleScopeRequest>
           description="选择角色的数据范围，并配置可访问的部门"

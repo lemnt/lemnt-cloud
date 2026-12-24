@@ -2,6 +2,25 @@ import { lazy, type ComponentType } from 'react';
 
 /** 后端 component 仅作为注册键使用，不执行任意路径导入。 */
 export const pages: Record<string, ComponentType> = {
+  'system/menu/edit': lazy(() => import('../modules/system/menu/pages/MenuEditPage')),
+  'trade/pay-channel/edit': lazy(
+    () => import('../modules/trade/payment/pages/PayChannelConfigEditPage'),
+  ),
+  'mall/promotion/point-activity/edit': lazy(
+    () => import('../modules/mall/promotion/pages/PointActivityEditPage'),
+  ),
+  'mall/promotion/combination-activity/edit': lazy(
+    () => import('../modules/mall/promotion/pages/CombinationActivityEditPage'),
+  ),
+  'system/user/edit': lazy(() => import('../modules/system/user/pages/UserEditPage')),
+  'system/role/edit': lazy(() => import('../modules/system/role/pages/RoleEditPage')),
+  'member/user/edit': lazy(() => import('../modules/member/account/pages/MemberUserEditPage')),
+  'trade/pick-up-store/edit': lazy(
+    () => import('../modules/trade/pickup/pages/PickUpStoreEditPage'),
+  ),
+  'mall/promotion/article/edit': lazy(
+    () => import('../modules/mall/promotion/pages/ArticleEditPage'),
+  ),
   'mall/spec/index': lazy(() => import('../modules/mall/catalog/pages/SpecPage')),
   'mall/spec-value/index': lazy(() =>
     import('../modules/mall/catalog/pages/SpecPage').then((m) => ({ default: m.SpecValuePage })),
@@ -209,6 +228,15 @@ export const pages: Record<string, ComponentType> = {
 
 /** 表单独立页不占菜单，按固定路径解析，权限仍由页面内的 can 校验。 */
 export const standalonePages: Record<string, string> = {
+  '/system/menu/edit': 'system/menu/edit',
+  '/trade/pay-channel/edit': 'trade/pay-channel/edit',
+  '/mall/promotion/point-activity/edit': 'mall/promotion/point-activity/edit',
+  '/mall/promotion/combination-activity/edit': 'mall/promotion/combination-activity/edit',
+  '/system/user/edit': 'system/user/edit',
+  '/system/role/edit': 'system/role/edit',
+  '/member/user/edit': 'member/user/edit',
+  '/trade/pick-up-store/edit': 'trade/pick-up-store/edit',
+  '/mall/promotion/article/edit': 'mall/promotion/article/edit',
   '/mall/promotion/reward-activity/edit': 'mall/promotion/reward-activity/edit',
   '/mall/promotion/discount-activity/edit': 'mall/promotion/discount-activity/edit',
   '/mall/promotion/seckill-activity/edit': 'mall/promotion/seckill-activity/edit',
