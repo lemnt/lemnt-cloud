@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Col, Drawer, Form, Input, Row, Space, Statistic, Table } from 'antd';
+import { Alert, Button, Drawer, Table } from 'antd';
+import {
+  AdminDateRangeFilter,
+  AdminStatisticCard,
+  AdminStatisticGrid,
+  AdminStatisticsContent,
+  AdminStatisticsSection,
+} from '@/shared/components/AdminStatisticsPage';
 import type { AreaNode } from '@/modules/system/area/api/areaApi';
 import {
   getMemberGrowth,
@@ -18,7 +25,7 @@ interface Props {
 }
 
 /** 以系统地区树的真实父子关系归并到省。无法解析的档案保留在未知组。 */
-function provinceDistribution(areas: MemberDistribution[], provinces: AreaNode[]) {
+export function provinceDistribution(areas: MemberDistribution[], provinces: AreaNode[]) {
   const provinceByArea = new Map<number, AreaNode>();
   function visit(node: AreaNode, province: AreaNode) {
     provinceByArea.set(node.id, province);
@@ -39,6 +46,30 @@ function provinceDistribution(areas: MemberDistribution[], provinces: AreaNode[]
 
 const sexLabels: Record<number, string> = { 0: '未知', 1: '男', 2: '女' };
 
+interface MemberGrowthOverviewProps {
+  data?: Awaited<ReturnType<typeof getMemberGrowth>>;
+  loading: boolean;
+}
+
+/** 仅展示已读取的实际会员规模；新增环比不属于活跃人数。 */
+export function MemberGrowthOverview({ data, loading }: MemberGrowthOverviewProps) {
+  const rate = data?.newCountGrowth;
+  const growthText = rate == null ? '—' : `${rate > 0 ? '+' : ''}${rate}%`;
+  return (
+    <AdminStatisticGrid columns={4}>
+      <AdminStatisticCard title="会员总数" value={data?.totalCount} loading={loading} />
+      <AdminStatisticCard
+        title="区间新增"
+        value={data?.newCount}
+        loading={loading}
+        description={`新增环比：${growthText}`}
+      />
+      <AdminStatisticCard title="区间活跃" value={data?.activeCount} loading={loading} />
+      <AdminStatisticCard title="今日新增" value={data?.todayCount} loading={loading} />
+    </AdminStatisticGrid>
+  );
+}
+
 export default function MemberStatisticsDrawer({
   open,
   onClose,
@@ -58,28 +89,24 @@ export default function MemberStatisticsDrawer({
     enabled: open && !!range,
   });
 
+  const statsData = stats.isError ? undefined : stats.data;
+
   return (
-    <Drawer title="会员统计" open={open} onClose={onClose} width={720}>
-      <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-        <Form<MemberStatisticsRange> layout="inline" onFinish={setRange}>
-          <Form.Item
-            label="开始日期"
-            name="from"
-            rules={[{ required: true, message: '请选择开始日期' }]}
-          >
-            <Input type="date" />
-          </Form.Item>
-          <Form.Item
-            label="结束日期"
-            name="to"
-            rules={[{ required: true, message: '请选择结束日期' }]}
-          >
-            <Input type="date" />
-          </Form.Item>
-          <Button type="primary" htmlType="submit" loading={stats.isFetching}>
-            查询
-          </Button>
-        </Form>
+    <Drawer title="会员统计" open={open} onClose={onClose} size="min(720px, 100vw)">
+      <AdminStatisticsContent>
+        <AdminDateRangeFilter onFinish={setRange} loading={stats.isFetching || growth.isFetching} />
+        {growth.isError && (
+          <Alert
+            type="error"
+            title="会员规模与增长读取失败"
+            description={String(growth.error)}
+            action={<Button onClick={() => void growth.refetch()}>重试</Button>}
+          />
+        )}
+        <MemberGrowthOverview
+          data={growth.isError ? undefined : growth.data}
+          loading={growth.isFetching}
+        />
         {stats.isError && (
           <Alert
             type="error"
@@ -88,86 +115,61 @@ export default function MemberStatisticsDrawer({
             action={<Button onClick={() => void stats.refetch()}>重试</Button>}
           />
         )}
-        {growth.data && (
-          <Row gutter={16}>
-            <Col span={6}>
-              <Card size="small">
-                <Statistic title="会员总数" value={growth.data.totalCount} />
-              </Card>
-            </Col>
-            <Col span={6}>
-              <Card size="small">
-                <Statistic title="区间新增" value={growth.data.newCount} />
-              </Card>
-            </Col>
-            <Col span={6}>
-              <Card size="small">
-                <Statistic
-                  title="区间活跃"
-                  value={growth.data.activeCount}
-                  suffix={
-                    growth.data.newCountGrowth === null
-                      ? undefined
-                      : `${growth.data.newCountGrowth > 0 ? '+' : ''}${growth.data.newCountGrowth}%`
-                  }
-                />
-              </Card>
-            </Col>
-            <Col span={6}>
-              <Card size="small">
-                <Statistic title="今日新增" value={growth.data.todayCount} />
-              </Card>
-            </Col>
-          </Row>
-        )}
-
-        {stats.data && (
+        {statsData && (
           <>
-            <Table
-              size="small"
-              title={() => '每日新增会员'}
-              rowKey="date"
-              dataSource={stats.data.registrations}
-              pagination={{ pageSize: 10, showSizeChanger: false }}
-              columns={[
-                { title: '注册日期', dataIndex: 'date' },
-                { title: '新增人数', dataIndex: 'count', align: 'right' },
-              ]}
-            />
-            <Table
-              size="small"
-              title={() => '当前会员性别分布'}
-              rowKey={(row) => String(row.value)}
-              dataSource={stats.data.sexes}
-              pagination={false}
-              columns={[
-                { title: '性别', render: (_, row) => sexLabels[row.value ?? 0] ?? '未知' },
-                { title: '人数', dataIndex: 'count', align: 'right' },
-              ]}
-            />
-            {!provinces && !areasLoading ? (
-              <Alert
-                type="error"
-                title="地区字典读取失败"
-                action={<Button onClick={onRetryAreas}>重试</Button>}
-              />
-            ) : (
+            <AdminStatisticsSection title="每日新增会员">
               <Table
                 size="small"
-                title={() => '当前会员地区分布'}
-                rowKey="id"
-                loading={areasLoading}
-                dataSource={provinces ? provinceDistribution(stats.data.areas, provinces) : []}
+                rowKey="date"
+                dataSource={statsData.registrations}
+                loading={stats.isFetching}
+                scroll={{ x: 'max-content' }}
                 pagination={{ pageSize: 10, showSizeChanger: false }}
                 columns={[
-                  { title: '省级行政区', dataIndex: 'name' },
+                  { title: '注册日期', dataIndex: 'date' },
+                  { title: '新增人数', dataIndex: 'count', align: 'right' },
+                ]}
+              />
+            </AdminStatisticsSection>
+            <AdminStatisticsSection title="当前会员性别分布">
+              <Table
+                size="small"
+                rowKey={(row) => String(row.value)}
+                dataSource={statsData.sexes}
+                loading={stats.isFetching}
+                scroll={{ x: 'max-content' }}
+                pagination={false}
+                columns={[
+                  { title: '性别', render: (_, row) => sexLabels[row.value ?? 0] ?? '未知' },
                   { title: '人数', dataIndex: 'count', align: 'right' },
                 ]}
               />
-            )}
+            </AdminStatisticsSection>
+            <AdminStatisticsSection title="当前会员地区分布">
+              {!provinces && !areasLoading ? (
+                <Alert
+                  type="error"
+                  title="地区字典读取失败"
+                  action={<Button onClick={onRetryAreas}>重试</Button>}
+                />
+              ) : (
+                <Table
+                  size="small"
+                  rowKey="id"
+                  loading={areasLoading || stats.isFetching}
+                  dataSource={provinces ? provinceDistribution(statsData.areas, provinces) : []}
+                  scroll={{ x: 'max-content' }}
+                  pagination={{ pageSize: 10, showSizeChanger: false }}
+                  columns={[
+                    { title: '省级行政区', dataIndex: 'name' },
+                    { title: '人数', dataIndex: 'count', align: 'right' },
+                  ]}
+                />
+              )}
+            </AdminStatisticsSection>
           </>
         )}
-      </Space>
+      </AdminStatisticsContent>
     </Drawer>
   );
 }
