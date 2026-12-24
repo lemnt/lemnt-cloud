@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Result } from 'antd';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -16,10 +17,15 @@ function newRequestNo() {
 /** 会员钱包：查看余额与流水，人工调整以 requestNo 幂等。 */
 export function WalletPage() {
   const { can } = usePermission(),
-    { message } = App.useApp(),
+    { message, modal } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:wallet';
-  const [filters, setFilters] = useState<{ memberId?: string }>({});
+  const [params, setParams] = useSearchParams();
+  const rawId = params.get('memberId') ?? '';
+  const linkedId =
+    /^[1-9]\d{0,18}$/.test(rawId) && BigInt(rawId) <= 9223372036854775807n ? rawId : undefined;
+  const [filters, setFilters] = useState<{ memberId?: string }>(() => ({ memberId: linkedId }));
+  const adjusting = useRef(false);
   const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
   const [detailMember, setDetailMember] = useState<string>();
   const [adjustMember, setAdjustMember] = useState<string>();
@@ -47,7 +53,7 @@ export function WalletPage() {
   }
   const columns: ProColumns<api.Wallet>[] = [
     { title: '钱包编号', dataIndex: 'id', search: false },
-    { title: '会员编号', dataIndex: 'memberId' },
+    { title: '会员编号', dataIndex: 'memberId', initialValue: linkedId },
     { title: '可用余额', dataIndex: 'balance', search: false },
     { title: '冻结金额', dataIndex: 'freezePrice', search: false },
     { title: '累计净消费', dataIndex: 'totalExpense', search: false },
@@ -99,11 +105,15 @@ export function WalletPage() {
           </Button>,
         ]}
         onSubmit={(v) => {
-          setFilters({ memberId: typeof v.memberId === 'string' ? v.memberId : undefined });
+          const memberId =
+            typeof v.memberId === 'string' ? v.memberId.trim() || undefined : undefined;
+          setFilters({ memberId });
+          setParams(memberId ? { memberId } : {}, { replace: true });
           setPage({ ...page, pageNum: 1 });
         }}
         onReset={() => {
           setFilters({});
+          setParams({}, { replace: true });
           setPage({ ...page, pageNum: 1 });
         }}
         pagination={{
@@ -158,8 +168,31 @@ export function WalletPage() {
             if (!open && !adjust.isPending) setAdjustMember(undefined);
           }}
           onFinish={async (values) => {
-            if (adjust.isPending || !can(prefix + ':adjust')) return false;
+            if (adjusting.current || adjust.isPending || !can(prefix + ':adjust')) return false;
+            adjusting.current = true;
             try {
+              const approved = await new Promise<boolean>((resolve) => {
+                modal.confirm({
+                  title: '确认钱包余额调整',
+                  content: (
+                    <Descriptions
+                      size="small"
+                      column={1}
+                      items={[
+                        { key: 'member', label: '会员编号', children: adjustMember },
+                        { key: 'amount', label: '调整金额（元）', children: values.amount },
+                        { key: 'reason', label: '调整原因', children: values.reason },
+                        { key: 'request', label: '请求编号', children: values.requestNo },
+                      ]}
+                    />
+                  ),
+                  okText: '确认记账',
+                  cancelText: '继续编辑',
+                  onOk: () => resolve(true),
+                  onCancel: () => resolve(false),
+                });
+              });
+              if (!approved || !can(prefix + ':adjust')) return false;
               await adjust.mutateAsync(values);
               message.success('已调整余额');
               setAdjustMember(undefined);
@@ -168,9 +201,12 @@ export function WalletPage() {
             } catch (e) {
               message.error(String(e));
               return false;
+            } finally {
+              adjusting.current = false;
             }
           }}
         >
+          <Alert type="warning" title="金额变更须确认后记账；余额以服务端校验及最终回执为准。" />
           <ProFormText
             name="requestNo"
             label="请求编号"

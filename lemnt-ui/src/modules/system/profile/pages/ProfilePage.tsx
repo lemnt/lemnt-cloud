@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  PageContainer,
   ProForm,
   ProFormText,
   ProFormRadio,
@@ -8,6 +7,8 @@ import {
 } from '@ant-design/pro-components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App, Avatar, Button, Card, Descriptions, Result, Space, Spin, Tabs, Upload } from 'antd';
+import { AdminListPage } from '@/shared/components/AdminListPage';
+import styles from './profilePage.module.css';
 import { useSession } from '@/stores/userStore';
 import defaultAvatar from '@/shared/assets/default-avatar.png';
 import { getProfile, updatePassword, updateProfile, uploadAvatar } from '../api/profileApi';
@@ -41,35 +42,40 @@ export default function ProfilePage() {
     }));
   }
   return (
-    <PageContainer title={false} className="admin-work-page">
-      <Card>
-        <Space orientation="vertical" style={{ width: '100%' }}>
-          <Avatar size={80} src={data.user.avatar || defaultAvatar}>
-            {data.user.nickName}
-          </Avatar>
-          <Upload
-            accept="image/png,image/jpeg"
-            showUploadList={false}
-            disabled={avatar.isPending || Boolean(avatarFile)}
-            beforeUpload={(file) => {
-              if (!['image/png', 'image/jpeg'].includes(file.type)) {
-                message.error('请选择 PNG 或 JPEG 图片');
-                return Upload.LIST_IGNORE;
-              }
-              setAvatarFile(file);
-              return false;
-            }}
-          >
-            <Button loading={avatar.isPending}>更换头像</Button>
-          </Upload>
-          <Descriptions
-            items={[
-              { key: 'account', label: '账号', children: data.user.userName },
-              { key: 'department', label: '部门', children: data.user.dept?.deptName || '-' },
-              { key: 'roles', label: '角色', children: data.roleGroup || '-' },
-              { key: 'posts', label: '岗位', children: data.postGroup || '-' },
-            ]}
-          />
+    <AdminListPage title="个人中心">
+      <div className={styles.layout}>
+        <Card title="基本身份">
+          <Space orientation="vertical" style={{ width: '100%' }}>
+            <Avatar size={80} src={data.user.avatar || defaultAvatar}>
+              {data.user.nickName}
+            </Avatar>
+            <Upload
+              accept="image/png,image/jpeg"
+              showUploadList={false}
+              disabled={avatar.isPending || Boolean(avatarFile)}
+              beforeUpload={(file) => {
+                if (!['image/png', 'image/jpeg'].includes(file.type)) {
+                  message.error('请选择 PNG 或 JPEG 图片');
+                  return Upload.LIST_IGNORE;
+                }
+                setAvatarFile(file);
+                return false;
+              }}
+            >
+              <Button loading={avatar.isPending}>更换头像</Button>
+            </Upload>
+            <Descriptions
+              column={1}
+              items={[
+                { key: 'account', label: '账号', children: data.user.userName },
+                { key: 'department', label: '部门', children: data.user.dept?.deptName || '-' },
+                { key: 'roles', label: '角色', children: data.roleGroup || '-' },
+                { key: 'posts', label: '岗位', children: data.postGroup || '-' },
+              ]}
+            />
+          </Space>
+        </Card>
+        <Card title="资料与账号安全">
           <Tabs
             items={[
               {
@@ -182,8 +188,8 @@ export default function ProfilePage() {
               },
             ]}
           />
-        </Space>
-      </Card>
+        </Card>
+      </div>
       {avatarFile && (
         <AvatarCropper
           file={avatarFile}
@@ -197,6 +203,6 @@ export default function ProfilePage() {
           }}
         />
       )}
-    </PageContainer>
+    </AdminListPage>
   );
 }

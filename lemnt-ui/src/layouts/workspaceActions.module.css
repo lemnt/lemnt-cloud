@@ -1,0 +1,45 @@
+.actions {
+  min-width: 0;
+}
+
+.searchButton {
+  background: var(--ant-color-fill-quaternary);
+  color: var(--ant-color-text-secondary);
+  border-color: var(--ant-color-border-secondary);
+}
+
+.desktopLabel {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.desktopLabel kbd {
+  color: var(--ant-color-text-tertiary);
+  font: 11px sans-serif;
+  margin-inline-start: 6px;
+  padding: 1px 4px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 4px;
+}
+
+.createButton {
+  color: var(--ant-color-primary);
+  background: var(--ant-color-primary-bg);
+  border-color: var(--ant-color-primary-border);
+}
+
+.modalBody {
+  width: 100%;
+}
+
+.meta {
+  margin-top: 3px;
+  color: var(--ant-color-text-tertiary);
+  font-size: 12px;
+}
+
+@media (max-width: 1199px) {
+  .desktopLabel {
+    display: none;
+  }
+}

@@ -14,9 +14,9 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * 装修模板仅操作对应表。
- */
+import java.time.LocalDateTime;
+
+/** 装修模板仅操作对应表。 */
 @Component
 @RequiredArgsConstructor
 public class DiyTemplateGatewayImpl implements DiyTemplateGateway {
@@ -37,12 +37,19 @@ public class DiyTemplateGatewayImpl implements DiyTemplateGateway {
     }
 
     @Override
-    public DiyTemplate findUsed() {
-        return DiyConverter.model(
-                mapper.selectOne(
-                        Wrappers.<DiyTemplateDO>lambdaQuery()
-                                .eq(DiyTemplateDO::getUsed, true)
-                                .last("LIMIT 1")));
+    public void markUsed(Long id, LocalDateTime activationTime) {
+        mapper.update(
+                null,
+                Wrappers.<DiyTemplateDO>lambdaUpdate()
+                        .eq(DiyTemplateDO::getUsed, true)
+                        .set(DiyTemplateDO::getUsed, false)
+                        .set(DiyTemplateDO::getUsedTime, null));
+        mapper.update(
+                null,
+                Wrappers.<DiyTemplateDO>lambdaUpdate()
+                        .eq(DiyTemplateDO::getId, id)
+                        .set(DiyTemplateDO::getUsed, true)
+                        .set(DiyTemplateDO::getUsedTime, activationTime));
     }
 
     @Override

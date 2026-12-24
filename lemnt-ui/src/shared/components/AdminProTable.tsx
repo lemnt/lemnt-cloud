@@ -1,4 +1,6 @@
 import { ProTable } from '@ant-design/pro-components';
+import { AdminStateTag } from './AdminStateTag';
+import { resolveTableState, isNumericMeasure } from './adminTablePresentation';
 import { Grid, Tabs } from 'antd';
 import type { ReactNode } from 'react';
 import type { ParamsType, ProTableProps } from '@ant-design/pro-components';
@@ -41,10 +43,24 @@ export function AdminProTable<
   const screens = Grid.useBreakpoint();
   const visibleColumnCount = columns?.filter((column) => !column.hideInTable).length ?? 0;
   // 小屏完整保留横向滚动，固定操作列不挤占可读区域。
-  const displayColumns =
-    screens.md === false
-      ? columns?.map((column) => (column.fixed ? { ...column, fixed: undefined } : column))
-      : columns;
+  const displayColumns = columns?.map((source) => {
+    const column = { ...source };
+    if (screens.md === false && column.fixed) column.fixed = undefined;
+    if (column.align == null && isNumericMeasure(column.title)) column.align = 'right';
+    if (
+      column.dataIndex === 'status' &&
+      column.valueEnum &&
+      !column.render &&
+      typeof column.valueEnum === 'object'
+    ) {
+      const values = column.valueEnum;
+      column.render = (dom, row) => {
+        const state = resolveTableState((row as { status?: unknown }).status, values);
+        return state ? <AdminStateTag tone={state.tone}>{state.label}</AdminStateTag> : dom;
+      };
+    }
+    return column;
+  });
   return (
     <ProTable<DataType, Params, ValueType>
       {...props}
@@ -67,7 +83,7 @@ export function AdminProTable<
           : cardProps
       }
       defaultSize={defaultSize}
-      search={search === false ? false : { labelWidth: 'auto', ...search }}
+      search={search === false ? false : { labelWidth: 'auto', layout: 'vertical', ...search }}
       options={
         options === false
           ? false

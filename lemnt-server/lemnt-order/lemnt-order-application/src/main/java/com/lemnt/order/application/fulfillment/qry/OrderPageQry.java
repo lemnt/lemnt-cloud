@@ -1,9 +1,19 @@
 package com.lemnt.order.application.fulfillment.qry;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
-/**
- * 订单分页查询。
- */
-public record OrderPageQry(String orderNo, String status, int pageNum, int pageSize)
-        implements Serializable {}
+/** 订单分页查询。 */
+public record OrderPageQry(
+        String orderNo,
+        String status,
+        Long memberId,
+        LocalDate from,
+        LocalDate to,
+        int pageNum,
+        int pageSize)
+        implements Serializable {
+    public OrderPageQry(String orderNo, String status, int pageNum, int pageSize) {
+        this(orderNo, status, null, null, null, pageNum, pageSize);
+    }
+}

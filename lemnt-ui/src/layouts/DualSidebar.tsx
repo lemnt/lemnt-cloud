@@ -3,14 +3,15 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { Button, Menu, Tooltip } from 'antd';
 import { Link } from 'react-router-dom';
 import { MenuIcon } from './MenuIcon';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 import { findNavigationTrail, firstNavigationPath, routeTitle } from './navigationDomains';
 import type { MenuProps } from 'antd';
 import type { MenuRoute } from '@/router/menu';
 import type { NavigationDomain } from './navigationDomains';
 import styles from './dualSidebar.module.css';
 
-export const PRIMARY_SIDER_WIDTH = 80;
-export const SECONDARY_SIDER_WIDTH = 200;
+export const PRIMARY_SIDER_WIDTH = 76;
+export const SECONDARY_SIDER_WIDTH = 216;
 
 interface DualSidebarProps {
   domains: NavigationDomain[];
@@ -44,6 +45,12 @@ function menuItems(routes: MenuRoute[], selectedPath?: string): MenuProps['items
   });
 }
 
+function flattenMenu(routes: MenuRoute[]): MenuRoute[] {
+  return routes.flatMap((route) =>
+    route.children?.length ? flattenMenu(route.children) : [route],
+  );
+}
+
 function SecondaryMenu({
   domain,
   selectedPath,
@@ -51,7 +58,10 @@ function SecondaryMenu({
   domain: NavigationDomain;
   selectedPath?: string;
 }) {
-  const trail = findNavigationTrail(domain.routes, selectedPath);
+  const flat =
+    !domain.key.startsWith('root:') || ['root:/member', 'root:/system'].includes(domain.key);
+  const visibleRoutes = flat ? flattenMenu(domain.routes) : domain.routes;
+  const trail = findNavigationTrail(visibleRoutes, selectedPath);
   const activeParents = trail.slice(0, -1).map((route) => route.path);
   const [openState, setOpenState] = useState({ path: selectedPath, keys: activeParents });
   // 前进、后退、独立编辑页和深链都展开真实选中项；同一页面允许手动折叠。
@@ -59,11 +69,15 @@ function SecondaryMenu({
   const openKeys = openState.path === selectedPath ? openState.keys : activeParents;
   return (
     <nav aria-label={`${domain.title}二级导航`} className={styles.secondary}>
-      <div className={styles.domainTitle}>{domain.title}</div>
+      <div className={styles.domainTitle}>
+        <strong>lemnt-cloud</strong>
+        <span>运营管理中心</span>
+      </div>
+      <div className={styles.domainCaption}>{domain.title}管理</div>
       <Menu
         mode="inline"
         inlineIndent={14}
-        items={menuItems(domain.routes, selectedPath)}
+        items={menuItems(visibleRoutes, selectedPath)}
         selectedKeys={selectedPath ? [selectedPath] : []}
         openKeys={openKeys}
         onOpenChange={(keys) => setOpenState({ path: selectedPath, keys })}
@@ -84,6 +98,9 @@ export function DualSidebar({
   return (
     <div className={styles.sidebar}>
       <nav aria-label="一级业务导航" className={styles.primary}>
+        <Link to="/index" className={styles.brand} aria-label="返回工作台">
+          <BrandLogo />
+        </Link>
         <div className={styles.domainList}>
           {domains.map((domain) => {
             const isActive = domain.key === activeDomain?.key;

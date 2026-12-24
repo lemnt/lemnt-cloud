@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import {
   shipOrder,
+  getOrders,
   getOrderPromotions,
   getOrderStatistics,
   getOrderWorkload,
@@ -194,4 +195,18 @@ it('后台备注使用独立接口，允许清空且拒绝未确认更新', asyn
   mockedRequest.mockResolvedValueOnce({ data: false });
   await expect(api.updateOrderRemark('TR1', '新备注')).rejects.toThrow('未确认');
   await expect(api.updateOrderRemark('TR1', 'x'.repeat(501))).rejects.toThrow('500');
+});
+
+it('订单日期与大整数会员编号通过真实分页契约发送，不在当前页做假筛选', async () => {
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 0 });
+  const params = {
+    memberId: '9007199254740993',
+    from: '2026-12-01',
+    to: '2026-12-24',
+    status: 'PAID',
+    pageNum: 2,
+    pageSize: 20,
+  };
+  expect(await getOrders(params)).toEqual({ records: [], total: 0 });
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/trade/admin/orders', params });
 });

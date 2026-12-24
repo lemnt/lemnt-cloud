@@ -95,6 +95,7 @@ export interface Spu {
 /** 商品列表与状态统计共用的真实商品筛选字段。 */
 export interface SpuFilter {
   name?: string;
+  keyword?: string;
   categoryId?: string;
   brandId?: string;
 }

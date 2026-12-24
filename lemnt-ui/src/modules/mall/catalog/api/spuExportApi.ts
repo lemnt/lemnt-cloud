@@ -36,6 +36,7 @@ export async function exportSpus(filters: SpuExportFilter): Promise<Blob> {
     const response = await httpClient.get<Blob>('/spus/export', {
       params: {
         name: filters.name?.trim() || undefined,
+        keyword: filters.keyword?.trim() || undefined,
         categoryId: id(filters.categoryId),
         brandId: id(filters.brandId),
         status: filters.status,

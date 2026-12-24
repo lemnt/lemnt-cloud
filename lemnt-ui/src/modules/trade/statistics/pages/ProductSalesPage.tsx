@@ -9,6 +9,13 @@ import {
   AdminStatisticsSection,
   formatStatisticAmount,
 } from '@/shared/components/AdminStatisticsPage';
+import {
+  ShoppingOutlined,
+  AppstoreOutlined,
+  ShoppingCartOutlined,
+  DollarOutlined,
+} from '@ant-design/icons';
+import { AdminAmountTrend } from '@/shared/components/AdminAmountTrend';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getProductSalesDays,
@@ -80,26 +87,40 @@ export default function ProductSalesPage() {
       <AdminStatisticGrid>
         <AdminStatisticCard
           title="在售出单SPU数"
+          icon={<ShoppingOutlined />}
           value={totals?.spuCount}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="售出SKU数"
+          icon={<AppstoreOutlined />}
           value={totals?.skuCount}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="已售件数"
+          icon={<ShoppingCartOutlined />}
           value={totals?.saleQuantity}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="销售额（元）"
+          icon={<DollarOutlined />}
           value={formatStatisticAmount(totals?.saleAmount)}
           loading={summary.isLoading}
         />
       </AdminStatisticGrid>
 
+      <AdminStatisticsSection title="商品销售金额趋势">
+        <AdminAmountTrend
+          rows={(days.isError ? [] : (days.data ?? [])).map((day) => ({
+            day: day.day,
+            amount: day.saleAmount,
+          }))}
+          label="销售金额"
+          emptyText={!enabled ? '请选择统计日期后查询' : days.isError ? '数据读取失败' : '暂无数据'}
+        />
+      </AdminStatisticsSection>
       <AdminStatisticsSection title="按日销售">
         <Table
           size="small"

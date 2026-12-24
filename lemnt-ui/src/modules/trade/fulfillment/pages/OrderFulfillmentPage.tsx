@@ -16,6 +16,9 @@ import {
 } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
+import { AdminStateTag } from '@/shared/components/AdminStateTag';
+import { AdminStatisticCard, AdminStatisticGrid } from '@/shared/components/AdminStatisticsPage';
+import { OrderQuickPanel } from '../components/OrderQuickPanel';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -49,10 +52,21 @@ export default function OrderFulfillmentPage() {
   const location = useLocation();
   const status = params.get('status');
   const orderNo = params.get('orderNo') ?? '';
+  const memberId = params.get('memberId') ?? '';
+  const from = params.get('from') ?? '';
+  const to = params.get('to') ?? '';
+  const validRange =
+    /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to;
   const pageNum = Number(params.get('pageNum'));
   const pageSize = Number(params.get('pageSize'));
   const query: PageQuery = {
     orderNo: orderNo.length <= 40 ? orderNo || undefined : undefined,
+    memberId:
+      /^[1-9]\d{0,18}$/.test(memberId) && BigInt(memberId) <= 9223372036854775807n
+        ? memberId
+        : undefined,
+    from: validRange ? from : undefined,
+    to: validRange ? to : undefined,
     status: status && Object.hasOwn(checkoutStatusEnum, status) ? status : undefined,
     pageNum: Number.isSafeInteger(pageNum) && pageNum >= 1 && pageNum <= 1000000 ? pageNum : 1,
     pageSize: [20, 50, 100].includes(pageSize) ? pageSize : 20,
@@ -60,12 +74,21 @@ export default function OrderFulfillmentPage() {
   function setQuery(value: PageQuery) {
     const next = new URLSearchParams();
     if (value.orderNo) next.set('orderNo', value.orderNo);
+    if (value.memberId) next.set('memberId', value.memberId);
+    if (value.from && value.to) {
+      next.set('from', value.from);
+      next.set('to', value.to);
+    }
     if (value.status) next.set('status', value.status);
     if (value.pageNum !== 1) next.set('pageNum', String(value.pageNum));
     if (value.pageSize !== 20) next.set('pageSize', String(value.pageSize));
+    setSelected([]);
     setParams(next, { replace: true });
   }
   const [operation, setOperation] = useState<Operation>();
+  const [quickOrder, setQuickOrder] = useState<OrderSummary>();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [shipQueue, setShipQueue] = useState<string[]>([]);
   const [priceOrder, setPriceOrder] = useState<OrderSummary>();
   const [addressOrder, setAddressOrder] = useState<OrderSummary>();
   const rows = useQuery({
@@ -73,6 +96,21 @@ export default function OrderFulfillmentPage() {
     queryFn: () => getOrders(query),
     enabled: can('trade:fulfillment:list'),
   });
+  const selectedEligible = (rows.data?.records ?? []).filter(
+    (row) => selected.includes(row.orderNo) && canShip(row),
+  );
+  function startShipmentQueue() {
+    if (
+      !can('trade:fulfillment:ship') ||
+      operation ||
+      selectedEligible.length === 0 ||
+      rows.isFetching
+    )
+      return;
+    const [first, ...remaining] = selectedEligible.map((row) => row.orderNo);
+    setShipQueue(remaining);
+    setOperation({ kind: 'ship', orderNo: first, requestNo: crypto.randomUUID() });
+  }
   const statisticsOrderNo = query.orderNo?.trim() || undefined;
   const canSeeStatistics = can('trade:fulfillment:list') && can('trade:order:summary');
   const statistics = useQuery({
@@ -122,9 +160,49 @@ export default function OrderFulfillmentPage() {
       initialValue: query.orderNo,
       fieldProps: { maxLength: 40 },
     },
-    { title: '会员', dataIndex: 'memberId', search: false },
-    { title: '应付（元）', dataIndex: 'totalAmount', search: false },
-    { title: '状态', dataIndex: 'status', valueEnum: checkoutStatusEnum, search: false },
+    {
+      title: '会员编号',
+      dataIndex: 'memberId',
+      initialValue: query.memberId,
+      fieldProps: { maxLength: 19 },
+    },
+    {
+      title: '下单时间范围',
+      dataIndex: 'createRange',
+      hideInTable: true,
+      valueType: 'dateRange',
+      initialValue: query.from && query.to ? [query.from, query.to] : undefined,
+    },
+    {
+      title: '应付（元）',
+      dataIndex: 'totalAmount',
+      search: false,
+      align: 'right',
+      width: 115,
+      renderText: (value) => '¥ ' + value,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      search: false,
+      width: 112,
+      render: (_, row) => (
+        <AdminStateTag
+          tone={
+            row.status === 'COMPLETED'
+              ? 'success'
+              : row.status === 'PAID' || row.status === 'PENDING_PAYMENT'
+                ? 'warning'
+                : row.status === 'CLOSED'
+                  ? 'default'
+                  : 'processing'
+          }
+        >
+          {checkoutStatusEnum[row.status].text}
+        </AdminStateTag>
+      ),
+    },
+
     {
       title: '库存确认',
       search: false,
@@ -144,16 +222,8 @@ export default function OrderFulfillmentPage() {
       width: 200,
       render: (_, row) => [
         can('trade:fulfillment:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() =>
-              navigate('/trade/order/detail?orderNo=' + encodeURIComponent(row.orderNo), {
-                state: { returnSearch: location.search },
-              })
-            }
-          >
-            详情
+          <Button key="detail" type="link" onClick={() => setQuickOrder(row)}>
+            查看
           </Button>
         ),
         can('trade:fulfillment:ship') && canShip(row) && (
@@ -208,32 +278,39 @@ export default function OrderFulfillmentPage() {
           ) : (
             <Card size="small" title="交易待办">
               <Spin spinning={workload.isFetching}>
-                <Descriptions
-                  size="small"
-                  bordered
-                  column={{ xs: 2, md: 4 }}
-                  items={[
-                    { key: 'ship', label: '待发货', children: workload.data?.shipments ?? '—' },
-                    { key: 'pickup', label: '待自提', children: workload.data?.pickups ?? '—' },
-                    {
-                      key: 'afterSale',
-                      label: '售后待审核',
-                      children: workload.data?.afterSales ?? '—',
-                    },
-                    {
-                      key: 'withdraw',
-                      label: '提现待审核',
-                      children: workload.data?.withdrawals ?? '—',
-                    },
-                  ]}
-                />
+                <AdminStatisticGrid columns={4}>
+                  <AdminStatisticCard
+                    title="待发货"
+                    value={workload.data?.shipments}
+                    loading={workload.isFetching}
+                  />
+                  <AdminStatisticCard
+                    title="待自提"
+                    value={workload.data?.pickups}
+                    loading={workload.isFetching}
+                  />
+                  <AdminStatisticCard
+                    title="售后待审核"
+                    value={workload.data?.afterSales}
+                    loading={workload.isFetching}
+                  />
+                  <AdminStatisticCard
+                    title="提现待审核"
+                    value={workload.data?.withdrawals}
+                    loading={workload.isFetching}
+                  />
+                </AdminStatisticGrid>
               </Spin>
             </Card>
           ))}
         {canSeeStatistics && (
           <Card
             size="small"
-            title={statisticsOrderNo ? `订单 ${statisticsOrderNo} 汇总` : '全部订单汇总'}
+            title={
+              statisticsOrderNo
+                ? `订单 ${statisticsOrderNo} 汇总`
+                : '全部订单汇总（不含列表日期、会员及状态筛选）'
+            }
           >
             <Spin spinning={statistics.isFetching}>
               {statistics.isError ? (
@@ -274,65 +351,131 @@ export default function OrderFulfillmentPage() {
             </Spin>
           </Card>
         )}
-        <AdminProTable<OrderSummary>
-          statusTabs={{
-            activeKey: query.status ?? 'all',
-            items: [
-              { key: 'all', label: '全部' },
-              ...Object.entries(checkoutStatusEnum).map(([key, value]) => ({
-                key,
-                label: value.text,
-              })),
-            ],
-            onChange: (key) =>
-              setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 }),
-          }}
-          rowKey="orderNo"
-          columns={columns}
-          dataSource={rows.data?.records ?? []}
-          loading={rows.isFetching}
-          scroll={{ x: 1200 }}
-          options={false}
-          toolBarRender={() => [
-            <Button
-              key="refresh"
-              loading={rows.isFetching}
-              onClick={() => {
-                void rows.refetch();
-                if (canSeeStatistics) void statistics.refetch();
-                if (canSeeWorkload) void workload.refetch();
-              }}
-            >
-              刷新
-            </Button>,
-          ]}
-          onSubmit={(values) =>
-            setQuery({
-              orderNo: typeof values.orderNo === 'string' ? values.orderNo : undefined,
-              status: query.status,
-              pageNum: 1,
-              pageSize: query.pageSize,
-            })
+        <div
+          className={
+            quickOrder && can('trade:fulfillment:query') ? styles.orderWorkspace : styles.orderList
           }
-          onReset={() => setQuery({ pageNum: 1, pageSize: query.pageSize })}
-          pagination={{
-            current: query.pageNum,
-            pageSize: query.pageSize,
-            total: rows.data?.total ?? 0,
-            showSizeChanger: true,
-            pageSizeOptions: [20, 50, 100],
-            onChange: (pageNum, pageSize) => setQuery({ ...query, pageNum, pageSize }),
-          }}
-        />
+        >
+          <AdminProTable<OrderSummary>
+            statusTabs={{
+              activeKey: query.status ?? 'all',
+              items: [
+                { key: 'all', label: '全部' },
+                ...Object.entries(checkoutStatusEnum).map(([key, value]) => ({
+                  key,
+                  label: value.text,
+                })),
+              ],
+              onChange: (key) =>
+                setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 }),
+            }}
+            rowKey="orderNo"
+            columns={columns}
+            dataSource={rows.data?.records ?? []}
+            loading={rows.isFetching}
+            rowSelection={
+              can('trade:fulfillment:ship')
+                ? {
+                    selectedRowKeys: selectedEligible.map((row) => row.orderNo),
+                    onChange: (keys) => setSelected(keys.map(String)),
+                    getCheckboxProps: (row) => ({ disabled: !canShip(row) || !!operation }),
+                  }
+                : false
+            }
+            tableAlertOptionRender={() => (
+              <Space wrap>
+                <Button
+                  size="small"
+                  type="primary"
+                  disabled={!selectedEligible.length || !!operation || rows.isFetching}
+                  onClick={startShipmentQueue}
+                >
+                  逐单登记发货（{selectedEligible.length}）
+                </Button>
+                <Button size="small" type="link" onClick={() => setSelected([])}>
+                  取消选择
+                </Button>
+              </Space>
+            )}
+            scroll={{ x: 1200 }}
+            options={false}
+            toolBarRender={() => [
+              <Button
+                key="refresh"
+                loading={rows.isFetching}
+                onClick={() => {
+                  void rows.refetch();
+                  if (canSeeStatistics) void statistics.refetch();
+                  if (canSeeWorkload) void workload.refetch();
+                }}
+              >
+                刷新
+              </Button>,
+            ]}
+            dateFormatter="string"
+            onSubmit={(values) => {
+              const selectedMember =
+                typeof values.memberId === 'string' ? values.memberId.trim() : '';
+              if (
+                selectedMember &&
+                (!/^[1-9]\d{0,18}$/.test(selectedMember) ||
+                  BigInt(selectedMember) > 9223372036854775807n)
+              ) {
+                message.error('会员编号不合法');
+                return;
+              }
+              setQuery({
+                memberId: selectedMember || undefined,
+                from: Array.isArray(values.createRange)
+                  ? String(values.createRange[0]).slice(0, 10)
+                  : undefined,
+                to: Array.isArray(values.createRange)
+                  ? String(values.createRange[1]).slice(0, 10)
+                  : undefined,
+                orderNo: typeof values.orderNo === 'string' ? values.orderNo : undefined,
+                status: query.status,
+                pageNum: 1,
+                pageSize: query.pageSize,
+              });
+            }}
+            onReset={() => setQuery({ pageNum: 1, pageSize: query.pageSize })}
+            pagination={{
+              current: query.pageNum,
+              pageSize: query.pageSize,
+              total: rows.data?.total ?? 0,
+              showSizeChanger: true,
+              pageSizeOptions: [20, 50, 100],
+              onChange: (pageNum, pageSize) => setQuery({ ...query, pageNum, pageSize }),
+            }}
+          />
+          {quickOrder && can('trade:fulfillment:query') && (
+            <OrderQuickPanel
+              key={quickOrder.orderNo}
+              order={quickOrder}
+              onClose={() => setQuickOrder(undefined)}
+              onDetail={() =>
+                navigate('/trade/order/detail?orderNo=' + encodeURIComponent(quickOrder.orderNo), {
+                  state: { returnSearch: location.search },
+                })
+              }
+              onShip={(orderNo) =>
+                setOperation({ kind: 'ship', orderNo, requestNo: crypto.randomUUID() })
+              }
+            />
+          )}
+        </div>
       </Space>
       {operation?.kind === 'ship' && (
         <AdminModalForm<Omit<ShipmentRequest, 'requestNo'>>
           key={operation.requestNo}
-          title="登记发货"
-          description="物流不可改写。请求失败可保留原表单重试；若关闭或刷新，请先核验订单结果。收件信息不保存在浏览器存储中。"
+          title={shipQueue.length ? `登记发货 · 剩余 ${shipQueue.length + 1} 单` : '登记发货'}
+          description={`当前订单：${operation.orderNo}。每笔订单必须单独确认物流，不会自动提交下一笔。物流不可改写；若请求失败请先核验结果。`}
           open
           onOpenChange={(open) => {
-            if (!open) setOperation(undefined);
+            if (!open) {
+              setOperation(undefined);
+              setShipQueue([]);
+            }
           }}
           modalProps={{
             destroyOnHidden: true,
@@ -342,6 +485,7 @@ export default function OrderFulfillmentPage() {
           }}
           loading={ship.isPending}
           onFinish={async (values) => {
+            if (!can('trade:fulfillment:ship') || ship.isPending) return false;
             try {
               await ship.mutateAsync({
                 no: operation.orderNo,
@@ -352,8 +496,17 @@ export default function OrderFulfillmentPage() {
                 },
               });
               message.success('发货已登记');
-              setOperation(undefined);
+              setSelected((keys) => keys.filter((key) => key !== operation.orderNo));
               await refresh();
+              const [next, ...remaining] = shipQueue;
+              if (next && can('trade:fulfillment:ship')) {
+                setShipQueue(remaining);
+                setOperation({ kind: 'ship', orderNo: next, requestNo: crypto.randomUUID() });
+                // Change the modal key instead of auto-closing the next independently confirmed order.
+                return false;
+              }
+              setShipQueue([]);
+              setOperation(undefined);
               return true;
             } catch (error) {
               message.error(String(error));

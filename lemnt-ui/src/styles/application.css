@@ -34,12 +34,11 @@ body {
 
 /* 业务工作区：标题、独立查询区和操作卡片保持对齐，不影响双色侧栏。 */
 .app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
-  margin: 12px 16px 12px;
-  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: var(--ant-border-radius, 6px);
-  background: var(--ant-color-bg-container, #fff);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
-  padding: 10px 16px;
+  margin: 14px 20px 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 0;
 }
 
 .app-shell .admin-work-page .ant-page-header-breadcrumb {
@@ -59,8 +58,8 @@ body {
 }
 
 .app-shell .admin-work-page .ant-page-header-heading-title {
-  font-size: 18px;
-  line-height: 28px;
+  font-size: 24px;
+  line-height: 34px;
 }
 
 .app-shell .admin-work-page .ant-pro-page-container-children-container {
@@ -74,7 +73,7 @@ body {
 .app-shell .ant-pro-table-search,
 .app-shell .ant-pro-table > .ant-pro-card,
 .app-shell .ant-pro-page-container-children-container > .ant-card {
-  border-radius: var(--ant-border-radius, 6px);
+  border-radius: var(--ant-border-radius-lg, 10px);
 }
 
 /* 筛选卡片独立在数据卡片前，紧凑显示且保留 ProTable 原生折叠与重置。 */
@@ -102,7 +101,7 @@ body {
 .app-shell .admin-pro-table > .ant-pro-card:not(.ant-pro-table-search) {
   min-width: 0;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: var(--ant-border-radius, 6px);
+  border-radius: var(--ant-border-radius-lg, 10px);
   box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
 }
 
@@ -143,7 +142,7 @@ body {
   margin-bottom: 12px;
   background: var(--ant-color-bg-container, #fff);
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: var(--ant-border-radius, 6px);
+  border-radius: var(--ant-border-radius-lg, 10px);
 }
 
 .app-shell .admin-section-tabs > .ant-tabs-nav::before {
@@ -189,17 +188,17 @@ body {
 }
 
 .app-shell .ant-pro-table .ant-pro-table-list-toolbar-right .ant-btn {
-  border-radius: var(--ant-border-radius, 6px);
+  border-radius: var(--ant-border-radius-lg, 10px);
 }
 
 /* CRMEB 风格浅主色表头、白底数据行和细分隔线，继续使用 Ant Design 主题 token。 */
 .app-shell .admin-work-page .ant-table-thead > tr > th,
 .app-shell .admin-pro-table .ant-table-thead > tr > th {
   border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  background: var(--ant-color-primary-bg, #e6f4ff);
-  color: var(--ant-color-text-secondary, #536176);
-  font-size: 13px;
-  font-weight: 500;
+  background: var(--ant-color-fill-quaternary, #eef3fb);
+  color: var(--ant-color-text-secondary, #586b88);
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -234,7 +233,7 @@ body {
   margin-bottom: 12px;
   scroll-margin-top: 88px;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
-  border-radius: var(--ant-border-radius, 6px);
+  border-radius: var(--ant-border-radius-lg, 10px);
   background: var(--ant-color-bg-container, #fff);
 }
 
@@ -306,4 +305,96 @@ body {
     )::after {
     display: none;
   }
+}
+
+/* V2：统一视觉层次，数据正文 13px、字段标题 12px、数字等宽，操作区不堆砌按钮。 */
+.app-shell .admin-work-page .ant-table-tbody > tr > td,
+.app-shell .admin-pro-table .ant-table-tbody > tr > td {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.app-shell .admin-table-status-tabs .ant-tabs-tab-active {
+  font-weight: 600;
+}
+
+.app-shell .admin-pro-table .ant-table-tbody .ant-btn-link {
+  font-size: 13px;
+}
+
+.app-shell .ant-table-tbody .ant-table-row-selected > td {
+  background: var(--ant-color-primary-bg, #edf2ff);
+}
+
+.app-shell .admin-work-page .ant-tag {
+  font-size: 12px;
+  border-radius: 5px;
+}
+
+.app-shell .admin-work-page .ant-card,
+.app-shell .admin-work-page .ant-pro-card {
+  box-shadow: 0 2px 6px rgb(24 43 70 / 3%);
+}
+
+@media (max-width: 575px) {
+  .app-shell .admin-work-page .ant-page-header-heading-title {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
+    padding-inline: 0;
+  }
+}
+
+/* 全后台统一数据层级：表格标题、行分隔、金额精度与紧凑图标按钮。 */
+.app-shell .admin-pro-table .ant-table-tbody > tr > td {
+  color: var(--ant-color-text);
+  font-size: 13px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+.app-shell .admin-pro-table .ant-table-tbody > tr > td .ant-btn-link {
+  font-size: 12px;
+  font-weight: 500;
+}
+.app-shell .admin-pro-table .ant-table-thead > tr > th {
+  background: var(--ant-color-fill-quaternary, #f1f5fa);
+}
+.app-shell .admin-pro-table .ant-pro-table-search .ant-form-item-label {
+  padding-block-end: 5px;
+}
+.app-shell .admin-pro-table .ant-pro-table-search .ant-form-item-label > label {
+  font-size: 12px;
+}
+.app-shell .ant-pro-table-search .ant-form-item-control-input-content .ant-input,
+.app-shell .ant-pro-table-search .ant-select-selector {
+  border-radius: 6px;
+}
+.app-shell .ant-pro-card .ant-pro-card-title {
+  font-weight: 600;
+}
+.app-shell .ant-pro-table-list-toolbar-right .ant-btn {
+  border-radius: 7px;
+}
+.app-shell .ant-drawer-title {
+  font-weight: 650;
+}
+.admin-entity-link {
+  height: auto;
+  min-height: 36px;
+  padding: 0 !important;
+  text-align: start;
+}
+/* 固定操作列需要不透明底色，否则横向滚动时底层表头与文字重叠。 */
+.app-shell .admin-pro-table .ant-table-thead > tr > th {
+  background: color-mix(in srgb, var(--ant-color-bg-container) 94%, var(--ant-color-primary) 6%);
+}
+.app-shell .admin-pro-table .ant-table-tbody > tr > td.ant-table-cell-fix-right,
+.app-shell .admin-pro-table .ant-table-tbody > tr > td.ant-table-cell-fix-left {
+  background: var(--ant-color-bg-container);
+}
+.app-shell .admin-pro-table .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-right,
+.app-shell .admin-pro-table .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-left {
+  background: color-mix(in srgb, var(--ant-color-bg-container) 94%, var(--ant-color-primary) 6%);
 }

@@ -1,5 +1,6 @@
+import { AdminProTable } from '@/shared/components/AdminProTable';
 import { useRef, useState } from 'react';
-import { ProTable } from '@ant-design/pro-components';
+
 import { App, Alert, Button, Descriptions, Drawer, Result, Space, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { roleKeys } from '@/modules/system/role/hooks/roleKeys';
@@ -124,7 +125,7 @@ function UserRolesForm({ data, onClose, onSuccess }: UserRolesProps & { data: Us
         type="info"
         title="停用角色不可调整，已有授权保持不变；清空可选角色后保存将取消相应授权。"
       />
-      <ProTable<Role>
+      <AdminProTable<Role>
         rowKey="roleId"
         columns={columns}
         dataSource={data.roles}

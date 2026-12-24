@@ -1,3 +1,4 @@
+import { activityStatusTabs } from '../components/activityListPresentation';
 import { useState } from 'react';
 
 import { Alert, App, Button, Modal, Result } from 'antd';
@@ -254,21 +255,22 @@ export function SeckillActivityPage() {
         />
       )}
       <AdminProTable<SeckillActivity>
+        statusTabs={activityStatusTabs(filters.status, (status) => {
+          setFilters((current) => ({ ...current, status }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}
-        columns={columns}
+        columns={columns.map((column) =>
+          column.dataIndex === 'status' ? { ...column, search: false } : column,
+        )}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status:
-              v.status === 0 || v.status === '0'
-                ? 0
-                : v.status === 1 || v.status === '1'
-                  ? 1
-                  : undefined,
+            status: filters.status,
             configId: typeof v.configId === 'string' ? v.configId : undefined,
           });
           setPage({ ...page, pageNum: 1 });

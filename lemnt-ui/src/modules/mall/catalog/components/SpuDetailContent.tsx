@@ -1,4 +1,5 @@
-import { ProDescriptions, ProTable, type ProColumns } from '@ant-design/pro-components';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+import { ProDescriptions, type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Card, Empty, Image } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -94,7 +95,7 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
             ))}
           </Image.PreviewGroup>
           <ProductInteractionPanels spuId={query.data.id} />
-          <ProTable<Sku>
+          <AdminProTable<Sku>
             headerTitle="SKU 与库存"
             rowKey="id"
             search={false}

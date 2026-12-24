@@ -4,7 +4,7 @@ import type { ProSettings } from '@ant-design/pro-components';
 
 export const defaultLayoutSettings: ProSettings = {
   navTheme: 'light',
-  colorPrimary: '#1677ff',
+  colorPrimary: '#255CEF',
   layout: 'mix',
   contentWidth: 'Fluid',
   fixedHeader: false,
@@ -23,7 +23,20 @@ export const useLayoutSettings = create<LayoutSettingsState>()(
     }),
     {
       name: 'lemnt-layout-settings',
-      version: 1,
+      version: 2,
+      migrate: (persistedState) => {
+        const previous = (persistedState as Partial<LayoutSettingsState> | undefined)?.settings;
+        return {
+          settings: {
+            ...defaultLayoutSettings,
+            ...previous,
+            colorPrimary:
+              !previous?.colorPrimary || previous.colorPrimary.toLowerCase() === '#1677ff'
+                ? defaultLayoutSettings.colorPrimary
+                : previous.colorPrimary,
+          },
+        };
+      },
       partialize: (state) => ({ settings: state.settings }),
     },
   ),

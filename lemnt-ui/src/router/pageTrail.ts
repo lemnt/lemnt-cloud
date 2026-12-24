@@ -3,6 +3,7 @@ import type { MenuRoute } from './menu';
 
 /** 独立页对应原列表的 component 注册键，而非依赖服务端可配置的菜单 URL。 */
 export const standalonePageParents: Record<string, string> = {
+  '/mall/promotion/diy/edit': 'mall/promotion/diy/index',
   '/mall/spu/edit': 'mall/spu/index',
   '/system/menu/edit': 'system/menu/index',
   '/trade/pay-channel/edit': 'trade/pay-channel/index',

@@ -1,4 +1,5 @@
-import { ProTable } from '@ant-design/pro-components';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getProductFavorites, getProductBrowseHistory } from '../api/catalogApi';
 import { decodeId } from '../catalogDecoders';
@@ -10,7 +11,7 @@ export default function ProductInteractionPanels({ spuId }: { spuId: string }) {
   return (
     <>
       {can('product:favorite:list') && (
-        <ProTable<ProductFavoriteRecord>
+        <AdminProTable<ProductFavoriteRecord>
           headerTitle="商品收藏记录"
           rowKey="id"
           params={{ spuId }}
@@ -32,7 +33,7 @@ export default function ProductInteractionPanels({ spuId }: { spuId: string }) {
         />
       )}
       {can('product:browse-history:list') && (
-        <ProTable<ProductBrowseHistoryRecord>
+        <AdminProTable<ProductBrowseHistoryRecord>
           headerTitle="商品浏览足迹"
           rowKey="id"
           params={{ spuId }}

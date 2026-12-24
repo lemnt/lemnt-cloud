@@ -37,13 +37,7 @@ const BUSINESS_DOMAINS: DomainDefinition[] = [
     title: '财务',
     icon: 'money',
     matches: (component) =>
-      /^trade\/(payment[^/]*|pay-[^/]+|wallet[^/]*|recharge-package)\//.test(component),
-  },
-  {
-    key: 'brokerage',
-    title: '分销',
-    icon: 'tree',
-    matches: (component) => component.startsWith('trade/brokerage/'),
+      /^trade\/(payment[^/]*|pay-[^/]+|wallet[^/]*|recharge-package|brokerage)\//.test(component),
   },
   {
     key: 'statistics',
@@ -55,13 +49,14 @@ const BUSINESS_DOMAINS: DomainDefinition[] = [
     key: 'content',
     title: '内容',
     icon: 'documentation',
-    matches: (component) => /^mall\/promotion\/(article|article-category|kefu)\//.test(component),
+    matches: (component) =>
+      /^mall\/promotion\/(article|article-category|kefu|banner)\//.test(component),
   },
   {
     key: 'decoration',
     title: '装修',
     icon: 'component',
-    matches: (component) => /^mall\/promotion\/(diy|banner)\//.test(component),
+    matches: (component) => /^mall\/promotion\/(diy)\//.test(component),
   },
 ];
 
@@ -97,7 +92,7 @@ export function buildNavigationDomains(menus: MenuRoute[]): NavigationDomain[] {
     title: '工作台',
     icon: 'dashboard',
     routes: [{ path: '/index', meta: { title: '工作台' } }],
-    hasPanel: false,
+    hasPanel: true,
   };
   const domains: NavigationDomain[] = [home];
   for (const root of menus) {
@@ -127,7 +122,8 @@ export function buildNavigationDomains(menus: MenuRoute[]): NavigationDomain[] {
     if (remaining.length) {
       domains.push({
         key: `root:${root.path}`,
-        title: routeTitle(root),
+        title:
+          root.path === '/member' ? '会员' : root.path === '/system' ? '系统' : routeTitle(root),
         icon: root.meta?.icon,
         routes: remaining,
         hasPanel: Boolean(root.children?.length),
@@ -141,11 +137,10 @@ export function buildNavigationDomains(menus: MenuRoute[]): NavigationDomain[] {
     'order',
     'root:/member',
     'marketing',
-    'brokerage',
     'finance',
     'statistics',
-    'content',
     'decoration',
+    'content',
     'root:/system',
   ];
   return [...domains].sort((a, b) => {
@@ -181,7 +176,6 @@ const DOMAIN_LANDING_COMPONENTS: Record<string, string> = {
   order: 'trade/order/index',
   marketing: 'mall/promotion/reward-activity/index',
   finance: 'trade/payment/index',
-  brokerage: 'trade/brokerage/index',
   statistics: 'trade/statistics/index',
   content: 'mall/promotion/article/index',
   decoration: 'mall/promotion/diy/index',

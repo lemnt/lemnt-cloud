@@ -49,7 +49,7 @@
 
 .metric :global(.ant-statistic-content) {
   color: var(--ant-color-text);
-  font-size: var(--ant-font-size-heading-3, 24px);
+  font-size: 28px;
   line-height: 1.35;
   font-weight: var(--ant-font-weight-strong, 600);
   font-variant-numeric: tabular-nums;
@@ -157,4 +157,23 @@
 .longValue :global(.ant-statistic-content) {
   font-size: var(--ant-font-size-heading-4, 20px);
   font-variant-numeric: tabular-nums;
+}
+
+.metricTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metricIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--ant-color-primary-bg);
+  color: var(--ant-color-primary);
+  font-size: 18px;
 }

@@ -1,0 +1,45 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 2px 8px;
+  margin-inline-end: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.success {
+  background: var(--ant-color-success-bg, #e9f7f0);
+  color: var(--ant-color-success-text, #087b51);
+}
+
+.warning {
+  background: var(--ant-color-warning-bg, #fff4e2);
+  color: var(--ant-color-warning-text, #ac6618);
+}
+
+.error {
+  background: var(--ant-color-error-bg, #fdeff0);
+  color: var(--ant-color-error-text, #c54848);
+}
+
+.processing {
+  background: var(--ant-color-primary-bg, #ecf2ff);
+  color: var(--ant-color-primary-text, #2458dd);
+}
+
+.default {
+  background: var(--ant-color-fill-secondary, #f0f3f6);
+  color: var(--ant-color-text-secondary);
+}

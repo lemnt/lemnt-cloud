@@ -9,6 +9,13 @@ import {
   AdminStatisticsSection,
   formatStatisticAmount,
 } from '@/shared/components/AdminStatisticsPage';
+import {
+  DollarOutlined,
+  ShoppingCartOutlined,
+  CheckCircleOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { AdminAmountTrend } from '@/shared/components/AdminAmountTrend';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getTradeComparison,
@@ -81,24 +88,46 @@ export default function TradeStatisticsPage() {
       )}
 
       <AdminStatisticGrid>
-        <AdminStatisticCard title="订单数" value={totals?.orderCount} loading={summary.isLoading} />
+        <AdminStatisticCard
+          title="订单数"
+          icon={<ShoppingCartOutlined />}
+          value={totals?.orderCount}
+          loading={summary.isLoading}
+        />
         <AdminStatisticCard
           title="已支付订单数"
+          icon={<CheckCircleOutlined />}
           value={totals?.paidOrderCount}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="下单会员数"
+          icon={<UserOutlined />}
           value={totals?.buyerCount}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="支付金额（元）"
+          icon={<DollarOutlined />}
           value={formatStatisticAmount(totals?.paidPrice)}
           loading={summary.isLoading}
         />
       </AdminStatisticGrid>
 
+      <AdminStatisticsSection title="支付金额趋势">
+        <Spin spinning={days.isLoading}>
+          <AdminAmountTrend
+            rows={(days.isError ? [] : (days.data ?? [])).map((day) => ({
+              day: day.day,
+              amount: day.paidPrice,
+            }))}
+            label="支付金额"
+            emptyText={
+              !enabled ? '请选择统计日期后查询' : days.isError ? '数据读取失败' : '暂无数据'
+            }
+          />
+        </Spin>
+      </AdminStatisticsSection>
       <AdminStatisticsSection title="区间明细">
         <Spin spinning={summary.isLoading}>
           <Descriptions

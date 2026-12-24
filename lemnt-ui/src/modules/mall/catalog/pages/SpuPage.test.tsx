@@ -32,7 +32,7 @@ function render(status?: Spu['status'], withCounts = true) {
       deliveryTypes: [1],
       deliveryTemplateId: '3',
     };
-    client.setQueryData(catalogKeys.spus({ status: 'ON_SHELF', pageNum: 1, pageSize: 10 }), {
+    client.setQueryData(catalogKeys.spus({ status: 'ON_SHELF', pageNum: 1, pageSize: 20 }), {
       data: [row],
       total: 1,
       success: true,

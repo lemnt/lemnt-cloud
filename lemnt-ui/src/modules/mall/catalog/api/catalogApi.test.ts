@@ -257,3 +257,25 @@ it('分类树保留真实父子关系及字符串Long，品牌管理调用服务
     params: { pageNum: 3, pageSize: 20, status: 'ENABLED' },
   });
 });
+
+it('通用关键词在商品分页及状态统计中保留精确字符串，不替换既有名称参数', async () => {
+  const { getSpuStatusCounts } = await import('./catalogApi');
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 0 });
+  await getSpuList({ keyword: ' 9007199254740993 ', pageNum: 1, pageSize: 20 });
+  expect(mockedRequest).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      url: '/spus',
+      params: expect.objectContaining({ keyword: '9007199254740993', pageNum: 1 }),
+    }),
+  );
+  mockedRequest.mockResolvedValueOnce({
+    data: { onShelf: 0, offShelf: 0, recycled: 0, soldOut: 0, lowStock: 0 },
+  });
+  await getSpuStatusCounts({ keyword: ' SKU-100 ' });
+  expect(mockedRequest).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      url: '/spus/count',
+      params: expect.objectContaining({ keyword: 'SKU-100' }),
+    }),
+  );
+});
