@@ -34,25 +34,104 @@ body {
 }
 
 .app-shell .ant-pro-table-search,
-.app-shell .ant-pro-table-list .ant-card,
+.app-shell .ant-pro-table > .ant-pro-card,
 .app-shell .ant-pro-page-container-children-container > .ant-card {
   border-radius: var(--ant-border-radius-lg);
 }
 
+/* 搜索卡片与表格卡片保持同一层级：描边 + 细阴影，避免大面积纯白 */
 .app-shell .ant-pro-table-search {
+  margin-bottom: 16px;
+  border: 1px solid var(--ant-color-split, rgb(5 5 5 / 6%));
+  background: var(--ant-color-bg-container, #fff);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.app-shell .ant-pro-table > .ant-pro-card:not(.ant-pro-table-search) {
+  overflow: hidden;
+  border: 1px solid var(--ant-color-split, rgb(5 5 5 / 6%));
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 4%),
+    0 12px 32px -24px rgb(15 23 42 / 18%);
+}
+
+.app-shell .ant-pro-table-search .ant-form-item-label > label {
+  color: var(--ant-color-text-secondary, #718098);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.app-shell .ant-pro-table-search .ant-form-item {
   margin-bottom: 16px;
 }
 
-.app-shell .ant-pro-table-list .ant-card {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 3%);
+/* 工具栏：标题主色竖条作为视觉锚点，按钮区与标题拉开层级 */
+.app-shell .ant-pro-table-list-toolbar {
+  padding-block: 16px;
 }
 
 .app-shell .ant-pro-table-list-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 16px;
+  font-weight: 600;
 }
 
-.app-shell .ant-pro-table-list-toolbar {
-  padding-block: 16px;
+.app-shell .ant-pro-table-list-toolbar-title:not(:empty)::before {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ant-color-primary), var(--ant-color-primary-hover));
+  content: '';
+}
+
+.app-shell .ant-pro-table-list-toolbar-right .ant-btn {
+  border-radius: 8px;
+}
+
+/* 表头：次级文字色与浅底，让内容成为视觉主体 */
+.app-shell .ant-pro-table .ant-table-thead > tr > th {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
+  background: var(--ant-color-fill-quaternary, #fafbfd);
+  color: var(--ant-color-text-secondary, #718098);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.app-shell .ant-pro-table .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+/* 数据行：等宽数字对齐金额与编号，隔行淡底，悬浮回到主色淡底 */
+.app-shell .ant-pro-table .ant-table-tbody > tr > td {
+  padding-block: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell
+  .ant-pro-table
+  .ant-table-tbody
+  > tr.ant-table-row:nth-child(even):not(.ant-table-row-selected)
+  > td {
+  background: var(--ant-color-fill-quaternary, #fafbfd);
+}
+
+.app-shell .ant-pro-table .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: var(--ant-color-primary-bg, #edf5ff);
+}
+
+.app-shell .ant-pro-table .ant-table-tbody .ant-btn-link {
+  padding-inline: 4px;
+}
+
+.app-shell .ant-pro-table .ant-pagination-total-text,
+.app-shell .ant-pro-table .ant-empty-description {
+  color: var(--ant-color-text-tertiary);
+  font-size: 13px;
 }
 
 .app-shell .ant-pro-page-container-children-container {

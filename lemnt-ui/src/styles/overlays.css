@@ -15,6 +15,19 @@
   border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
   background: var(--ant-color-bg-container, #fff);
 }
+/* 弹窗顶部品牌细线，弱化大面积白底；确认框不适用 */
+.ant-modal .admin-overlay-container:not(:has(.ant-modal-confirm-body-wrapper))::before {
+  display: block;
+  flex-shrink: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--ant-color-primary, #1677ff) 0%,
+    var(--ant-color-primary-hover, #4096ff) 50%,
+    var(--ant-color-primary-bg, #e6f4ff) 100%
+  );
+  content: '';
+}
 .ant-modal .admin-overlay-container .admin-overlay-close {
   top: 22px;
   inset-inline-end: 20px;
@@ -105,6 +118,25 @@
 .admin-overlay-body .ant-table-wrapper {
   margin-top: 16px;
   overflow: auto;
+}
+/* 弹窗内只读详情与抽屉同款卡片化，避免字段直接铺在白底上 */
+.admin-overlay-body .ant-descriptions {
+  padding: 20px;
+  border: 1px solid var(--ant-color-border-secondary, #e8edf4);
+  border-radius: 10px;
+  background: var(--ant-color-bg-container, #fff);
+}
+.admin-overlay-body .ant-descriptions-item-label {
+  color: var(--ant-color-text-secondary, #718098);
+  font-size: 13px;
+  font-weight: 500;
+}
+.admin-overlay-body .ant-descriptions-item-content {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.admin-overlay-body .ant-descriptions + .ant-table-wrapper {
+  margin-top: 20px;
 }
 .admin-overlay-container:has(.ant-modal-confirm-body-wrapper) {
   border-radius: 12px;
