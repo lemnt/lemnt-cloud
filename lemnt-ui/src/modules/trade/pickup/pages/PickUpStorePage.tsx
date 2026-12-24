@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
@@ -55,7 +56,23 @@ export function PickUpStorePage() {
     );
   }
   const columns: ProColumns<PickUpStore>[] = [
-    { title: '门店名称', dataIndex: 'name', width: 170, ellipsis: true },
+    {
+      title: '门店名称',
+      dataIndex: 'name',
+      width: 170,
+      ellipsis: true,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can('trade:pick-up-store:query')
+              ? () =>
+                  navigate('/trade/pick-up-store/edit?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
+      ),
+    },
     { title: '联系电话', dataIndex: 'phone', search: false },
     { title: '地址', dataIndex: 'detailAddress', search: false, width: 240, ellipsis: true },
     {

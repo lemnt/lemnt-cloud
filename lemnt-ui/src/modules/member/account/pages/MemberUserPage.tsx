@@ -174,6 +174,7 @@ export default function MemberUserPage() {
       render: (_, row) => (
         <AdminEntityCell
           title={row.nickname || row.name || `会员 ${row.id}`}
+          onDetail={can('member:user:query') ? () => setDetail(row.id) : undefined}
           description={`会员编号：${row.id}`}
           image={row.avatar ?? null}
           compact
@@ -238,9 +239,6 @@ export default function MemberUserPage() {
       width: 240,
       render: (_, row) => (
         <Space wrap>
-          <Button type="link" onClick={() => setDetail(row.id)}>
-            {LIST_ACTION.detail}
-          </Button>
           {can('member:user:update') && (
             <Button
               type="link"

@@ -48,7 +48,17 @@ export function BargainActivityPage() {
     {
       title: '活动名称',
       dataIndex: 'name',
-      render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.name}
+          id={row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}&view=1`)
+              : undefined
+          }
+        />
+      ),
     },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false },
@@ -78,15 +88,6 @@ export function BargainActivityPage() {
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}&view=1`)}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
           <Button
             key="edit"

@@ -1,4 +1,4 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useState } from 'react';
 import { Alert, Button, Drawer, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
@@ -44,19 +44,19 @@ export default function OrderAfterSalesPanel({ orderNo }: { orderNo: string }) {
           showSizeChanger: false,
         }}
         columns={[
-          { title: '售后单号', dataIndex: 'refundNo' },
+          {
+            title: '售后单号',
+            dataIndex: 'refundNo',
+            render: (_, row) => (
+              <AdminDetailLink
+                value={row.refundNo}
+                onDetail={can('trade:after-sale:query') ? () => setDetail(row.refundNo) : undefined}
+              />
+            ),
+          },
           { title: '订单项编号', dataIndex: 'orderItemId' },
           { title: '申请金额（元）', dataIndex: 'amount' },
           { title: '状态', render: (_, row) => refundStatusEnum[row.status].text },
-          {
-            title: '操作',
-            render: (_, row) =>
-              can('trade:after-sale:query') && (
-                <Button type="link" onClick={() => setDetail(row.refundNo)}>
-                  {LIST_ACTION.detail}
-                </Button>
-              ),
-          },
         ]}
       />
       <Drawer

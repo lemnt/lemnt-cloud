@@ -1,4 +1,4 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Card, Descriptions, Drawer, Result, Table } from 'antd';
@@ -47,11 +47,36 @@ function TransactionPage({ refund }: { refund: boolean }) {
   const columns: ProColumns<PaymentRecord | RefundRecord>[] = [
     ...(refund
       ? [
-          { title: '退款交易号', dataIndex: 'refundNo', search: false },
+          {
+            title: '退款交易号',
+            dataIndex: 'refundNo',
+            search: false,
+            render: (_: unknown, row: PaymentRecord | RefundRecord) =>
+              'refundNo' in row ? (
+                <AdminDetailLink
+                  value={row.refundNo}
+                  onDetail={can(prefix + ':query') ? () => setSelected(row.refundNo) : undefined}
+                />
+              ) : (
+                '—'
+              ),
+          },
           { title: '售后单号', dataIndex: 'afterSaleNo' },
         ]
       : []),
-    { title: refund ? '原支付单号' : '支付单号', dataIndex: 'paymentNo' },
+    {
+      title: refund ? '原支付单号' : '支付单号',
+      dataIndex: 'paymentNo',
+      render: (_, row) =>
+        refund ? (
+          row.paymentNo
+        ) : (
+          <AdminDetailLink
+            value={row.paymentNo}
+            onDetail={can(prefix + ':query') ? () => setSelected(row.paymentNo) : undefined}
+          />
+        ),
+    },
     { title: '订单号', dataIndex: 'orderNo', search: !refund },
     {
       title: '支付渠道',
@@ -62,21 +87,6 @@ function TransactionPage({ refund }: { refund: boolean }) {
     },
     { title: refund ? '退款金额（元）' : '支付金额（元）', dataIndex: 'amount', search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: states },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 100,
-      fixed: 'right',
-      render: (_, row) =>
-        can(prefix + ':query') && (
-          <Button
-            type="link"
-            onClick={() => setSelected('refundNo' in row ? row.refundNo : row.paymentNo)}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
-    },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title={`没有${title}列表权限`} />;
   const value = detail.data;

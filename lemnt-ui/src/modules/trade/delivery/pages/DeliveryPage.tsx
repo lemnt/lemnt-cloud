@@ -73,6 +73,14 @@ function DeliveryPage({ template }: { template: boolean }) {
       render: (_, row) => (
         <AdminEntityCell
           title={row.name}
+          onDetail={
+            can(prefix + ':query')
+              ? () =>
+                  template
+                    ? navigate(`${TEMPLATE_EDIT_PATH}?id=${row.id}&view=1`)
+                    : setEditor({ id: row.id, readOnly: true })
+              : undefined
+          }
           description={'编号：' + row.id}
           image={'logo' in row ? (row.logo ?? null) : undefined}
           compact
@@ -102,14 +110,6 @@ function DeliveryPage({ template }: { template: boolean }) {
         <>
           {template ? (
             <>
-              {can(prefix + ':query') && (
-                <Button
-                  type="link"
-                  onClick={() => navigate(`${TEMPLATE_EDIT_PATH}?id=${row.id}&view=1`)}
-                >
-                  {LIST_ACTION.detail}
-                </Button>
-              )}
               {can(prefix + ':query') && can(prefix + ':update') && (
                 <Button type="link" onClick={() => navigate(`${TEMPLATE_EDIT_PATH}?id=${row.id}`)}>
                   {LIST_ACTION.edit}
@@ -118,11 +118,6 @@ function DeliveryPage({ template }: { template: boolean }) {
             </>
           ) : (
             <>
-              {can(prefix + ':query') && (
-                <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: true })}>
-                  {LIST_ACTION.detail}
-                </Button>
-              )}
               {can(prefix + ':query') && can(prefix + ':update') && (
                 <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
                   {LIST_ACTION.edit}

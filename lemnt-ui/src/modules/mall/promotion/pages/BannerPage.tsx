@@ -71,7 +71,16 @@ export function BannerPage() {
       title: 'Banner标题',
       dataIndex: 'title',
       render: (_, row) => (
-        <AdminEntityCell title={row.title} description={`编号：${row.id}`} image={row.picUrl} />
+        <AdminEntityCell
+          title={row.title}
+          onDetail={
+            can('mall:promotion:query')
+              ? () => setEditor({ id: row.id, readOnly: true })
+              : undefined
+          }
+          description={`编号：${row.id}`}
+          image={row.picUrl}
+        />
       ),
     },
     {
@@ -109,15 +118,6 @@ export function BannerPage() {
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => setEditor({ id: row.id, readOnly: true })}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('mall:promotion:update') && (
           <Button key="edit" type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
             {LIST_ACTION.edit}

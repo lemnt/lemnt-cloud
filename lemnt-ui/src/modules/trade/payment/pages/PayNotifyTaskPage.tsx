@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -49,7 +50,17 @@ export function PayNotifyTaskPage() {
     }
   }
   const columns: ProColumns<api.PayNotifyTask>[] = [
-    { title: '任务编号', dataIndex: 'id', search: false },
+    {
+      title: '任务编号',
+      dataIndex: 'id',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.id}
+          onDetail={can(prefix + ':query') ? () => setSelected(row.id) : undefined}
+        />
+      ),
+    },
     { title: '类型', dataIndex: 'type', valueType: 'select', valueEnum: typeEnum },
     { title: '业务单号', dataIndex: 'bizNo' },
     { title: '订单号', dataIndex: 'orderNo' },
@@ -70,11 +81,6 @@ export function PayNotifyTaskPage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setSelected(row.id)}>
-              {LIST_ACTION.detail}
-            </Button>
-          )}
           {can(prefix + ':retry') && row.status !== 'SUCCESS' && (
             <Popconfirm
               title="确认重发该任务？"

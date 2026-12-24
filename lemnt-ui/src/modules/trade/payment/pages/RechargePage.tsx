@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, ProFormSelect, type ProColumns } from '@ant-design/pro-components';
@@ -254,7 +255,17 @@ export function WalletRechargePage() {
     }
   }
   const columns: ProColumns<api.WalletRecharge>[] = [
-    { title: '充值单号', dataIndex: 'rechargeNo', search: false },
+    {
+      title: '充值单号',
+      dataIndex: 'rechargeNo',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.rechargeNo}
+          onDetail={can(prefix + ':query') ? () => setSelected(row.rechargeNo) : undefined}
+        />
+      ),
+    },
     { title: '会员编号', dataIndex: 'memberId' },
     { title: '支付金额', dataIndex: 'payPrice', search: false },
     { title: '到账金额', dataIndex: 'totalPrice', search: false },
@@ -268,11 +279,6 @@ export function WalletRechargePage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setSelected(row.rechargeNo)}>
-              {LIST_ACTION.detail}
-            </Button>
-          )}
           {can(prefix + ':confirm') && row.status === 'PENDING' && row.channelCode !== 'WECHAT' && (
             <Popconfirm
               title="确认该充值单已到账？"

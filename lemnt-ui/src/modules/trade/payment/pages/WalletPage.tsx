@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
@@ -53,7 +54,17 @@ export function WalletPage() {
     }
   }
   const columns: ProColumns<api.Wallet>[] = [
-    { title: '钱包编号', dataIndex: 'id', search: false },
+    {
+      title: '钱包编号',
+      dataIndex: 'id',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.id}
+          onDetail={can(prefix + ':query') ? () => setDetailMember(row.memberId) : undefined}
+        />
+      ),
+    },
     { title: '会员编号', dataIndex: 'memberId', initialValue: linkedId },
     { title: '可用余额', dataIndex: 'balance', search: false },
     { title: '冻结金额', dataIndex: 'freezePrice', search: false },
@@ -67,11 +78,6 @@ export function WalletPage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setDetailMember(row.memberId)}>
-              {LIST_ACTION.detail}
-            </Button>
-          )}
           {can(prefix + ':adjust') && (
             <Button type="link" onClick={() => setAdjustMember(row.memberId)}>
               {LIST_ACTION.adjustBalance}
@@ -255,25 +261,23 @@ export function WalletTransferPage() {
     refetchOnReconnect: false,
   });
   const columns: ProColumns<api.WalletTransfer>[] = [
-    { title: '转账单号', dataIndex: 'transferNo', search: false },
+    {
+      title: '转账单号',
+      dataIndex: 'transferNo',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.transferNo}
+          onDetail={can(prefix + ':query') ? () => setSelected(row.transferNo) : undefined}
+        />
+      ),
+    },
     { title: '转出会员', dataIndex: 'fromMemberId' },
     { title: '转入会员', dataIndex: 'toMemberId' },
     { title: '金额（元）', dataIndex: 'amount', search: false },
     { title: '状态', dataIndex: 'status', search: false },
     { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },
     { title: '创建时间', dataIndex: 'createTime', search: false },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 100,
-      fixed: 'right',
-      render: (_, row) =>
-        can(prefix + ':query') && (
-          <Button type="link" onClick={() => setSelected(row.transferNo)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ),
-    },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包转账列表权限" />;
   const value = detail.data;

@@ -1,4 +1,4 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useRef, useState } from 'react';
 
 import { App, Button, Descriptions, Drawer, Popconfirm } from 'antd';
@@ -34,7 +34,16 @@ export default function LoginLogPage() {
     action.current?.reload();
   }
   const columns: ProColumns<LoginLog>[] = [
-    { title: '用户账号', dataIndex: 'userName' },
+    {
+      title: '用户账号',
+      dataIndex: 'userName',
+      render: (_, record) => (
+        <AdminDetailLink
+          value={record.userName}
+          onDetail={can('system:logininfor:query') ? () => setDetail(record) : undefined}
+        />
+      ),
+    },
     { title: '登录IP', dataIndex: 'ipaddr' },
     {
       title: '状态',
@@ -51,11 +60,6 @@ export default function LoginLogPage() {
       title: '操作',
       valueType: 'option',
       render: (_, record) => [
-        can('system:logininfor:query') && (
-          <Button key="detail" type="link" onClick={() => setDetail(record)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('system:user:edit') && (
           <Popconfirm
             key="unlock"

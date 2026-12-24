@@ -1,0 +1,38 @@
+.link {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ant-color-primary, #255cef);
+  font: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  vertical-align: bottom;
+  cursor: pointer;
+}
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+  color: var(--ant-color-primary-hover, #4b75f2);
+}
+.link:focus-visible {
+  outline: 2px solid var(--ant-color-primary, #255cef);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.link:disabled {
+  cursor: not-allowed;
+  color: var(--ant-color-text-disabled);
+}
+.multiline {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

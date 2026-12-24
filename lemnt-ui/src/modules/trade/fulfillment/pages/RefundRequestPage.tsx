@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
@@ -60,7 +61,17 @@ export default function RefundRequestPage() {
     }
   }
   const columns: ProColumns<RefundRequest>[] = [
-    { title: '售后单号', dataIndex: 'refundNo', search: false },
+    {
+      title: '售后单号',
+      dataIndex: 'refundNo',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.refundNo}
+          onDetail={can('trade:after-sale:query') ? () => setDetailNo(row.refundNo) : undefined}
+        />
+      ),
+    },
     { title: '订单编号', dataIndex: 'orderNo', fieldProps: { maxLength: 40 } },
     { title: '会员编号', dataIndex: 'memberId', search: false },
     { title: '申请金额（元）', dataIndex: 'amount', search: false },
@@ -79,11 +90,6 @@ export default function RefundRequestPage() {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
-        can('trade:after-sale:query') && (
-          <Button key="detail" type="link" onClick={() => setDetailNo(row.refundNo)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('trade:after-sale:agree') && row.status === 'REQUESTED' && (
           <Popconfirm
             key="agree"

@@ -156,6 +156,11 @@ export default function SpuPage() {
       render: (_, row) => (
         <AdminEntityCell
           title={row.name}
+          onDetail={
+            can('product:spu:query')
+              ? () => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)
+              : undefined
+          }
           image={row.image}
           description={`编码：${row.code} · 编号：${row.id}`}
         />
@@ -227,15 +232,6 @@ export default function SpuPage() {
       fixed: 'right',
       width: 210,
       render: (_, row) => [
-        can('product:spu:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
           <Button
             key="edit"

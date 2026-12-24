@@ -60,6 +60,14 @@ function Articles() {
       render: (_, row) => (
         <AdminEntityCell
           title={row.title}
+          onDetail={
+            can('mall:promotion:query')
+              ? () =>
+                  navigate(
+                    '/mall/promotion/article/edit?id=' + encodeURIComponent(row.id) + '&view=1',
+                  )
+              : undefined
+          }
           description={`文章编号：${row.id}`}
           image={row.picUrl ?? null}
         />
@@ -103,17 +111,6 @@ function Articles() {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            type="link"
-            key="detail"
-            onClick={() =>
-              navigate('/mall/promotion/article/edit?id=' + encodeURIComponent(row.id) + '&view=1')
-            }
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('mall:promotion:update') && can('mall:promotion:query') ? (
           <Button
             type="link"

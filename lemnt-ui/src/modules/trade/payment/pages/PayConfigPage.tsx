@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
@@ -53,7 +54,18 @@ export function PayAppPage() {
     }
   }
   const columns: ProColumns<api.PayApp>[] = [
-    { title: '应用名称', dataIndex: 'name' },
+    {
+      title: '应用名称',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can(prefix + ':query') ? () => setEditor({ id: row.id, readOnly: true }) : undefined
+          }
+        />
+      ),
+    },
     { title: '应用标识', dataIndex: 'appKey' },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     { title: '创建时间', dataIndex: 'createTime', search: false },
@@ -65,12 +77,9 @@ export function PayAppPage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button
-              type="link"
-              onClick={() => setEditor({ id: row.id, readOnly: !can(prefix + ':update') })}
-            >
-              {can(prefix + ':update') ? LIST_ACTION.edit : LIST_ACTION.detail}
+          {can(prefix + ':query') && can(prefix + ':update') && (
+            <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
+              {LIST_ACTION.edit}
             </Button>
           )}
           {can(prefix + ':update') && (
@@ -283,7 +292,21 @@ export function PayChannelConfigPage() {
   }
   const columns: ProColumns<api.PayChannelConfig>[] = [
     { title: '所属应用编号', dataIndex: 'appId' },
-    { title: '渠道编码', dataIndex: 'code' },
+    {
+      title: '渠道编码',
+      dataIndex: 'code',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.code}
+          onDetail={
+            can(prefix + ':query')
+              ? () =>
+                  navigate('/trade/pay-channel/edit?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
+      ),
+    },
     { title: '费率（%）', dataIndex: 'feeRate', search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     { title: '创建时间', dataIndex: 'createTime', search: false },
@@ -301,18 +324,12 @@ export function PayChannelConfigPage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
+          {can(prefix + ':query') && can(prefix + ':update') && (
             <Button
               type="link"
-              onClick={() =>
-                navigate(
-                  '/trade/pay-channel/edit?id=' +
-                    encodeURIComponent(row.id) +
-                    (can(prefix + ':update') ? '' : '&view=1'),
-                )
-              }
+              onClick={() => navigate('/trade/pay-channel/edit?id=' + encodeURIComponent(row.id))}
             >
-              {can(prefix + ':update') ? LIST_ACTION.edit : LIST_ACTION.detail}
+              {LIST_ACTION.edit}
             </Button>
           )}
           {can(prefix + ':remove') && (

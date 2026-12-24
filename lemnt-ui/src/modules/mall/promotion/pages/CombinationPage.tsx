@@ -50,7 +50,20 @@ export function CombinationActivityPage() {
     {
       title: '活动名称',
       dataIndex: 'name',
-      render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.name}
+          id={row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () =>
+                  navigate(
+                    `/mall/promotion/combination-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
+                  )
+              : undefined
+          }
+        />
+      ),
     },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false },
@@ -73,19 +86,6 @@ export function CombinationActivityPage() {
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() =>
-              navigate(
-                `/mall/promotion/combination-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
-              )
-            }
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
           <Button
             key="edit"

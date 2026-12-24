@@ -69,7 +69,15 @@ export default function CouponTemplatePage() {
       title: '优惠券模板',
       dataIndex: 'name',
       render: (_, row) => (
-        <AdminEntityCell title={row.name} description={`${row.code} · ID ${row.id}`} />
+        <AdminEntityCell
+          title={row.name}
+          description={`${row.code} · ID ${row.id}`}
+          onDetail={
+            can('mall:coupon-template:list')
+              ? () => navigate(EDIT_PATH + '?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
       ),
     },
     { title: '类型', dataIndex: 'kind', valueEnum: couponKindEnum },

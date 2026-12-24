@@ -33,6 +33,10 @@ const store: PickUpStore = {
 function render(node: ReactNode, search = '') {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
   client.setQueryData(['pickup', 'stores', 'detail', store.id], store);
+  client.setQueryData(['pickup', 'stores', 'page', {}, { pageNum: 1, pageSize: 20 }], {
+    records: [store],
+    total: 1,
+  });
   const router = createMemoryRouter([{ path: '/edit', element: node }], {
     initialEntries: [`/edit${search}`],
   });
@@ -77,4 +81,16 @@ it('门店表单保留管理员和地区长整型编号', () => {
 
 it('自提门店页面已注册路由', () => {
   expect(pages['trade/pick-up-store/index']).toBeDefined();
+});
+
+it('门店名称只在具有查询权限时链接到已有只读详情', () => {
+  permissions.clear();
+  permissions.add('trade:pick-up-store:list');
+  expect(render(<PickUpStorePage />)).toContain('测试门店');
+  expect(render(<PickUpStorePage />)).not.toContain('aria-label="查看详情：测试门店"');
+  permissions.add('trade:pick-up-store:query');
+  const html = render(<PickUpStorePage />);
+  expect(html).toContain('aria-label="查看详情：测试门店"');
+  expect(html).not.toContain('>详情<');
+  expect(html).not.toContain('>编辑<');
 });

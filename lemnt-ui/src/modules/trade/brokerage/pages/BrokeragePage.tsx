@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -228,7 +229,7 @@ export function BrokeragePage() {
           {row.avatar && /^https:\/\//i.test(row.avatar) && (
             <Avatar size="small" src={row.avatar} />
           )}
-          {row.nickname ?? '资料未读取'}
+          <AdminDetailLink value={row.nickname ?? row.id} onDetail={() => setUserDetail(row.id)} />
         </Space>
       ),
     },
@@ -258,9 +259,6 @@ export function BrokeragePage() {
       fixed: 'right',
       width: 260,
       render: (_, row) => [
-        <Button key="detail" type="link" onClick={() => setUserDetail(row.id)}>
-          推广明细
-        </Button>,
         can('trade:brokerage:update') && (
           <Popconfirm
             key="enable"
@@ -309,7 +307,14 @@ export function BrokeragePage() {
     { title: '创建时间', dataIndex: 'createTime', search: false },
   ];
   const withdrawColumns: ProColumns<BrokerageWithdraw>[] = [
-    { title: '提现单号', dataIndex: 'id', search: false },
+    {
+      title: '提现单号',
+      dataIndex: 'id',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink value={row.id} onDetail={() => setWithdrawDetail(row)} />
+      ),
+    },
     { title: '会员编号', dataIndex: 'userId' },
     { title: '申请金额（元）', dataIndex: 'price', search: false, align: 'right' },
     { title: '手续费（元）', dataIndex: 'feePrice', search: false, align: 'right' },
@@ -332,9 +337,6 @@ export function BrokeragePage() {
       fixed: 'right',
       width: 244,
       render: (_, row) => [
-        <Button key="view" type="link" onClick={() => setWithdrawDetail(row)}>
-          {LIST_ACTION.detail}
-        </Button>,
         row.status === 0 && can('trade:brokerage:audit') && [1, 2, 3, 4].includes(row.type) && (
           <Button key="pass" type="link" onClick={() => openAudit(row, true)}>
             {row.type === 1 ? '审核入账' : '确认线下打款'}

@@ -1,4 +1,4 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useRef, useState } from 'react';
 import {
   ProFormTextArea,
@@ -88,9 +88,18 @@ export default function CommentPage() {
       width: 240,
       render: (_, row) => (
         <Space orientation="vertical" size={4}>
-          <Typography.Paragraph ellipsis={{ rows: 2, tooltip: row.content }}>
-            {row.content}
-          </Typography.Paragraph>
+          {can('product:comment:query') ? (
+            <AdminDetailLink
+              value={row.content || row.id}
+              onDetail={() => show(row)}
+              disabled={busy}
+              multiline
+            />
+          ) : (
+            <Typography.Paragraph ellipsis={{ rows: 2, tooltip: row.content }}>
+              {row.content}
+            </Typography.Paragraph>
+          )}
           <Image.PreviewGroup>
             {(row.picUrls ?? [])
               .filter((url) => safeImage(url))
@@ -176,11 +185,6 @@ export default function CommentPage() {
       width: 210,
       fixed: 'right',
       render: (_, row) => [
-        can('product:comment:query') ? (
-          <Button key="detail" type="link" disabled={busy} onClick={() => show(row)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ) : null,
         can('product:comment:query') && can('product:comment:reply') ? (
           <Button key="reply" type="link" disabled={busy} onClick={() => show(row, true)}>
             回复

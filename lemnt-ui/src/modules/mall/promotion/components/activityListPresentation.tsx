@@ -17,8 +17,16 @@ export function activityStatusTabs(
     onChange: (key) => change(key === '0' ? 0 : key === '1' ? 1 : undefined),
   };
 }
-export function ActivityEntity({ name, id }: { name: string; id: string }) {
-  return <AdminEntityCell title={name} description={`活动编号：${id}`} />;
+export function ActivityEntity({
+  name,
+  id,
+  onDetail,
+}: {
+  name: string;
+  id: string;
+  onDetail?: () => void;
+}) {
+  return <AdminEntityCell title={name} onDetail={onDetail} description={`活动编号：${id}`} />;
 }
 
 /** 概览只来自分页 DTO，不按当前页商品数量猜测全量规则，也不发逐行详情请求。 */
