@@ -58,7 +58,8 @@
 
 .domainButton.active,
 .domainButton.active:hover {
-  background: var(--ant-color-primary, #1677ff);
+  background: #24476d;
+  box-shadow: inset 3px 0 0 #69b1ff;
   color: #fff;
   font-weight: 600;
 }

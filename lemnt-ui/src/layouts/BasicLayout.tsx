@@ -20,6 +20,8 @@ import { DualSidebar, PRIMARY_SIDER_WIDTH, SECONDARY_SIDER_WIDTH } from './DualS
 import { buildNavigationDomains, findNavigationDomain, domainEntryPath } from './navigationDomains';
 import styles from './basicLayout.module.css';
 
+const COMPACT_SECONDARY_SIDER_WIDTH = 164;
+
 function navigation(routes: MenuRoute[]): {
   path: string;
   name?: string;
@@ -93,6 +95,7 @@ export default function BasicLayout() {
   const activeDomain = findNavigationDomain(domains, menuPath);
   const isMobile = screens.md === false;
   const isCompact = screens.lg === false;
+  const secondarySiderWidth = isCompact ? COMPACT_SECONDARY_SIDER_WIDTH : SECONDARY_SIDER_WIDTH;
   const panelExpanded =
     panelPreference?.compact === isCompact ? panelPreference.expanded : !isCompact;
   const isPanelOpen = Boolean(activeDomain?.hasPanel && panelExpanded);
@@ -121,7 +124,7 @@ export default function BasicLayout() {
       breakpoint={false}
       collapsed={isMobile ? mobileCollapsed : false}
       onCollapse={setMobileCollapsed}
-      siderWidth={isMobile ? 256 : PRIMARY_SIDER_WIDTH + (isPanelOpen ? SECONDARY_SIDER_WIDTH : 0)}
+      siderWidth={isMobile ? 256 : PRIMARY_SIDER_WIDTH + (isPanelOpen ? secondarySiderWidth : 0)}
       collapsedButtonRender={isMobile ? undefined : false}
       menuContentRender={(props, defaultDom) =>
         props.isMobile ? (
