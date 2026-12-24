@@ -32,6 +32,7 @@ yarn dev
 - 查询、CRUD 列表使用 `AdminListPage` / `AdminProTable`（`src/shared/components`）。统一标题、授权面包屑、查询区、表格密度和分页；业务组件继续自己维护权限、筛选与数据请求。
 - 复杂新增/编辑使用 `AdminEditPage` + `AdminEditForm`，普通编辑内容限宽 1200px，规则/SKU 子表可用 `wide`。使用 `FormSection` 与响应式字段栅格；提交器采用底部固定工具栏，保持 ProForm 校验。
 - 独立路由以 `?id=` 区分编辑态；更新 `router/routes.tsx` 和 `router/pageTrail.ts` 中的注册与对应列表组件键。返回路径用 `useAdminListPath`，草稿离开保护用 `useStandaloneEditGuard`，成功保存后才调用 `markSaved`。
+- 商品新增/编辑使用 `/mall/spu/edit` 的四步表单（基本信息、规格与库存、图片与详情、配送与营销）。多规格按字典 ID 的笛卡尔积生成 1–100 个 SKU；重生成按无序组合键保留原有 SKU ID 与经营数据，单规格只有一个无字典值 SKU。旧 SKU 移除必须在保存前确认，服务端仍校验库存预占；未保存草稿可返回上一步继续编辑。
 - 只读信息使用 `AdminDetailSection` 与描述项、必要的紧凑表格；高频快速操作仍使用 `AdminModalForm`，多信息详情可使用抽屉。凭证及支付配置不回显明文。
 - 统计分析页使用 `AdminStatisticsPage`；统计抽屉使用 `AdminStatisticsContent`。共用 `AdminDateRangeFilter`（手动选择日期区间）、`AdminStatisticGrid` / `AdminStatisticCard`（按内容宽度 4/2/1 列，无数据用“—”）及 `AdminStatisticsSection`（明细、排行、快照）。金额字符串通过 `formatStatisticAmount` 格式化，不转为浮点数。
 - 全局颜色、尺寸、间距由 Ant Design Token 及布局 Token 控制；不要在业务页面重复覆写表格密度或使用固定宽度强行压缩移动端内容。
