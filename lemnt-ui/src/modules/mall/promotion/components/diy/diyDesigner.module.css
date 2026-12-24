@@ -1,0 +1,320 @@
+.designer {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) minmax(260px, 320px);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.library,
+.propertyPanel,
+.canvas {
+  min-width: 0;
+}
+
+.libraryButtons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.libraryButtons :global(.ant-btn) {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.canvas {
+  background: var(--ant-color-fill-quaternary, #f3f5f8);
+  border: 1px solid var(--ant-color-border-secondary, #e5e7eb);
+  border-radius: 10px;
+  padding: 16px 12px 24px;
+  min-height: 550px;
+}
+
+.canvasCaption {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+  color: var(--ant-color-text-secondary, #64748b);
+  font-size: 12px;
+  text-align: center;
+}
+
+.phone {
+  max-width: 375px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  border: 1px solid var(--ant-color-border-secondary, #dbe2ea);
+  border-radius: 18px;
+  background: var(--ant-color-bg-container, #fff);
+  overflow: hidden;
+  box-shadow: 0 8px 22px #0f172a12;
+}
+
+.phoneHeader {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ant-color-border-secondary, #e5e7eb);
+  text-align: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.phoneBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 420px;
+  padding: 12px;
+}
+
+.component {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.component:focus-visible,
+.selected {
+  border-color: var(--ant-color-primary, #1677ff);
+}
+
+.dragTarget {
+  border-style: dashed;
+  border-color: var(--ant-color-primary, #1677ff);
+}
+
+.componentToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 3px 4px;
+  border-bottom: 1px dashed var(--ant-color-border-secondary, #e5e7eb);
+  font-size: 11px;
+}
+
+.componentName {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: var(--ant-color-text-secondary, #64748b);
+}
+
+.componentToolbar :global(.ant-btn) {
+  min-width: 24px;
+  padding-inline: 2px;
+}
+
+.componentPreview {
+  min-width: 0;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.itemStack {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.propertyPanel :global(.ant-form-item) {
+  margin-bottom: 12px;
+}
+
+.propertyJson {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.imagePlaceholder {
+  display: grid;
+  place-items: center;
+  color: var(--ant-color-text-tertiary, #94a3b8);
+  background: var(--ant-color-fill-tertiary, #eef2f6);
+  border-radius: 6px;
+  min-height: 64px;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.carousel {
+  position: relative;
+  height: 180px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.carouselImage {
+  display: grid;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.carouselControls {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  background: #ffffffd9;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+.imageBar {
+  display: grid;
+  width: 100%;
+  min-height: 68px;
+  max-height: 480px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.titleBar {
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.titleBar strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.titleBar div {
+  color: #666;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.noticeStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.noticeBar {
+  background: #fff7e6;
+  color: #8c5000;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.menuGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.menuItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.menuIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  object-fit: cover;
+  font-size: 10px;
+}
+
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 10px 2px;
+}
+
+.unsupported,
+.businessPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.unsupported {
+  background: #fff7e6;
+  color: #8c5000;
+}
+
+.businessPreview {
+  background: #eef6ff;
+  color: #315e9c;
+}
+
+.validationList {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.validationList li {
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 920px) {
+  .layout {
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+  }
+  .propertyPanel {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 600px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .propertyPanel {
+    grid-column: auto;
+  }
+  .libraryButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .canvas {
+    padding: 10px 6px 18px;
+  }
+}

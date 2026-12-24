@@ -1,9 +1,13 @@
 const runtime = require('../../services/memberRuntime');
+const { loadDiy } = require('../../services/diyRender');
 Page({
   data: {
     ready: runtime.ready,
     loggedIn: false,
     loading: false,
+    diyItems: [],
+    diyLoading: false,
+    diyError: '',
     error: '',
     success: '',
     profile: null,
@@ -17,7 +21,9 @@ Page({
   onShow() {
     runtime.clear(this);
     this.setData({ loggedIn: !!runtime.current() });
-    if (runtime.current()) return this.reload();
+    const diy = this.data.ready ? loadDiy(this, 'user') : Promise.resolve();
+    if (runtime.current()) return Promise.all([diy, this.reload()]);
+    return diy;
   },
   onHide() {
     this.setData({ oldPassword: '', newPassword: '' });
@@ -72,6 +78,7 @@ Page({
       await this.client.changePassword(this.data.oldPassword, this.data.newPassword);
       runtime.clear(this);
       this.setData({ success: '密码已修改，请重新登录。' });
+      if (this.data.ready) await loadDiy(this, 'user');
     });
   },
   refresh() {
@@ -87,6 +94,7 @@ Page({
         this.setData({ success: '已退出登录' });
       } finally {
         runtime.clear(this);
+        if (this.data.ready) await loadDiy(this, 'user');
       }
     });
   },
