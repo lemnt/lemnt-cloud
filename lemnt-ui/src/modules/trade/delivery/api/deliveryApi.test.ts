@@ -20,6 +20,16 @@ const template = {
   charges: [charge],
   frees: [{ id: '20', areaIds: [110101], freeCount: 3, freePrice: '100.01' }],
 };
+it('发货快递选项使用已启用简表并保留公司编号', async () => {
+  mockedRequest.mockResolvedValueOnce({
+    data: [{ id: '9007199254740993', code: 'SF', name: '顺丰' }],
+  });
+  expect(await api.getExpressOptions()).toEqual([
+    { id: '9007199254740993', code: 'SF', name: '顺丰' },
+  ]);
+  expect(mockedRequest).toHaveBeenLastCalledWith({ url: '/trade/admin/delivery/expresses/simple' });
+});
+
 it('元和分精确换算，拒绝负数、多余小数、指数和溢出', () => {
   expect(yuanToFen('0.29')).toBe(29);
   expect(yuanToFen('21474836.47')).toBe(2147483647);

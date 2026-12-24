@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { ProFormDigit, ProFormSelect, ProFormText } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
+import { Alert, App, Button, Image, Popconfirm, Result, Space, Tabs } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 
@@ -31,27 +31,95 @@ function Articles() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
-  const [title, setTitle] = useState<string>();
+  const [filters, setFilters] = useState<{
+    title?: string;
+    categoryId?: string;
+    recommendHot?: boolean;
+    recommendBanner?: boolean;
+    status?: 0 | 1;
+  }>({});
+  const categories = useQuery({
+    queryKey: ['mall', 'promotion', 'articles', 'filterCategories'],
+    queryFn: () => getArticleCategories({ pageNum: 1, pageSize: 100 }),
+    enabled: can('mall:promotion:list'),
+  });
   const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
   const articles = useQuery({
-    queryKey: ['mall', 'promotion', 'articles', 'page', title, page],
-    queryFn: () => getArticlePage({ ...page, title }),
+    queryKey: ['mall', 'promotion', 'articles', 'page', filters, page],
+    queryFn: () => getArticlePage({ ...page, ...filters }),
     enabled: can('mall:promotion:list'),
   });
   const columns: ProColumns<Article>[] = [
-    { title: '标题', dataIndex: 'title', width: 240, ellipsis: true },
+    {
+      title: '文章',
+      dataIndex: 'title',
+      width: 270,
+      ellipsis: true,
+      render: (_, row) => (
+        <Space>
+          {row.picUrl && /^https?:\/\//i.test(row.picUrl) && (
+            <Image
+              width={44}
+              height={44}
+              style={{ objectFit: 'cover' }}
+              src={row.picUrl}
+              preview={false}
+              alt="文章封面"
+            />
+          )}
+          {row.title}
+        </Space>
+      ),
+    },
+    {
+      title: '分类',
+      dataIndex: 'categoryId',
+      valueType: 'select',
+      fieldProps: {
+        options: categories.data?.data.map((row) => ({ value: row.id, label: row.name })),
+        disabled: !categories.isSuccess,
+        showSearch: true,
+      },
+      render: (_, row) =>
+        categories.data?.data.find((category) => category.id === row.categoryId)?.name ??
+        'ID: ' + row.categoryId,
+    },
     { title: '作者', dataIndex: 'author', search: false, width: 128, ellipsis: true },
     {
       title: '状态',
       dataIndex: 'status',
-      search: false,
       valueEnum: { 0: { text: '启用', status: 'Success' }, 1: { text: '停用', status: 'Default' } },
     },
     { title: '浏览次数', dataIndex: 'browseCount', search: false },
     {
+      title: '热门推荐',
+      dataIndex: 'recommendHot',
+      valueType: 'select',
+      valueEnum: { true: { text: '是' }, false: { text: '否' } },
+      renderText: (_, row) => (row.recommendHot ? '是' : '否'),
+    },
+    {
+      title: '轮播推荐',
+      dataIndex: 'recommendBanner',
+      valueType: 'select',
+      valueEnum: { true: { text: '是' }, false: { text: '否' } },
+      renderText: (_, row) => (row.recommendBanner ? '是' : '否'),
+    },
+    {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
+        can('mall:promotion:query') && (
+          <Button
+            type="link"
+            key="detail"
+            onClick={() =>
+              navigate('/mall/promotion/article/edit?id=' + encodeURIComponent(row.id) + '&view=1')
+            }
+          >
+            查看
+          </Button>
+        ),
         can('mall:promotion:update') && can('mall:promotion:query') ? (
           <Button
             type="link"
@@ -84,7 +152,12 @@ function Articles() {
   return (
     <>
       {articles.isError && (
-        <Alert type="error" title="文章列表读取失败" description={String(articles.error)} />
+        <Alert
+          type="error"
+          title="文章列表读取失败"
+          description={String(articles.error)}
+          action={<Button onClick={() => articles.refetch()}>重试</Button>}
+        />
       )}
       <AdminProTable<Article>
         rowKey="id"
@@ -93,11 +166,21 @@ function Articles() {
         dataSource={articles.data?.data ?? []}
         options={{ reload: false }}
         onSubmit={(values) => {
-          setTitle(typeof values.title === 'string' ? values.title : undefined);
+          const bool = (v: unknown) =>
+            v === 'true' || v === true ? true : v === 'false' || v === false ? false : undefined;
+          const status = (v: unknown) =>
+            v === '0' || v === 0 ? 0 : v === '1' || v === 1 ? 1 : undefined;
+          setFilters({
+            title: typeof values.title === 'string' ? values.title.trim() : undefined,
+            categoryId: typeof values.categoryId === 'string' ? values.categoryId : undefined,
+            status: status(values.status),
+            recommendHot: bool(values.recommendHot),
+            recommendBanner: bool(values.recommendBanner),
+          });
           setPage({ ...page, pageNum: 1 });
         }}
         onReset={() => {
-          setTitle(undefined);
+          setFilters({});
           setPage({ ...page, pageNum: 1 });
         }}
         pagination={{
@@ -234,6 +317,17 @@ export function ArticlePage() {
           { key: 'categories', label: '文章分类', children: <Categories /> },
         ]}
       />
+    </AdminListPage>
+  );
+}
+
+/** 独立分类入口与文章页面中的分类页签共用同一实际业务。 */
+export function ArticleCategoryPage() {
+  const { can } = usePermission();
+  if (!can('mall:promotion:list')) return <Result status="403" title="没有文章分类列表权限" />;
+  return (
+    <AdminListPage title="文章分类">
+      <Categories />
     </AdminListPage>
   );
 }

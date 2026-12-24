@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
+import { Alert, App, Button, Image, Popconfirm, Result, Space, Tabs, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -20,7 +20,6 @@ import { exportSpus } from '../api/spuExportApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
-import { SpuDetailDrawer } from '../components/SpuDetailDrawer';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
 
 /** 按真实状态计数管理商品，回收、恢复及删除保留服务端状态约束。 */
@@ -32,7 +31,6 @@ export default function SpuPage() {
   const [status, setStatus] = useState<SpuStatus | SpuStockStatus>('ON_SHELF');
   const [page, setPage] = useState({ pageNum: 1, pageSize: 10 });
   const navigate = useNavigate();
-  const [detailId, setDetailId] = useState<string>();
   const stockStatus = status === 'SOLD_OUT' || status === 'LOW_STOCK' ? status : undefined;
   const query = {
     ...filters,
@@ -82,13 +80,38 @@ export default function SpuPage() {
     await refresh(true);
   }
   const columns: ProColumns<Spu>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '编码', dataIndex: 'code', search: false },
-    { title: '商品名称', dataIndex: 'name', width: 220, ellipsis: true },
-    { title: '简介', dataIndex: 'introduction', search: false, width: 240, ellipsis: true },
+    { title: '商品名称', dataIndex: 'name', hideInTable: true },
+    {
+      title: '商品信息',
+      width: 300,
+      search: false,
+      render: (_, row) => (
+        <Space align="start">
+          {row.image && <Image width={56} height={56} src={row.image} alt={row.name} />}
+          <Space orientation="vertical" size={2}>
+            <Typography.Text strong>{row.name}</Typography.Text>
+            <Typography.Text type="secondary">编码：{row.code}</Typography.Text>
+            <Typography.Text type="secondary">编号：{row.id}</Typography.Text>
+          </Space>
+        </Space>
+      ),
+    },
     { title: '排序', dataIndex: 'sort', search: false },
     { title: '最低售价（元）', dataIndex: 'price', search: false },
     { title: '可用库存', dataIndex: 'stock', search: false },
+    {
+      title: '实际净销量',
+      dataIndex: 'salesCount',
+      search: false,
+      renderText: (value) => value ?? '—',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      search: false,
+      width: 175,
+      renderText: (value) => value ?? '—',
+    },
     {
       title: '分类',
       dataIndex: 'categoryId',
@@ -121,7 +144,11 @@ export default function SpuPage() {
       valueType: 'option',
       render: (_, row) => [
         can('product:spu:query') && (
-          <Button key="detail" type="link" onClick={() => setDetailId(row.id)}>
+          <Button
+            key="detail"
+            type="link"
+            onClick={() => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)}
+          >
             详情与库存
           </Button>
         ),
@@ -285,7 +312,7 @@ export default function SpuPage() {
         columns={columns}
         dataSource={rows.data?.data ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 1500 }}
         pagination={{
           current: page.pageNum,
           pageSize: page.pageSize,
@@ -348,11 +375,6 @@ export default function SpuPage() {
             </Button>
           ),
         ]}
-      />
-      <SpuDetailDrawer
-        key={detailId ?? 'detail'}
-        id={detailId}
-        onClose={() => setDetailId(undefined)}
       />
     </AdminListPage>
   );

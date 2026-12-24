@@ -1,4 +1,5 @@
 import {
+  ProForm,
   ProFormDateTimePicker,
   ProFormDependency,
   ProFormDigit,
@@ -15,6 +16,7 @@ import { getCategoryList, getSpuList } from '../../catalog/api/catalogApi';
 import { PromotionRuleList } from './PromotionRuleList';
 import { PromotionSkuSelector, PromotionSkuTable } from './PromotionSkuEditor';
 import { ActivityDetails } from './ActivityDetails';
+import { RewardCouponFields } from './RewardCouponFields';
 import formStyles from '@/shared/components/formSection.module.css';
 import rowStyles from './promotionRuleList.module.css';
 import type {
@@ -163,8 +165,9 @@ function RewardScopeFields() {
                     ? can('product:category:list')
                     : can('product:spu:list'))
                 }
-                request={async ({ keyWords }) => {
-                  if (productScope === 'CATEGORY_IDS')
+                params={{ productScope }}
+                request={async ({ keyWords, productScope: requestedScope }) => {
+                  if (requestedScope === 'CATEGORY_IDS')
                     return can('product:category:list')
                       ? (await getCategoryList()).map((r) => ({ label: r.name, value: r.id }))
                       : [];
@@ -203,12 +206,9 @@ function RewardRuleFields() {
         <ProFormText name="discountPrice" label="减免金额（元）" rules={[{ required: true }]} />
         <ProFormSwitch name="freeDelivery" label="赠送包邮" />
         <ProFormDigit name="point" label="赠送积分" min={0} fieldProps={{ precision: 0 }} />
-        <ProFormText
-          name="couponCounts"
-          formItemProps={{ className: rowStyles.fullRow }}
-          label="赠送优惠券（模板ID:数量，逗号分隔）"
-          placeholder="例如 3:1,5:2"
-        />
+        <ProForm.Item name="couponCounts" label="赠送优惠券" className={rowStyles.fullRow}>
+          <RewardCouponFields />
+        </ProForm.Item>
       </div>
     </PromotionRuleList>
   );

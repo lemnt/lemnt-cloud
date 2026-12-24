@@ -27,7 +27,10 @@
     </resultMap>
     <sql id="Conditions">
         <where>
-            <if test="f.mobile != null">m.mobile LIKE CONCAT('%',#{f.mobile},'%')</if>
+            <if test="f.memberId != null">AND m.id=#{f.memberId}</if>
+            <if test="f.sex != null">AND COALESCE(m.sex,0)=#{f.sex}</if>
+            <if test="f.status != null">AND m.status=#{f.status}</if>
+            <if test="f.mobile != null">AND m.mobile LIKE CONCAT('%',#{f.mobile},'%')</if>
             <if test="f.email != null">AND m.email LIKE CONCAT('%',#{f.email},'%')</if>
             <if test="f.nickname != null">AND m.nickname LIKE CONCAT('%',#{f.nickname},'%')</if>
             <if test="f.levelId != null">AND m.level_id=#{f.levelId}</if>

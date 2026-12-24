@@ -423,7 +423,10 @@ it('会员筛选白名单包含源条件，标签重复键序列化且大ID不�
     pageNum: 2,
     pageSize: 20,
   };
-  await api.getMembers({ ...filters, ...{ status: 0, pointBizType: 2 } });
+  await api.getMembers({
+    ...filters,
+    ...{ memberId: '9007199254740993', sex: 0, status: 0, pointBizType: 2 },
+  });
   const request = mockedRequest.mock.calls[0][0];
   expect(request.params).toEqual({
     ...filters,
@@ -431,6 +434,9 @@ it('会员筛选白名单包含源条件，标签重复键序列化且大ID不�
     email: 'shop.test',
     nickname: '会员',
     tagIds: ['9', '10'],
+    memberId: '9007199254740993',
+    sex: 0,
+    status: 0,
   });
   const params = new URL(axios.getUri(request), 'https://test.example').searchParams;
   expect(params.getAll('tagIds')).toEqual(['9', '10']);

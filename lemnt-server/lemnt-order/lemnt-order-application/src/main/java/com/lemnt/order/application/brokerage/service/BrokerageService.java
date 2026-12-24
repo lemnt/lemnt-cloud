@@ -15,10 +15,12 @@ import com.lemnt.order.domain.brokerage.model.*;
 import com.lemnt.order.domain.config.gateway.TradeConfigGateway;
 import com.lemnt.order.domain.config.model.TradeConfig;
 import com.lemnt.order.domain.order.model.TradeOrder;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -27,9 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/**
- * 分销关系与佣金：绑定校验、订单佣金、退款取消、到期解冻和提现扣减。
- */
+/** 分销关系与佣金：绑定校验、订单佣金、退款取消、到期解冻和提现扣减。 */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -66,9 +66,7 @@ public class BrokerageService {
         return value;
     }
 
-    /**
-     * 人人分销时自动开通；指定分销时保留未开通状态，但仍保存绑定关系。
-     */
+    /** 人人分销时自动开通；指定分销时保留未开通状态，但仍保存绑定关系。 */
     public BrokerageUser ensure(Long memberId) {
         require(memberId != null && memberId > 0, "会员编号不合法");
         var value = users.find(memberId);
@@ -92,7 +90,7 @@ public class BrokerageService {
     }
 
     public BrokerageUserDTO appUser(Long memberId) {
-        return dto(ensure(memberId));
+        return dto(ensure(memberId), false);
     }
 
     public Boolean bind(Long memberId, Long bindUserId) {
@@ -122,9 +120,7 @@ public class BrokerageService {
         return true;
     }
 
-    /**
-     * 管理端修改推广员，不受绑定模式限制，但仍禁止自绑和环。
-     */
+    /** 管理端修改推广员，不受绑定模式限制，但仍禁止自绑和环。 */
     public Boolean adminBind(Long memberId, Long bindUserId) {
         var user = ensure(memberId);
         if (bindUserId == null) {
@@ -173,15 +169,19 @@ public class BrokerageService {
 
     public PageResult<BrokerageUserDTO> pageUsers(BrokerageUserPageQry qry) {
         page(qry == null ? 0 : qry.pageNum(), qry == null ? 0 : qry.pageSize());
+        require(qry.userId() == null || qry.userId() > 0, "会员编号不合法");
+        require(qry.bindUserId() == null || qry.bindUserId() > 0, "推广员编号不合法");
         var result =
                 users.page(
                         new BrokerageUserFilter(
+                                qry.userId(),
                                 qry.bindUserId(),
                                 qry.brokerageEnabled(),
                                 qry.pageNum(),
                                 qry.pageSize()));
         return PageResult.of(
-                result.getRecords().stream().map(this::dto).toList(), result.getTotal());
+                result.getRecords().stream().map(value -> dto(value, true)).toList(),
+                result.getTotal());
     }
 
     public PageResult<BrokerageRecordDTO> pageRecords(BrokerageRecordPageQry qry) {
@@ -208,9 +208,7 @@ public class BrokerageService {
                 result.getRecords().stream().map(this::recordDto).toList(), result.getTotal());
     }
 
-    /**
-     * 订单支付后按一级、二级推广人计算佣金，同一订单同一推广人只记一次。
-     */
+    /** 订单支付后按一级、二级推广人计算佣金，同一订单同一推广人只记一次。 */
     public int addOrderCommission(String orderNo) {
         var config = configs.get();
         if (config == null || !Boolean.TRUE.equals(config.brokerageEnabled())) {
@@ -328,9 +326,7 @@ public class BrokerageService {
         return 1;
     }
 
-    /**
-     * 整单退款后取消该订单佣金：扣回尚未因部分退款扣减的剩余佣金。
-     */
+    /** 整单退款后取消该订单佣金：扣回尚未因部分退款扣减的剩余佣金。 */
     public int cancelOrderCommission(String orderNo) {
         int count = 0;
         for (var existing : records.byBiz(BIZ_ORDER, orderNo)) {
@@ -455,9 +451,7 @@ public class BrokerageService {
 
     private record Deduction(BrokerageUser user, BigDecimal actual, BigDecimal remainder) {}
 
-    /**
-     * 待结算佣金优先扣冻结，已结算扣可用；余额不足时只扣实际可用部分并返回差额。
-     */
+    /** 待结算佣金优先扣冻结，已结算扣可用；余额不足时只扣实际可用部分并返回差额。 */
     private Deduction deduct(BrokerageUser user, boolean fromFrozen, BigDecimal amount) {
         BigDecimal frozen = user.frozenPrice();
         BigDecimal available = user.brokeragePrice();
@@ -483,9 +477,7 @@ public class BrokerageService {
         return new Deduction(updated, amount.subtract(remaining), remaining);
     }
 
-    /**
-     * 提现申请成功后扣减可用佣金，并写负值佣金记录。
-     */
+    /** 提现申请成功后扣减可用佣金，并写负值佣金记录。 */
     public void deductForWithdraw(Long userId, Long withdrawId, BigDecimal price) {
         var user = users.lock(userId);
         require(user != null && Boolean.TRUE.equals(user.brokerageEnabled()), "分销用户不存在或未开通");
@@ -518,9 +510,7 @@ public class BrokerageService {
                         LocalDateTime.now()));
     }
 
-    /**
-     * 提现驳回返还可用佣金。
-     */
+    /** 提现驳回返还可用佣金。 */
     public void returnRejectedWithdraw(Long userId, Long withdrawId, BigDecimal price) {
         var user = users.lock(userId);
         require(user != null, "分销用户不存在");
@@ -552,9 +542,7 @@ public class BrokerageService {
                         LocalDateTime.now()));
     }
 
-    /**
-     * 解冻到期佣金，单条失败不影响其余记录。
-     */
+    /** 解冻到期佣金，单条失败不影响其余记录。 */
     public int unfreezeDue(int limit) {
         int processed = 0;
         for (var record : records.due(STATUS_WAIT, LocalDateTime.now(), Math.max(limit, 1))) {
@@ -569,7 +557,8 @@ public class BrokerageService {
         return processed;
     }
 
-    private BrokerageUserDTO dto(BrokerageUser value) {
+    private BrokerageUserDTO dto(BrokerageUser value, boolean includeProfile) {
+        var profile = includeProfile ? members.find(value.id()) : null;
         var bind = value.bindUserId() == null ? null : members.find(value.bindUserId());
         long first = users.countChildren(value.id());
         long second = 0;
@@ -585,7 +574,11 @@ public class BrokerageService {
                 value.brokeragePrice(),
                 value.frozenPrice(),
                 first,
-                second);
+                second,
+                profile == null ? null : profile.nickname(),
+                profile == null ? null : profile.avatar(),
+                value.bindUserTime(),
+                value.brokerageTime());
     }
 
     private BrokerageRecordDTO recordDto(BrokerageRecord value) {
@@ -602,7 +595,8 @@ public class BrokerageService {
                 value.frozenDays(),
                 value.unfreezeTime(),
                 value.sourceUserLevel(),
-                value.createTime());
+                value.createTime(),
+                value.sourceUserId());
     }
 
     private void page(int pageNum, int pageSize) {

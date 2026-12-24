@@ -9,6 +9,8 @@ import {
 import { request } from '@/api/request';
 import type {
   Category,
+  CategoryTree,
+  BrandQuery,
   Brand,
   CategorySaveRequest,
   BrandSaveRequest,
@@ -24,6 +26,22 @@ export async function getCategoryList(): Promise<Category[]> {
 }
 export async function getBrandList(): Promise<Brand[]> {
   return decodeList((await request<unknown>({ url: '/brands' })).data, decodeBrand);
+}
+export async function getCategoryTree(): Promise<CategoryTree[]> {
+  const decodeNode = (value: unknown, parentId: string | null): CategoryTree => {
+    const node = decodeCategory({ ...(value as object), parentId });
+    const children = decodeList((value as { children?: unknown }).children ?? [], (child) =>
+      decodeNode(child, node.id),
+    );
+    return { ...node, ...(children.length ? { children } : {}) };
+  };
+  return decodeList((await request<unknown>({ url: '/categories/tree' })).data, (value) =>
+    decodeNode(value, null),
+  );
+}
+export async function getBrandPage(params: BrandQuery) {
+  const result = await request<unknown[]>({ url: '/brands/page', params });
+  return { data: decodeList(result.rows, decodeBrand), total: decodeTotal(result.total) };
 }
 export async function getCategoryDetail(id: string): Promise<Category> {
   return decodeCategory((await request<unknown>({ url: `/categories/${id}` })).data);

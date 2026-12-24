@@ -109,7 +109,7 @@ export function RechargePackagePage() {
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
         scroll={{ x: 900 }}
         toolBarRender={() => [
@@ -145,6 +145,15 @@ export function RechargePackagePage() {
           onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
         }}
       />
+      {editor?.id && detail.isError && (
+        <Alert
+          type="error"
+          title="充值套餐详情读取失败"
+          description={String(detail.error)}
+          action={<Button onClick={() => void detail.refetch()}>重试</Button>}
+        />
+      )}
+      {editor?.id && detail.isFetching && <Alert type="info" title="正在读取充值套餐详情…" />}
       {editor && initial && (!editor.id || (detail.isSuccess && !detail.isFetching)) && (
         <AdminModalForm<api.RechargePackageValues>
           key={editor.id ?? 'new'}
@@ -332,7 +341,7 @@ export function WalletRechargePage() {
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
         scroll={{ x: 1200 }}
         toolBarRender={() => [
@@ -386,9 +395,13 @@ export function WalletRechargePage() {
               items={[
                 { key: 'no', label: '充值单号', children: value.rechargeNo },
                 { key: 'member', label: '会员编号', children: value.memberId },
-                { key: 'pay', label: '支付金额', children: value.payPrice },
-                { key: 'bonus', label: '赠送金额', children: value.bonusPrice },
-                { key: 'total', label: '到账金额', children: value.totalPrice },
+                { key: 'wallet', label: '钱包编号', children: value.walletId },
+                { key: 'request', label: '请求编号', children: value.requestNo },
+                { key: 'package', label: '充值套餐编号', children: value.packageId ?? '—' },
+                { key: 'created', label: '创建时间', children: value.createTime ?? '—' },
+                { key: 'pay', label: '支付金额（元）', children: value.payPrice },
+                { key: 'bonus', label: '赠送金额（元）', children: value.bonusPrice },
+                { key: 'total', label: '到账金额（元）', children: value.totalPrice },
                 { key: 'status', label: '状态', children: rechargeStatusEnum[value.status] },
                 { key: 'channel', label: '渠道', children: value.channelCode || '—' },
                 { key: 'paid', label: '到账时间', children: value.paidTime || '—' },

@@ -7,7 +7,7 @@ import {
   ProFormTextArea,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Form, Image, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -17,7 +17,8 @@ import * as api from '../api/catalogApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { taxonomyStatusEnum, taxonomyStatusOptions } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
-import type { Category, Brand, TaxonomyStatus } from '../types';
+import { CatalogImageInput } from '../components/CatalogImageInput';
+import type { Category, CategoryTree, Brand, BrandQuery, TaxonomyStatus } from '../types';
 
 interface TaxonomyFormValues {
   name: string;
@@ -31,18 +32,27 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   const isCategory = kind === 'category';
   const label = isCategory ? '分类' : '品牌';
   const { can } = usePermission();
-  const permission = (action: string) => can(`mall:${kind}:${action}`);
+  const permission = (action: string) => can(`product:${kind}:${action}`);
   const client = useQueryClient();
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Category | Brand>();
   const [isOpening, setIsOpening] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const operation = useRef(false);
-  const query = useQuery<Category[] | Brand[]>({
-    queryKey: isCategory ? catalogKeys.categories() : catalogKeys.brands(),
-    queryFn: isCategory ? api.getCategoryList : api.getBrandList,
-    enabled: permission('list'),
+  const [brandParams, setBrandParams] = useState<BrandQuery>({ pageNum: 1, pageSize: 20 });
+  const tree = useQuery({
+    queryKey: catalogKeys.categoryTree(),
+    queryFn: api.getCategoryTree,
+    enabled: isCategory && permission('list'),
   });
+  const brands = useQuery({
+    queryKey: catalogKeys.brandPage(brandParams),
+    queryFn: () => api.getBrandPage(brandParams),
+    enabled: !isCategory && permission('list'),
+  });
+  const query = isCategory ? tree : brands;
+  const data: (CategoryTree | Brand)[] = isCategory ? (tree.data ?? []) : (brands.data?.data ?? []);
   const save = useMutation<unknown, Error, TaxonomyFormValues>({
     mutationFn: (values: TaxonomyFormValues) => {
       if (isCategory) {
@@ -66,7 +76,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     },
   });
   const deletion = useMutation({ mutationFn: isCategory ? api.deleteCategory : api.deleteBrand });
-  const isBusy = save.isPending || deletion.isPending || isOpening;
+  const isBusy = save.isPending || deletion.isPending || isOpening || uploading;
   async function refresh() {
     try {
       await client.invalidateQueries({ queryKey: catalogKeys.all });
@@ -111,20 +121,27 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     }
   }
   const columns: ProColumns<Category | Brand>[] = [
-    { title: '编号', dataIndex: 'id' },
+    { title: '编号', dataIndex: 'id', search: false },
     { title: `${label}名称`, dataIndex: 'name' },
+    {
+      title: '图片',
+      dataIndex: 'picUrl',
+      search: false,
+      render: (_, row) =>
+        row.picUrl ? <Image src={row.picUrl} width={48} height={48} alt={row.name} /> : '—',
+    },
     ...(isCategory
       ? [
           {
             title: '父分类',
             render: (_: unknown, row: Category | Brand) =>
               'parentId' in row && row.parentId
-                ? (query.data?.find((item) => item.id === row.parentId)?.name ?? row.parentId)
+                ? (tree.data?.find((item) => item.id === row.parentId)?.name ?? row.parentId)
                 : '根分类',
           },
         ]
       : []),
-    { title: '排序', dataIndex: 'sort' },
+    { title: '排序', dataIndex: 'sort', search: false },
     { title: '状态', dataIndex: 'status', valueEnum: taxonomyStatusEnum },
     {
       title: '操作',
@@ -163,11 +180,33 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
       )}
       <AdminProTable<Category | Brand>
         rowKey="id"
-        search={false}
+        search={isCategory ? false : undefined}
         columns={columns}
         loading={query.isFetching}
-        dataSource={query.data ?? []}
-        pagination={{ defaultPageSize: 10 }}
+        dataSource={data}
+        pagination={
+          isCategory
+            ? false
+            : {
+                current: brandParams.pageNum,
+                pageSize: brandParams.pageSize,
+                total: brands.data?.total ?? 0,
+                onChange: (pageNum, pageSize) =>
+                  setBrandParams((params) => ({ ...params, pageNum, pageSize })),
+              }
+        }
+        onSubmit={(values) =>
+          setBrandParams((params) => ({
+            ...params,
+            name: typeof values.name === 'string' ? values.name : undefined,
+            status:
+              values.status === 'ENABLED' || values.status === 'DISABLED'
+                ? values.status
+                : undefined,
+            pageNum: 1,
+          }))
+        }
+        onReset={() => setBrandParams((params) => ({ pageNum: 1, pageSize: params.pageSize }))}
         toolBarRender={() => [
           permission('add') && (
             <Button
@@ -188,17 +227,27 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
         key={`${kind}-${editing?.id ?? 'new'}-${open}`}
         title={`${editing ? '修改' : '新增'}${label}`}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (!uploading) setOpen(next);
+        }}
         initialValues={{
           ...editing,
           parentId: editing && 'parentId' in editing ? (editing.parentId ?? undefined) : undefined,
           sort: editing?.sort ?? 0,
           status: editing?.status ?? 'ENABLED',
         }}
-        modalProps={{ destroyOnHidden: true, maskClosable: false }}
-        submitter={{ submitButtonProps: { loading: save.isPending } }}
+        modalProps={{
+          destroyOnHidden: true,
+          maskClosable: false,
+          closable: !uploading,
+          keyboard: !uploading,
+        }}
+        submitter={{
+          submitButtonProps: { loading: save.isPending, disabled: uploading },
+          resetButtonProps: { disabled: uploading },
+        }}
         onFinish={async (values) => {
-          if (operation.current) return false;
+          if (operation.current || uploading || !permission(editing ? 'edit' : 'add')) return false;
           operation.current = true;
           try {
             await save.mutateAsync(values);
@@ -224,12 +273,14 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
             name="parentId"
             label="父分类（留空为根分类）"
             disabled={Boolean(editing)}
-            options={(query.data as Category[] | undefined)
+            options={tree.data
               ?.filter((row) => row.parentId === null && row.id !== editing?.id)
               .map((row) => ({ label: row.name, value: row.id }))}
           />
         )}
-        <ProFormText name="picUrl" label="图片 URL" rules={[{ max: 500 }]} />
+        <Form.Item name="picUrl" label="图片 URL" rules={[{ max: 500 }]}>
+          <CatalogImageInput label="图片 URL" disabled={isBusy} onUploadState={setUploading} />
+        </Form.Item>
         {!isCategory && <ProFormTextArea name="description" label="描述" rules={[{ max: 2000 }]} />}
         <ProFormDigit
           name="sort"

@@ -1,13 +1,14 @@
 import {
+  ProForm,
   ProFormDigit,
   ProFormSelect,
   ProFormSwitch,
   ProFormText,
-  ProFormTextArea,
 } from '@ant-design/pro-components';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import type { ArticleCategory } from '../api/articleApi';
+import { ArticleRichTextEditor } from './ArticleRichTextEditor';
 
 const statusOptions = [
   { label: '启用', value: 0 },
@@ -15,7 +16,13 @@ const statusOptions = [
 ];
 const required = [{ required: true }];
 
-export function ArticleForm({ categories }: { categories: ArticleCategory[] }) {
+export function ArticleForm({
+  categories,
+  disabled = false,
+}: {
+  categories: ArticleCategory[];
+  disabled?: boolean;
+}) {
   return (
     <>
       <FormSection number={1} title="基本信息">
@@ -34,12 +41,9 @@ export function ArticleForm({ categories }: { categories: ArticleCategory[] }) {
         </div>
       </FormSection>
       <FormSection number={2} title="文章内容">
-        <ProFormTextArea
-          name="content"
-          label="正文（支持小程序富文本标签）"
-          rules={[{ required: true, max: 60000 }]}
-          fieldProps={{ autoSize: { minRows: 12, maxRows: 32 } }}
-        />
+        <ProForm.Item name="content" label="文章正文" rules={[{ required: true, max: 60000 }]}>
+          <ArticleRichTextEditor disabled={disabled} />
+        </ProForm.Item>
       </FormSection>
       <FormSection number={3} title="发布与推荐">
         <div className={formStyles.grid}>

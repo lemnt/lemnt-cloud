@@ -1,7 +1,5 @@
 package com.lemnt.order.infrastructure.brokerage.gateway;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.order.domain.brokerage.gateway.BrokerageUserGateway;
 import com.lemnt.order.domain.brokerage.model.BrokerageUser;
@@ -9,14 +7,16 @@ import com.lemnt.order.domain.brokerage.model.BrokerageUserFilter;
 import com.lemnt.order.infrastructure.brokerage.converter.BrokerageConverter;
 import com.lemnt.order.infrastructure.brokerage.dataobject.BrokerageUserDO;
 import com.lemnt.order.infrastructure.brokerage.mapper.BrokerageUserMapper;
-import lombok.RequiredArgsConstructor;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-/**
- * 分销用户仅操作对应表，锁定查询使用 FOR UPDATE。
- */
+/** 分销用户仅操作对应表，锁定查询使用 FOR UPDATE。 */
 @Component
 @RequiredArgsConstructor
 public class BrokerageUserGatewayImpl implements BrokerageUserGateway {
@@ -60,6 +60,10 @@ public class BrokerageUserGatewayImpl implements BrokerageUserGateway {
                 mapper.selectPage(
                         new Page<BrokerageUserDO>(filter.pageNum(), filter.pageSize()),
                         Wrappers.<BrokerageUserDO>lambdaQuery()
+                                .eq(
+                                        filter.userId() != null,
+                                        BrokerageUserDO::getId,
+                                        filter.userId())
                                 .eq(
                                         filter.bindUserId() != null,
                                         BrokerageUserDO::getBindUserId,

@@ -131,7 +131,8 @@ function ArticleEditor({ id, viewOnly }: { id?: string; viewOnly: boolean }) {
             return false;
           try {
             await save.mutateAsync(values);
-          } catch {
+          } catch (reason) {
+            message.error(String(reason));
             return false;
           }
           guard.markSaved();
@@ -152,7 +153,7 @@ function ArticleEditor({ id, viewOnly }: { id?: string; viewOnly: boolean }) {
           return true;
         }}
       >
-        <ArticleForm categories={categories.data ?? []} />
+        <ArticleForm categories={categories.data ?? []} disabled={!editable || save.isPending} />
       </AdminEditForm>
     </AdminEditPage>
   );

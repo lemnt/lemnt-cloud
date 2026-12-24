@@ -163,3 +163,25 @@ export async function getRefundableItems(no: string) {
     (await request<unknown>({ url: `${orderPath(no)}/after-sale-items` })).data,
   );
 }
+
+/** 后台备注独立接口，兼容空字符串清除。 */
+export async function getOrderRemark(no: string) {
+  const result = (await request<unknown>({ url: orderPath(no) + '/remark' })).data;
+  if (
+    !result ||
+    typeof result !== 'object' ||
+    !('remark' in result) ||
+    typeof result.remark !== 'string'
+  )
+    throw new Error('订单备注响应不合法');
+  return result.remark;
+}
+export async function updateOrderRemark(no: string, remark: string) {
+  if (typeof remark !== 'string' || remark.length > 500) throw new Error('订单备注最多500字');
+  const result = await request<boolean>({
+    url: orderPath(no) + '/remark',
+    method: 'PUT',
+    data: { remark },
+  });
+  if (result.data !== true) throw new Error('备注更新未确认，请刷新核验');
+}

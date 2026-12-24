@@ -1,19 +1,26 @@
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
-import OrderLogPanel from './OrderLogPanel';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import {
-  ProFormDigit,
-  ProFormText,
-  ProFormTextArea,
-  type ProColumns,
-} from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Descriptions, Result, Space, Spin, Table, Image } from 'antd';
+  Alert,
+  App,
+  Button,
+  Descriptions,
+  Result,
+  Space,
+  Spin,
+  Tabs,
+  Form,
+  AutoComplete,
+} from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { fenToYuan, yuanToFen } from '@/shared/money';
+import { getExpressOptions } from '../../delivery/api/deliveryApi';
 import { checkoutStatusEnum } from '../../../mall/checkout/constants';
 import { checkoutKeys } from '../../../mall/checkout/hooks/checkoutKeys';
 import { canShip, fulfillmentKeys } from '../constants';
@@ -21,21 +28,43 @@ import {
   getOrders,
   getOrderStatistics,
   getOrderWorkload,
-  getOrder,
-  getOrderPromotions,
-  getRefundableItems,
   shipOrder,
   adjustOrderPrice,
   adjustOrderAddress,
 } from '../api/fulfillmentApi';
 import type { OrderAddressRequest, OrderSummary, PageQuery, ShipmentRequest } from '../types';
+export function normalizeOrderPrice(value: string) {
+  const fen = yuanToFen(value);
+  if (fen < 1 || fen > 100000000) throw Error('请输入0.01至1000000.00元');
+  return fenToYuan(fen);
+}
+
 type Operation = { kind: 'ship'; orderNo: string; requestNo: string };
 export default function OrderFulfillmentPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const client = useQueryClient();
-  const [query, setQuery] = useState<PageQuery>({ pageNum: 1, pageSize: 20 });
-  const [detailNo, setDetailNo] = useState<string>();
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const status = params.get('status');
+  const orderNo = params.get('orderNo') ?? '';
+  const pageNum = Number(params.get('pageNum'));
+  const pageSize = Number(params.get('pageSize'));
+  const query: PageQuery = {
+    orderNo: orderNo.length <= 40 ? orderNo || undefined : undefined,
+    status: status && Object.hasOwn(checkoutStatusEnum, status) ? status : undefined,
+    pageNum: Number.isSafeInteger(pageNum) && pageNum >= 1 && pageNum <= 1000000 ? pageNum : 1,
+    pageSize: [20, 50, 100].includes(pageSize) ? pageSize : 20,
+  };
+  function setQuery(value: PageQuery) {
+    const next = new URLSearchParams();
+    if (value.orderNo) next.set('orderNo', value.orderNo);
+    if (value.status) next.set('status', value.status);
+    if (value.pageNum !== 1) next.set('pageNum', String(value.pageNum));
+    if (value.pageSize !== 20) next.set('pageSize', String(value.pageSize));
+    setParams(next, { replace: true });
+  }
   const [operation, setOperation] = useState<Operation>();
   const [priceOrder, setPriceOrder] = useState<OrderSummary>();
   const [addressOrder, setAddressOrder] = useState<OrderSummary>();
@@ -58,26 +87,10 @@ export default function OrderFulfillmentPage() {
     queryFn: getOrderWorkload,
     enabled: canSeeWorkload,
   });
-  const promotions = useQuery({
-    queryKey: fulfillmentKeys.orderPromotions(detailNo),
-    queryFn: () => getOrderPromotions(detailNo!),
-    enabled: !!detailNo && can('trade:fulfillment:query'),
-    gcTime: 0,
-  });
-  const detail = useQuery({
-    queryKey: fulfillmentKeys.detail(detailNo),
-    queryFn: () => getOrder(detailNo!),
-    enabled: !!detailNo && can('trade:fulfillment:query'),
-    gcTime: 0,
-  });
-  const refundable = useQuery({
-    queryKey: fulfillmentKeys.refundableItems(detailNo),
-    queryFn: () => getRefundableItems(detailNo!),
-    enabled:
-      !!detailNo &&
-      can('trade:after-sale:query') &&
-      ['PAID', 'SHIPPED', 'COMPLETED', 'REFUNDED'].includes(detail.data?.status ?? ''),
-    gcTime: 0,
+  const carriers = useQuery({
+    queryKey: ['delivery', 'expresses', 'shipment-options'],
+    queryFn: getExpressOptions,
+    enabled: !!operation && can('trade:delivery-express:query'),
   });
   const ship = useMutation({
     mutationFn: ({ no, data }: { no: string; data: ShipmentRequest }) => shipOrder(no, data),
@@ -101,10 +114,15 @@ export default function OrderFulfillmentPage() {
     }
   }
   const columns: ProColumns<OrderSummary>[] = [
-    { title: '订单编号', dataIndex: 'orderNo', fieldProps: { maxLength: 40 } },
+    {
+      title: '订单编号',
+      dataIndex: 'orderNo',
+      initialValue: query.orderNo,
+      fieldProps: { maxLength: 40 },
+    },
     { title: '会员', dataIndex: 'memberId', search: false },
     { title: '应付（元）', dataIndex: 'totalAmount', search: false },
-    { title: '状态', dataIndex: 'status', valueEnum: checkoutStatusEnum },
+    { title: '状态', dataIndex: 'status', valueEnum: checkoutStatusEnum, search: false },
     {
       title: '库存确认',
       search: false,
@@ -122,7 +140,15 @@ export default function OrderFulfillmentPage() {
       valueType: 'option',
       render: (_, row) => [
         can('trade:fulfillment:query') && (
-          <Button key="detail" type="link" onClick={() => setDetailNo(row.orderNo)}>
+          <Button
+            key="detail"
+            type="link"
+            onClick={() =>
+              navigate('/trade/order/detail?orderNo=' + encodeURIComponent(row.orderNo), {
+                state: { returnSearch: location.search },
+              })
+            }
+          >
             详情
           </Button>
         ),
@@ -235,6 +261,19 @@ export default function OrderFulfillmentPage() {
             )}
           </Spin>
         )}
+        <Tabs
+          activeKey={query.status ?? 'all'}
+          items={[
+            { key: 'all', label: '全部' },
+            ...Object.entries(checkoutStatusEnum).map(([key, value]) => ({
+              key,
+              label: value.text,
+            })),
+          ]}
+          onChange={(key) =>
+            setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 })
+          }
+        />
         <AdminProTable<OrderSummary>
           rowKey="orderNo"
           columns={columns}
@@ -258,7 +297,7 @@ export default function OrderFulfillmentPage() {
           onSubmit={(values) =>
             setQuery({
               orderNo: typeof values.orderNo === 'string' ? values.orderNo : undefined,
-              status: typeof values.status === 'string' ? values.status : undefined,
+              status: query.status,
               pageNum: 1,
               pageSize: query.pageSize,
             })
@@ -274,246 +313,6 @@ export default function OrderFulfillmentPage() {
           }}
         />
       </Space>
-      <Drawer
-        title="订单详情（收件信息仅用于履约）"
-        open={!!detailNo && can('trade:fulfillment:query')}
-        onClose={() => setDetailNo(undefined)}
-        size="large"
-        destroyOnHidden
-      >
-        {detail.isFetching && <Spin />}
-        {detail.isError && (
-          <Alert
-            type="error"
-            title="详情加载失败"
-            description={String(detail.error)}
-            action={<Button onClick={() => void detail.refetch()}>重试</Button>}
-          />
-        )}
-        {can('trade:fulfillment:query') && detail.data && (
-          <>
-            <AdminDetailSection
-              compact
-              title="订单概况"
-              items={[
-                { key: 'order', label: '订单编号', children: detail.data.orderNo },
-                {
-                  key: 'state',
-                  label: '状态',
-                  children: checkoutStatusEnum[detail.data.status].text,
-                },
-                { key: 'amount', label: '应付金额', children: `${detail.data.totalAmount} 元` },
-                {
-                  key: 'comment',
-                  label: '全部评价',
-                  children:
-                    detail.data.commentStatus === true
-                      ? '已完成'
-                      : detail.data.commentStatus === false
-                        ? '未完成'
-                        : '未记录',
-                },
-                {
-                  key: 'finish',
-                  label: '评价完成时间',
-                  children: detail.data.finishTime ?? '未记录',
-                },
-                {
-                  key: 'stock',
-                  label: '库存确认',
-                  children: detail.data.inventoryConfirmed ? '完成' : '未完成',
-                },
-                {
-                  key: 'refund',
-                  label: '待处理退款',
-                  children: detail.data.activeRefund ? '有' : '无',
-                },
-              ]}
-            />
-            <AdminDetailSection
-              compact
-              title="收货与物流"
-              items={[
-                {
-                  key: 'shipment',
-                  label: '物流信息',
-                  children: detail.data.shipment
-                    ? `${detail.data.shipment.carrierCode} / ${detail.data.shipment.trackingNo}`
-                    : '未发货',
-                },
-                {
-                  key: 'recipient',
-                  label: '收件人',
-                  children: detail.data.shipment?.recipientName ?? '—',
-                },
-                { key: 'phone', label: '联系电话', children: detail.data.shipment?.phone ?? '—' },
-                {
-                  key: 'address',
-                  label: '详细地址',
-                  children: detail.data.shipment?.address ?? '—',
-                  span: 'filled',
-                },
-                {
-                  key: 'shipped',
-                  label: '发货时间',
-                  children: detail.data.shipment?.shippedAt ?? '—',
-                },
-                {
-                  key: 'received',
-                  label: '收货时间',
-                  children: detail.data.shipment?.receivedAt ?? '—',
-                },
-              ]}
-            />
-            {promotions.isLoading && <Spin />}
-            {promotions.isError && (
-              <Alert
-                type="error"
-                title="优惠读取失败"
-                action={<Button onClick={() => void promotions.refetch()}>重试</Button>}
-              />
-            )}
-            {promotions.data && (
-              <>
-                {promotions.data.snapshotStatus === 'LEGACY_PARTIAL' && (
-                  <Alert type="info" title="历史优惠信息不完整，未知金额不补零" />
-                )}
-                <AdminDetailSection
-                  compact
-                  title="优惠归因"
-                  items={[
-                    {
-                      key: 'goods-discount',
-                      label: '商品优惠',
-                      children: promotions.data.summary.discountAmount ?? '未记录',
-                    },
-                    {
-                      key: 'freight-discount',
-                      label: '运费优惠',
-                      children: promotions.data.summary.deliveryDiscountPrice ?? '未记录',
-                    },
-                    {
-                      key: 'adjustment',
-                      label: '人工调价差额',
-                      children: promotions.data.summary.adjustmentAmount ?? '未记录',
-                    },
-                  ]}
-                >
-                  <Table
-                    size="small"
-                    scroll={{ x: 'max-content' }}
-                    pagination={false}
-                    rowKey="key"
-                    title={() => '优惠来源与商品行分摊'}
-                    dataSource={promotions.data.promotions.flatMap((promotion, p) =>
-                      promotion.items.map((item, i) => ({
-                        ...item,
-                        key: `${p}:${i}`,
-                        promotionName: promotion.promotionName,
-                      })),
-                    )}
-                    columns={[
-                      {
-                        title: '优惠来源',
-                        dataIndex: 'promotionName',
-                        render: (value: string | null) => value ?? '未记录',
-                      },
-                      { title: '订单明细', dataIndex: 'orderItemId' },
-                      {
-                        title: '商品优惠（元）',
-                        dataIndex: 'discountAmount',
-                        render: (value: string | null) => value ?? '未记录',
-                      },
-                      {
-                        title: '运费优惠（元）',
-                        dataIndex: 'deliveryDiscountPrice',
-                        render: (value: string | null) => value ?? '未记录',
-                      },
-                      {
-                        title: '使用积分',
-                        dataIndex: 'usePoint',
-                        render: (value: string | null) => value ?? '未记录',
-                      },
-                      {
-                        title: '赠送积分',
-                        dataIndex: 'givePoint',
-                        render: (value: string | null) => value ?? '未记录',
-                      },
-                    ]}
-                  />
-                </AdminDetailSection>
-              </>
-            )}
-            <AdminDetailSection compact title="订单商品">
-              <Table
-                size="small"
-                scroll={{ x: 'max-content' }}
-                rowKey="productId"
-                pagination={false}
-                dataSource={detail.data.items}
-                columns={[
-                  {
-                    title: '下单图片',
-                    render: (_, row) =>
-                      row.picUrl && /^https?:\/\//i.test(row.picUrl) ? (
-                        <Image width={48} src={row.picUrl} />
-                      ) : (
-                        '未记录'
-                      ),
-                  },
-                  { title: '订单项编号', dataIndex: 'orderItemId' },
-                  {
-                    title: '评价状态',
-                    render: (_, row) =>
-                      row.commentStatus === true
-                        ? '已评价'
-                        : row.commentStatus === false
-                          ? '未评价'
-                          : '未记录',
-                  },
-                  { title: '商品', dataIndex: 'productName' },
-                  { title: 'SPU', render: (_, row) => row.spuName ?? '未记录' },
-                  {
-                    title: '下单规格',
-                    render: (_, row) =>
-                      row.specs == null
-                        ? '未记录'
-                        : row.specs
-                            .map((property) => `${property.specName}：${property.specValueName}`)
-                            .join('；') || '无规格',
-                  },
-                  { title: '单价（元）', dataIndex: 'unitPrice' },
-                  { title: '数量', dataIndex: 'quantity' },
-                  {
-                    title: '已退数量',
-                    render: (_, row) =>
-                      refundable.data?.find((item) => item.orderItemId === row.orderItemId)
-                        ?.refundedQuantity ?? '—',
-                  },
-                  {
-                    title: '可申请数量',
-                    render: (_, row) =>
-                      refundable.data?.find((item) => item.orderItemId === row.orderItemId)
-                        ?.refundableQuantity ?? '—',
-                  },
-                  { title: '原始小计（元）', dataIndex: 'lineAmount' },
-                ]}
-              />
-            </AdminDetailSection>
-            {refundable.isError && (
-              <Alert
-                type="error"
-                title="售后数量读取失败"
-                action={<Button onClick={() => void refundable.refetch()}>重试</Button>}
-              />
-            )}
-            {detail.data.activeRefund && (
-              <Alert type="info" title="该订单有售后处理中，完成后可继续申请剩余商品" />
-            )}
-            <OrderLogPanel orderNo={detail.data.orderNo} />
-          </>
-        )}
-      </Drawer>
       {operation?.kind === 'ship' && (
         <AdminModalForm<Omit<ShipmentRequest, 'requestNo'>>
           key={operation.requestNo}
@@ -534,7 +333,11 @@ export default function OrderFulfillmentPage() {
             try {
               await ship.mutateAsync({
                 no: operation.orderNo,
-                data: { ...values, requestNo: operation.requestNo },
+                data: {
+                  ...values,
+                  carrierCode: values.carrierCode.trim(),
+                  requestNo: operation.requestNo,
+                },
               });
               message.success('发货已登记');
               setOperation(undefined);
@@ -546,12 +349,34 @@ export default function OrderFulfillmentPage() {
             }
           }}
         >
-          <ProFormText
+          {can('trade:delivery-express:query') && carriers.isError && (
+            <Alert
+              type="warning"
+              title="快递公司读取失败，可输入承运商编码"
+              action={<Button onClick={() => carriers.refetch()}>重试</Button>}
+            />
+          )}
+          <Form.Item
             name="carrierCode"
             label="承运商编码"
-            rules={[{ required: true, whitespace: true }]}
-            fieldProps={{ maxLength: 40 }}
-          />
+            rules={[{ required: true, whitespace: true, max: 40 }]}
+          >
+            <AutoComplete
+              options={
+                carriers.data?.map((row) => ({
+                  label: row.name + '（' + row.code + '）',
+                  value: row.code,
+                })) ?? []
+              }
+              filterOption={(input, option) =>
+                String(option?.label ?? '')
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
+              }
+              maxLength={40}
+              placeholder="选择快递公司或输入编码"
+            />
+          </Form.Item>
           <ProFormText
             name="trackingNo"
             label="运单编号"
@@ -579,11 +404,11 @@ export default function OrderFulfillmentPage() {
         </AdminModalForm>
       )}
       {priceOrder && (
-        <AdminModalForm<{ totalAmount: number }>
+        <AdminModalForm<{ totalAmount: string }>
           open
           title={`订单 ${priceOrder.orderNo} 改价`}
           description="仅待支付订单可调价；新金额会按原行实付比例重分摊并写入操作日志。"
-          initialValues={{ totalAmount: Number(priceOrder.totalAmount) }}
+          initialValues={{ totalAmount: priceOrder.totalAmount }}
           modalProps={{ destroyOnHidden: true, maskClosable: !adjustPrice.isPending }}
           submitter={{ submitButtonProps: { loading: adjustPrice.isPending } }}
           onOpenChange={(open) => {
@@ -593,7 +418,7 @@ export default function OrderFulfillmentPage() {
             try {
               const ok = await adjustPrice.mutateAsync({
                 no: priceOrder.orderNo,
-                totalAmount: values.totalAmount.toFixed(2),
+                totalAmount: normalizeOrderPrice(values.totalAmount),
               });
               if (!ok) throw new Error('调价未确认，请刷新订单');
               message.success('已调价');
@@ -606,13 +431,17 @@ export default function OrderFulfillmentPage() {
             }
           }}
         >
-          <ProFormDigit
+          <ProFormText
             name="totalAmount"
             label="新应付金额（元）"
-            min={0.01}
-            max={1000000}
-            fieldProps={{ precision: 2 }}
-            rules={[{ required: true }]}
+            rules={[
+              { required: true },
+              {
+                validator: async (_, value: string) => {
+                  normalizeOrderPrice(value);
+                },
+              },
+            ]}
           />
         </AdminModalForm>
       )}

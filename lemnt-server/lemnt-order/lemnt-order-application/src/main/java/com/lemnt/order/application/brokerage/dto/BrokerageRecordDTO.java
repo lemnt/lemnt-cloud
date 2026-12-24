@@ -4,9 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 佣金记录输出。
- */
+/** 佣金记录输出。 */
 public record BrokerageRecordDTO(
         Long id,
         Long userId,
@@ -20,5 +18,6 @@ public record BrokerageRecordDTO(
         Integer frozenDays,
         LocalDateTime unfreezeTime,
         Integer sourceUserLevel,
-        LocalDateTime createTime)
+        LocalDateTime createTime,
+        Long sourceUserId)
         implements Serializable {}

@@ -149,6 +149,8 @@ export function decodeSpu(value: unknown): Spu {
     ...(row.marketPrice == null ? {} : { marketPrice: catalogPrice(row.marketPrice) }),
     ...(row.costPrice == null ? {} : { costPrice: catalogPrice(row.costPrice) }),
     ...(row.stock == null ? {} : { stock: integer(row.stock) }),
+    ...(row.salesCount == null ? {} : { salesCount: integer(row.salesCount) }),
+    ...(row.createTime == null ? {} : { createTime: text(row.createTime) }),
     deliveryTypes: deliveryTypes(row.deliveryTypes),
     deliveryTemplateId: row.deliveryTemplateId == null ? null : decodeId(row.deliveryTemplateId),
     categoryId: decodeId(row.categoryId),

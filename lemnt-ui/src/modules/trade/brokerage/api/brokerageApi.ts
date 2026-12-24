@@ -10,6 +10,10 @@ export interface BrokerageUser {
   frozenPrice: string;
   firstLevelCount: number;
   secondLevelCount: number;
+  nickname: string | null;
+  avatar: string | null;
+  bindUserTime: string | null;
+  brokerageTime: string | null;
 }
 export interface BrokerageRecord {
   id: string;
@@ -24,6 +28,7 @@ export interface BrokerageRecord {
   frozenDays: number | null;
   unfreezeTime: string | null;
   sourceUserLevel: number | null;
+  sourceUserId: string | null;
   createTime: string | null;
 }
 export interface BrokerageWithdraw {
@@ -59,7 +64,7 @@ function id(v: unknown, field = '编号'): string {
 }
 /** 退款和提现扣减是带符号的流水金额，余额仍按非负金额校验。 */
 function money(v: unknown, signed = false): string {
-  const value = typeof v === 'number' ? v.toFixed(2) : v;
+  const value = v;
   const pattern = signed ? /^-?\d{1,17}\.\d{2}$/ : /^\d{1,17}\.\d{2}$/;
   if (typeof value !== 'string' || !pattern.test(value)) throw Error('佣金金额不合法');
   return value;
@@ -71,12 +76,22 @@ function text(v: unknown, field: string): string {
 function optional(v: unknown, field: string): string | null {
   return v == null ? null : text(v, field);
 }
+function optionalInteger(v: unknown, field: string): number | null {
+  if (v == null) return null;
+  if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0) throw Error(`${field}不合法`);
+  return v;
+}
+function confirmed(v: unknown) {
+  if (v !== true) throw Error('操作未确认成功，请刷新核验');
+}
 function user(raw: unknown): BrokerageUser {
   const v = object(raw);
   if (
     typeof v.brokerageEnabled !== 'boolean' ||
     !Number.isSafeInteger(v.firstLevelCount) ||
-    !Number.isSafeInteger(v.secondLevelCount)
+    !Number.isSafeInteger(v.secondLevelCount) ||
+    (v.firstLevelCount as number) < 0 ||
+    (v.secondLevelCount as number) < 0
   )
     throw Error('分销用户不合法');
   return {
@@ -89,6 +104,10 @@ function user(raw: unknown): BrokerageUser {
     frozenPrice: money(v.frozenPrice),
     firstLevelCount: v.firstLevelCount as number,
     secondLevelCount: v.secondLevelCount as number,
+    nickname: optional(v.nickname, '会员昵称'),
+    avatar: optional(v.avatar, '会员头像'),
+    bindUserTime: optional(v.bindUserTime, '绑定时间'),
+    brokerageTime: optional(v.brokerageTime, '开通时间'),
   };
 }
 function record(raw: unknown): BrokerageRecord {
@@ -104,9 +123,10 @@ function record(raw: unknown): BrokerageRecord {
     price: money(v.price, true),
     totalPrice: money(v.totalPrice),
     status: v.status as number,
-    frozenDays: v.frozenDays == null ? null : Number(v.frozenDays),
+    frozenDays: optionalInteger(v.frozenDays, '冻结天数'),
     unfreezeTime: optional(v.unfreezeTime, '解冻时间'),
-    sourceUserLevel: v.sourceUserLevel == null ? null : Number(v.sourceUserLevel),
+    sourceUserLevel: optionalInteger(v.sourceUserLevel, '来源层级'),
+    sourceUserId: v.sourceUserId == null ? null : id(v.sourceUserId, '来源会员编号'),
     createTime: optional(v.createTime, '创建时间'),
   };
 }
@@ -138,29 +158,50 @@ function pageResult<T>(r: { total?: unknown; rows?: unknown }, decoder: (v: unkn
   return { records: (r.rows as unknown[]).map(decoder), total: r.total };
 }
 export async function getUsers(params: {
+  userId?: string;
   bindUserId?: string;
   brokerageEnabled?: boolean;
   pageNum: number;
   pageSize: number;
 }) {
-  return pageResult(await request<unknown>({ url: '/trade/admin/brokerage/users', params }), user);
+  return pageResult(
+    await request<unknown>({
+      url: '/trade/admin/brokerage/users',
+      params: {
+        ...params,
+        ...(params.userId ? { userId: id(params.userId.trim(), '会员编号') } : {}),
+        ...(params.bindUserId ? { bindUserId: id(params.bindUserId.trim(), '推广员编号') } : {}),
+      },
+    }),
+    user,
+  );
 }
 export async function setEnabled(memberId: string, enabled: boolean) {
-  await request<unknown>({
-    url: `/trade/admin/brokerage/users/${id(memberId)}/enabled`,
-    method: 'PUT',
-    data: { enabled },
-  });
+  if (typeof enabled !== 'boolean') throw Error('分销资格不合法');
+  confirmed(
+    (
+      await request<unknown>({
+        url: `/trade/admin/brokerage/users/${id(memberId)}/enabled`,
+        method: 'PUT',
+        data: { enabled },
+      })
+    ).data,
+  );
 }
 export async function updateBind(memberId: string, bindUserId: string | null) {
-  await request<unknown>({
-    url: `/trade/admin/brokerage/users/${id(memberId)}/bind`,
-    method: 'PUT',
-    data: {
-      bindUserId:
-        bindUserId == null || !bindUserId.trim() ? null : id(bindUserId.trim(), '推广员编号'),
-    },
-  });
+  const member = id(memberId);
+  const bind =
+    bindUserId == null || !bindUserId.trim() ? null : id(bindUserId.trim(), '推广员编号');
+  if (bind === member) throw Error('不能绑定自己为推广员');
+  confirmed(
+    (
+      await request<unknown>({
+        url: `/trade/admin/brokerage/users/${member}/bind`,
+        method: 'PUT',
+        data: { bindUserId: bind },
+      })
+    ).data,
+  );
 }
 export async function getRecords(params: {
   userId?: string;
@@ -170,7 +211,13 @@ export async function getRecords(params: {
   pageSize: number;
 }) {
   return pageResult(
-    await request<unknown>({ url: '/trade/admin/brokerage/records', params }),
+    await request<unknown>({
+      url: '/trade/admin/brokerage/records',
+      params: {
+        ...params,
+        ...(params.userId ? { userId: id(params.userId.trim(), '会员编号') } : {}),
+      },
+    }),
     record,
   );
 }
@@ -181,16 +228,29 @@ export async function getWithdraws(params: {
   pageSize: number;
 }) {
   return pageResult(
-    await request<unknown>({ url: '/trade/admin/brokerage/withdraws', params }),
+    await request<unknown>({
+      url: '/trade/admin/brokerage/withdraws',
+      params: {
+        ...params,
+        ...(params.userId ? { userId: id(params.userId.trim(), '会员编号') } : {}),
+      },
+    }),
     withdraw,
   );
 }
 export async function auditWithdraw(withdrawId: string, approved: boolean, reason?: string) {
-  await request<unknown>({
-    url: `/trade/admin/brokerage/withdraws/${id(withdrawId)}/audit`,
-    method: 'POST',
-    data: { approved, reason: reason || null },
-  });
+  if (typeof approved !== 'boolean') throw Error('审核结果不合法');
+  const remark = reason?.trim() || null;
+  if (remark && remark.length > 255) throw Error('审核说明不能超过255字');
+  confirmed(
+    (
+      await request<unknown>({
+        url: `/trade/admin/brokerage/withdraws/${id(withdrawId)}/audit`,
+        method: 'POST',
+        data: { approved, reason: remark },
+      })
+    ).data,
+  );
 }
 export async function unfreeze() {
   const r = await request<unknown>({
@@ -198,6 +258,7 @@ export async function unfreeze() {
     method: 'POST',
     params: { limit: 100 },
   });
-  if (typeof r.data !== 'number') throw Error('解冻结果不合法');
+  if (typeof r.data !== 'number' || !Number.isSafeInteger(r.data) || r.data < 0 || r.data > 100)
+    throw Error('解冻结果不合法');
   return r.data;
 }

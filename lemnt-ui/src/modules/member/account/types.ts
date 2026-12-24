@@ -42,6 +42,9 @@ export interface MemberPage<T> {
   total: number;
 }
 export interface MemberUserPageQuery {
+  memberId?: string;
+  sex?: number;
+  status?: number;
   mobile?: string;
   email?: string;
   nickname?: string;
@@ -173,6 +176,7 @@ export const memberKeys = {
   config: ['member-account', 'config'] as const,
   signs: ['member-account', 'signs'] as const,
 };
+export const memberSexLabels: Record<number, string> = { 0: '未知', 1: '男', 2: '女' };
 export const memberStatusOptions = [
   { label: '启用', value: 1 },
   { label: '停用', value: 0 },

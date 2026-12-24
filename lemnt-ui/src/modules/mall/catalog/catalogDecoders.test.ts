@@ -142,3 +142,21 @@ it('商品经营字段保留真实值和轮播顺序，旧响应不补造内容'
   ).toMatchObject({ keyword: null, introduction: null, sliderPicUrls: [], sort: null });
   expect(() => decodeSpu({ ...raw, sliderPicUrls: 'bad' })).toThrow('列表');
 });
+
+it('保留真实净销量 0 和创建日期，旧记录未知而不是零', () => {
+  const row = {
+    id: 1,
+    code: 'P1',
+    name: '商品',
+    categoryId: 1,
+    brandId: 1,
+    status: 'ON_SHELF',
+    skus: [],
+  };
+  expect(decodeSpu(row).salesCount).toBeUndefined();
+  expect(decodeSpu({ ...row, salesCount: 0, createTime: '2026-12-01 12:00:00' })).toMatchObject({
+    salesCount: 0,
+    createTime: '2026-12-01 12:00:00',
+  });
+  expect(() => decodeSpu({ ...row, salesCount: '0' })).toThrow();
+});

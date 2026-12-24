@@ -178,3 +178,20 @@ it('零现金售后没有支付退款编号，不能接受伪造的非零无流�
   });
   await expect(refundAfterSale('RF1')).rejects.toThrow();
 });
+
+it('后台备注使用独立接口，允许清空且拒绝未确认更新', async () => {
+  const api = await import('./fulfillmentApi');
+  mockedRequest.mockResolvedValueOnce({ data: { remark: '旧备注' } });
+  expect(await api.getOrderRemark('TR1')).toBe('旧备注');
+  expect(mockedRequest).toHaveBeenLastCalledWith({ url: '/trade/admin/orders/TR1/remark' });
+  mockedRequest.mockResolvedValueOnce({ data: true });
+  await api.updateOrderRemark('TR1', '');
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/TR1/remark',
+    method: 'PUT',
+    data: { remark: '' },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: false });
+  await expect(api.updateOrderRemark('TR1', '新备注')).rejects.toThrow('未确认');
+  await expect(api.updateOrderRemark('TR1', 'x'.repeat(501))).rejects.toThrow('500');
+});

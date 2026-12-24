@@ -2,6 +2,17 @@ import { lazy, type ComponentType } from 'react';
 
 /** 后端 component 仅作为注册键使用，不执行任意路径导入。 */
 export const pages: Record<string, ComponentType> = {
+  'mall/spu/detail': lazy(() => import('../modules/mall/catalog/pages/SpuDetailPage')),
+  'trade/brokerage/config': lazy(() =>
+    import('../modules/trade/brokerage/pages/BrokerageConfigPage').then((m) => ({
+      default: m.BrokerageConfigPage,
+    })),
+  ),
+  'trade/order/detail': lazy(() => import('../modules/trade/fulfillment/pages/OrderDetailPage')),
+  'system/cache/index': lazy(() => import('../modules/system/cache/pages/CachePage')),
+  'trade/delivery/areas/index': lazy(
+    () => import('../modules/trade/delivery/pages/DeliveryAreaPage'),
+  ),
   'system/menu/edit': lazy(() => import('../modules/system/menu/pages/MenuEditPage')),
   'trade/pay-channel/edit': lazy(
     () => import('../modules/trade/payment/pages/PayChannelConfigEditPage'),
@@ -168,6 +179,11 @@ export const pages: Record<string, ComponentType> = {
   'mall/promotion/article/index': lazy(() =>
     import('../modules/mall/promotion/pages/ArticlePage').then((m) => ({ default: m.ArticlePage })),
   ),
+  'mall/promotion/article-category/index': lazy(() =>
+    import('../modules/mall/promotion/pages/ArticlePage').then((m) => ({
+      default: m.ArticleCategoryPage,
+    })),
+  ),
   'mall/promotion/banner/index': lazy(() =>
     import('../modules/mall/promotion/pages/BannerPage').then((m) => ({
       default: m.BannerPage,
@@ -248,4 +264,6 @@ export const standalonePages: Record<string, string> = {
   '/mall/promotion/seckill-activity/edit': 'mall/promotion/seckill-activity/edit',
   '/mall/coupon/edit': 'mall/coupon/edit',
   '/trade/delivery-templates/edit': 'trade/delivery/template/edit',
+  '/mall/spu/detail': 'mall/spu/detail',
+  '/trade/order/detail': 'trade/order/detail',
 };

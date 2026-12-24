@@ -1,0 +1,13 @@
+.editor {
+  width: 100%;
+}
+.visual {
+  width: 100%;
+}
+.visual :global(.ql-editor) {
+  min-height: 320px;
+}
+.count {
+  font-size: 12px;
+  color: var(--ant-color-text-secondary, #666);
+}

@@ -3,9 +3,7 @@ package com.lemnt.member.domain.user.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 会员列表专用筛选，标签采用任一命中语义。
- */
+/** 会员列表专用筛选，标签采用任一命中语义。 */
 public record MemberPageFilter(
         String mobile,
         String email,
@@ -17,5 +15,8 @@ public record MemberPageFilter(
         LocalDateTime loginEndTime,
         LocalDateTime createStartTime,
         LocalDateTime createEndTime,
+        Long memberId,
+        Integer sex,
+        Integer status,
         int offset,
         int limit) {}

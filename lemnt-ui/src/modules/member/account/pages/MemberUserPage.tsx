@@ -8,16 +8,17 @@ import {
   ProFormSelect,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Result, Space, Table } from 'antd';
+import { Alert, App, Avatar, Button, Drawer, Result, Space, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { MemberProfileDetails } from '../components/MemberProfileDetails';
+import { MemberRelatedData } from '../components/MemberRelatedData';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/memberApi';
 import MemberStatisticsDrawer from './MemberStatisticsDrawer';
-import { memberKeys } from '../types';
+import { memberKeys, memberSexLabels } from '../types';
 import type { MemberProfile, MemberUserPageQuery, MemberAddress } from '../types';
 
 type ActionKind = 'points' | 'level' | 'group' | 'tags';
@@ -134,14 +135,30 @@ export default function MemberUserPage() {
         ? can('member:group:query')
         : can('member:tag:query');
   const columns: ProColumns<MemberProfile>[] = [
-    { title: '会员编号', dataIndex: 'id', search: false },
+    { title: '会员编号', dataIndex: 'id', fieldProps: { maxLength: 19 } },
+    {
+      title: '头像',
+      dataIndex: 'avatar',
+      search: false,
+      render: (_, row) =>
+        row.avatar && /^https:\/\//i.test(row.avatar) ? <Avatar src={row.avatar} /> : '未设置',
+    },
+    { title: '真实姓名', dataIndex: 'name', search: false },
+    {
+      title: '性别',
+      dataIndex: 'sex',
+      valueType: 'select',
+      valueEnum: memberSexLabels,
+      renderText: (_, row) => memberSexLabels[row.sex ?? 0] ?? '未记录',
+    },
     { title: '昵称', dataIndex: 'nickname' },
     { title: '邮箱', dataIndex: 'email' },
     { title: '手机号', dataIndex: 'mobile' },
     {
       title: '状态',
       dataIndex: 'status',
-      search: false,
+      valueType: 'select',
+      valueEnum: { 0: '停用', 1: '启用' },
       renderText: (v) => (v === 1 ? '启用' : '停用'),
     },
     { title: '积分', dataIndex: 'points', search: false },
@@ -248,7 +265,7 @@ export default function MemberUserPage() {
       <AdminProTable<MemberProfile>
         rowKey="id"
         columns={columns}
-        dataSource={users.data?.records ?? []}
+        dataSource={users.isError ? [] : (users.data?.records ?? [])}
         loading={users.isFetching}
         scroll={{ x: 1400 }}
         dateFormatter="string"
@@ -256,6 +273,9 @@ export default function MemberUserPage() {
           setQuery({
             ...query,
             pageNum: 1,
+            memberId: typeof v.id === 'string' ? v.id.trim() || undefined : undefined,
+            sex: v.sex == null || v.sex === '' ? undefined : Number(v.sex),
+            status: v.status == null || v.status === '' ? undefined : Number(v.status),
             mobile: typeof v.mobile === 'string' ? v.mobile : undefined,
             email: typeof v.email === 'string' ? v.email : undefined,
             nickname: typeof v.nickname === 'string' ? v.nickname : undefined,
@@ -272,7 +292,7 @@ export default function MemberUserPage() {
         pagination={{
           current: query.pageNum,
           pageSize: query.pageSize,
-          total: users.data?.total ?? 0,
+          total: users.isError ? 0 : (users.data?.total ?? 0),
           onChange: (pageNum, pageSize) => setQuery({ ...query, pageNum, pageSize }),
         }}
       />
@@ -280,7 +300,7 @@ export default function MemberUserPage() {
         title="会员详情"
         open={!!detail}
         onClose={() => setDetail(undefined)}
-        width={720}
+        width="min(960px, 100vw)"
         destroyOnHidden
       >
         {profile.isFetching && <p>正在读取会员资料…</p>}
@@ -291,7 +311,7 @@ export default function MemberUserPage() {
             action={<Button onClick={() => profile.refetch()}>重试</Button>}
           />
         )}
-        {profile.data && (
+        {profile.data && !profile.isError && (
           <MemberProfileDetails
             value={profile.data}
             tagsText={memberTagsText(profile.data)}
@@ -333,6 +353,7 @@ export default function MemberUserPage() {
             />
           </AdminDetailSection>
         )}
+        {detail && <MemberRelatedData key={detail} memberId={detail} />}
       </Drawer>
       {action && (
         <AdminModalForm<Values>
@@ -364,7 +385,15 @@ export default function MemberUserPage() {
             resetButtonProps: { disabled: mutation.isPending },
           }}
           onFinish={async (values) => {
-            if (mutation.isPending) return false;
+            if (mutation.isPending || !can(permissions[action.kind])) return false;
+            if (needsLookup && (!lookupAllowed || !lookup.isSuccess)) {
+              message.error('选项读取未完成或无权限，不能保存');
+              return false;
+            }
+            if (action.kind === 'tags' && (!selectedTags.isSuccess || selectedTags.isFetching)) {
+              message.error('原有标签尚未读取，不能保存');
+              return false;
+            }
             const v = frozen ?? values;
             if (['points', 'level'].includes(action.kind)) setFrozen({ ...v });
             try {

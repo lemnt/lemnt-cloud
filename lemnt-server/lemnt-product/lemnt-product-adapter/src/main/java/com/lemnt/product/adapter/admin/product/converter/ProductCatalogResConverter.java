@@ -76,7 +76,9 @@ public final class ProductCatalogResConverter {
                         totals == null ? null : price(totals.price()),
                         totals == null ? null : price(totals.marketPrice()),
                         totals == null ? null : price(totals.costPrice()),
-                        totals == null ? 0L : totals.stock());
+                        totals == null ? 0L : totals.stock(),
+                        value.salesCount(),
+                        value.createTime());
     }
 
     private static String price(BigDecimal value) {

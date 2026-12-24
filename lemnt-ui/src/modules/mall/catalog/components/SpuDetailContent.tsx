@@ -1,5 +1,5 @@
 import { ProDescriptions, ProTable, type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Drawer, Empty, Image } from 'antd';
+import { Alert, Button, Card, Empty, Image } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail } from '../api/catalogApi';
@@ -8,11 +8,11 @@ import { shelfStatusEnum, spuStatusEnum } from '../constants';
 import ProductInteractionPanels from './ProductInteractionPanels';
 import type { Sku } from '../types';
 
-export function SpuDetailDrawer({ id, onClose }: { id?: string; onClose: () => void }) {
+export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => void }) {
   const { can } = usePermission();
   const query = useQuery({
-    queryKey: catalogKeys.spu(id ?? 'none'),
-    queryFn: () => getSpuDetail(id!),
+    queryKey: catalogKeys.spu(id),
+    queryFn: () => getSpuDetail(id),
     enabled: Boolean(id) && can('product:spu:query'),
   });
   const columns: ProColumns<Sku>[] = [
@@ -49,7 +49,14 @@ export function SpuDetailDrawer({ id, onClose }: { id?: string; onClose: () => v
     { title: '状态', dataIndex: 'status', valueEnum: shelfStatusEnum },
   ];
   return (
-    <Drawer title="商品与 SKU 详情" open={Boolean(id)} onClose={onClose} width={1000}>
+    <Card
+      title="商品与 SKU 详情"
+      extra={
+        can('product:spu:edit') && query.data && query.data.status !== 'RECYCLED' ? (
+          <Button onClick={onEdit}>编辑商品及 SKU 库存</Button>
+        ) : undefined
+      }
+    >
       {query.isError && (
         <Alert
           type="error"
@@ -81,12 +88,14 @@ export function SpuDetailDrawer({ id, onClose }: { id?: string; onClose: () => v
             ]}
           />
           <Image.PreviewGroup>
+            {query.data.image && <Image src={query.data.image} alt="商品主图" width={100} />}
             {query.data.sliderPicUrls.map((url, index) => (
               <Image key={`${index}-${url}`} src={url} alt={`商品轮播图${index + 1}`} width={100} />
             ))}
           </Image.PreviewGroup>
           <ProductInteractionPanels spuId={query.data.id} />
           <ProTable<Sku>
+            headerTitle="SKU 与库存"
             rowKey="id"
             search={false}
             options={false}
@@ -100,6 +109,6 @@ export function SpuDetailDrawer({ id, onClose }: { id?: string; onClose: () => v
       ) : (
         <Empty description={query.isFetching ? '加载中…' : '暂无详情'} />
       )}
-    </Drawer>
+    </Card>
   );
 }

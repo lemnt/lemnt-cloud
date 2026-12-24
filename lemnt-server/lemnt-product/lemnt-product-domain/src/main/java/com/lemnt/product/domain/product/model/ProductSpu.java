@@ -1,5 +1,6 @@
 package com.lemnt.product.domain.product.model;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -24,7 +25,54 @@ public record ProductSpu(
         Integer virtualSalesCount,
         Boolean specType,
         Integer giveIntegral,
-        Boolean subCommissionType) {
+        Boolean subCommissionType,
+        Integer salesCount,
+        LocalDateTime createTime) {
+    /** 历史写入调用保持原契约，统计元数据只从读取模型获取。 */
+    public ProductSpu(
+            Long id,
+            String code,
+            String name,
+            Long categoryId,
+            Long brandId,
+            String description,
+            String image,
+            String status,
+            List<ProductSku> skus,
+            List<Integer> deliveryTypes,
+            Long deliveryTemplateId,
+            String keyword,
+            String introduction,
+            List<String> sliderPicUrls,
+            Integer sort,
+            Integer virtualSalesCount,
+            Boolean specType,
+            Integer giveIntegral,
+            Boolean subCommissionType) {
+        this(
+                id,
+                code,
+                name,
+                categoryId,
+                brandId,
+                description,
+                image,
+                status,
+                skus,
+                deliveryTypes,
+                deliveryTemplateId,
+                keyword,
+                introduction,
+                sliderPicUrls,
+                sort,
+                virtualSalesCount,
+                specType,
+                giveIntegral,
+                subCommissionType,
+                null,
+                null);
+    }
+
     /** 兼容旧调用，新增字段保持未知。 */
     public ProductSpu(
             Long id,
