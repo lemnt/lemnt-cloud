@@ -11,6 +11,7 @@ interface RolePermissionTreeProps {
   nodes: PermissionNode[];
   value?: number[];
   disabled?: boolean;
+  standalone?: boolean;
   onChange?: (value: number[]) => void;
 }
 
@@ -19,6 +20,7 @@ export function RolePermissionTree({
   nodes,
   value = [],
   disabled = false,
+  standalone = false,
   onChange,
 }: RolePermissionTreeProps) {
   const [expanded, setExpanded] = useState<number[]>(() => nodes.map((node) => node.id));
@@ -134,7 +136,11 @@ export function RolePermissionTree({
           </Button>
         </Space>
       </div>
-      <div className={styles.treeBody}>
+      <div
+        className={[styles.treeBody, standalone && styles.standaloneTreeBody]
+          .filter(Boolean)
+          .join(' ')}
+      >
         {nodes.length ? (
           <Tree
             checkable

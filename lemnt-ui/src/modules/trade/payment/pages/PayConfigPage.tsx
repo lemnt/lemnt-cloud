@@ -5,11 +5,11 @@ import {
   ProFormText,
   ProFormTextArea,
   ProFormSelect,
-  ProFormDigit,
   type ProColumns,
 } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/payConfigApi';
@@ -262,28 +262,13 @@ export function PayChannelConfigPage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:pay-channel';
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<{ appId?: string; code?: string; status?: 0 | 1 }>({});
   const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
-  const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
     queryFn: () => api.getPayChannels({ ...filters, ...page }),
     enabled: can(prefix + ':list'),
-  });
-  const apps = useQuery({
-    queryKey: ['trade-pay-app', 'options'],
-    queryFn: () => api.getPayApps({ pageNum: 1, pageSize: 100 }),
-    enabled: can(prefix + ':create') || can(prefix + ':list'),
-  });
-  const detail = useQuery({
-    queryKey: [prefix, 'detail', editor?.id],
-    queryFn: () => api.getPayChannel(editor?.id ?? ''),
-    enabled: !!editor?.id && can(prefix + ':query'),
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-  const save = useMutation({
-    mutationFn: (values: api.PayChannelValues) => api.savePayChannel(editor?.id ?? null, values),
   });
   const remove = useMutation({ mutationFn: (key: string) => api.deletePayChannel(key) });
   async function refresh() {
@@ -293,10 +278,6 @@ export function PayChannelConfigPage() {
       message.warning('操作已成功，刷新失败请重试');
     }
   }
-  const appOptions = (apps.data?.records ?? []).map((row) => ({
-    value: row.id,
-    label: `${row.name}（${row.appKey}）`,
-  }));
   const columns: ProColumns<api.PayChannelConfig>[] = [
     { title: '编号', dataIndex: 'id', search: false },
     { title: '应用编号', dataIndex: 'appId' },
@@ -318,7 +299,13 @@ export function PayChannelConfigPage() {
           {can(prefix + ':query') && (
             <Button
               type="link"
-              onClick={() => setEditor({ id: row.id, readOnly: !can(prefix + ':update') })}
+              onClick={() =>
+                navigate(
+                  '/trade/pay-channel/edit?id=' +
+                    encodeURIComponent(row.id) +
+                    (can(prefix + ':update') ? '' : '&view=1'),
+                )
+              }
             >
               {can(prefix + ':update') ? '编辑' : '详情'}
             </Button>
@@ -347,13 +334,6 @@ export function PayChannelConfigPage() {
     },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有支付渠道配置列表权限" />;
-  const initial = editor?.id
-    ? detail.data && {
-        ...detail.data,
-        feeRate: detail.data.feeRate == null ? null : Number(detail.data.feeRate),
-        config: '',
-      }
-    : { appId: '', code: 'WECHAT', status: 0, feeRate: 0, remark: '', config: '' };
   return (
     <PageContainer title="支付渠道配置">
       {rows.isError && (
@@ -376,11 +356,7 @@ export function PayChannelConfigPage() {
             刷新
           </Button>,
           can(prefix + ':create') && (
-            <Button
-              key="create"
-              type="primary"
-              onClick={() => setEditor({ id: null, readOnly: false })}
-            >
+            <Button key="create" type="primary" onClick={() => navigate('/trade/pay-channel/edit')}>
               新增渠道配置
             </Button>
           ),
@@ -410,104 +386,6 @@ export function PayChannelConfigPage() {
           onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
         }}
       />
-      {editor && editor.id && detail.isFetching && (
-        <Alert
-          type="info"
-          title="正在读取详情…"
-          action={<Button onClick={() => setEditor(undefined)}>取消</Button>}
-        />
-      )}
-      {editor && editor.id && detail.isError && (
-        <Alert
-          type="error"
-          title="详情读取失败，未打开编辑表单"
-          action={
-            <>
-              <Button onClick={() => detail.refetch()}>重试</Button>
-              <Button onClick={() => setEditor(undefined)}>取消</Button>
-            </>
-          }
-        />
-      )}
-      {editor && initial && (!editor.id || (detail.isSuccess && !detail.isFetching)) && (
-        <AdminModalForm<api.PayChannelValues>
-          key={editor.id ?? 'new'}
-          title={`${editor.readOnly ? '查看' : editor.id ? '编辑' : '新增'}渠道配置`}
-          open
-          initialValues={initial as api.PayChannelValues}
-          disabled={editor.readOnly || save.isPending}
-          submitter={editor.readOnly ? false : { submitButtonProps: { loading: save.isPending } }}
-          modalProps={{ maskClosable: false, closable: !save.isPending }}
-          onOpenChange={(open) => {
-            if (!open && !save.isPending) setEditor(undefined);
-          }}
-          onFinish={async (values) => {
-            if (
-              save.isPending ||
-              editor.readOnly ||
-              !can(prefix + (editor.id ? ':update' : ':create'))
-            )
-              return false;
-            try {
-              await save.mutateAsync(values);
-              message.success('已保存');
-              setEditor(undefined);
-              await refresh();
-              return true;
-            } catch (e) {
-              message.error(String(e));
-              return false;
-            }
-          }}
-        >
-          <ProFormSelect
-            name="appId"
-            label="所属应用"
-            options={appOptions}
-            disabled={!!editor.id}
-            rules={[{ required: true }]}
-            extra={editor.id ? '所属应用创建后不可修改' : undefined}
-          />
-          <ProFormSelect
-            name="code"
-            label="渠道编码"
-            disabled={!!editor.id}
-            options={[
-              { value: 'WALLET', label: '钱包余额' },
-              { value: 'WECHAT', label: '微信支付' },
-            ]}
-            rules={[{ required: true }]}
-            extra={editor.id ? '渠道编码创建后不可修改' : undefined}
-          />
-          <ProFormSelect
-            name="status"
-            label="状态"
-            options={[
-              { value: 0, label: '启用' },
-              { value: 1, label: '停用' },
-            ]}
-            rules={[{ required: true }]}
-          />
-          <ProFormDigit
-            name="feeRate"
-            label="费率（%）"
-            min={0}
-            max={100}
-            fieldProps={{ precision: 2 }}
-          />
-          <ProFormTextArea
-            name="config"
-            label="渠道配置（JSON）"
-            fieldProps={{ maxLength: 4000, showCount: true, rows: 6 }}
-            extra={editor.id ? '留空表示保留原配置；填写则整体替换' : '可选，JSON 对象文本'}
-          />
-          <ProFormTextArea
-            name="remark"
-            label="备注"
-            fieldProps={{ maxLength: 255, showCount: true }}
-          />
-        </AdminModalForm>
-      )}
     </PageContainer>
   );
 }

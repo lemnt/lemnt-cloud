@@ -1,64 +1,29 @@
 import { useState } from 'react';
-import {
-  PageContainer,
-  ProTable,
-  ProFormText,
-  ProFormTextArea,
-  ProFormSelect,
-  type ProColumns,
-} from '@ant-design/pro-components';
+import { PageContainer, ProTable, ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Card, Input, Popconfirm, Result, Space } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/pickUpApi';
-import type { PickUpOrder, PickUpStore, PickUpStoreSave } from '../api/pickUpApi';
-
-interface StoreForm {
-  name: string;
-  introduction?: string | null;
-  phone: string;
-  areaId: string;
-  detailAddress: string;
-  logo?: string | null;
-  openingTime: string;
-  closingTime: string;
-  latitude?: string | null;
-  longitude?: string | null;
-  verifyUserIds: string;
-  status: 0 | 1;
-}
+import type { PickUpOrder, PickUpStore } from '../api/pickUpApi';
 
 /** 自提门店、店员绑定与核销工作台。 */
 export function PickUpStorePage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
+  const navigate = useNavigate();
   const [filter, setFilter] = useState<{ name?: string; status?: number }>({});
   const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
-  const [editor, setEditor] = useState<PickUpStore>();
-  const [creating, setCreating] = useState(false);
   const [bind, setBind] = useState<{ id: string; value: string }>();
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<PickUpOrder>();
   const [assign, setAssign] = useState({ orderNo: '', storeId: '' });
   const stores = useQuery({
-    queryKey: ['pickup', 'stores', filter, page],
+    queryKey: ['pickup', 'stores', 'page', filter, page],
     queryFn: () => api.getStores({ ...filter, ...page }),
     enabled: can('trade:pick-up-store:list'),
-  });
-  const save = useMutation({
-    mutationFn: async (value: StoreForm) => {
-      const data: PickUpStoreSave = {
-        ...value,
-        verifyUserIds: value.verifyUserIds
-          .split(',')
-          .map((item) => item.trim())
-          .filter(Boolean),
-      };
-      if (editor) await api.updateStore(editor.id, data);
-      else await api.createStore(data);
-    },
   });
   const bindMutation = useMutation({
     mutationFn: () =>
@@ -113,8 +78,12 @@ export function PickUpStorePage() {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
-        can('trade:pick-up-store:update') && (
-          <Button key="edit" type="link" onClick={() => setEditor(row)}>
+        can('trade:pick-up-store:update') && can('trade:pick-up-store:query') && (
+          <Button
+            key="edit"
+            type="link"
+            onClick={() => navigate(`/trade/pick-up-store/edit?id=${encodeURIComponent(row.id)}`)}
+          >
             编辑
           </Button>
         ),
@@ -149,27 +118,6 @@ export function PickUpStorePage() {
       ],
     },
   ];
-  const initial: StoreForm = editor
-    ? {
-        ...editor,
-        verifyUserIds: editor.verifyUserIds.join(','),
-        latitude: editor.latitude,
-        longitude: editor.longitude,
-      }
-    : {
-        name: '',
-        introduction: null,
-        phone: '',
-        areaId: '',
-        detailAddress: '',
-        logo: null,
-        openingTime: '09:00:00',
-        closingTime: '21:00:00',
-        latitude: null,
-        longitude: null,
-        verifyUserIds: '',
-        status: 0,
-      };
   return (
     <PageContainer title="自提门店">
       {stores.isError && (
@@ -200,14 +148,7 @@ export function PickUpStorePage() {
         }}
         toolBarRender={() => [
           can('trade:pick-up-store:create') && (
-            <Button
-              key="new"
-              type="primary"
-              onClick={() => {
-                setEditor(undefined);
-                setCreating(true);
-              }}
-            >
+            <Button key="new" type="primary" onClick={() => navigate('/trade/pick-up-store/edit')}>
               新增门店
             </Button>
           ),
@@ -216,58 +157,6 @@ export function PickUpStorePage() {
           </Button>,
         ]}
       />
-      {(creating || editor) && (
-        <AdminModalForm<StoreForm>
-          open
-          title={editor ? '编辑门店' : '新增门店'}
-          initialValues={initial}
-          modalProps={{ destroyOnHidden: true }}
-          onOpenChange={(open) => {
-            if (!open) {
-              setCreating(false);
-              setEditor(undefined);
-            }
-          }}
-          submitter={{ submitButtonProps: { loading: save.isPending } }}
-          onFinish={async (value) => {
-            try {
-              await save.mutateAsync(value);
-              message.success('已保存');
-              setCreating(false);
-              setEditor(undefined);
-              await refresh();
-              return true;
-            } catch (error) {
-              message.error(String(error));
-              return false;
-            }
-          }}
-        >
-          <ProFormText name="name" label="门店名称" rules={[{ required: true }, { max: 100 }]} />
-          <ProFormText name="phone" label="电话" rules={[{ required: true }, { max: 32 }]} />
-          <ProFormText name="areaId" label="地区编号" rules={[{ required: true }]} />
-          <ProFormText
-            name="detailAddress"
-            label="详细地址"
-            rules={[{ required: true }, { max: 255 }]}
-          />
-          <ProFormText name="openingTime" label="开门时间 HH:mm:ss" rules={[{ required: true }]} />
-          <ProFormText name="closingTime" label="关门时间 HH:mm:ss" rules={[{ required: true }]} />
-          <ProFormTextArea name="introduction" label="简介" fieldProps={{ maxLength: 500 }} />
-          <ProFormText name="logo" label="logo 地址" />
-          <ProFormText name="latitude" label="纬度" />
-          <ProFormText name="longitude" label="经度" />
-          <ProFormText name="verifyUserIds" label="核销管理员编号（逗号分隔）" />
-          <ProFormSelect
-            name="status"
-            label="状态"
-            options={[
-              { value: 0, label: '开启' },
-              { value: 1, label: '关闭' },
-            ]}
-          />
-        </AdminModalForm>
-      )}
       <Card title="自提核销" style={{ marginTop: 16 }}>
         <Space direction="vertical" style={{ width: '100%' }}>
           <Space>

@@ -101,6 +101,10 @@ export async function getStores(params: {
   if (typeof r.total !== 'number' || !Array.isArray(r.rows)) throw Error('门店列表不合法');
   return { records: (r.rows as unknown[]).map(store), total: r.total };
 }
+export async function getStore(storeId: string) {
+  const r = await request<unknown>({ url: `/trade/admin/delivery/pick-up-stores/${id(storeId)}` });
+  return store(r.data);
+}
 export async function createStore(value: PickUpStoreSave) {
   const r = await request<unknown>({
     url: '/trade/admin/delivery/pick-up-stores',

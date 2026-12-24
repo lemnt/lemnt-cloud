@@ -66,3 +66,13 @@ it('核销码和门店响应严格校验', async () => {
   mockedRequest.mockResolvedValue({ rows: [{ ...store, status: 2 }], total: 1 });
   await expect(api.getStores({ pageNum: 1, pageSize: 20 })).rejects.toThrow('状态');
 });
+
+it('门店详情走 GET 路由并保留长整型编号精度', async () => {
+  const id = '9007199254740993';
+  mockedRequest.mockResolvedValue({ data: { ...store, id } });
+  expect((await api.getStore(id)).id).toBe(id);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: `/trade/admin/delivery/pick-up-stores/${id}`,
+  });
+  await expect(api.getStore('invalid')).rejects.toThrow('编号');
+});

@@ -24,6 +24,9 @@
   overflow: auto;
   padding: 16px;
 }
+.standaloneTreeBody {
+  max-height: none;
+}
 .treeBody :global(.ant-tree-treenode) {
   padding-block: 3px;
 }

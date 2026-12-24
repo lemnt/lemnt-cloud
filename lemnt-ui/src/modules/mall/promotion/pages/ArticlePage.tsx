@@ -4,52 +4,43 @@ import {
   PageContainer,
   ProFormDigit,
   ProFormSelect,
-  ProFormSwitch,
   ProFormText,
-  ProFormTextArea,
   ProTable,
 } from '@ant-design/pro-components';
-import { App, Button, Popconfirm, Tabs } from 'antd';
-import { useQuery } from '@tanstack/react-query';
+import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 
 import { usePermission } from '@/shared/hooks/usePermission';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import {
   deleteArticle,
   deleteArticleCategory,
-  getArticle,
   getArticleCategories,
   getArticlePage,
-  getEnabledArticleCategories,
-  saveArticle,
   saveArticleCategory,
 } from '../api/articleApi';
 
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import type {
-  Article,
-  ArticleCategory,
-  ArticleCategoryInput,
-  ArticleInput,
-} from '../api/articleApi';
+import type { Article, ArticleCategory, ArticleCategoryInput } from '../api/articleApi';
 
 const statusOptions = [
   { label: '启用', value: 0 },
   { label: '停用', value: 1 },
 ];
-const enabledCategoriesKey = ['mall', 'promotion', 'articles', 'enabledCategories'];
 const required = [{ required: true }];
 
 function Articles() {
   const { can } = usePermission();
   const { message } = App.useApp();
-  const table = useRef<ActionType>(null);
-  const [editor, setEditor] = useState<Article | 'new' | null>(null);
-  const [loadingArticle, setLoadingArticle] = useState(false);
-  const categoryQuery = useQuery({
-    queryKey: enabledCategoriesKey,
-    queryFn: getEnabledArticleCategories,
-    enabled: editor !== null,
+  const cache = useQueryClient();
+  const navigate = useNavigate();
+  const [title, setTitle] = useState<string>();
+  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const articles = useQuery({
+    queryKey: ['mall', 'promotion', 'articles', 'page', title, page],
+    queryFn: () => getArticlePage({ ...page, title }),
+    enabled: can('mall:promotion:list'),
   });
   const columns: ProColumns<Article>[] = [
     { title: '标题', dataIndex: 'title' },
@@ -64,15 +55,9 @@ function Articles() {
           <Button
             type="link"
             key="edit"
-            loading={loadingArticle}
-            onClick={async () => {
-              setLoadingArticle(true);
-              try {
-                setEditor(await getArticle(row.id));
-              } finally {
-                setLoadingArticle(false);
-              }
-            }}
+            onClick={() =>
+              navigate(`/mall/promotion/article/edit?id=${encodeURIComponent(row.id)}`)
+            }
           >
             编辑
           </Button>
@@ -84,7 +69,7 @@ function Articles() {
             onConfirm={async () => {
               const result = await deleteArticle(row.id);
               if (!result.data) message.warning('文章已不存在');
-              await table.current?.reload();
+              await cache.invalidateQueries({ queryKey: ['mall', 'promotion', 'articles'] });
             }}
           >
             <Button type="link" danger>
@@ -97,72 +82,44 @@ function Articles() {
   ];
   return (
     <>
+      {articles.isError && (
+        <Alert type="error" title="文章列表读取失败" description={String(articles.error)} />
+      )}
       <ProTable<Article>
         rowKey="id"
         columns={columns}
-        actionRef={table}
-        request={({ current, pageSize, title }) =>
-          getArticlePage({ pageNum: current ?? 1, pageSize: pageSize ?? 20, title })
-        }
-        toolBarRender={() =>
-          can('mall:promotion:create') && can('mall:promotion:query')
-            ? [
-                <Button key="new" type="primary" onClick={() => setEditor('new')}>
-                  新增文章
-                </Button>,
-              ]
-            : []
-        }
+        loading={articles.isFetching}
+        dataSource={articles.data?.data ?? []}
+        options={{ reload: false }}
+        onSubmit={(values) => {
+          setTitle(typeof values.title === 'string' ? values.title : undefined);
+          setPage({ ...page, pageNum: 1 });
+        }}
+        onReset={() => {
+          setTitle(undefined);
+          setPage({ ...page, pageNum: 1 });
+        }}
+        pagination={{
+          current: page.pageNum,
+          pageSize: page.pageSize,
+          total: articles.data?.total ?? 0,
+          onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
+        }}
+        toolBarRender={() => [
+          can('mall:promotion:create') && can('mall:promotion:query') ? (
+            <Button
+              key="new"
+              type="primary"
+              onClick={() => navigate('/mall/promotion/article/edit')}
+            >
+              新增文章
+            </Button>
+          ) : null,
+          <Button key="refresh" onClick={() => articles.refetch()} loading={articles.isFetching}>
+            刷新
+          </Button>,
+        ]}
       />
-      {editor && (
-        <AdminModalForm<ArticleInput>
-          title={editor === 'new' ? '新增文章' : '编辑文章'}
-          open
-          onOpenChange={(open) => {
-            if (!open) setEditor(null);
-          }}
-          initialValues={
-            editor === 'new'
-              ? { status: 1, sort: 0, recommendHot: false, recommendBanner: false }
-              : editor
-          }
-          onFinish={async (data) => {
-            await saveArticle(
-              { ...data, spuId: data.spuId?.trim() || undefined },
-              editor === 'new' ? undefined : editor.id,
-            );
-            await table.current?.reload();
-            return true;
-          }}
-        >
-          <ProFormText name="title" label="标题" rules={[{ required: true, max: 200 }]} />
-          <ProFormSelect
-            name="categoryId"
-            label="分类"
-            rules={required}
-            options={categoryQuery.data?.map((value) => ({ label: value.name, value: value.id }))}
-          />
-          <ProFormText name="spuId" label="关联商品编号" rules={[{ pattern: /^[1-9]\d{0,18}$/ }]} />
-          <ProFormText name="author" label="作者" rules={[{ max: 100 }]} />
-          <ProFormText name="picUrl" label="封面地址" rules={[{ max: 500 }]} />
-          <ProFormText name="introduction" label="摘要" rules={[{ max: 500 }]} />
-          <ProFormTextArea
-            name="content"
-            label="正文（支持小程序富文本标签）"
-            rules={[{ required: true, max: 60000 }]}
-          />
-          <ProFormDigit
-            name="sort"
-            label="排序"
-            min={0}
-            fieldProps={{ precision: 0 }}
-            rules={required}
-          />
-          <ProFormSelect name="status" label="状态" options={statusOptions} rules={required} />
-          <ProFormSwitch name="recommendHot" label="热门推荐" />
-          <ProFormSwitch name="recommendBanner" label="轮播推荐" />
-        </AdminModalForm>
-      )}
     </>
   );
 }
@@ -170,6 +127,7 @@ function Articles() {
 function Categories() {
   const { can } = usePermission();
   const { message } = App.useApp();
+  const cache = useQueryClient();
   const table = useRef<ActionType>(null);
   const [editor, setEditor] = useState<ArticleCategory | 'new' | null>(null);
   const columns: ProColumns<ArticleCategory>[] = [
@@ -193,6 +151,9 @@ function Categories() {
               const result = await deleteArticleCategory(row.id);
               if (!result.data) message.warning('分类已不存在');
               await table.current?.reload();
+              await cache.invalidateQueries({
+                queryKey: ['mall', 'promotion', 'articles', 'enabledCategories'],
+              });
             }}
           >
             <Button type="link" danger>
@@ -233,6 +194,9 @@ function Categories() {
           onFinish={async (data) => {
             await saveArticleCategory(data, editor === 'new' ? undefined : editor.id);
             await table.current?.reload();
+            await cache.invalidateQueries({
+              queryKey: ['mall', 'promotion', 'articles', 'enabledCategories'],
+            });
             return true;
           }}
         >
@@ -253,6 +217,8 @@ function Categories() {
 }
 
 export function ArticlePage() {
+  const { can } = usePermission();
+  if (!can('mall:promotion:list')) return <Result status="403" title="没有文章列表权限" />;
   return (
     <PageContainer title="商城文章">
       <Tabs
