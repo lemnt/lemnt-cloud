@@ -1,0 +1,17 @@
+.table :global(.ant-form-item) {
+  margin-block-end: 0;
+}
+
+.table :global(.ant-select),
+.table :global(.ant-input-number),
+.table :global(.ant-input) {
+  width: 100%;
+}
+
+.table :global(.ant-table-cell) {
+  vertical-align: top;
+}
+
+.actions {
+  margin-block-start: 12px;
+}

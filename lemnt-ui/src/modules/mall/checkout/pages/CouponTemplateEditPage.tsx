@@ -9,69 +9,28 @@ import {
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AdminEditForm, AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminFormStep, AdminStepForm } from '@/shared/components/AdminStepForm';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
-import { getCategoryList, getSpuList } from '../../catalog/api/catalogApi';
 import { createCouponTemplate, getCouponTemplates, updateCouponTemplate } from '../api/checkoutApi';
 import { couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { CouponTemplateDetails } from '../components/CouponTemplateDetails';
-import type { CouponTemplate, CouponTemplateCreateRequest } from '../types';
+import { CouponScopeFields } from '../components/CouponScopeFields';
+import {
+  COUPON_TEMPLATE_DEFAULTS,
+  couponTemplateEditorValues,
+  couponTemplatePayload,
+  validateCouponBenefit,
+  validateCouponIssuance,
+  validateCouponScope,
+} from '../couponTemplateForm';
+import type { CouponTemplateCreateRequest } from '../types';
 
 const LIST_PATH = '/mall/coupon';
-
-const DEFAULTS: CouponTemplateCreateRequest = {
-  code: '',
-  name: '',
-  kind: 'FIXED',
-  threshold: 0,
-  totalCount: 100,
-  takeType: 'ADMIN',
-  takeLimitCount: 1,
-  productScope: 'ALL',
-  productScopeValues: [],
-  validityType: 'DATE',
-  fixedStartTerm: 0,
-  fixedEndTerm: 7,
-  validFrom: null,
-  validUntil: null,
-};
-
-/** 类型外的优惠字段不提交，避免残留值导致后端校验失败。 */
-function payload(values: CouponTemplateCreateRequest): CouponTemplateCreateRequest {
-  return {
-    ...values,
-    fixedAmount: values.kind === 'FIXED' ? values.fixedAmount : undefined,
-    discountPercent: values.kind === 'PERCENT' ? values.discountPercent : undefined,
-    discountLimit: values.kind === 'PERCENT' ? values.discountLimit : undefined,
-  };
-}
-
-function valuesOf(template: CouponTemplate): CouponTemplateCreateRequest {
-  return {
-    code: template.code,
-    name: template.name,
-    kind: template.kind,
-    threshold: Number(template.threshold),
-    fixedAmount: template.fixedAmount == null ? undefined : Number(template.fixedAmount),
-    discountPercent: template.discountPercent ?? undefined,
-    discountLimit: template.discountLimit == null ? undefined : Number(template.discountLimit),
-    totalCount: template.totalCount,
-    description: template.description,
-    takeType: template.takeType,
-    takeLimitCount: template.takeLimitCount,
-    productScope: template.productScope,
-    productScopeValues: template.productScopeValues,
-    validityType: template.validityType,
-    fixedStartTerm: template.fixedStartTerm,
-    fixedEndTerm: template.fixedEndTerm,
-    validFrom: template.validFrom,
-    validUntil: template.validUntil,
-  };
-}
 
 /** 优惠券模板独立编辑页，新建与修改共用同一表单。 */
 interface CouponTemplateEditorProps {
@@ -98,12 +57,20 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+  const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
+  const scopeAccess = {
+    spu: can('product:spu:list'),
+    category: can('product:category:list'),
+  };
   const save = useMutation({
     mutationFn: async (values: CouponTemplateCreateRequest) => {
+      validateCouponBenefit(values);
+      validateCouponIssuance(values, current?.issuedCount);
+      validateCouponScope(values, scopeAccess, current);
+      const payload = couponTemplatePayload(values);
       if (isEditing) {
-        if (!(await updateCouponTemplate(id, payload(values))))
-          throw new Error('模板未确认保存成功');
-      } else await createCouponTemplate(payload(values));
+        if (!(await updateCouponTemplate(id, payload))) throw new Error('模板未确认保存成功');
+      } else await createCouponTemplate(payload);
     },
   });
   const guard = useStandaloneEditGuard(save.isPending);
@@ -122,7 +89,6 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
         </Spin>
       </AdminEditPage>
     );
-  const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
   if (isEditing && templates.isError)
     return (
       <AdminEditPage title={title} onBack={back} saving={save.isPending}>
@@ -149,10 +115,47 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   return (
     <AdminEditPage title={title} onBack={back} saving={save.isPending}>
       {guard.dialog}
-      <AdminEditForm<CouponTemplateCreateRequest>
-        initialValues={current ? valuesOf(current) : DEFAULTS}
+      <AdminStepForm<CouponTemplateCreateRequest>
+        dateFormatter="string"
+        initialValues={current ? couponTemplateEditorValues(current) : COUPON_TEMPLATE_DEFAULTS}
         disabled={readOnly || save.isPending}
-        onValuesChange={guard.markDirty}
+        saving={save.isPending}
+        onDirty={guard.markDirty}
+        steps={[
+          {
+            title: '基本与优惠',
+            fields: [
+              'code',
+              'name',
+              'kind',
+              'threshold',
+              'description',
+              'fixedAmount',
+              'discountPercent',
+              'discountLimit',
+            ],
+            validate: validateCouponBenefit,
+          },
+          {
+            title: '发放与有效期',
+            fields: [
+              'totalCount',
+              'takeType',
+              'takeLimitCount',
+              'validityType',
+              'fixedStartTerm',
+              'fixedEndTerm',
+              'validFrom',
+              'validUntil',
+            ],
+            validate: (values) => validateCouponIssuance(values, current?.issuedCount),
+          },
+          {
+            title: '适用范围',
+            fields: ['productScope', 'productScopeValues'],
+            validate: (values) => validateCouponScope(values, scopeAccess, current),
+          },
+        ]}
         onFinish={async (values) => {
           if (save.isPending || readOnly || !allowed) return false;
           if (!can(isEditing ? 'mall:coupon-template:edit' : 'mall:coupon-template:add')) {
@@ -175,200 +178,172 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
           back();
           return true;
         }}
-        submitter={
-          readOnly
-            ? false
-            : {
-                searchConfig: { submitText: '保存', resetText: '重置' },
-                submitButtonProps: { loading: save.isPending },
-                resetButtonProps: { disabled: save.isPending },
-              }
-        }
       >
-        <FormSection number={1} title="基本信息" description="编码全局唯一，名称与说明用于后台识别">
-          <div className={formStyles.grid}>
-            <ProFormText name="code" label="模板编码" rules={[{ required: true }, { max: 64 }]} />
-            <ProFormText name="name" label="名称" rules={[{ required: true }, { max: 100 }]} />
-            <ProFormSelect
-              name="kind"
-              label="类型"
-              options={couponKindOptions}
-              rules={[{ required: true }]}
-            />
-            <ProFormDigit
-              name="threshold"
-              label="商品金额门槛（元）"
-              min={0}
-              max={MAX_COUPON_AMOUNT}
-              fieldProps={{ precision: 2 }}
-              rules={[{ required: true }]}
-            />
-          </div>
-          <ProFormText name="description" label="使用说明" rules={[{ max: 500 }]} />
-        </FormSection>
-        <FormSection number={2} title="优惠规则" description="满减与折扣互斥，按类型只提交对应字段">
-          <div className={formStyles.grid}>
-            <ProFormDependency name={['kind']}>
-              {({ kind }) =>
-                kind === 'FIXED' ? (
-                  <ProFormDigit
-                    name="fixedAmount"
-                    label="满减金额（元）"
-                    min={0.01}
-                    max={MAX_COUPON_AMOUNT}
-                    fieldProps={{ precision: 2 }}
-                    rules={[{ required: true }]}
-                  />
-                ) : (
-                  <>
+        <AdminFormStep index={0}>
+          <FormSection
+            number={1}
+            title="基本信息"
+            description="编码全局唯一，名称与说明用于后台识别"
+          >
+            <div className={formStyles.grid}>
+              <ProFormText name="code" label="模板编码" rules={[{ required: true }, { max: 64 }]} />
+              <ProFormText name="name" label="名称" rules={[{ required: true }, { max: 100 }]} />
+              <ProFormSelect
+                name="kind"
+                label="类型"
+                options={couponKindOptions}
+                rules={[{ required: true }]}
+              />
+              <ProFormDigit
+                name="threshold"
+                label="商品金额门槛（元）"
+                min={0}
+                max={MAX_COUPON_AMOUNT}
+                fieldProps={{ precision: 2 }}
+                rules={[{ required: true }]}
+              />
+            </div>
+            <ProFormText name="description" label="使用说明" rules={[{ max: 500 }]} />
+          </FormSection>
+          <FormSection
+            number={2}
+            title="优惠规则"
+            description="满减与折扣互斥，按类型只提交对应字段"
+          >
+            <div className={formStyles.grid}>
+              <ProFormDependency name={['kind']}>
+                {({ kind }) =>
+                  kind === 'FIXED' ? (
                     <ProFormDigit
-                      name="discountPercent"
-                      label="支付百分比（80表示8折）"
-                      min={1}
-                      max={100}
-                      fieldProps={{ precision: 0 }}
-                      rules={[{ required: true }]}
-                    />
-                    <ProFormDigit
-                      name="discountLimit"
-                      label="最多优惠金额（元，可不填）"
+                      name="fixedAmount"
+                      label="满减金额（元）"
                       min={0.01}
                       max={MAX_COUPON_AMOUNT}
                       fieldProps={{ precision: 2 }}
+                      rules={[{ required: true }]}
                     />
-                  </>
-                )
-              }
-            </ProFormDependency>
-          </div>
-        </FormSection>
-        <FormSection number={3} title="发放规则" description="总量、领取方式与每人限领次数">
-          <div className={formStyles.grid}>
-            <ProFormDigit
-              name="totalCount"
-              label="总发放数量（-1不限）"
-              min={-1}
-              fieldProps={{ precision: 0 }}
-              rules={[{ required: true }]}
-            />
+                  ) : (
+                    <>
+                      <ProFormDigit
+                        name="discountPercent"
+                        label="支付百分比（80表示8折）"
+                        min={1}
+                        max={100}
+                        fieldProps={{ precision: 0 }}
+                        rules={[{ required: true }]}
+                      />
+                      <ProFormDigit
+                        name="discountLimit"
+                        label="最多优惠金额（元，可不填）"
+                        min={0.01}
+                        max={MAX_COUPON_AMOUNT}
+                        fieldProps={{ precision: 2 }}
+                      />
+                    </>
+                  )
+                }
+              </ProFormDependency>
+            </div>
+          </FormSection>
+        </AdminFormStep>
+        <AdminFormStep index={1}>
+          <FormSection number={3} title="发放规则" description="总量、领取方式与每人限领次数">
+            <div className={formStyles.grid}>
+              <ProFormDigit
+                name="totalCount"
+                label="总发放数量（-1不限）"
+                min={-1}
+                fieldProps={{ precision: 0 }}
+                rules={[{ required: true }]}
+              />
+              <ProFormSelect
+                name="takeType"
+                label="领取方式"
+                options={[
+                  { label: '会员领取', value: 'USER' },
+                  { label: '后台发放', value: 'ADMIN' },
+                  ...(current?.takeType === 'REGISTER'
+                    ? [{ label: '注册赠送（原有配置）', value: 'REGISTER' }]
+                    : []),
+                ]}
+                rules={[{ required: true }]}
+              />
+              <ProFormDigit
+                name="takeLimitCount"
+                label="每人限领（-1不限）"
+                min={-1}
+                fieldProps={{ precision: 0 }}
+                rules={[
+                  { required: true },
+                  {
+                    validator: (_, v) =>
+                      v === -1 || v > 0
+                        ? Promise.resolve()
+                        : Promise.reject(new Error('填写正整数或-1')),
+                  },
+                ]}
+              />
+            </div>
+          </FormSection>
+          <FormSection
+            number={4}
+            title="有效期"
+            description="固定日期按数据库时区，领取后生效按天数计算"
+          >
             <ProFormSelect
-              name="takeType"
-              label="领取方式"
+              name="validityType"
+              label="有效期类型"
               options={[
-                { label: '会员领取', value: 'USER' },
-                { label: '后台发放', value: 'ADMIN' },
+                { label: '固定日期', value: 'DATE' },
+                { label: '领取后生效', value: 'TERM' },
               ]}
               rules={[{ required: true }]}
             />
-            <ProFormDigit
-              name="takeLimitCount"
-              label="每人限领（-1不限）"
-              min={-1}
-              fieldProps={{ precision: 0 }}
-              rules={[
-                { required: true },
-                {
-                  validator: (_, v) =>
-                    v === -1 || v > 0
-                      ? Promise.resolve()
-                      : Promise.reject(new Error('填写正整数或-1')),
-                },
-              ]}
-            />
-          </div>
-        </FormSection>
-        <FormSection number={4} title="适用范围" description="全部商品外需选择具体商品或分类">
-          <div className={formStyles.grid}>
-            <ProFormSelect
-              name="productScope"
-              label="适用范围"
-              options={[
-                { label: '全部商品', value: 'ALL' },
-                { label: '指定SPU', value: 'SPU_IDS' },
-                { label: '指定分类', value: 'CATEGORY_IDS' },
-              ]}
-              rules={[{ required: true }]}
-            />
-            <ProFormDependency name={['productScope']}>
-              {({ productScope }) =>
-                productScope !== 'ALL' && (
-                  <ProFormSelect
-                    key={productScope}
-                    name="productScopeValues"
-                    label={productScope === 'SPU_IDS' ? '适用商品' : '适用分类'}
-                    mode="multiple"
-                    showSearch
-                    debounceTime={300}
-                    request={async ({ keyWords }) =>
-                      productScope === 'CATEGORY_IDS'
-                        ? (await getCategoryList()).map((row) => ({
-                            label: row.name,
-                            value: row.id,
-                          }))
-                        : (
-                            await getSpuList({ name: keyWords, pageNum: 1, pageSize: 100 })
-                          ).data.map((row) => ({ label: row.name, value: row.id }))
-                    }
-                    rules={[{ required: true }]}
-                  />
-                )
-              }
-            </ProFormDependency>
-          </div>
-        </FormSection>
-        <FormSection
-          number={5}
-          title="有效期"
-          description="固定日期按数据库时区，领取后生效按天数计算"
-        >
-          <ProFormSelect
-            name="validityType"
-            label="有效期类型"
-            options={[
-              { label: '固定日期', value: 'DATE' },
-              { label: '领取后生效', value: 'TERM' },
-            ]}
-            rules={[{ required: true }]}
-          />
-          <div className={formStyles.grid}>
-            <ProFormDependency name={['validityType']}>
-              {({ validityType }) =>
-                validityType === 'TERM' ? (
-                  <>
-                    <ProFormDigit
-                      name="fixedStartTerm"
-                      label="领取后生效天数"
-                      min={0}
-                      fieldProps={{ precision: 0 }}
-                      rules={[{ required: true }]}
-                    />
-                    <ProFormDigit
-                      name="fixedEndTerm"
-                      label="生效后有效天数"
-                      min={1}
-                      fieldProps={{ precision: 0 }}
-                      rules={[{ required: true }]}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <ProFormDateTimePicker
-                      name="validFrom"
-                      label="生效时间（数据库时区）"
-                      rules={[{ required: true }]}
-                    />
-                    <ProFormDateTimePicker
-                      name="validUntil"
-                      label="过期时间（右开边界）"
-                      rules={[{ required: true }]}
-                    />
-                  </>
-                )
-              }
-            </ProFormDependency>
-          </div>
-        </FormSection>
-      </AdminEditForm>
+            <div className={formStyles.grid}>
+              <ProFormDependency name={['validityType']}>
+                {({ validityType }) =>
+                  validityType === 'TERM' ? (
+                    <>
+                      <ProFormDigit
+                        name="fixedStartTerm"
+                        label="领取后生效天数"
+                        min={0}
+                        fieldProps={{ precision: 0 }}
+                        rules={[{ required: true }]}
+                      />
+                      <ProFormDigit
+                        name="fixedEndTerm"
+                        label="生效后有效天数"
+                        min={1}
+                        fieldProps={{ precision: 0 }}
+                        rules={[{ required: true }]}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <ProFormDateTimePicker
+                        name="validFrom"
+                        label="生效时间（数据库时区）"
+                        rules={[{ required: true }]}
+                      />
+                      <ProFormDateTimePicker
+                        name="validUntil"
+                        label="过期时间（右开边界）"
+                        rules={[{ required: true }]}
+                      />
+                    </>
+                  )
+                }
+              </ProFormDependency>
+            </div>
+          </FormSection>
+        </AdminFormStep>
+        <AdminFormStep index={2}>
+          <FormSection number={5} title="适用范围" description="全部商品外需选择具体商品或分类">
+            <CouponScopeFields access={scopeAccess} />
+          </FormSection>
+        </AdminFormStep>
+      </AdminStepForm>
     </AdminEditPage>
   );
 }

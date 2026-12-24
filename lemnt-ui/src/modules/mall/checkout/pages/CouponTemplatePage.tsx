@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,6 +28,7 @@ export default function CouponTemplatePage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [issuing, setIssuing] = useState<CouponTemplate>();
+  const deleting = useRef(false);
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
     queryFn: getCouponTemplates,
@@ -37,6 +38,11 @@ export default function CouponTemplatePage() {
     queryKey: checkoutKeys.publicClaims(),
     queryFn: getPublicCouponTemplates,
     enabled: can('mall:coupon-template:list'),
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      if (!(await deleteCouponTemplate(id))) throw new Error('模板未确认删除成功');
+    },
   });
   const publish = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
@@ -97,6 +103,15 @@ export default function CouponTemplatePage() {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
+        can('mall:coupon-template:list') && (
+          <Button
+            key="detail"
+            type="link"
+            onClick={() => navigate(`${EDIT_PATH}?id=${encodeURIComponent(row.id)}&view=1`)}
+          >
+            查看
+          </Button>
+        ),
         can('mall:coupon-template:edit') && (
           <Button key="edit" type="link" onClick={() => navigate(`${EDIT_PATH}?id=${row.id}`)}>
             修改
@@ -106,17 +121,22 @@ export default function CouponTemplatePage() {
           <Popconfirm
             key="delete"
             title="删除模板？已发券继续有效。"
+            okButtonProps={{ loading: remove.isPending }}
             onConfirm={async () => {
+              if (deleting.current || !can('mall:coupon-template:remove')) return;
+              deleting.current = true;
               try {
-                await deleteCouponTemplate(row.id);
+                await remove.mutateAsync(row.id);
                 message.success('已删除');
                 await refresh();
               } catch (e) {
                 message.error(String(e));
+              } finally {
+                deleting.current = false;
               }
             }}
           >
-            <Button type="link" danger>
+            <Button type="link" danger disabled={remove.isPending}>
               删除
             </Button>
           </Popconfirm>

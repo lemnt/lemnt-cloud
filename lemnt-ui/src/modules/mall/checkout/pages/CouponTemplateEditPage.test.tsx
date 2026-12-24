@@ -99,3 +99,24 @@ it('只读折扣目标分类使用授权名称，无法名称解析时保留原�
   permissions.add('product:category:list');
   expect(render('?id=' + template.id, scoped)).toContain('已知分类（9007199254740995）');
 });
+
+it('新增编辑页展示三步；缺目录权限时保留原有指定商品编号', () => {
+  permissions.add('mall:coupon-template:list');
+  permissions.add('mall:coupon-template:add');
+  permissions.add('mall:coupon-template:edit');
+  const create = render();
+  expect(create).toContain('基本与优惠');
+  expect(create).toContain('发放与有效期');
+  expect(create).toContain('适用范围');
+  expect(create).toContain('下一步');
+  const scoped = {
+    ...template,
+    productScope: 'SPU_IDS' as const,
+    productScopeValues: ['9007199254740995'],
+  };
+  const edit = render('?id=' + template.id, scoped);
+  expect(edit).toContain('没有该范围的目录查询权限');
+  expect(edit).toContain('9007199254740995');
+  permissions.add('product:spu:list');
+  expect(render('?id=' + template.id, scoped)).not.toContain('没有该范围的目录查询权限');
+});

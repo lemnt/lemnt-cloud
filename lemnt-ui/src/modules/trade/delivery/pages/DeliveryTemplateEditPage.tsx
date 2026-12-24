@@ -2,23 +2,22 @@ import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import {
   ProFormDependency,
   ProFormDigit,
-  ProFormList,
   ProFormSelect,
   ProFormText,
-  ProFormTreeSelect,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Result, Spin, TreeSelect } from 'antd';
+import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AdminEditForm, AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminStepForm, AdminFormStep } from '@/shared/components/AdminStepForm';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
-import { getAreas, areaOptions } from '@/modules/system/area/api/areaApi';
+import { getAreas } from '@/modules/system/area/api/areaApi';
 import * as api from '../api/deliveryApi';
 import { DeliveryTemplateDetails } from '../components/DeliveryTemplateDetails';
-import styles from './deliveryTemplateEditPage.module.css';
+import { DeliveryRuleTable } from '../components/DeliveryRuleTable';
 
 const LIST_PATH = '/trade/delivery-templates';
 
@@ -101,10 +100,36 @@ function DeliveryTemplateEditor({ id, viewOnly }: DeliveryTemplateEditorProps) {
   return (
     <AdminEditPage title={title} wide onBack={back} saving={save.isPending}>
       {guard.dialog}
-      <AdminEditForm<api.TemplateValues>
+      <AdminStepForm<api.TemplateValues>
         initialValues={detail.data ?? DEFAULTS}
         disabled={readOnly || save.isPending}
-        onValuesChange={guard.markDirty}
+        steps={[
+          {
+            title: '基本信息',
+            fields: ['name', 'sort', 'chargeMode'],
+            validate: (values) => {
+              api.templateBasics(values);
+            },
+          },
+          {
+            title: '区域运费',
+            fields: ['charges'],
+            validate: (values) => {
+              if (!areas.isSuccess) throw Error('配送地区未读取完成');
+              api.templateCharges(values);
+            },
+          },
+          {
+            title: '包邮规则',
+            fields: ['frees'],
+            validate: (values) => {
+              api.templateFrees(values);
+            },
+          },
+        ]}
+        saving={save.isPending}
+        saveDisabled={!areas.isSuccess}
+        onDirty={guard.markDirty}
         onFinish={async (values) => {
           if (save.isPending || readOnly || !allowed) return false;
           if (
@@ -136,161 +161,89 @@ function DeliveryTemplateEditor({ id, viewOnly }: DeliveryTemplateEditorProps) {
           back();
           return true;
         }}
-        submitter={
-          readOnly
-            ? false
-            : {
-                searchConfig: { submitText: '保存', resetText: '重置' },
-                submitButtonProps: { loading: save.isPending, disabled: !areas.isSuccess },
-                resetButtonProps: { disabled: save.isPending },
-              }
-        }
       >
-        <FormSection number={1} title="基本信息" description="计费方式决定首量与续量的数量单位">
-          <div className={formStyles.grid}>
-            <ProFormText
-              name="name"
-              label="名称"
-              rules={[{ required: true, whitespace: true, max: 100 }]}
-            />
-            <ProFormDigit
-              name="sort"
-              label="排序"
-              min={0}
-              max={2147483647}
-              fieldProps={{ precision: 0 }}
-              rules={[{ required: true }]}
-            />
-            <ProFormSelect
-              name="chargeMode"
-              label="计费方式"
-              options={[
-                { value: 1, label: '按件' },
-                { value: 2, label: '按重量（kg）' },
-                { value: 3, label: '按体积（m³）' },
-              ]}
-              rules={[{ required: true }]}
-            />
-          </div>
-          <ProFormDependency name={['chargeMode']}>
-            {({ chargeMode }) => (
-              <Alert
-                type="info"
-                title={`数量单位：${chargeMode === 1 ? '件（整数）' : chargeMode === 2 ? 'kg' : 'm³'}；金额单位为元。切换计费方式后请重新核对规则。`}
-              />
-            )}
-          </ProFormDependency>
-          {!readOnly && !areas.isSuccess && (
-            <Alert
-              type={areas.isError ? 'error' : 'info'}
-              title={areas.isError ? '配送地区读取失败，暂不能保存' : '正在读取配送地区…'}
-              action={
-                areas.isError ? <Button onClick={() => areas.refetch()}>重试</Button> : undefined
-              }
-            />
-          )}
-        </FormSection>
-        <FormSection
-          number={2}
-          title="计费区域"
-          description="同一地区只能出现在一条计费规则中，首量之后的增量按续费计"
-        >
-          <ProFormList
-            name="charges"
-            label="计费区域"
-            min={1}
-            max={100}
-            creatorRecord={{
-              areaIds: [],
-              startCount: '1',
-              extraCount: '1',
-              startPrice: '0.00',
-              extraPrice: '0.00',
-            }}
-            creatorButtonProps={
-              readOnly || save.isPending ? false : { creatorButtonText: '添加计费区域' }
-            }
-            alwaysShowItemLabel
-            containerClassName={styles.ruleContainer}
-            onAfterAdd={guard.markDirty}
-            onAfterRemove={guard.markDirty}
-            copyIconProps={false}
-            deleteIconProps={readOnly || save.isPending ? false : undefined}
-          >
-            <ProFormText name="id" hidden />
-            <div className={styles.chargeFields}>
-              <ProFormTreeSelect
-                name="areaIds"
-                label="配送区域"
-                fieldProps={{
-                  treeData: areaOptions(areas.data ?? []),
-                  treeCheckable: true,
-                  showCheckedStrategy: TreeSelect.SHOW_CHILD,
-                  showSearch: true,
-                  treeNodeFilterProp: 'title',
-                  maxTagCount: 'responsive',
-                }}
-                rules={[{ required: true, type: 'array', min: 1 }]}
-              />
-              <ProFormText name="startCount" label="首量" rules={[{ required: true }]} />
-              <ProFormText name="startPrice" label="首费（元）" rules={[{ required: true }]} />
-              <ProFormText name="extraCount" label="续量" rules={[{ required: true }]} />
-              <ProFormText name="extraPrice" label="续费（元）" rules={[{ required: true }]} />
-            </div>
-          </ProFormList>
-        </FormSection>
-        <FormSection
-          number={3}
-          title="包邮区域"
-          description="数量与金额门槛同时满足时免运费，可留空"
-        >
-          <ProFormList
-            name="frees"
-            label="包邮区域"
-            max={100}
-            creatorRecord={{ areaIds: [], freeCount: 0, freePrice: '0.00' }}
-            creatorButtonProps={
-              readOnly || save.isPending ? false : { creatorButtonText: '添加包邮区域' }
-            }
-            alwaysShowItemLabel
-            containerClassName={styles.ruleContainer}
-            onAfterAdd={guard.markDirty}
-            onAfterRemove={guard.markDirty}
-            copyIconProps={false}
-            deleteIconProps={readOnly || save.isPending ? false : undefined}
-          >
-            <ProFormText name="id" hidden />
-            <div className={styles.freeFields}>
-              <ProFormTreeSelect
-                name="areaIds"
-                label="包邮区域"
-                fieldProps={{
-                  treeData: areaOptions(areas.data ?? []),
-                  treeCheckable: true,
-                  showCheckedStrategy: TreeSelect.SHOW_CHILD,
-                  showSearch: true,
-                  treeNodeFilterProp: 'title',
-                  maxTagCount: 'responsive',
-                }}
-                rules={[{ required: true, type: 'array', min: 1 }]}
+        <AdminFormStep index={0}>
+          <FormSection number={1} title="基本信息" description="计费方式决定首量与续量的数量单位">
+            <div className={formStyles.grid}>
+              <ProFormText
+                name="name"
+                label="名称"
+                rules={[{ required: true, whitespace: true, max: 100 }]}
               />
               <ProFormDigit
-                name="freeCount"
-                label="包邮数量门槛"
+                name="sort"
+                label="排序"
                 min={0}
                 max={2147483647}
                 fieldProps={{ precision: 0 }}
                 rules={[{ required: true }]}
               />
-              <ProFormText
-                name="freePrice"
-                label="包邮金额门槛（元）"
+              <ProFormSelect
+                name="chargeMode"
+                label="计费方式"
+                options={[
+                  { value: 1, label: '按件' },
+                  { value: 2, label: '按重量（kg）' },
+                  { value: 3, label: '按体积（m³）' },
+                ]}
                 rules={[{ required: true }]}
               />
             </div>
-          </ProFormList>
-        </FormSection>
-      </AdminEditForm>
+            <ProFormDependency name={['chargeMode']}>
+              {({ chargeMode }) => (
+                <Alert
+                  type="info"
+                  title={`数量单位：${chargeMode === 1 ? '件（整数）' : chargeMode === 2 ? 'kg' : 'm³'}；金额单位为元。切换计费方式不会自动换算原规则数量，请在下一步逐条核对。`}
+                />
+              )}
+            </ProFormDependency>
+            {!readOnly && !areas.isSuccess && (
+              <Alert
+                type={areas.isError ? 'error' : 'info'}
+                title={areas.isError ? '配送地区读取失败，暂不能保存' : '正在读取配送地区…'}
+                action={
+                  areas.isError ? <Button onClick={() => areas.refetch()}>重试</Button> : undefined
+                }
+              />
+            )}
+          </FormSection>
+        </AdminFormStep>
+        <AdminFormStep index={1}>
+          <FormSection
+            number={2}
+            title="计费区域"
+            description="同一地区只能出现在一条计费规则中，首量之后的增量按续费计"
+          >
+            {!areas.isSuccess && (
+              <Alert
+                type={areas.isError ? 'error' : 'info'}
+                title={areas.isError ? '配送地区读取失败' : '正在读取配送地区…'}
+                action={
+                  areas.isError ? <Button onClick={() => areas.refetch()}>重试</Button> : undefined
+                }
+              />
+            )}
+            <DeliveryRuleTable
+              kind="charges"
+              areas={areas.data ?? []}
+              disabled={!areas.isSuccess || save.isPending}
+            />
+          </FormSection>
+        </AdminFormStep>
+        <AdminFormStep index={2}>
+          <FormSection
+            number={3}
+            title="包邮区域"
+            description="按当前计费方式的单位设置整数数量门槛；数量与金额同时满足时免运费，可留空"
+          >
+            <DeliveryRuleTable
+              kind="frees"
+              areas={areas.data ?? []}
+              disabled={!areas.isSuccess || save.isPending}
+            />
+          </FormSection>
+        </AdminFormStep>
+      </AdminStepForm>
     </AdminEditPage>
   );
 }

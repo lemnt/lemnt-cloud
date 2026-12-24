@@ -91,6 +91,10 @@ it('只有详情权限时不能编辑或增加/删除规则，且可返回列表
     expect(detail).toContain(text);
   permissions.add('trade:delivery-template:update');
   expect(render(query)).toContain('编辑运费模板');
-  expect(render(query)).toContain('添加计费区域');
+  const editor = render(query);
+  for (const text of ['添加计费区域', '添加包邮区域', '下一步', '区域运费', '包邮规则'])
+    expect(editor).toContain(text);
+  expect(editor).toContain('计费区域 1 首量（件）');
+  expect(editor).toContain('包邮区域 1 包邮金额门槛（元）');
   expect(render(query + '&view=1')).not.toContain('添加计费区域');
 });
