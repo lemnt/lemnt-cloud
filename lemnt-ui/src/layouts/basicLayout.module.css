@@ -1,19 +1,19 @@
 .shell:global(.app-shell) :global(.ant-layout-sider.ant-pro-sider) {
-  background: #fff;
+  background: var(--ant-color-bg-container, #fff);
   box-shadow: 2px 0 12px rgb(15 23 42 / 3%);
 }
 
 .shell :global(.ant-pro-sider-logo .anticon) {
-  color: #1677ff;
+  color: var(--ant-color-primary, #1677ff);
 }
 
 .menuPopup:global(.ant-menu-submenu-popup) :global(.ant-menu) {
-  background: #fff;
+  background: var(--ant-color-bg-container, #fff);
 }
 
 .shell :global(.ant-pro-sider .ant-menu-submenu-selected > .ant-menu-submenu-title),
 .menuPopup :global(.ant-menu-submenu-selected > .ant-menu-submenu-title) {
-  color: #1677ff;
+  color: var(--ant-color-primary, #1677ff);
 }
 
 .sessionState {
