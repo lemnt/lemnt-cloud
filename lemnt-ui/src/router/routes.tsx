@@ -147,6 +147,9 @@ export const pages: Record<string, ComponentType> = {
       default: m.CombinationRecordPage,
     })),
   ),
+  'mall/promotion/bargain-activity/edit': lazy(
+    () => import('../modules/mall/promotion/pages/BargainActivityEditPage'),
+  ),
   'mall/promotion/bargain-activity/index': lazy(() =>
     import('../modules/mall/promotion/pages/BargainPage').then((m) => ({
       default: m.BargainActivityPage,
@@ -231,6 +234,7 @@ export const standalonePages: Record<string, string> = {
   '/system/menu/edit': 'system/menu/edit',
   '/trade/pay-channel/edit': 'trade/pay-channel/edit',
   '/mall/promotion/point-activity/edit': 'mall/promotion/point-activity/edit',
+  '/mall/promotion/bargain-activity/edit': 'mall/promotion/bargain-activity/edit',
   '/mall/promotion/combination-activity/edit': 'mall/promotion/combination-activity/edit',
   '/system/user/edit': 'system/user/edit',
   '/system/role/edit': 'system/role/edit',

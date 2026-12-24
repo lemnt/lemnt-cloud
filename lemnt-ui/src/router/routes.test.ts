@@ -16,6 +16,7 @@ describe('复杂表单固定编辑路由', () => {
       '/system/user/edit',
       '/mall/promotion/combination-activity/edit',
       '/mall/promotion/point-activity/edit',
+      '/mall/promotion/bargain-activity/edit',
       '/trade/pay-channel/edit',
       '/system/menu/edit',
     ];

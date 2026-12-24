@@ -1,4 +1,5 @@
-import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminStepForm } from '@/shared/components/AdminStepForm';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -6,12 +7,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/seckillApi';
 import { SeckillActivityForm } from '../components/SeckillActivityForm';
+import { validatePromotionSelection } from '../components/PromotionSkuEditor';
 import { usePromotionEditGuard } from '../hooks/usePromotionEditGuard';
 import type { SeckillActivity, SeckillActivitySave } from '../types';
 
 const LIST_PATH = '/mall/promotion/seckill-activity';
 
-function valuesOf(loaded?: SeckillActivity): SeckillActivitySave {
+export function seckillEditorValues(loaded?: SeckillActivity): SeckillActivitySave {
   return loaded
     ? {
         spuId: loaded.spuId,
@@ -39,8 +41,18 @@ function valuesOf(loaded?: SeckillActivity): SeckillActivitySave {
         configIds: [],
         totalLimitCount: 1,
         singleLimitCount: 1,
-        products: [{ skuId: '', seckillPrice: '', stock: 1 }],
+        products: [],
       };
+}
+
+/** 与最终 API 校验保持一致，并接受日期控件尚未格式化的 Dayjs 原值。 */
+export function validateSeckillSchedule(values: { startTime: unknown; endTime: unknown }) {
+  const timestamp = (value: unknown) =>
+    typeof value === 'string' ? Date.parse(value.replace(' ', 'T')) : Number(value ?? NaN);
+  const start = timestamp(values.startTime);
+  const end = timestamp(values.endTime);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)
+    throw Error('结束时间必须晚于开始时间');
 }
 
 function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolean }) {
@@ -68,6 +80,7 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
   const editable = !viewOnly && (!id || (can('mall:promotion:update') && loaded?.status === 0));
   const save = useMutation({
     mutationFn: async (values: SeckillActivitySave) => {
+      validatePromotionSelection('seckill', values.products, values.spuId);
       const payload = api.activityPayload(values);
       if (id) await api.updateSeckillActivity(id, payload);
       else await api.createSeckillActivity(payload);
@@ -127,23 +140,32 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
           }
         />
       )}
-      <AdminEditForm<SeckillActivitySave>
+      <AdminStepForm<SeckillActivitySave>
         dateFormatter="string"
-        initialValues={valuesOf(loaded)}
+        initialValues={seckillEditorValues(loaded)}
         disabled={!editable || save.isPending}
-        onValuesChange={guard.markDirty}
-        submitter={
-          editable
-            ? {
-                searchConfig: { submitText: '保存', resetText: '重置' },
-                submitButtonProps: {
-                  loading: save.isPending,
-                  disabled: !can('mall:promotion:query') || !configs.isSuccess,
-                },
-                resetButtonProps: { disabled: save.isPending },
-              }
-            : false
-        }
+        saving={save.isPending}
+        saveDisabled={!can('mall:promotion:query') || !configs.isSuccess}
+        onDirty={guard.markDirty}
+        steps={[
+          {
+            title: '基本信息',
+            fields: ['name', 'startTime', 'endTime', 'remark'],
+            validate: validateSeckillSchedule,
+          },
+          {
+            title: '商品与SKU',
+            fields: ['spuId'],
+            validate: (values) =>
+              validatePromotionSelection('seckill', values.products, values.spuId),
+          },
+          {
+            title: '时段与秒杀规则',
+            fields: ['configIds', 'sort', 'totalLimitCount', 'singleLimitCount', 'products'],
+            validate: (values) =>
+              validatePromotionSelection('seckill', values.products, values.spuId),
+          },
+        ]}
         onFinish={async (values) => {
           if (
             save.isPending ||
@@ -171,7 +193,7 @@ function SeckillActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolea
         }}
       >
         <SeckillActivityForm readOnly={!editable} value={loaded} configs={configs.data ?? []} />
-      </AdminEditForm>
+      </AdminStepForm>
     </AdminEditPage>
   );
 }

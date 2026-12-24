@@ -174,8 +174,10 @@ export async function getBargainHelpPage(q: {
   return page(await request<unknown>({ url: '/mall/promotion/bargain-helps', params: q }), help);
 }
 
-/** 底价必须低于起始价，随机区间落在起始价内，起始价不高于 SKU 原价由后端再次校验。 */
-export function bargainPayload(v: BargainActivitySave): BargainActivitySave {
+/** 新增和编辑的基础信息步骤共用保存请求的名称与时间校验。 */
+export function validateBargainBasics(
+  v: Pick<BargainActivitySave, 'name' | 'startTime' | 'endTime'>,
+): string {
   const name = v.name?.trim();
   if (!name || name.length > 100) throw Error('活动名称不能为空且不超过100字');
   if (
@@ -184,6 +186,12 @@ export function bargainPayload(v: BargainActivitySave): BargainActivitySave {
     v.endTime <= v.startTime
   )
     throw Error('结束时间必须晚于开始时间');
+  return name;
+}
+
+/** 底价必须低于起始价，随机区间落在起始价内，起始价不高于 SKU 原价由后端再次校验。 */
+export function bargainPayload(v: BargainActivitySave): BargainActivitySave {
+  const name = validateBargainBasics(v);
   const first = money(v.bargainFirstPrice);
   const min = money(v.bargainMinPrice);
   if (BigInt(min.replace('.', '')) >= BigInt(first.replace('.', '')))

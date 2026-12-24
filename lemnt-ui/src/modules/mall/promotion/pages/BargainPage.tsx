@@ -1,26 +1,13 @@
 import { useState } from 'react';
-import {
-  ProFormText,
-  ProFormSelect,
-  ProFormDigit,
-  ProFormDateTimePicker,
-  type ProColumns,
-} from '@ant-design/pro-components';
-import { Alert, App, Button, Descriptions, Form, Modal, Popconfirm, Result, Table } from 'antd';
+import type { ProColumns } from '@ant-design/pro-components';
+import { Alert, App, Button, Modal, Popconfirm, Result, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
-import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { getSpuDetail, getSpuList } from '../../catalog/api/catalogApi';
 import * as api from '../api/bargainApi';
-import type {
-  BargainActivity,
-  BargainActivityFilter,
-  BargainActivitySave,
-  BargainHelp,
-  BargainRecord,
-} from '../types';
+import type { BargainActivity, BargainActivityFilter, BargainHelp, BargainRecord } from '../types';
 
 /** 砍价活动管理。 */
 export function BargainActivityPage() {
@@ -29,23 +16,11 @@ export function BargainActivityPage() {
   const cache = useQueryClient();
   const [filters, setFilters] = useState<Pick<BargainActivityFilter, 'name' | 'status'>>({});
   const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
-  const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
+  const navigate = useNavigate();
   const rows = useQuery({
     queryKey: ['bargain', 'activities', filters, page],
     queryFn: () => api.getBargainActivityPage({ ...filters, ...page }),
     enabled: can('mall:promotion:list'),
-  });
-  const detail = useQuery<BargainActivity>({
-    queryKey: ['bargain', 'activity', editor?.id],
-    queryFn: () => api.getBargainActivity(editor?.id ?? ''),
-    enabled: !!editor?.id && can('mall:promotion:query'),
-  });
-  const save = useMutation({
-    mutationFn: async (v: BargainActivitySave) => {
-      const payload = api.bargainPayload(v);
-      if (editor?.id) await api.updateBargainActivity(editor.id, payload);
-      else await api.createBargainActivity(payload);
-    },
   });
   const change = useMutation({
     mutationFn: ({ id, remove }: { id: string; remove: boolean }) =>
@@ -102,13 +77,17 @@ export function BargainActivityPage() {
           <Button
             key="detail"
             type="link"
-            onClick={() => setEditor({ id: row.id, readOnly: true })}
+            onClick={() => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}&view=1`)}
           >
             详情
           </Button>
         ),
-        row.status === 0 && can('mall:promotion:update') && (
-          <Button key="edit" type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
+        row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
+          <Button
+            key="edit"
+            type="link"
+            onClick={() => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}`)}
+          >
             编辑
           </Button>
         ),
@@ -138,39 +117,6 @@ export function BargainActivityPage() {
     },
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有砍价活动列表权限" />;
-  const loaded = editor?.id ? detail.data : undefined;
-  const editable = !editor?.readOnly && (!loaded || loaded.status === 0);
-  const initial: BargainActivitySave = loaded
-    ? {
-        name: loaded.name,
-        startTime: loaded.startTime,
-        endTime: loaded.endTime,
-        spuId: loaded.spuId,
-        skuId: loaded.skuId,
-        bargainFirstPrice: loaded.bargainFirstPrice,
-        bargainMinPrice: loaded.bargainMinPrice,
-        stock: loaded.stock,
-        helpMaxCount: loaded.helpMaxCount,
-        bargainCount: loaded.bargainCount,
-        totalLimitCount: loaded.totalLimitCount,
-        randomMinPrice: loaded.randomMinPrice,
-        randomMaxPrice: loaded.randomMaxPrice,
-      }
-    : {
-        name: '',
-        startTime: '',
-        endTime: '',
-        spuId: '',
-        skuId: '',
-        bargainFirstPrice: '',
-        bargainMinPrice: '',
-        stock: 1,
-        helpMaxCount: 3,
-        bargainCount: 1,
-        totalLimitCount: 1,
-        randomMinPrice: '',
-        randomMaxPrice: '',
-      };
   return (
     <AdminListPage title="砍价活动">
       {rows.isError && (
@@ -218,202 +164,14 @@ export function BargainActivityPage() {
             <Button
               key="new"
               type="primary"
-              onClick={() => setEditor({ id: null, readOnly: false })}
+              onClick={() => navigate('/mall/promotion/bargain-activity/edit')}
             >
               新增砍价活动
             </Button>
           ),
         ]}
       />
-      {editor?.id && (detail.isFetching || detail.isError) && (
-        <Modal open title="砍价活动" footer={null} onCancel={() => setEditor(undefined)}>
-          {detail.isError ? (
-            <Alert
-              type="error"
-              title="详情读取失败"
-              description={String(detail.error)}
-              action={<Button onClick={() => detail.refetch()}>重试</Button>}
-            />
-          ) : (
-            '正在读取详情…'
-          )}
-        </Modal>
-      )}
-      {editor && (!editor.id || (loaded && !detail.isFetching && !detail.isError)) && (
-        <AdminModalForm<BargainActivitySave>
-          key={`${editor.id ?? 'new'}-${detail.dataUpdatedAt}`}
-          open
-          title={`${editable ? (editor.id ? '编辑' : '新增') : '查看'}砍价活动`}
-          width={900}
-          dateFormatter="string"
-          initialValues={initial}
-          modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !save.isPending }}
-          onOpenChange={(open) => {
-            if (!open && !save.isPending) setEditor(undefined);
-          }}
-          submitter={editable ? { submitButtonProps: { loading: save.isPending } } : false}
-          onFinish={async (values) => {
-            if (!can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create')) {
-              message.error('没有砍价活动保存权限');
-              return false;
-            }
-            try {
-              await save.mutateAsync(values);
-              message.success('已保存');
-              setEditor(undefined);
-              await refresh();
-              return true;
-            } catch (error) {
-              message.error(String(error));
-              return false;
-            }
-          }}
-        >
-          {!editable && loaded ? (
-            <BargainDetails value={loaded} />
-          ) : (
-            <>
-              <ProFormText
-                name="name"
-                label="活动名称"
-                rules={[{ required: true }, { max: 100 }]}
-              />
-              <BargainProductFields />
-              <ProFormDateTimePicker
-                name="startTime"
-                label="开始时间"
-                rules={[{ required: true }]}
-              />
-              <ProFormDateTimePicker name="endTime" label="结束时间" rules={[{ required: true }]} />
-              <ProFormText
-                name="bargainFirstPrice"
-                label="砍价起始价（元）"
-                rules={[{ required: true }]}
-              />
-              <ProFormText
-                name="bargainMinPrice"
-                label="砍价底价（元）"
-                rules={[{ required: true }]}
-              />
-              <ProFormDigit
-                name="stock"
-                label="砍价库存"
-                min={1}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormDigit
-                name="helpMaxCount"
-                label="成功所需助力人数"
-                min={1}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormDigit
-                name="bargainCount"
-                label="每人可帮砍次数"
-                min={1}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormDigit
-                name="totalLimitCount"
-                label="总限购数量"
-                min={1}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormText
-                name="randomMinPrice"
-                label="单次最小砍价（元）"
-                rules={[{ required: true }]}
-              />
-              <ProFormText
-                name="randomMaxPrice"
-                label="单次最大砍价（元）"
-                rules={[{ required: true }]}
-              />
-            </>
-          )}
-        </AdminModalForm>
-      )}
     </AdminListPage>
-  );
-}
-
-function BargainProductFields() {
-  const { can } = usePermission();
-  const form = Form.useFormInstance<BargainActivitySave>();
-  const spuId = Form.useWatch('spuId', form);
-  const skus = useQuery({
-    queryKey: ['bargain', 'spu', spuId],
-    queryFn: () => getSpuDetail(String(spuId)),
-    enabled: !!spuId && can('product:spu:query'),
-  });
-  return (
-    <>
-      {!can('product:spu:query') && <Alert type="warning" title="读取商品SKU需要商品详情权限" />}
-      <ProFormSelect
-        name="spuId"
-        label="商品"
-        showSearch
-        debounceTime={300}
-        disabled={!can('product:spu:list')}
-        request={async ({ keyWords }) =>
-          can('product:spu:list')
-            ? (await getSpuList({ name: keyWords, pageNum: 1, pageSize: 100 })).data.map((row) => ({
-                label: row.name,
-                value: row.id,
-              }))
-            : []
-        }
-        fieldProps={{ onChange: () => form.setFieldValue('skuId', undefined) }}
-        rules={[{ required: true }]}
-      />
-      <ProFormSelect
-        name="skuId"
-        label="SKU"
-        disabled={!spuId || !can('product:spu:query') || skus.isFetching || skus.isError}
-        options={
-          skus.data?.skus.map((row) => ({
-            label: `${row.name}（${row.code}，${row.price}元）`,
-            value: row.id,
-          })) ?? []
-        }
-        rules={[{ required: true }]}
-      />
-    </>
-  );
-}
-
-function BargainDetails({ value }: { value: BargainActivity }) {
-  return (
-    <Descriptions
-      column={1}
-      items={[
-        { key: 'name', label: '名称', children: value.name },
-        { key: 'spu', label: '商品', children: value.spuName ?? value.spuId },
-        { key: 'status', label: '状态', children: value.status === 0 ? '开启' : '关闭' },
-        { key: 'time', label: '活动时间', children: `${value.startTime} 至 ${value.endTime}` },
-        {
-          key: 'price',
-          label: '价格',
-          children: `${value.bargainFirstPrice} 元起，底价 ${value.bargainMinPrice} 元`,
-        },
-        {
-          key: 'random',
-          label: '单次砍价',
-          children: `${value.randomMinPrice} - ${value.randomMaxPrice} 元`,
-        },
-        { key: 'stock', label: '库存', children: `${value.stock}/${value.totalStock}` },
-        {
-          key: 'help',
-          label: '助力规则',
-          children: `${value.helpMaxCount} 人成功，每人可帮砍 ${value.bargainCount} 次`,
-        },
-        { key: 'success', label: '成功人数', children: value.successCount },
-      ]}
-    />
   );
 }
 

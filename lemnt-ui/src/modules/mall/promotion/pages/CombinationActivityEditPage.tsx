@@ -1,4 +1,6 @@
-import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminStepForm } from '@/shared/components/AdminStepForm';
+import { validatePromotionSelection } from '../components/PromotionSkuEditor';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,8 +40,22 @@ export function combinationEditorValues(loaded?: CombinationActivity): Combinati
         userSize: 2,
         virtualGroup: 'false',
         limitDuration: 24,
-        products: [{ skuId: '', combinationPrice: '' }],
+        products: [],
       };
+}
+
+/** 分步验证读取原始日期（Dayjs），最终提交仍由 ProForm 转换为后端字符串。 */
+export function validateCombinationSchedule(
+  values: Pick<CombinationForm, 'startTime' | 'endTime'>,
+) {
+  const timestamp = (value: unknown) => {
+    if (typeof value === 'string') return Date.parse(value.replace(' ', 'T'));
+    return value && typeof value === 'object' ? Number(value) : Number.NaN;
+  };
+  const start = timestamp(values.startTime);
+  const end = timestamp(values.endTime);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)
+    throw Error('结束时间必须晚于开始时间');
 }
 
 function CombinationActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolean }) {
@@ -114,20 +130,36 @@ function CombinationActivityEditor({ id, viewOnly }: { id?: string; viewOnly: bo
   return (
     <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
       {guard.dialog}
-      <AdminEditForm<CombinationForm>
+      <AdminStepForm<CombinationForm>
         dateFormatter="string"
         initialValues={combinationEditorValues(loaded)}
         disabled={!editable || save.isPending}
-        onValuesChange={guard.markDirty}
-        submitter={
-          editable
-            ? {
-                searchConfig: { submitText: '保存', resetText: '重置' },
-                submitButtonProps: { loading: save.isPending },
-                resetButtonProps: { disabled: save.isPending },
-              }
-            : false
-        }
+        steps={[
+          {
+            title: '基本信息',
+            fields: ['name', 'startTime', 'endTime'],
+            validate: validateCombinationSchedule,
+          },
+          {
+            title: '选择商品与SKU',
+            fields: ['spuId'],
+            validate: (values) =>
+              validatePromotionSelection('combination', values.products, values.spuId),
+          },
+          {
+            title: '拼团规则',
+            fields: [
+              'userSize',
+              'virtualGroup',
+              'limitDuration',
+              'totalLimitCount',
+              'singleLimitCount',
+              'products',
+            ],
+          },
+        ]}
+        saving={save.isPending}
+        onDirty={guard.markDirty}
         onFinish={async (values) => {
           if (
             save.isPending ||
@@ -137,6 +169,7 @@ function CombinationActivityEditor({ id, viewOnly }: { id?: string; viewOnly: bo
           )
             return false;
           try {
+            validatePromotionSelection('combination', values.products, values.spuId);
             await save.mutateAsync(values);
           } catch (error) {
             message.error(String(error));
@@ -157,7 +190,7 @@ function CombinationActivityEditor({ id, viewOnly }: { id?: string; viewOnly: bo
         }}
       >
         <CombinationActivityForm readOnly={!editable} value={loaded} />
-      </AdminEditForm>
+      </AdminStepForm>
     </AdminEditPage>
   );
 }

@@ -47,3 +47,7 @@ yarn build
 ```
 
 这些检查不代替真实后端联调。开发规范见 [AGENTS.md](AGENTS.md)，后端配置与启动步骤见 [项目 README](../README.md)。
+
+## 营销活动分步编辑
+
+营销活动（满减满赠、限时折扣、秒杀、拼团、砍价、积分兑换）的新增编辑使用 `AdminStepForm` / `AdminFormStep`，逐步校验、保留隐藏字段、最终统一格式化后提交。折扣/秒杀/拼团/积分共用 `PromotionSkuSelector`、`PromotionSkuTable`：仅选择商品中心已有 SKU，支持按规格筛选、全选及批量活动规则，更新时保留原 SKU 配置。砍价仍仅选一个 SKU，满减按商品范围与阶梯规则配置。

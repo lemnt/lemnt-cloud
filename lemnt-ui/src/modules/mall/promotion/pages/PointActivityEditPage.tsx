@@ -1,4 +1,6 @@
-import { AdminEditPage, AdminEditForm } from '@/shared/components/AdminEditPage';
+import { AdminEditPage } from '@/shared/components/AdminEditPage';
+import { AdminStepForm } from '@/shared/components/AdminStepForm';
+import { validatePromotionSelection } from '../components/PromotionSkuEditor';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -29,7 +31,7 @@ export function pointEditorValues(loaded?: PointActivity): PointActivitySave {
         spuId: '',
         remark: null,
         sort: 0,
-        products: [{ skuId: '', exchangeCount: 1, point: 0, price: '0', stock: 1 }],
+        products: [],
       };
 }
 
@@ -102,19 +104,20 @@ function PointActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolean 
   return (
     <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending} wide>
       {guard.dialog}
-      <AdminEditForm<PointActivitySave>
+      <AdminStepForm<PointActivitySave>
         initialValues={pointEditorValues(loaded)}
         disabled={!editable || save.isPending}
-        onValuesChange={guard.markDirty}
-        submitter={
-          editable
-            ? {
-                searchConfig: { submitText: '保存', resetText: '重置' },
-                submitButtonProps: { loading: save.isPending },
-                resetButtonProps: { disabled: save.isPending },
-              }
-            : false
-        }
+        steps={[
+          {
+            title: '选择商品与SKU',
+            fields: ['spuId', 'remark', 'sort'],
+            validate: (values) =>
+              validatePromotionSelection('point', values.products, values.spuId),
+          },
+          { title: 'SKU兑换规则', fields: ['products'] },
+        ]}
+        saving={save.isPending}
+        onDirty={guard.markDirty}
         onFinish={async (values) => {
           if (
             save.isPending ||
@@ -124,6 +127,7 @@ function PointActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolean 
           )
             return false;
           try {
+            validatePromotionSelection('point', values.products, values.spuId);
             await save.mutateAsync(values);
           } catch (error) {
             message.error(String(error));
@@ -144,7 +148,7 @@ function PointActivityEditor({ id, viewOnly }: { id?: string; viewOnly: boolean 
         }}
       >
         <PointActivityForm readOnly={!editable} value={loaded} />
-      </AdminEditForm>
+      </AdminStepForm>
     </AdminEditPage>
   );
 }

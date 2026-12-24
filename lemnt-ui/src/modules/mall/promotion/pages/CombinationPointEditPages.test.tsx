@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import CombinationActivityEditPage, {
   combinationEditorValues,
+  validateCombinationSchedule,
 } from './CombinationActivityEditPage';
 import PointActivityEditPage, { pointEditorValues } from './PointActivityEditPage';
 import { combinationPayload } from '../api/combinationApi';
@@ -85,7 +86,8 @@ it('拼团和积分编辑页深链接分别校验列表及新增/详情权限', 
     expect(render(<Page />)).toContain('403');
     expect(render(<Page />, `?id=${combination.id}`)).toContain('403');
     permissions.add('mall:promotion:create');
-    expect(render(<Page />)).toContain('添加商品SKU');
+    expect(render(<Page />)).toContain('选择商品与SKU');
+    expect(render(<Page />)).toContain('下一步');
     expect(render(<Page />, '?view=1')).toContain('403');
   }
 });
@@ -101,15 +103,23 @@ it('详情权限不允许编辑，显式查看或关闭状态下仅显示详情'
   ] as const) {
     const detail = render(<Page />, search);
     expect(detail).toContain(name);
-    expect(detail).not.toContain('添加商品SKU');
+    expect(detail).not.toContain('下一步');
     permissions.add('mall:promotion:update');
-    expect(render(<Page />, search)).toContain('添加商品SKU');
+    expect(render(<Page />, search)).toContain('选择商品与SKU');
+    expect(render(<Page />, search)).toContain('下一步');
     const explicit = render(<Page />, search + '&view=1');
     expect(explicit).toContain(name);
-    expect(explicit).not.toContain('添加商品SKU');
-    expect(render(<Page />, search, 1)).not.toContain('添加商品SKU');
+    expect(explicit).not.toContain('下一步');
+    expect(render(<Page />, search, 1)).not.toContain('下一步');
     permissions.delete('mall:promotion:update');
   }
+});
+
+it('新增活动不再产生空白 SKU 行，已有活动仍保留选中 SKU', () => {
+  expect(combinationEditorValues().products).toEqual([]);
+  expect(pointEditorValues().products).toEqual([]);
+  expect(combinationEditorValues(combination).products[0]?.skuId).toBe('9007199254740994');
+  expect(pointEditorValues(point).products[0]?.skuId).toBe('9007199254740994');
 });
 
 it('回填表单保持原 SKU 字符串精度、布尔值及零补差金额', () => {
@@ -121,4 +131,14 @@ it('回填表单保持原 SKU 字符串精度、布尔值及零补差金额', ()
   expect(pointPayload(pointEditorValues(point)).products).toEqual([
     { skuId: '9007199254740994', exchangeCount: 1, point: 100, price: '0.00', stock: 10 },
   ]);
+});
+
+it('拼团第一步拒绝倒序活动时间', () => {
+  expect(() => validateCombinationSchedule(combinationEditorValues(combination))).not.toThrow();
+  expect(() =>
+    validateCombinationSchedule({
+      startTime: combination.endTime,
+      endTime: combination.startTime,
+    }),
+  ).toThrow('结束时间必须晚于开始时间');
 });
