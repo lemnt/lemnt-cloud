@@ -2,20 +2,15 @@ import { useState } from 'react';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { Alert, App, Button, Modal, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/seckillApi';
-import { SeckillActivityForm } from '../components/SeckillActivityForm';
 import { SeckillConfigForm } from '../components/SeckillConfigForm';
 import type { SeckillConfigFormValues } from '../components/SeckillConfigForm';
 import { seckillActivityColumns } from '../components/seckillActivityColumns';
 import { seckillConfigColumns } from '../components/seckillConfigColumns';
-import type {
-  SeckillActivity,
-  SeckillActivityFilter,
-  SeckillActivitySave,
-  SeckillConfig,
-} from '../types';
+import type { SeckillActivity, SeckillActivityFilter, SeckillConfig } from '../types';
 
 /** 秒杀时段管理，时间点使用每日 HH:mm:ss。 */
 export function SeckillConfigPage() {
@@ -201,11 +196,12 @@ export function SeckillActivityPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
+  const navigate = useNavigate();
+  const editPath = '/mall/promotion/seckill-activity/edit';
   const [filters, setFilters] = useState<
     Pick<SeckillActivityFilter, 'name' | 'status' | 'configId'>
   >({});
   const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
-  const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['seckill', 'activities', filters, page],
     queryFn: () => api.getSeckillActivityPage({ ...filters, ...page }),
@@ -215,18 +211,6 @@ export function SeckillActivityPage() {
     queryKey: ['seckill', 'config', 'options'],
     queryFn: api.getSeckillConfigList,
     enabled: can('mall:promotion:query'),
-  });
-  const detail = useQuery<SeckillActivity>({
-    queryKey: ['seckill', 'activity', editor?.id],
-    queryFn: () => api.getSeckillActivity(editor?.id ?? ''),
-    enabled: !!editor?.id && can('mall:promotion:query'),
-  });
-  const save = useMutation({
-    mutationFn: async (v: SeckillActivitySave) => {
-      const payload = api.activityPayload(v);
-      if (editor?.id) await api.updateSeckillActivity(editor.id, payload);
-      else await api.createSeckillActivity(payload);
-    },
   });
   const change = useMutation({
     mutationFn: ({ id, remove }: { id: string; remove: boolean }) =>
@@ -252,41 +236,11 @@ export function SeckillActivityPage() {
     can,
     closing: change.isPending,
     configs: configs.data ?? [],
-    onOpen: (id, readOnly) => setEditor({ id, readOnly }),
+    onOpen: (id, readOnly) =>
+      navigate(`${editPath}?id=${encodeURIComponent(id)}${readOnly ? '&view=1' : ''}`),
     onChange: mutate,
   });
   if (!can('mall:promotion:list')) return <Result status="403" title="没有秒杀活动列表权限" />;
-  const loaded = editor?.id ? detail.data : undefined;
-  const editable = !editor?.readOnly && (!loaded || loaded.status === 0);
-  const initial: SeckillActivitySave = loaded
-    ? {
-        spuId: loaded.spuId,
-        name: loaded.name,
-        remark: loaded.remark,
-        startTime: loaded.startTime,
-        endTime: loaded.endTime,
-        sort: loaded.sort,
-        configIds: loaded.configIds,
-        totalLimitCount: loaded.totalLimitCount,
-        singleLimitCount: loaded.singleLimitCount,
-        products: loaded.products.map((item) => ({
-          skuId: item.skuId,
-          seckillPrice: item.seckillPrice,
-          stock: item.stock,
-        })),
-      }
-    : {
-        spuId: '',
-        name: '',
-        remark: null,
-        startTime: '',
-        endTime: '',
-        sort: 0,
-        configIds: [],
-        totalLimitCount: 1,
-        singleLimitCount: 1,
-        products: [{ skuId: '', seckillPrice: '', stock: 1 }],
-      };
   return (
     <PageContainer title="秒杀活动">
       {rows.isError && (
@@ -332,63 +286,12 @@ export function SeckillActivityPage() {
             刷新
           </Button>,
           can('mall:promotion:create') && (
-            <Button
-              key="new"
-              type="primary"
-              onClick={() => setEditor({ id: null, readOnly: false })}
-            >
+            <Button key="new" type="primary" onClick={() => navigate(editPath)}>
               新增秒杀活动
             </Button>
           ),
         ]}
       />
-      {editor?.id && (detail.isFetching || detail.isError) && (
-        <Modal open title="秒杀活动" footer={null} onCancel={() => setEditor(undefined)}>
-          {detail.isError ? (
-            <Alert
-              type="error"
-              title="详情读取失败"
-              description={String(detail.error)}
-              action={<Button onClick={() => detail.refetch()}>重试</Button>}
-            />
-          ) : (
-            '正在读取详情…'
-          )}
-        </Modal>
-      )}
-      {editor && (!editor.id || (loaded && !detail.isFetching && !detail.isError)) && (
-        <AdminModalForm<SeckillActivitySave>
-          key={`${editor.id ?? 'new'}-${detail.dataUpdatedAt}`}
-          open
-          title={`${editable ? (editor.id ? '编辑' : '新增') : '查看'}秒杀活动`}
-          width={900}
-          dateFormatter="string"
-          initialValues={initial}
-          modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !save.isPending }}
-          onOpenChange={(open) => {
-            if (!open && !save.isPending) setEditor(undefined);
-          }}
-          submitter={editable ? { submitButtonProps: { loading: save.isPending } } : false}
-          onFinish={async (values) => {
-            if (!can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create')) {
-              message.error('没有秒杀活动保存权限');
-              return false;
-            }
-            try {
-              await save.mutateAsync(values);
-              message.success('已保存');
-              setEditor(undefined);
-              await refresh();
-              return true;
-            } catch (error) {
-              message.error(String(error));
-              return false;
-            }
-          }}
-        >
-          <SeckillActivityForm readOnly={!editable} value={loaded} configs={configs.data ?? []} />
-        </AdminModalForm>
-      )}
     </PageContainer>
   );
 }

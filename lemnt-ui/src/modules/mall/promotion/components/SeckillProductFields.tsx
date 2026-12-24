@@ -1,6 +1,7 @@
 import { ProFormDigit, ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { Alert, Form } from 'antd';
 import { useQuery } from '@tanstack/react-query';
+import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail } from '../../catalog/api/catalogApi';
 import type { SeckillActivitySave } from '../types';
@@ -16,7 +17,7 @@ export function SeckillProductFields() {
     enabled: !!spuId && can('product:spu:query'),
   });
   return (
-    <>
+    <div className={formStyles.grid}>
       {!can('product:spu:query') && <Alert type="warning" title="读取商品SKU需要商品详情权限" />}
       <ProFormSelect
         name="skuId"
@@ -38,6 +39,6 @@ export function SeckillProductFields() {
         fieldProps={{ precision: 0 }}
         rules={[{ required: true }]}
       />
-    </>
+    </div>
   );
 }

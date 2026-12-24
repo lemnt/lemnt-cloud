@@ -3,7 +3,8 @@ import { App } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
 import { RewardActivityPage, DiscountActivityPage } from './ActivityPage';
-import { pages } from '@/router/routes';
+import { pages, standalonePages } from '@/router/routes';
+import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 const { permissions } = vi.hoisted(() => ({ permissions: new Set<string>() }));
 vi.mock('@/shared/hooks/usePermission', () => ({
@@ -28,7 +29,9 @@ function render(node: ReactNode, closed = false) {
     });
   return renderToStaticMarkup(
     <QueryClientProvider client={cache}>
-      <App>{node}</App>
+      <MemoryRouter>
+        <App>{node}</App>
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -60,4 +63,8 @@ it('新增权限独立于列表权限，关闭活动只提供允许的删除操�
 it('菜单component键分别注册满减与折扣页面', () => {
   expect(pages['mall/promotion/reward-activity/index']).toBeDefined();
   expect(pages['mall/promotion/discount-activity/index']).toBeDefined();
+  for (const kind of ['reward', 'discount', 'seckill']) {
+    const path = `/mall/promotion/${kind}-activity/edit`;
+    expect(pages[standalonePages[path]]).toBeDefined();
+  }
 });
