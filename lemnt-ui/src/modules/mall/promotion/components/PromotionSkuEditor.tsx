@@ -14,7 +14,7 @@ import {
 } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { useAdminStepDirty } from '@/shared/components/AdminStepForm';
+import { useAdminStepDirty, useAdminStepInitialValues } from '@/shared/components/AdminStepForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail, getSpuList } from '../../catalog/api/catalogApi';
 import { catalogKeys } from '../../catalog/hooks/catalogKeys';
@@ -22,6 +22,7 @@ import type { Sku, Spu } from '../../catalog/types';
 import {
   reconcilePromotionSelection,
   validatePromotionSelection,
+  isOriginalPromotionSelection,
   type PromotionSkuKind,
   type PromotionSkuRow,
 } from '../promotionSkuSelection';
@@ -40,7 +41,8 @@ export function PromotionSpuSelect() {
   const { can } = usePermission();
   const form = Form.useFormInstance();
   const dirty = useAdminStepDirty();
-  const spuId = Form.useWatch('spuId', { form, preserve: true }) as string | undefined;
+  const spuId = (Form.useWatch('spuId', { form, preserve: true }) ??
+    form.getFieldValue('spuId')) as string | undefined;
   const detail = useQuery({
     queryKey: catalogKeys.spu(spuId ?? ''),
     queryFn: () => getSpuDetail(spuId!),
@@ -171,7 +173,8 @@ export function PromotionSkuSelector({ kind }: { kind: PromotionSkuKind }) {
   const rows = (Form.useWatch('products', { form, preserve: true }) ??
     form.getFieldValue('products') ??
     []) as PromotionSkuRow[];
-  const singleSpu = Form.useWatch('spuId', { form, preserve: true }) as string | undefined;
+  const singleSpu = (Form.useWatch('spuId', { form, preserve: true }) ??
+    form.getFieldValue('spuId')) as string | undefined;
   const [active, setActive] = useState<string>();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<string[]>([]);
@@ -402,7 +405,8 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
   const rows = (Form.useWatch('products', { form, preserve: true }) ??
     form.getFieldValue('products') ??
     []) as PromotionSkuRow[];
-  const singleSpu = Form.useWatch('spuId', { form, preserve: true }) as string | undefined;
+  const singleSpu = (Form.useWatch('spuId', { form, preserve: true }) ??
+    form.getFieldValue('spuId')) as string | undefined;
   const ids = [
     ...new Set(
       kind === 'discount'
@@ -426,14 +430,10 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
   );
   // 未改变的历史活动 SKU 可以继续调整活动规则；没有商品详情权限时不展示缓存商品资料，
   // 新增/更换 SKU 则必须由有权限的真实商品查询确认。
-  const originals = useRef(rows.map((row) => ({ ...row })));
-  const originalSpu = useRef(singleSpu);
+  const initial = useAdminStepInitialValues<{ spuId?: string; products?: PromotionSkuRow[] }>();
+  const original = useRef(initial ?? { spuId: singleSpu, products: rows }).current;
   const isOriginal = (row: PromotionSkuRow) =>
-    originals.current.some(
-      (old) =>
-        old.skuId === row.skuId &&
-        (kind === 'discount' ? old.spuId === row.spuId : singleSpu === originalSpu.current),
-    );
+    isOriginalPromotionSelection(kind, row, original, singleSpu);
   const spuOf = (row: PromotionSkuRow) => (kind === 'discount' ? row.spuId : singleSpu) ?? '';
   const ready =
     can('product:spu:query') &&

@@ -64,3 +64,17 @@ export function reconcilePromotionSelection(
     ...selection.map((skuId) => ({ ...(previous.get(skuId) ?? newSku(kind, spuId, skuId)) })),
   ];
 }
+
+/** 未改变原活动关联时可继续编辑价格规则；新商品或新 SKU 仍必须经实际商品详情验证。 */
+export function isOriginalPromotionSelection(
+  kind: PromotionSkuKind,
+  row: PromotionSkuRow,
+  original: { spuId?: string; products?: readonly PromotionSkuRow[] },
+  spuId?: string,
+): boolean {
+  return (original.products ?? []).some(
+    (old) =>
+      old.skuId === row.skuId &&
+      (kind === 'discount' ? old.spuId === row.spuId : original.spuId === spuId),
+  );
+}

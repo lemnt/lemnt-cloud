@@ -21,7 +21,11 @@ interface StepFormProps<Values extends object> extends Omit<
   onDirty?: () => void;
 }
 
-const StepContext = createContext<{ step: number; onDirty?: () => void } | null>(null);
+const StepContext = createContext<{
+  step: number;
+  onDirty?: () => void;
+  initialValues?: object;
+} | null>(null);
 
 /** 保持各步字段注册，上一页/下一页不会丢掉输入；只读详情可在分步容器之外独立使用。 */
 export function AdminFormStep({ index, children }: { index: number; children: ReactNode }) {
@@ -32,6 +36,11 @@ export function AdminFormStep({ index, children }: { index: number; children: Re
 /** 供批量选择、批量编辑等 setFieldValue 操作标记草稿，程序化写值不触发 onValuesChange。 */
 export function useAdminStepDirty() {
   return useContext(StepContext)?.onDirty;
+}
+
+/** 编辑态初始值来自已授权的活动详情，不依赖首次 useWatch 注册时机。 */
+export function useAdminStepInitialValues<Values extends object>() {
+  return useContext(StepContext)?.initialValues as Values | undefined;
 }
 
 export function AdminStepForm<Values extends object>({
@@ -116,7 +125,7 @@ export function AdminStepForm<Values extends object>({
   }
 
   return (
-    <StepContext.Provider value={{ step, onDirty }}>
+    <StepContext.Provider value={{ step, onDirty, initialValues: props.initialValues }}>
       <div ref={anchor} style={{ scrollMarginTop: 88 }}>
         <Steps
           current={step}

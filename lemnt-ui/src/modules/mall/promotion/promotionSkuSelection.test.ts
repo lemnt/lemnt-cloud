@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   reconcilePromotionSelection,
+  isOriginalPromotionSelection,
   validatePromotionSelection,
   type PromotionSkuRow,
 } from './promotionSkuSelection';
@@ -79,4 +80,28 @@ describe('活动只选择已有 SKU', () => {
       ]),
     ).toThrow('重复');
   });
+});
+
+it('无商品详情权限时只保留原活动商品与 SKU 关联，不放开新 SKU', () => {
+  const old = { skuId: ids[0], combinationPrice: '9.00' };
+  const original = { spuId: spu, products: [old] };
+  expect(
+    isOriginalPromotionSelection(
+      'combination',
+      { ...old, combinationPrice: '8.88' },
+      original,
+      spu,
+    ),
+  ).toBe(true);
+  expect(
+    isOriginalPromotionSelection('combination', { ...old, skuId: ids[1] }, original, spu),
+  ).toBe(false);
+  expect(isOriginalPromotionSelection('combination', old, original, '2')).toBe(false);
+  expect(
+    isOriginalPromotionSelection(
+      'discount',
+      { spuId: '1', skuId: ids[0] },
+      { products: [{ spuId: '2', skuId: ids[0] }] },
+    ),
+  ).toBe(false);
 });
