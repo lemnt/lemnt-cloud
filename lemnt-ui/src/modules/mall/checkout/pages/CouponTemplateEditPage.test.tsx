@@ -111,3 +111,24 @@ it('只拥有列表权限可从优惠券模板名称进入已有只读详情，�
   expect(html).not.toContain('>详情<');
   expect(html).not.toContain('>编辑<');
 });
+
+it('三步沿用新版顺序；缺目录权限保留历史编号并不加载目录', () => {
+  permissions.add('mall:coupon-template:list');
+  permissions.add('mall:coupon-template:add');
+  permissions.add('mall:coupon-template:edit');
+  const create = render();
+  expect(create).toContain('基本信息与优惠');
+  expect(create).toContain('发放与适用范围');
+  expect(create).toContain('有效期');
+  expect(create).toContain('下一步');
+  const scoped = {
+    ...template,
+    productScope: 'SPU_IDS' as const,
+    productScopeValues: ['9007199254740995'],
+  };
+  const edit = render('?id=' + template.id, scoped);
+  expect(edit).toContain('没有该范围的目录查询权限');
+  expect(edit).toContain('9007199254740995');
+  permissions.add('product:spu:list');
+  expect(render('?id=' + template.id, scoped)).not.toContain('没有该范围的目录查询权限');
+});

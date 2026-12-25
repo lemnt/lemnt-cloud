@@ -122,3 +122,37 @@ it('新增、删除与失败响应正确处理，不把false当作成功', async
   });
   await expect(api.getExpress('9')).rejects.toThrow('精度');
 });
+
+it('分步校验独立阻止规则冲突和数量/金额格式，不影响另一种规则', () => {
+  expect(api.templateBasics({ name: ' 北京 ', sort: 0, chargeMode: 1 })).toEqual({
+    name: '北京',
+    sort: 0,
+    chargeMode: 1,
+  });
+  expect(() => api.templateCharges({ chargeMode: 1, charges: [] })).toThrow('至少一条');
+  expect(() =>
+    api.templateCharges({ chargeMode: 1, charges: [charge, { ...charge, id: undefined }] }),
+  ).toThrow('重复');
+  expect(() =>
+    api.templateCharges({ chargeMode: 1, charges: [{ ...charge, startCount: '1.1' }] }),
+  ).toThrow('整数');
+  expect(() =>
+    api.templateCharges({ chargeMode: 2, charges: [{ ...charge, startPrice: '0.001' }] }),
+  ).toThrow();
+  expect(
+    api.templateCharges({ chargeMode: 2, charges: [{ ...charge, startCount: '0.000001' }] })[0],
+  ).toMatchObject({
+    id: charge.id,
+    startCount: '0.000001',
+    startPrice: 29,
+  });
+  expect(api.templateFrees({ frees: [] })).toEqual([]);
+  expect(api.templateFrees({ frees: template.frees })[0]).toMatchObject({
+    id: '20',
+    freePrice: 10001,
+  });
+  expect(() =>
+    api.templateFrees({ frees: [...template.frees, { ...template.frees[0], id: undefined }] }),
+  ).toThrow('重复');
+  expect(() => api.templateFrees({ frees: [{ ...template.frees[0], freeCount: 0.1 }] })).toThrow();
+});

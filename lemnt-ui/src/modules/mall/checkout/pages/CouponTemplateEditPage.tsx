@@ -6,82 +6,33 @@ import {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Form, Result, Spin } from 'antd';
+import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminFormStep, AdminStepForm } from '@/shared/components/AdminStepForm';
-import { couponTemplatePayload, couponTemplateSteps } from '../components/couponTemplateSteps';
+import { couponTemplateSteps } from '../components/couponTemplateSteps';
+import { CouponScopeFields } from '../components/CouponScopeFields';
+import {
+  COUPON_TEMPLATE_DEFAULTS,
+  couponTemplateEditorValues,
+  couponTemplatePayload,
+  validateCouponBenefit,
+  validateCouponIssuance,
+  validateCouponScope,
+} from '../couponTemplateForm';
 import { useBusinessBack } from '@/shared/components/BusinessDetailLink';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
-import { getCategoryList, getSpuList } from '../../catalog/api/catalogApi';
 import { createCouponTemplate, getCouponTemplates, updateCouponTemplate } from '../api/checkoutApi';
 import { couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { CouponTemplateDetails } from '../components/CouponTemplateDetails';
-import type { CouponTemplate, CouponTemplateCreateRequest } from '../types';
+import type { CouponTemplateCreateRequest } from '../types';
 
 const LIST_PATH = '/mall/coupon';
-
-const DEFAULTS: CouponTemplateCreateRequest = {
-  code: '',
-  name: '',
-  kind: 'FIXED',
-  threshold: 0,
-  totalCount: 100,
-  takeType: 'ADMIN',
-  takeLimitCount: 1,
-  productScope: 'ALL',
-  productScopeValues: [],
-  validityType: 'DATE',
-  fixedStartTerm: 0,
-  fixedEndTerm: 7,
-  validFrom: null,
-  validUntil: null,
-};
-
-function valuesOf(template: CouponTemplate): CouponTemplateCreateRequest {
-  return {
-    code: template.code,
-    name: template.name,
-    kind: template.kind,
-    threshold: Number(template.threshold),
-    fixedAmount: template.fixedAmount == null ? undefined : Number(template.fixedAmount),
-    discountPercent: template.discountPercent ?? undefined,
-    discountLimit: template.discountLimit == null ? undefined : Number(template.discountLimit),
-    totalCount: template.totalCount,
-    description: template.description,
-    takeType: template.takeType,
-    takeLimitCount: template.takeLimitCount,
-    productScope: template.productScope,
-    productScopeValues: template.productScopeValues,
-    validityType: template.validityType,
-    fixedStartTerm: template.fixedStartTerm,
-    fixedEndTerm: template.fixedEndTerm,
-    validFrom: template.validFrom,
-    validUntil: template.validUntil,
-  };
-}
-
-function CouponScopeSelect() {
-  const form = Form.useFormInstance<CouponTemplateCreateRequest>();
-  return (
-    <ProFormSelect
-      name="productScope"
-      label="适用范围"
-      options={[
-        { label: '全部商品', value: 'ALL' },
-        { label: '指定SPU', value: 'SPU_IDS' },
-        { label: '指定分类', value: 'CATEGORY_IDS' },
-      ]}
-      rules={[{ required: true }]}
-      fieldProps={{ onChange: () => form.setFieldValue('productScopeValues', []) }}
-    />
-  );
-}
 
 /** 优惠券模板独立编辑页，新建与修改共用同一表单。 */
 interface CouponTemplateEditorProps {
@@ -110,8 +61,15 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+  const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
+  const scopeAccess = { spu: can('product:spu:list'), category: can('product:category:list') };
   const save = useMutation({
     mutationFn: async (values: CouponTemplateCreateRequest) => {
+      validateCouponBenefit(values);
+      validateCouponIssuance(values, current?.issuedCount);
+      validateCouponScope(values, scopeAccess, current);
+      if (values.takeType === 'REGISTER' && current?.takeType !== 'REGISTER')
+        throw Error('注册赠送仅用于保留已有历史模板');
       if (isEditing) {
         if (!(await updateCouponTemplate(id, couponTemplatePayload(values))))
           throw new Error('模板未确认保存成功');
@@ -134,7 +92,6 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
         </Spin>
       </AdminEditPage>
     );
-  const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
   if (isEditing && templates.isError)
     return (
       <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
@@ -162,10 +119,10 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
       {guard.dialog}
       <AdminStepForm<CouponTemplateCreateRequest>
-        steps={couponTemplateSteps}
+        steps={couponTemplateSteps(scopeAccess, current)}
         saving={save.isPending}
         dateFormatter="string"
-        initialValues={current ? valuesOf(current) : DEFAULTS}
+        initialValues={current ? couponTemplateEditorValues(current) : COUPON_TEMPLATE_DEFAULTS}
         disabled={readOnly || save.isPending}
         onDirty={guard.markDirty}
         onFinish={async (values) => {
@@ -299,34 +256,7 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
             </div>
           </FormSection>
           <FormSection number={4} title="适用范围" description="全部商品外需选择具体商品或分类">
-            <div className={formStyles.grid}>
-              <CouponScopeSelect />
-              <ProFormDependency name={['productScope']}>
-                {({ productScope }) =>
-                  productScope !== 'ALL' && (
-                    <ProFormSelect
-                      key={productScope}
-                      name="productScopeValues"
-                      label={productScope === 'SPU_IDS' ? '适用商品' : '适用分类'}
-                      mode="multiple"
-                      showSearch
-                      debounceTime={300}
-                      request={async ({ keyWords }) =>
-                        productScope === 'CATEGORY_IDS'
-                          ? (await getCategoryList()).map((row) => ({
-                              label: row.name,
-                              value: row.id,
-                            }))
-                          : (
-                              await getSpuList({ name: keyWords, pageNum: 1, pageSize: 100 })
-                            ).data.map((row) => ({ label: row.name, value: row.id }))
-                      }
-                      rules={[{ required: true }]}
-                    />
-                  )
-                }
-              </ProFormDependency>
-            </div>
+            <CouponScopeFields access={scopeAccess} />
           </FormSection>
         </AdminFormStep>
         <AdminFormStep index={2}>

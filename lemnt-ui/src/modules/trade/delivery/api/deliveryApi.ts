@@ -222,46 +222,63 @@ export async function getTemplates(q: TemplateFilter) {
 export async function getTemplate(key: string) {
   return template((await request<unknown>({ url: base + '/templates/' + id(key) })).data);
 }
-/** 保留当前模板规则ID；省略的规则由服务端删除，不重建所有规则。 */
-export function templatePayload(v: TemplateValues) {
+/** 第一阶段校验，规则数量与区域由对应阶段单独校验。 */
+export function templateBasics(v: Pick<TemplateValues, 'name' | 'sort' | 'chargeMode'>) {
   const name = v.name.trim(),
     mode = integer(v.chargeMode);
-  if (
-    !name ||
-    name.length > 100 ||
-    ![1, 2, 3].includes(mode) ||
-    !v.charges.length ||
-    v.charges.length > 100 ||
-    v.frees.length > 100
-  )
-    throw Error('模板名称、计费方式或规则数量不合法');
-  const used = [new Set<number>(), new Set<number>()];
-  function region(ids: number[], kind: number) {
+  if (!name || name.length > 100 || ![1, 2, 3].includes(mode))
+    throw Error('模板名称、计费方式不合法');
+  return { name, sort: integer(v.sort), chargeMode: mode };
+}
+
+function checkedRegions() {
+  const used = new Map<number, number>();
+  return (ids: number[], index: number) => {
     const values = areas(ids);
     for (const key of values) {
-      if (used[kind].has(key)) throw Error('同类规则不能重复配置地区');
-      used[kind].add(key);
+      const previous = used.get(key);
+      if (previous !== undefined)
+        throw Error(
+          `同类规则不能重复配置地区：第 ${previous + 1} 行与第 ${index + 1} 行（地区ID ${key}）`,
+        );
+      used.set(key, index);
     }
     return values;
-  }
+  };
+}
+
+export function templateCharges(v: Pick<TemplateValues, 'chargeMode' | 'charges'>) {
+  const mode = integer(v.chargeMode);
+  if (![1, 2, 3].includes(mode) || !v.charges?.length || v.charges.length > 100)
+    throw Error('计费方式或计费规则数量不合法：至少一条、最多100条');
+  const region = checkedRegions();
+  return v.charges.map((row, index) => ({
+    id: row.id == null ? undefined : id(row.id),
+    areaIds: region(row.areaIds, index),
+    startCount: quantity(row.startCount, mode),
+    extraCount: quantity(row.extraCount, mode),
+    startPrice: yuanToFen(row.startPrice),
+    extraPrice: yuanToFen(row.extraPrice),
+  }));
+}
+
+export function templateFrees(v: Pick<TemplateValues, 'frees'>) {
+  if (!Array.isArray(v.frees) || v.frees.length > 100) throw Error('包邮规则最多100条');
+  const region = checkedRegions();
+  return v.frees.map((row, index) => ({
+    id: row.id == null ? undefined : id(row.id),
+    areaIds: region(row.areaIds, index),
+    freeCount: integer(row.freeCount),
+    freePrice: yuanToFen(row.freePrice),
+  }));
+}
+
+/** 保留当前模板规则ID；省略的规则由服务端删除，不重建所有规则。 */
+export function templatePayload(v: TemplateValues) {
   return {
-    name,
-    sort: integer(v.sort),
-    chargeMode: mode,
-    charges: v.charges.map((row) => ({
-      id: row.id == null ? undefined : id(row.id),
-      areaIds: region(row.areaIds, 0),
-      startCount: quantity(row.startCount, mode),
-      extraCount: quantity(row.extraCount, mode),
-      startPrice: yuanToFen(row.startPrice),
-      extraPrice: yuanToFen(row.extraPrice),
-    })),
-    frees: v.frees.map((row) => ({
-      id: row.id == null ? undefined : id(row.id),
-      areaIds: region(row.areaIds, 1),
-      freeCount: integer(row.freeCount),
-      freePrice: yuanToFen(row.freePrice),
-    })),
+    ...templateBasics(v),
+    charges: templateCharges(v),
+    frees: templateFrees(v),
   };
 }
 /** 新增或修改运费模板及规则。 */

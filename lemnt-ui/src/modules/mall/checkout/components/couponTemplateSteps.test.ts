@@ -1,10 +1,6 @@
 import { expect, it } from 'vitest';
-import {
-  couponTemplatePayload,
-  couponTemplateSteps,
-  validateCouponDistribution,
-  validateCouponValidity,
-} from './couponTemplateSteps';
+import { couponTemplateSteps } from './couponTemplateSteps';
+import { couponTemplatePayload, validateCouponValidity } from '../couponTemplateForm';
 import type { CouponTemplateCreateRequest } from '../types';
 
 const values: CouponTemplateCreateRequest = {
@@ -24,7 +20,9 @@ const values: CouponTemplateCreateRequest = {
 };
 
 it('三个步骤使用同一业务表单，限领、数量及精确范围与服务端对齐', () => {
-  expect(couponTemplateSteps).toHaveLength(3);
+  const steps = couponTemplateSteps({ spu: true, category: true });
+  const validateCouponDistribution = steps[1].validate!;
+  expect(steps).toHaveLength(3);
   expect(() => validateCouponDistribution(values)).not.toThrow();
   for (const patch of [
     { totalCount: 0 },

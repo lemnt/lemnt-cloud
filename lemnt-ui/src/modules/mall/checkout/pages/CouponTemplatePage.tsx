@@ -1,6 +1,6 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import {
   Alert,
@@ -56,6 +56,12 @@ export default function CouponTemplatePage() {
     queryKey: checkoutKeys.publicClaims(),
     queryFn: getPublicCouponTemplates,
     enabled: can('mall:coupon-template:list'),
+  });
+  const deleting = useRef(false);
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      if (!(await deleteCouponTemplate(id))) throw Error('模板未确认删除成功');
+    },
   });
   const publish = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
@@ -197,17 +203,22 @@ export default function CouponTemplatePage() {
           <Popconfirm
             key="delete"
             title="删除模板？已发券继续有效。"
+            okButtonProps={{ loading: remove.isPending }}
             onConfirm={async () => {
+              if (deleting.current || !can('mall:coupon-template:remove')) return;
+              deleting.current = true;
               try {
-                await deleteCouponTemplate(row.id);
+                await remove.mutateAsync(row.id);
                 message.success('已删除');
                 await refresh();
               } catch (e) {
                 message.error(String(e));
+              } finally {
+                deleting.current = false;
               }
             }}
           >
-            <Button type="link" danger>
+            <Button type="link" danger disabled={remove.isPending}>
               {LIST_ACTION.remove}
             </Button>
           </Popconfirm>

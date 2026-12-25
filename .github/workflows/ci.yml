@@ -1,11 +1,12 @@
 name: CI
 
-# 本仓库不含 JUnit 测试（见 lemnt-server/AGENTS.md 测试约定），流水线只做三段式 Maven 构建。
+# 后端按 lemnt-server/AGENTS.md 做三段式 Maven 构建，前端独立执行类型、规范、测试与生产构建。
 # 架构、持久化与 Java 格式规则按各端 AGENTS.md 人工自查；业务正确性仍需按测试约定用临时脚本或 curl 打本地启动的服务验证。
 
 on:
   push:
     branches:
+      - master
       - main
       - 'feat/**'
       - 'fix/**'
@@ -45,3 +46,41 @@ jobs:
           mvn -B -f lemnt-dependencies/pom.xml clean install
           mvn -B -f lemnt-common/pom.xml clean install
           mvn -B -f lemnt-server/pom.xml clean package
+
+  frontend:
+    name: 前端检查
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lemnt-ui
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 启用项目指定 Yarn 版本
+        run: |
+          corepack enable
+          yarn --version
+
+      - name: 安装依赖
+        run: yarn install --frozen-lockfile --network-timeout 120000
+
+      - name: TypeScript 类型检查
+        run: yarn typecheck
+
+      - name: ESLint 检查
+        run: yarn lint
+
+      - name: Prettier 格式检查
+        run: yarn format:check
+
+      - name: Vitest 测试
+        run: yarn test --maxWorkers=4 --testTimeout=15000
+
+      - name: 生产构建
+        run: yarn build
