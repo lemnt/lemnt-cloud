@@ -1,4 +1,6 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { AdminRowActions } from '@/shared/components/AdminRowActions';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
@@ -211,35 +213,34 @@ export function DiyPageView() {
       title: '模板名称',
       dataIndex: 'name',
       initialValue: templateFilter.name,
-      width: 280,
+      width: 300,
       render: (_, row) => (
-        <Space>
-          <Cover urls={row.previewPicUrls} />
-          <div>
-            <Typography.Text strong>{row.name}</Typography.Text>
-            <div>
-              <Typography.Text type="secondary">编号：{row.id}</Typography.Text>
-            </div>
-          </div>
-        </Space>
+        <AdminEntityCell
+          title={row.name}
+          description={`编号：${row.id}`}
+          image={row.previewPicUrls.find((value) => /^https?:\/\//i.test(value)) ?? null}
+          multiline
+          onDetail={() => selectTemplate(row)}
+        />
       ),
     },
     {
       title: '使用状态',
       dataIndex: 'used',
       search: false,
-      width: 164,
+      width: 144,
       render: (_, row) => <TemplateStatus used={row.used} />,
     },
     {
       title: '最近启用时间',
       dataIndex: 'usedTime',
       search: false,
-      width: 180,
+      width: 175,
       renderText: (v) => v ?? '—',
     },
     {
       title: '备注',
+      width: 200,
       dataIndex: 'remark',
       search: false,
       ellipsis: true,
@@ -249,16 +250,8 @@ export function DiyPageView() {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 340,
+      width: 198,
       render: (_, row) => [
-        <Button key="pages" type="link" onClick={() => selectTemplate(row)}>
-          页面管理
-        </Button>,
-        queryAllowed && (
-          <Button key="versions" type="link" onClick={() => setHistory(row)}>
-            发布历史
-          </Button>
-        ),
         editAllowed && (
           <Button
             key="edit"
@@ -267,16 +260,6 @@ export function DiyPageView() {
             onClick={() => setEditor({ kind: 'template', row })}
           >
             {LIST_ACTION.edit}
-          </Button>
-        ),
-        editAllowed && (
-          <Button
-            key="property"
-            type="link"
-            disabled={write.isPending}
-            onClick={() => setProperty({ id: row.id, text: row.property })}
-          >
-            全局属性
           </Button>
         ),
         queryAllowed && editAllowed && (
@@ -297,6 +280,21 @@ export function DiyPageView() {
               {row.used ? '重新发布' : '发布启用'}
             </Button>
           </Popconfirm>
+        ),
+        queryAllowed && (
+          <Button key="versions" type="link" onClick={() => setHistory(row)}>
+            发布历史
+          </Button>
+        ),
+        editAllowed && (
+          <Button
+            key="property"
+            type="link"
+            disabled={write.isPending}
+            onClick={() => setProperty({ id: row.id, text: row.property })}
+          >
+            全局属性
+          </Button>
         ),
         can('mall:promotion:delete') && !row.used && (
           <Popconfirm
@@ -326,7 +324,7 @@ export function DiyPageView() {
     },
   ];
 
-  const pageActions = (row: DiyPage) => [
+  const pageActions = (row: DiyPage, includePreview = true) => [
     queryAllowed && editAllowed && (
       <Button
         key="design"
@@ -336,7 +334,7 @@ export function DiyPageView() {
         装修
       </Button>
     ),
-    queryAllowed && (
+    includePreview && queryAllowed && (
       <Button
         key="preview"
         type="link"
@@ -379,17 +377,19 @@ export function DiyPageView() {
       title: '页面名称',
       dataIndex: 'name',
       initialValue: pageFilter.name,
-      width: 280,
+      width: 310,
       render: (_, row) => (
-        <Space>
-          <Cover urls={row.previewPicUrls} />
-          <div>
-            <Typography.Text strong>{row.name}</Typography.Text>
-            <div>
-              <Typography.Text type="secondary">编号：{row.id}</Typography.Text>
-            </div>
-          </div>
-        </Space>
+        <AdminEntityCell
+          title={row.name}
+          description={`编号：${row.id}`}
+          image={row.previewPicUrls.find((value) => /^https?:\/\//i.test(value)) ?? null}
+          multiline
+          onDetail={
+            queryAllowed
+              ? () => navigate(DESIGNER + '?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
       ),
     },
     {
@@ -401,6 +401,7 @@ export function DiyPageView() {
     },
     {
       title: '备注',
+      width: 250,
       dataIndex: 'remark',
       search: false,
       ellipsis: true,
@@ -410,8 +411,8 @@ export function DiyPageView() {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 280,
-      render: (_, row) => pageActions(row),
+      width: 160,
+      render: (_, row) => pageActions(row, false),
     },
   ];
 
@@ -518,6 +519,7 @@ export function DiyPageView() {
             />
           )}
           <AdminProTable<DiyTemplate>
+            workspaceColumns={{}}
             knownTotal={
               templates.isSuccess && !templates.isFetching ? templates.data?.total : undefined
             }
@@ -543,7 +545,7 @@ export function DiyPageView() {
                 }));
               },
             }}
-            scroll={{ x: 1040 }}
+
             onSubmit={(value) =>
               setTemplateFilter((v) => ({ ...v, name: searchName(value.name), pageNum: 1 }))
             }
@@ -651,6 +653,7 @@ export function DiyPageView() {
               </Card>
               {pageView === 'table' ? (
                 <AdminProTable<DiyPage>
+                  workspaceColumns={{}}
                   knownTotal={pages.isSuccess && !pages.isFetching ? pages.data?.total : undefined}
                   rememberContext="list-2"
                   rememberScope={templateId}
@@ -660,7 +663,7 @@ export function DiyPageView() {
                   search={false}
                   dataSource={pages.isError ? [] : (pages.data?.records ?? [])}
                   loading={pages.isFetching}
-                  scroll={{ x: 900 }}
+
                   onSubmit={(value) =>
                     setPageFilter({ ...pageFilter, name: searchName(value.name), pageNum: 1 })
                   }
@@ -718,9 +721,17 @@ export function DiyPageView() {
                             )}
                           </div>
                           <div className={styles.tileHeading}>
-                            <Typography.Text strong ellipsis={{ tooltip: row.name }}>
-                              {row.name}
-                            </Typography.Text>
+                            <AdminDetailLink
+                              value={row.name}
+                              onDetail={
+                                queryAllowed
+                                  ? () =>
+                                      navigate(
+                                        DESIGNER + '?id=' + encodeURIComponent(row.id) + '&view=1',
+                                      )
+                                  : undefined
+                              }
+                            />
                             {CORE_NAMES.has(row.name) ? (
                               <AdminStateTag tone="processing">核心页</AdminStateTag>
                             ) : (
@@ -775,6 +786,7 @@ export function DiyPageView() {
           open
           title={(editor.row ? '编辑' : '新增') + (editor.kind === 'template' ? '模板' : '页面')}
           initialValues={metadata}
+          description="基础资料仅保存草稿；修改后需重新发布模板才会影响线上页面。"
           modalProps={{ destroyOnHidden: true, maskClosable: false }}
           onOpenChange={(open) => {
             if (!open && !busy.current) setEditor(undefined);

@@ -50,7 +50,8 @@ public class OrderStatisticsQueryExe {
                         query.from(),
                         query.to(),
                         0,
-                        1);
+                        1,
+                        query.trackingNo());
         var ordered = orders.totalFiltered(filter);
         var refunded =
                 ordered.orderCount() == 0

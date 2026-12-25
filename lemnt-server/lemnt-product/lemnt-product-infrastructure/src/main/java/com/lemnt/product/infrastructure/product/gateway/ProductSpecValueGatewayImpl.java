@@ -6,19 +6,41 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductSpecValueGateway;
 import com.lemnt.product.domain.product.model.ProductSpecFilter;
 import com.lemnt.product.domain.product.model.ProductSpecValue;
+import com.lemnt.product.domain.product.model.ProductSpecValueSummary;
 import com.lemnt.product.infrastructure.product.converter.ProductSpecValueConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpecValueDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductSpecValueMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
-/**
- * mall_product_spec_value表存储实现。
- */
+import java.util.List;
+import java.util.stream.Collectors;
+
+/** mall_product_spec_value表存储实现。 */
 @Component
 @RequiredArgsConstructor
 public class ProductSpecValueGatewayImpl implements ProductSpecValueGateway {
     private final ProductSpecValueMapper productSpecValueMapper;
+
+    @Override
+    public List<ProductSpecValueSummary> summaries(List<Long> specIds) {
+        if (specIds.isEmpty()) return List.of();
+        var grouped =
+                productSpecValueMapper.previews(specIds).stream()
+                        .collect(Collectors.groupingBy(row -> row.getSpecId()));
+        return specIds.stream()
+                .map(
+                        id -> {
+                            var rows = grouped.getOrDefault(id, List.of());
+                            return new ProductSpecValueSummary(
+                                    id,
+                                    rows.isEmpty() ? 0 : rows.get(0).getValueCount(),
+                                    rows.stream().map(row -> row.getName()).toList());
+                        })
+                .toList();
+    }
 
     @Override
     public ProductSpecValue find(Long id) {

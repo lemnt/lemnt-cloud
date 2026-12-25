@@ -126,3 +126,23 @@ it('必填和长度校验在提交前执行，删除失败不报告成功', asyn
   expect(await api.deleteSpecValue('3')).toBe(true);
   expect(mockedRequest).toHaveBeenLastCalledWith({ url: '/spec-values/3', method: 'DELETE' });
 });
+
+it('规格摘要批量读取真实总数、最多三个预览值，缺失和错归属拒绝', async () => {
+  const rows = [
+    { specId: spec.id, valueCount: 5, previewValues: ['红', '黄', '蓝'] },
+    { specId: '2', valueCount: 0, previewValues: [] },
+  ];
+  mockedRequest.mockResolvedValueOnce({ data: rows });
+  expect(await api.getSpecValueSummaries([spec.id, '2', spec.id])).toEqual(rows);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/spec-values/summaries',
+    params: { specIds: [spec.id, '2'] },
+    paramsSerializer: { indexes: null },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: [rows[0]] });
+  await expect(api.getSpecValueSummaries([spec.id, '2'])).rejects.toThrow('不完整');
+  mockedRequest.mockResolvedValueOnce({ data: [{ ...rows[0], specId: '3' }] });
+  await expect(api.getSpecValueSummaries([spec.id])).rejects.toThrow('不匹配');
+  mockedRequest.mockResolvedValueOnce({ data: [{ ...rows[0], previewValues: ['红'] }] });
+  await expect(api.getSpecValueSummaries([spec.id])).rejects.toThrow('不一致');
+});

@@ -154,13 +154,15 @@ export default function SpuPage() {
   }
   const columns: ProColumns<Spu>[] = [
     {
-      title: '搜索商品',
+      title: '商品搜索',
+      order: 3,
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: { placeholder: '名称 / 编码 / ID', maxLength: 200 },
     },
     {
       title: '品牌',
+      order: 1,
       dataIndex: 'brandId',
       hideInTable: true,
       valueType: 'select',
@@ -175,11 +177,13 @@ export default function SpuPage() {
     },
     {
       title: '商品信息',
-      width: 250,
+      key: 'entity',
+      width: 228,
       search: false,
       render: (_, row) => (
         <AdminEntityCell
           title={row.name}
+          multiline
           onDetail={
             can('product:spu:query')
               ? () => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)
@@ -192,8 +196,9 @@ export default function SpuPage() {
     },
     {
       title: '分类',
+      order: 2,
       dataIndex: 'categoryId',
-      width: 110,
+      width: 108,
       valueType: 'select',
       fieldProps: {
         options: categories.data?.map((v) => ({ value: v.id, label: v.name })),
@@ -217,7 +222,7 @@ export default function SpuPage() {
       dataIndex: 'price',
       search: false,
       align: 'right',
-      width: 110,
+      width: 102,
       renderText: (value) => (value == null ? '—' : '¥ ' + value),
     },
     {
@@ -225,15 +230,15 @@ export default function SpuPage() {
       dataIndex: 'salesCount',
       search: false,
       align: 'right',
-      width: 84,
+      width: 76,
       renderText: (value) => value ?? '—',
     },
-    { title: '可用库存', dataIndex: 'stock', search: false, align: 'right', width: 86 },
+    { title: '可用库存', dataIndex: 'stock', search: false, align: 'right', width: 80 },
     {
       title: '状态',
       dataIndex: 'status',
       search: false,
-      width: 100,
+      width: 88,
       render: (_, row) => (
         <AdminStateTag
           tone={row.status === 'ON_SHELF' ? (row.stock === 0 ? 'warning' : 'success') : 'default'}
@@ -246,15 +251,15 @@ export default function SpuPage() {
       title: '创建时间',
       dataIndex: 'createTime',
       search: false,
-      width: 160,
+      width: 144,
       renderText: (value) => value ?? '—',
     },
-    { title: '排序', dataIndex: 'sort', search: false, align: 'right', width: 60 },
+    { title: '排序', dataIndex: 'sort', search: false, align: 'right', width: 66 },
     {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 210,
+      width: 156,
       render: (_, row) => [
         can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
           <Button
@@ -264,6 +269,16 @@ export default function SpuPage() {
             onClick={() => navigate(`/mall/spu/edit?id=${encodeURIComponent(row.id)}`)}
           >
             {LIST_ACTION.edit}
+          </Button>
+        ),
+        can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
+          <Button
+            key="stock"
+            type="link"
+            disabled={busy || rows.isFetching || !rows.isSuccess}
+            onClick={() => setBulkOperation({ mode: 'stock', products: [row] })}
+          >
+            调整库存
           </Button>
         ),
         can('product:spu:edit') && row.status !== 'RECYCLED' && (
@@ -289,16 +304,6 @@ export default function SpuPage() {
               {row.status === 'ON_SHELF' ? '下架' : '上架'}
             </Button>
           </Popconfirm>
-        ),
-        can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
-          <Button
-            key="stock"
-            type="link"
-            disabled={busy || rows.isFetching || !rows.isSuccess}
-            onClick={() => setBulkOperation({ mode: 'stock', products: [row] })}
-          >
-            调整库存
-          </Button>
         ),
         can('product:spu:edit') && row.status === 'OFF_SHELF' && (
           <Popconfirm
@@ -368,7 +373,7 @@ export default function SpuPage() {
   ];
   if (!can('product:spu:list')) return <Result status="403" title="没有商品列表权限" />;
   return (
-    <AdminListPage title="商品与库存">
+    <AdminListPage title="商品管理">
       {rows.isError && (
         <Alert
           type="error"
@@ -432,6 +437,8 @@ export default function SpuPage() {
             { key: 'RECYCLED', label: `回收站（${counts.data?.recycled ?? '—'}）` },
           ],
         }}
+        workspaceColumns={{ defaultHidden: ['sort'] }}
+        search={{ span: { xs: 24, sm: 12, md: 12, lg: 8, xl: 6, xxl: 6 } }}
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -489,7 +496,6 @@ export default function SpuPage() {
             </Button>
           </Space>
         )}
-        scroll={{ x: 1250 }}
         pagination={{
           current: page.pageNum,
           pageSize: page.pageSize,

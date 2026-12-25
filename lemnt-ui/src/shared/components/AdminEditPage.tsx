@@ -2,7 +2,6 @@ import { createContext, useContext } from 'react';
 import { FooterToolbar, PageContainer, ProForm } from '@ant-design/pro-components';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { useAdminPageBreadcrumb } from '@/shared/hooks/useAdminPageBreadcrumb';
 import type { ProFormProps } from '@ant-design/pro-components';
 import type { ReactNode } from 'react';
 import styles from './adminEditPage.module.css';
@@ -31,7 +30,6 @@ export function AdminEditPage({
   extra,
   children,
 }: AdminEditPageProps) {
-  const breadcrumb = useAdminPageBreadcrumb(title);
   return (
     <PageContainer
       className="admin-work-page admin-edit-page"
@@ -45,7 +43,7 @@ export function AdminEditPage({
         </span>
       }
       subTitle={subTitle}
-      breadcrumb={breadcrumb}
+      breadcrumbRender={false}
       extra={extra}
     >
       <EditPageContext.Provider value={{ onBack, saving }}>

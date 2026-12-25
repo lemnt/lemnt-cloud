@@ -49,7 +49,8 @@ public final class FulfillmentReqConverter {
                 r.from(),
                 r.to(),
                 r.pageNum() == null ? 1 : r.pageNum(),
-                r.pageSize() == null ? 20 : r.pageSize());
+                r.pageSize() == null ? 20 : r.pageSize(),
+                r.trackingNo());
     }
 
     /** 查询退款。 */

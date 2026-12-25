@@ -1,4 +1,6 @@
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
+import { Typography } from 'antd';
+import styles from './activityListPresentation.module.css';
 import type { ActivityLifecycle, ActivityListRow } from '../types';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import type { AdminTableStatusTabs } from '@/shared/components/AdminProTable';
@@ -81,7 +83,9 @@ export function ActivityEntity({
   id: string;
   onDetail?: () => void;
 }) {
-  return <AdminEntityCell title={name} onDetail={onDetail} description={`活动编号：${id}`} />;
+  return (
+    <AdminEntityCell title={name} onDetail={onDetail} description={`活动编号：${id}`} multiline />
+  );
 }
 
 /** 概览只来自分页 DTO，不按当前页商品数量猜测全量规则，也不发逐行详情请求。 */
@@ -120,4 +124,16 @@ export function discountProductCount(row: ActivityListRow): string {
     row.discountOverview?.productCount ??
     (row.products ? new Set(row.products.map((v) => v.spuId)).size : undefined);
   return count === undefined ? '未返回商品' : `${count}件商品`;
+}
+
+/** 真实开始/结束时间逐行展示，避免长时间范围压缩活动操作列。 */
+export function ActivityTimeRange({ start, end }: { start: string; end: string }) {
+  return (
+    <div className={styles.timeRange}>
+      <Typography.Text ellipsis={{ tooltip: start }}>{start}</Typography.Text>
+      <Typography.Text type="secondary" ellipsis={{ tooltip: end }}>
+        至 {end}
+      </Typography.Text>
+    </div>
+  );
 }

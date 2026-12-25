@@ -170,6 +170,7 @@ export const memberKeys = {
   all: ['member-account'] as const,
   users: (q: MemberUserPageQuery) => ['member-account', 'users', q] as const,
   detail: (id?: string) => ['member-account', 'detail', id] as const,
+  briefs: (ids: string[]) => ['member-account', 'briefs', ids] as const,
   metadata: (kind: MetadataKind) => ['member-account', 'metadata', kind] as const,
   records: (kind: RecordKind, q: MemberPageQuery) =>
     ['member-account', 'records', kind, q] as const,

@@ -19,8 +19,14 @@ public record OrderStatisticsReq(
         @Schema(description = "下单开始日期，包含当天") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                 LocalDate from,
         @Schema(description = "下单结束日期，包含当天") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-                LocalDate to)
+                LocalDate to,
+        @Schema(description = "精确运单号，可空") @Size(max = 100) String trackingNo)
         implements Serializable {
+    public OrderStatisticsReq(
+            String orderNo, String status, Long memberId, LocalDate from, LocalDate to) {
+        this(orderNo, status, memberId, from, to, null);
+    }
+
     public OrderStatisticsReq(String orderNo) {
         this(orderNo, null, null, null, null);
     }

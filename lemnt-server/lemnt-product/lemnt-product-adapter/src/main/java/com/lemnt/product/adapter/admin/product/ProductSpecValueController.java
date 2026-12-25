@@ -7,21 +7,23 @@ import com.lemnt.product.adapter.admin.product.converter.ProductSpecValueResConv
 import com.lemnt.product.adapter.admin.product.req.ProductSpecValueCreateReq;
 import com.lemnt.product.adapter.admin.product.req.ProductSpecValuePageReq;
 import com.lemnt.product.adapter.admin.product.req.ProductSpecValueSimpleReq;
+import com.lemnt.product.adapter.admin.product.req.ProductSpecValueSummaryReq;
 import com.lemnt.product.adapter.admin.product.req.ProductSpecValueUpdateReq;
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.executor.*;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 商品规格值管理
- */
+/** 商品规格值管理 */
 @Tag(name = "商品规格值管理")
 @RestController
 @RequestMapping("/spec-values")
@@ -34,9 +36,7 @@ public class ProductSpecValueController {
     private final ProductSpecValueUpdateCmdExe specValueUpdateCmdExe;
     private final ProductSpecValueDeleteCmdExe specValueDeleteCmdExe;
 
-    /**
-     * 分页查询。
-     */
+    /** 分页查询。 */
     @GetMapping
     @Operation(summary = "规格字典分页")
     @RequiresPermissions("product:spec-value:list")
@@ -47,9 +47,21 @@ public class ProductSpecValueController {
                 value.getTotal());
     }
 
-    /**
-     * 查询有限条选择数据。
-     */
+    /** 查询有限条选择数据。 */
+    @GetMapping("/summaries")
+    @Operation(summary = "按规格项批量查询规格值数量和预览")
+    @RequiresPermissions("product:spec-value:list")
+    public R<List<ProductSpecValueSummaryRes>> summaries(
+            @Valid @ModelAttribute ProductSpecValueSummaryReq req) {
+        return R.ok(
+                specValuePageQueryExe.summaries(req.specIds()).stream()
+                        .map(
+                                v ->
+                                        new ProductSpecValueSummaryRes(
+                                                v.specId(), v.valueCount(), v.previewValues()))
+                        .toList());
+    }
+
     @GetMapping("/simple")
     @Operation(summary = "规格字典选择查询")
     @RequiresPermissions("product:spec-value:query")
@@ -63,9 +75,7 @@ public class ProductSpecValueController {
                         .toList());
     }
 
-    /**
-     * 查询详情。
-     */
+    /** 查询详情。 */
     @GetMapping("/{id}")
     @Operation(summary = "规格字典详情")
     @RequiresPermissions("product:spec-value:query")
@@ -74,9 +84,7 @@ public class ProductSpecValueController {
         return value == null ? R.fail("规格字典不存在") : R.ok(ProductSpecValueResConverter.detail(value));
     }
 
-    /**
-     * 新增字典。
-     */
+    /** 新增字典。 */
     @PostMapping
     @Operation(summary = "新增规格字典")
     @RequiresPermissions("product:spec-value:add")
@@ -86,9 +94,7 @@ public class ProductSpecValueController {
                         specValueCreateCmdExe.execute(ProductSpecValueReqConverter.create(req))));
     }
 
-    /**
-     * 修改字典。
-     */
+    /** 修改字典。 */
     @PutMapping("/{id}")
     @Operation(summary = "修改规格字典")
     @RequiresPermissions("product:spec-value:edit")
@@ -100,9 +106,7 @@ public class ProductSpecValueController {
                                 ProductSpecValueReqConverter.update(id, req))));
     }
 
-    /**
-     * 删除规格值并保留SKU快照。
-     */
+    /** 删除规格值并保留SKU快照。 */
     @DeleteMapping("/{id}")
     @Operation(summary = "删除规格值并保留SKU快照")
     @RequiresPermissions("product:spec-value:remove")

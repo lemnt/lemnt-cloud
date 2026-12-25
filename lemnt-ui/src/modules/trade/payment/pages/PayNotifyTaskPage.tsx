@@ -55,6 +55,7 @@ export function PayNotifyTaskPage() {
   const columns: ProColumns<api.PayNotifyTask>[] = [
     {
       title: '任务编号',
+      width: 180,
       dataIndex: 'id',
       search: false,
       render: (_, row) => (
@@ -64,23 +65,24 @@ export function PayNotifyTaskPage() {
         />
       ),
     },
-    { title: '类型', dataIndex: 'type', valueType: 'select', valueEnum: typeEnum },
-    { title: '业务单号', dataIndex: 'bizNo' },
-    { title: '订单号', dataIndex: 'orderNo' },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
+    { title: '类型', width: 110, dataIndex: 'type', valueType: 'select', valueEnum: typeEnum },
+    { title: '业务单号', width: 180, dataIndex: 'bizNo' },
+    { title: '订单号', width: 180, dataIndex: 'orderNo' },
+    { title: '状态', width: 104, dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     {
       title: '尝试次数',
+      width: 88,
       dataIndex: 'notifyTimes',
       search: false,
       render: (_, row) => `${row.notifyTimes}/${row.maxNotifyTimes}`,
     },
-    { title: '下次派发', dataIndex: 'nextNotifyTime', search: false },
-    { title: '最后响应', dataIndex: 'lastResponse', search: false, ellipsis: true },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '下次派发', width: 170, dataIndex: 'nextNotifyTime', search: false },
+    { title: '最后响应', width: 220, dataIndex: 'lastResponse', search: false, ellipsis: true },
+    { title: '创建时间', width: 170, dataIndex: 'createTime', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 150,
+      width: 138,
       fixed: 'right',
       render: (_, row) => (
         <>
@@ -120,6 +122,7 @@ export function PayNotifyTaskPage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['lastResponse', 'createTime', 'orderNo'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         options={{ reload: false }}
@@ -127,7 +130,7 @@ export function PayNotifyTaskPage() {
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 1200 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

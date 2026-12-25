@@ -22,8 +22,20 @@ public record OrderPageReq(
         @Schema(description = "下单结束日期，包含当天") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                 LocalDate to,
         @Schema(description = "页码，从1开始，默认1") @Min(1) @Max(1000000) Integer pageNum,
-        @Schema(description = "每页数量，默认20，最大100") @Min(1) @Max(100) Integer pageSize)
+        @Schema(description = "每页数量，默认20，最大100") @Min(1) @Max(100) Integer pageSize,
+        @Schema(description = "精确运单号，可空") @Size(max = 100) String trackingNo)
         implements Serializable {
+    public OrderPageReq(
+            String orderNo,
+            String status,
+            Long memberId,
+            LocalDate from,
+            LocalDate to,
+            Integer pageNum,
+            Integer pageSize) {
+        this(orderNo, status, memberId, from, to, pageNum, pageSize, null);
+    }
+
     public OrderPageReq(String orderNo, String status, Integer pageNum, Integer pageSize) {
         this(orderNo, status, null, null, null, pageNum, pageSize);
     }

@@ -1,6 +1,7 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
-import { rechargeStatusEnum } from '../paymentPresentation';
+import { rechargeStatusEnum, transactionStatusTabs } from '../paymentPresentation';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, ProFormSelect, type ProColumns } from '@ant-design/pro-components';
@@ -48,16 +49,21 @@ export function RechargePackagePage() {
     }
   }
   const columns: ProColumns<api.RechargePackage>[] = [
-    { title: '套餐名称', dataIndex: 'name' },
-    { title: '支付金额', dataIndex: 'payPrice', search: false },
-    { title: '赠送金额', dataIndex: 'bonusPrice', search: false },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
-    { title: '套餐编号', dataIndex: 'id', search: false },
+    {
+      title: '套餐名称',
+      width: 252,
+      dataIndex: 'name',
+      render: (_, row) => <AdminEntityCell title={row.name} description={row.id} multiline />,
+    },
+    { title: '支付金额', width: 126, dataIndex: 'payPrice', search: false },
+    { title: '赠送金额', width: 126, dataIndex: 'bonusPrice', search: false },
+    { title: '状态', width: 100, dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
+    { title: '创建时间', width: 170, dataIndex: 'createTime', search: false },
+    { title: '套餐编号', width: 182, dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 152,
+      width: 138,
       fixed: 'right',
       render: (_, row) => (
         <>
@@ -104,6 +110,7 @@ export function RechargePackagePage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['id'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         options={{ reload: false }}
@@ -111,7 +118,7 @@ export function RechargePackagePage() {
         columns={columns}
         dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 900 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新
@@ -249,24 +256,32 @@ export function WalletRechargePage() {
   const columns: ProColumns<api.WalletRecharge>[] = [
     {
       title: '充值单号',
+      width: 208,
       dataIndex: 'rechargeNo',
       search: false,
       render: (_, row) => <BusinessDetailLink target="recharge" value={row.rechargeNo} />,
     },
     {
       title: '会员编号',
+      width: 182,
       dataIndex: 'memberId',
       render: (_, row) => <BusinessDetailLink target="member" value={row.memberId} />,
     },
-    { title: '支付金额', dataIndex: 'payPrice', search: false },
-    { title: '到账金额', dataIndex: 'totalPrice', search: false },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: rechargeStatusEnum },
-    { title: '到账时间', dataIndex: 'paidTime', search: false },
-    { title: '赠送金额', dataIndex: 'bonusPrice', search: false },
+    { title: '支付金额', width: 120, dataIndex: 'payPrice', search: false },
+    { title: '到账金额', width: 120, dataIndex: 'totalPrice', search: false },
+    {
+      title: '状态',
+      width: 102,
+      dataIndex: 'status',
+      search: false,
+      valueEnum: rechargeStatusEnum,
+    },
+    { title: '到账时间', width: 165, dataIndex: 'paidTime', search: false },
+    { title: '赠送金额', width: 100, dataIndex: 'bonusPrice', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 260,
+      width: 150,
       fixed: 'right',
       render: (_, row) => (
         <>
@@ -335,6 +350,11 @@ export function WalletRechargePage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['bonusPrice'] }}
+        statusTabs={transactionStatusTabs(rechargeStatusEnum, filters.status, (status) => {
+          setFilters((current) => ({ ...current, status }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}
@@ -342,7 +362,7 @@ export function WalletRechargePage() {
         columns={columns}
         dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 1200 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新
@@ -351,13 +371,7 @@ export function WalletRechargePage() {
         onSubmit={(v) => {
           setFilters({
             memberId: typeof v.memberId === 'string' ? v.memberId : undefined,
-            status:
-              v.status === 'PENDING' ||
-              v.status === 'PAID' ||
-              v.status === 'REFUNDING' ||
-              v.status === 'REFUNDED'
-                ? v.status
-                : undefined,
+            status: filters.status,
           });
           setPage({ ...page, pageNum: 1 });
         }}

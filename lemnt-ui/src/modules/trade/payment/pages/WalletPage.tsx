@@ -60,6 +60,7 @@ export function WalletPage() {
   const columns: ProColumns<api.Wallet>[] = [
     {
       title: '钱包编号',
+      width: 190,
       dataIndex: 'id',
       search: false,
       render: (_, row) => (
@@ -70,19 +71,20 @@ export function WalletPage() {
     },
     {
       title: '会员编号',
+      width: 182,
       dataIndex: 'memberId',
       initialValue: rawId || undefined,
       render: (_, row) => <BusinessDetailLink target="member" value={row.memberId} />,
     },
-    { title: '可用余额', dataIndex: 'balance', search: false },
-    { title: '冻结金额', dataIndex: 'freezePrice', search: false },
-    { title: '累计净消费', dataIndex: 'totalExpense', search: false },
-    { title: '累计充值', dataIndex: 'totalRecharge', search: false },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '可用余额', width: 120, dataIndex: 'balance', search: false },
+    { title: '冻结金额', width: 110, dataIndex: 'freezePrice', search: false },
+    { title: '累计净消费', width: 120, dataIndex: 'totalExpense', search: false },
+    { title: '累计充值', width: 120, dataIndex: 'totalRecharge', search: false },
+    { title: '创建时间', width: 164, dataIndex: 'createTime', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 172,
+      width: 125,
       fixed: 'right',
       render: (_, row) => (
         <>
@@ -108,6 +110,7 @@ export function WalletPage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['createTime'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         key={rawId || 'all-wallets'}
         options={{ reload: false }}
@@ -115,7 +118,7 @@ export function WalletPage() {
         columns={columns}
         dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新
@@ -248,6 +251,7 @@ export function WalletTransferPage() {
   const columns: ProColumns<api.WalletTransfer>[] = [
     {
       title: '转账单号',
+      width: 210,
       dataIndex: 'transferNo',
       search: false,
       render: (_, row) => (
@@ -259,18 +263,20 @@ export function WalletTransferPage() {
     },
     {
       title: '转出会员',
+      width: 175,
       dataIndex: 'fromMemberId',
       render: (_, row) => <BusinessDetailLink target="member" value={row.fromMemberId} />,
     },
     {
       title: '转入会员',
+      width: 175,
       dataIndex: 'toMemberId',
       render: (_, row) => <BusinessDetailLink target="member" value={row.toMemberId} />,
     },
-    { title: '金额（元）', dataIndex: 'amount', search: false },
-    { title: '状态', dataIndex: 'status', search: false },
-    { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '金额（元）', width: 120, dataIndex: 'amount', search: false },
+    { title: '状态', width: 90, dataIndex: 'status', search: false },
+    { title: '备注', width: 175, dataIndex: 'remark', search: false, ellipsis: true },
+    { title: '创建时间', width: 165, dataIndex: 'createTime', search: false },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包转账列表权限" />;
   const value = detail.data;
@@ -285,6 +291,7 @@ export function WalletTransferPage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['remark'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}
@@ -292,7 +299,7 @@ export function WalletTransferPage() {
         columns={columns}
         dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

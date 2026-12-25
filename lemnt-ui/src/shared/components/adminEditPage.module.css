@@ -32,7 +32,8 @@
 }
 
 .footer :global(.ant-btn) {
-  min-width: 80px;
+  min-width: 88px;
+  min-height: 36px;
 }
 
 @media (max-width: 575px) {
@@ -80,7 +81,7 @@
 }
 
 .footer:global(.ant-pro-footer-bar) {
-  justify-content: flex-start;
+  justify-content: flex-end;
 }
 
 .footer :global(.ant-pro-footer-bar-left:empty) {

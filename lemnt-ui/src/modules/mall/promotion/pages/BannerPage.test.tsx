@@ -54,9 +54,10 @@ it('列表、新增、编辑和删除权限相互独立', () => {
   permissions.delete('mall:promotion:create');
   expect(render(<BannerPage />)).not.toContain('编辑');
   permissions.add('mall:promotion:update');
-  expect(render(<BannerPage />)).toContain('编辑');
+  expect(render(<BannerPage />)).not.toContain('编辑');
   expect(render(<BannerPage />)).not.toContain('aria-label="查看详情：测试 Banner"');
   permissions.add('mall:promotion:query');
+  expect(render(<BannerPage />)).toContain('编辑');
   expect(render(<BannerPage />)).toContain('aria-label="查看详情：测试 Banner"');
   expect(render(<BannerPage />)).not.toContain('>详情<');
   permissions.add('mall:promotion:delete');

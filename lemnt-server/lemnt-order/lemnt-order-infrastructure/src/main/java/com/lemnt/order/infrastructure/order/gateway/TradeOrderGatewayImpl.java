@@ -91,6 +91,13 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         return tradeOrderMapper.databaseNow();
     }
 
+    @Override
+    public List<OrderStatusCount> adminStatusCounts(FulfillmentFilter filter) {
+        return tradeOrderMapper.adminStatusCounts(filter).stream()
+                .map(row -> new OrderStatusCount(row.getStatus(), null, null, row.getCnt()))
+                .toList();
+    }
+
     /** 按状态与评价状态统计会员本人订单数量。 */
     @Override
     public List<OrderStatusCount> memberStatusCounts(Long memberId) {

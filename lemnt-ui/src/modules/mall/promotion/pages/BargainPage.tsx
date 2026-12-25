@@ -4,6 +4,7 @@ import {
   activityLifecycleTabs,
   ActivityLifecycleTag,
   ActivityEntity,
+  ActivityTimeRange,
 } from '../components/activityListPresentation';
 import { useState } from 'react';
 import type { ProColumns } from '@ant-design/pro-components';
@@ -54,6 +55,7 @@ export function BargainActivityPage() {
   const columns: ProColumns<BargainActivity>[] = [
     {
       title: '活动名称',
+      width: 200,
       dataIndex: 'name',
       render: (_, row) => (
         <ActivityEntity
@@ -67,32 +69,35 @@ export function BargainActivityPage() {
         />
       ),
     },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false },
-    { title: '底价（元）', dataIndex: 'bargainMinPrice', search: false },
+    { title: '商品', width: 144, dataIndex: 'spuName', search: false },
+    { title: '起始价（元）', width: 104, dataIndex: 'bargainFirstPrice', search: false },
+    { title: '底价（元）', width: 100, dataIndex: 'bargainMinPrice', search: false },
     {
       title: '活动库存',
+      width: 88,
       dataIndex: 'stock',
       search: false,
       render: (_, row) => `${row.stock}/${row.totalStock}`,
     },
     {
       title: '状态',
+      width: 98,
       dataIndex: 'lifecycle',
       search: false,
       render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
     {
       title: '活动时间',
+      width: 174,
       dataIndex: 'startTime',
       search: false,
-      render: (_, row) => `${row.startTime} 至 ${row.endTime}`,
+      render: (_, row) => <ActivityTimeRange start={row.startTime} end={row.endTime} />,
     },
-    { title: '成功人数', dataIndex: 'successCount', search: false },
+    { title: '成功人数', width: 88, dataIndex: 'successCount', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 138,
       fixed: 'right',
       render: (_, row) => [
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
@@ -141,6 +146,7 @@ export function BargainActivityPage() {
         />
       )}
       <AdminProTable<BargainActivity>
+        workspaceColumns={{ defaultHidden: ['successCount'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
@@ -149,7 +155,7 @@ export function BargainActivityPage() {
         })}
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1200 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}

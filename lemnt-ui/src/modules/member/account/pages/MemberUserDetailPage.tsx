@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Result, Space, Spin, Table } from 'antd';
+import { Alert, Button, Result, Spin, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { getAreas, areaName } from '@/modules/system/area/api/areaApi';
@@ -8,6 +8,8 @@ import { fulfillmentKeys } from '@/modules/trade/fulfillment/constants';
 import { checkoutStatusEnum } from '@/modules/mall/checkout/constants';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
+import { useAdminDetailTab } from '@/shared/hooks/useAdminDetailTab';
 import {
   BusinessDetailLink,
   useBusinessBack,
@@ -19,7 +21,13 @@ import { MemberProfileDetails } from '../components/MemberProfileDetails';
 import { MemberRelatedData } from '../components/MemberRelatedData';
 import { memberTagsText } from '../memberProfileSummary';
 import * as api from '../api/memberApi';
-import { memberKeys, type MemberAddress } from '../types';
+import {
+  memberKeys,
+  recordLabels,
+  recordPermissions,
+  type MemberAddress,
+  type RecordKind,
+} from '../types';
 
 function MemberOrders({ id }: { id: string }) {
   const { can } = usePermission();
@@ -73,9 +81,63 @@ function MemberOrders({ id }: { id: string }) {
   );
 }
 
+function MemberAddresses({ id }: { id: string }) {
+  const { can } = usePermission();
+  const addresses = useQuery({
+    queryKey: [...memberKeys.detail(id), 'addresses'],
+    queryFn: () => api.getMemberAddresses(id),
+    enabled: can('member:user:query') && can('member:address:query'),
+  });
+  if (!can('member:user:query') || !can('member:address:query')) return null;
+  return (
+    <AdminDetailSection compact title="地址簿">
+      {addresses.isError ? (
+        <Alert
+          type="error"
+          title="地址读取失败"
+          action={<Button onClick={() => addresses.refetch()}>重试</Button>}
+        />
+      ) : (
+        <Table<MemberAddress>
+          size="small"
+          scroll={{ x: 'max-content' }}
+          rowKey="id"
+          loading={addresses.isFetching}
+          dataSource={addresses.data ?? []}
+          pagination={false}
+          columns={[
+            { title: '姓名', dataIndex: 'name' },
+            { title: '手机号', dataIndex: 'mobile' },
+            {
+              title: '地区',
+              render: (_, row) => row.areaName || `未识别地区（${row.areaId}）`,
+            },
+            { title: '详细地址', dataIndex: 'detailAddress' },
+            { title: '默认', render: (_, row) => (row.defaultStatus ? '是' : '否') },
+          ]}
+        />
+      )}
+    </AdminDetailSection>
+  );
+}
+
 function MemberDetails({ id }: { id: string }) {
   const { can } = usePermission();
   const allowed = can('member:user:query');
+  const hasRecords =
+    (Object.keys(recordLabels) as RecordKind[]).some((kind) => can(recordPermissions[kind])) ||
+    can('mall:coupon:list') ||
+    (can('trade:wallet:list') && can('trade:wallet:query')) ||
+    can('trade:brokerage:list');
+  const tabs = useAdminDetailTab(
+    [
+      'profile',
+      ...(can('trade:fulfillment:list') ? ['orders'] : []),
+      ...(hasRecords ? ['records'] : []),
+      ...(can('member:address:query') ? ['addresses'] : []),
+    ],
+    'profile',
+  );
   const profile = useQuery({
     queryKey: memberKeys.detail(id),
     queryFn: async () => {
@@ -91,11 +153,6 @@ function MemberDetails({ id }: { id: string }) {
     enabled: allowed && profile.isSuccess,
     staleTime: Infinity,
   });
-  const addresses = useQuery({
-    queryKey: [...memberKeys.detail(id), 'addresses'],
-    queryFn: () => api.getMemberAddresses(id),
-    enabled: allowed && profile.isSuccess && can('member:address:query'),
-  });
   if (profile.isError)
     return (
       <Alert
@@ -107,54 +164,65 @@ function MemberDetails({ id }: { id: string }) {
     );
   if (!profile.data) return <Spin />;
   const value = profile.data;
+  const profileContent = (
+    <MemberProfileDetails
+      value={value}
+      tagsText={memberTagsText(value)}
+      areaText={
+        value.areaId == null
+          ? '未记录'
+          : areas.isPending
+            ? `地区加载中（${value.areaId}）`
+            : areas.isError
+              ? `地区加载失败（${value.areaId}）`
+              : (areaName(areas.data ?? [], value.areaId) ?? `未识别地区（${value.areaId}）`)
+      }
+    />
+  );
   return (
-    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <MemberProfileDetails
-        value={value}
-        tagsText={memberTagsText(value)}
-        areaText={
-          value.areaId == null
-            ? '未记录'
-            : areas.isPending
-              ? `地区加载中（${value.areaId}）`
-              : areas.isError
-                ? `地区加载失败（${value.areaId}）`
-                : (areaName(areas.data ?? [], value.areaId) ?? `未识别地区（${value.areaId}）`)
-        }
+    <AdminDetailStack>
+      <AdminDetailSection
+        title={value.nickname || `会员 ${id}`}
+        items={[
+          { key: 'id', label: '会员编号', children: value.id },
+          { key: 'status', label: '状态', children: value.status === 1 ? '启用' : '停用' },
+          {
+            key: 'level',
+            label: '会员等级',
+            children: value.levelName ?? (value.levelId ? `ID ${value.levelId}` : '未设置'),
+          },
+          { key: 'points', label: '积分', children: value.points },
+          { key: 'experience', label: '经验', children: value.experience },
+          { key: 'mobile', label: '手机号', children: value.mobile },
+        ]}
       />
-      {can('member:address:query') && (
-        <AdminDetailSection compact title="地址簿">
-          {addresses.isError ? (
-            <Alert
-              type="error"
-              title="地址读取失败"
-              action={<Button onClick={() => addresses.refetch()}>重试</Button>}
-            />
-          ) : (
-            <Table<MemberAddress>
-              size="small"
-              scroll={{ x: 'max-content' }}
-              rowKey="id"
-              loading={addresses.isFetching}
-              dataSource={addresses.data ?? []}
-              pagination={false}
-              columns={[
-                { title: '姓名', dataIndex: 'name' },
-                { title: '手机号', dataIndex: 'mobile' },
+      <AdminDetailTabs
+        key={id}
+        {...tabs}
+        items={[
+          {
+            key: 'profile',
+            label: '基本资料',
+            children: <AdminDetailStack columns={2}>{profileContent}</AdminDetailStack>,
+          },
+          ...(can('trade:fulfillment:list')
+            ? [{ key: 'orders', label: '关联订单', children: <MemberOrders id={id} /> }]
+            : []),
+          ...(hasRecords
+            ? [
                 {
-                  title: '地区',
-                  render: (_, row) => row.areaName || `未识别地区（${row.areaId}）`,
+                  key: 'records',
+                  label: '资产与记录',
+                  children: <MemberRelatedData key={id} memberId={id} />,
                 },
-                { title: '详细地址', dataIndex: 'detailAddress' },
-                { title: '默认', render: (_, row) => (row.defaultStatus ? '是' : '否') },
-              ]}
-            />
-          )}
-        </AdminDetailSection>
-      )}
-      <MemberOrders id={id} />
-      <MemberRelatedData key={id} memberId={id} />
-    </Space>
+              ]
+            : []),
+          ...(can('member:address:query')
+            ? [{ key: 'addresses', label: '地址簿', children: <MemberAddresses id={id} /> }]
+            : []),
+        ]}
+      />
+    </AdminDetailStack>
   );
 }
 

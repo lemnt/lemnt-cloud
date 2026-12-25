@@ -263,6 +263,7 @@ export function SeckillActivityPage() {
         />
       )}
       <AdminProTable<SeckillActivity>
+        workspaceColumns={{}}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
@@ -271,7 +272,7 @@ export function SeckillActivityPage() {
         })}
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1100 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}

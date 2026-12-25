@@ -11,8 +11,20 @@ public record OrderPageQry(
         LocalDate from,
         LocalDate to,
         int pageNum,
-        int pageSize)
+        int pageSize,
+        String trackingNo)
         implements Serializable {
+    public OrderPageQry(
+            String orderNo,
+            String status,
+            Long memberId,
+            LocalDate from,
+            LocalDate to,
+            int pageNum,
+            int pageSize) {
+        this(orderNo, status, memberId, from, to, pageNum, pageSize, null);
+    }
+
     public OrderPageQry(String orderNo, String status, int pageNum, int pageSize) {
         this(orderNo, status, null, null, null, pageNum, pageSize);
     }
