@@ -4,6 +4,7 @@ import {
   activityLifecycleTabs,
   ActivityLifecycleTag,
   ActivityEntity,
+  ActivityTimeRange,
 } from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
@@ -53,6 +54,7 @@ export function CombinationActivityPage() {
   const columns: ProColumns<CombinationActivity>[] = [
     {
       title: '活动名称',
+      width: 218,
       dataIndex: 'name',
       render: (_, row) => (
         <ActivityEntity
@@ -69,17 +71,19 @@ export function CombinationActivityPage() {
         />
       ),
     },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false },
-    { title: '成团人数', dataIndex: 'userSize', search: false },
+    { title: '商品', width: 190, dataIndex: 'spuName', search: false },
+    { title: '拼团价（元）', width: 108, dataIndex: 'combinationPrice', search: false },
+    { title: '成团人数', width: 88, dataIndex: 'userSize', search: false },
     {
       title: '活动时间',
+      width: 174,
       dataIndex: 'startTime',
       search: false,
-      render: (_, row) => `${row.startTime} 至 ${row.endTime}`,
+      render: (_, row) => <ActivityTimeRange start={row.startTime} end={row.endTime} />,
     },
     {
       title: '状态',
+      width: 108,
       dataIndex: 'lifecycle',
       search: false,
       render: (_, row) => <ActivityLifecycleTag row={row} />,
@@ -87,7 +91,7 @@ export function CombinationActivityPage() {
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 138,
       fixed: 'right',
       render: (_, row) => [
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
@@ -138,6 +142,7 @@ export function CombinationActivityPage() {
         />
       )}
       <AdminProTable<CombinationActivity>
+        workspaceColumns={{}}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
@@ -146,7 +151,7 @@ export function CombinationActivityPage() {
         })}
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1100 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}

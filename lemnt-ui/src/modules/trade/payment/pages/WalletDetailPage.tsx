@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
-import { AdminDetailStack } from '@/shared/components/AdminDetailTabs';
+import { AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import {
   BusinessDetailLink,
   useBusinessBack,
@@ -48,24 +48,38 @@ export default function WalletDetailPage() {
       ) : !value ? (
         <Spin />
       ) : (
-        <AdminDetailStack>
-          <AdminDetailSection
-            title="钱包概况"
-            items={[
-              { key: 'id', label: '钱包编号', children: value.id },
-              {
-                key: 'member',
-                label: '会员编号',
-                children: <BusinessDetailLink target="member" value={value.memberId} />,
-              },
-              { key: 'balance', label: '可用余额', children: value.balance },
-              { key: 'freeze', label: '冻结金额', children: value.freezePrice },
-              { key: 'expense', label: '累计净消费', children: value.totalExpense },
-              { key: 'recharge', label: '累计充值', children: value.totalRecharge },
-            ]}
-          />
-          <WalletTransactions key={value.memberId} memberId={value.memberId} />
-        </AdminDetailStack>
+        <AdminDetailTabs
+          key={value.memberId}
+          defaultActiveKey="overview"
+          items={[
+            {
+              key: 'overview',
+              label: '基本信息',
+              children: (
+                <AdminDetailSection
+                  title="钱包概况"
+                  items={[
+                    { key: 'id', label: '钱包编号', children: value.id },
+                    {
+                      key: 'member',
+                      label: '会员编号',
+                      children: <BusinessDetailLink target="member" value={value.memberId} />,
+                    },
+                    { key: 'balance', label: '可用余额', children: value.balance },
+                    { key: 'freeze', label: '冻结金额', children: value.freezePrice },
+                    { key: 'expense', label: '累计净消费', children: value.totalExpense },
+                    { key: 'recharge', label: '累计充值', children: value.totalRecharge },
+                  ]}
+                />
+              ),
+            },
+            {
+              key: 'transactions',
+              label: '资金流水',
+              children: <WalletTransactions key={value.memberId} memberId={value.memberId} />,
+            },
+          ]}
+        />
       )}
     </AdminEditPage>
   );

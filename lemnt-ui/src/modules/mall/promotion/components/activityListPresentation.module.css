@@ -1,0 +1,10 @@
+.timeRange {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.timeRange :global(.ant-typography) {
+  font-size: inherit;
+}

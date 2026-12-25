@@ -56,11 +56,12 @@ function Articles() {
     {
       title: '文章标题',
       dataIndex: 'title',
-      width: 270,
+      width: 290,
       ellipsis: true,
       render: (_, row) => (
         <AdminEntityCell
           title={row.title}
+          multiline
           onDetail={
             can('mall:promotion:query')
               ? () =>
@@ -76,6 +77,7 @@ function Articles() {
     },
     {
       title: '分类',
+      width: 132,
       dataIndex: 'categoryId',
       valueType: 'select',
       fieldProps: {
@@ -87,10 +89,11 @@ function Articles() {
         categories.data?.data.find((category) => category.id === row.categoryId)?.name ??
         'ID: ' + row.categoryId,
     },
-    { title: '作者', dataIndex: 'author', search: false, width: 128, ellipsis: true },
-    { title: '浏览量', dataIndex: 'browseCount', search: false },
+    { title: '作者', dataIndex: 'author', search: false, width: 116, ellipsis: true },
+    { title: '浏览量', width: 92, dataIndex: 'browseCount', search: false },
     {
       title: '热门推荐',
+      width: 96,
       dataIndex: 'recommendHot',
       valueType: 'select',
       valueEnum: { true: { text: '是' }, false: { text: '否' } },
@@ -98,6 +101,7 @@ function Articles() {
     },
     {
       title: '轮播推荐',
+      width: 96,
       dataIndex: 'recommendBanner',
       valueType: 'select',
       valueEnum: { true: { text: '是' }, false: { text: '否' } },
@@ -105,11 +109,13 @@ function Articles() {
     },
     {
       title: '状态',
+      width: 90,
       dataIndex: 'status',
       valueEnum: { 0: { text: '启用', status: 'Success' }, 1: { text: '停用', status: 'Default' } },
     },
     {
       title: '操作',
+      width: 138,
       valueType: 'option',
       render: (_, row) => [
         can('mall:promotion:update') && can('mall:promotion:query') ? (
@@ -152,6 +158,7 @@ function Articles() {
         />
       )}
       <AdminProTable<Article>
+        workspaceColumns={{}}
         knownTotal={articles.isSuccess && !articles.isFetching ? articles.data?.total : undefined}
         rememberContext="main"
         rowKey="id"

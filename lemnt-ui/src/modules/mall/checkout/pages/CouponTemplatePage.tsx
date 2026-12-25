@@ -2,7 +2,19 @@ import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result, Progress, Space, Input, Select, Card } from 'antd';
+import {
+  Alert,
+  App,
+  Button,
+  Popconfirm,
+  Result,
+  Progress,
+  Space,
+  Input,
+  Select,
+  Card,
+  Typography,
+} from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
@@ -63,10 +75,12 @@ export default function CouponTemplatePage() {
   const columns: ProColumns<CouponTemplate>[] = [
     {
       title: '优惠券模板',
+      width: 204,
       dataIndex: 'name',
       render: (_, row) => (
         <AdminEntityCell
           title={row.name}
+          multiline
           description={`${row.code} · ID ${row.id}`}
           onDetail={
             can('mall:coupon-template:list')
@@ -76,16 +90,27 @@ export default function CouponTemplatePage() {
         />
       ),
     },
-    { title: '类型', dataIndex: 'kind', valueEnum: couponKindEnum },
+    { title: '类型', width: 85, dataIndex: 'kind', valueEnum: couponKindEnum },
     {
       title: '优惠规则',
-      renderText: (_, row) =>
-        row.kind === 'FIXED'
-          ? `减 ${row.fixedAmount} 元`
-          : `支付 ${row.discountPercent}%${row.discountLimit ? `，最多减 ${row.discountLimit} 元` : ''}`,
+      key: 'rule',
+      width: 155,
+      render: (_, row) => (
+        <AdminEntityCell
+          title={
+            row.kind === 'FIXED'
+              ? `减 ${row.fixedAmount} 元`
+              : `支付 ${row.discountPercent}%${row.discountLimit ? `，最多减 ${row.discountLimit} 元` : ''}`
+          }
+          description={`门槛：${row.threshold} 元`}
+          multiline
+        />
+      ),
     },
     {
       title: '发放进度',
+      key: 'progress',
+      width: 112,
       render: (_, row) => (
         <div style={{ minWidth: 100 }}>
           {row.takeType === 'USER' && row.totalCount > 0 && (
@@ -107,13 +132,27 @@ export default function CouponTemplatePage() {
     },
     {
       title: '有效期',
-      renderText: (_, row) =>
-        row.validityType === 'TERM'
-          ? `领取 ${row.fixedStartTerm} 天后生效，有效 ${row.fixedEndTerm} 天`
-          : `${row.validFrom} 至 ${row.validUntil}`,
+      key: 'validity',
+      width: 164,
+      render: (_, row) => (
+        <Space orientation="vertical" size={0}>
+          <Typography.Text ellipsis={{ tooltip: true }}>
+            {row.validityType === 'TERM'
+              ? `领取 ${row.fixedStartTerm} 天后生效`
+              : (row.validFrom ?? '—')}
+          </Typography.Text>
+          <Typography.Text type="secondary" ellipsis={{ tooltip: true }}>
+            {row.validityType === 'TERM'
+              ? `有效 ${row.fixedEndTerm} 天`
+              : `至 ${row.validUntil ?? '—'}`}
+          </Typography.Text>
+        </Space>
+      ),
     },
     {
       title: '状态',
+      key: 'enabled',
+      width: 84,
       render: (_, row) => (
         <AdminStateTag tone={row.enabled ? 'success' : 'default'}>
           {row.enabled ? '启用' : '停用'}
@@ -122,6 +161,8 @@ export default function CouponTemplatePage() {
     },
     {
       title: '会员自助领取',
+      key: 'publicClaim',
+      width: 94,
       renderText: (_, row) =>
         publicClaims.isSuccess
           ? publicClaims.data.includes(row.id)
@@ -129,15 +170,27 @@ export default function CouponTemplatePage() {
             : '未开放'
           : '读取未完成',
     },
-    { title: '门槛（元）', dataIndex: 'threshold' },
-    { title: '过期时间', dataIndex: 'validUntil' },
+    { title: '门槛（元）', width: 100, dataIndex: 'threshold' },
+    { title: '过期时间', width: 164, dataIndex: 'validUntil' },
     {
       title: '操作',
+      width: 150,
+      fixed: 'right',
       valueType: 'option',
       render: (_, row) => [
         can('mall:coupon-template:edit') && (
           <Button key="edit" type="link" onClick={() => navigate(`${EDIT_PATH}?id=${row.id}`)}>
             {LIST_ACTION.edit}
+          </Button>
+        ),
+        can('mall:coupon:issue') && (
+          <Button
+            key="issue"
+            type="link"
+            disabled={!row.enabled || row.takeType !== 'ADMIN'}
+            onClick={() => setIssuing(row)}
+          >
+            {LIST_ACTION.issueCoupon}
           </Button>
         ),
         can('mall:coupon-template:remove') && (
@@ -184,16 +237,6 @@ export default function CouponTemplatePage() {
               {publicClaims.data.includes(row.id) ? '关闭自助领取' : '开放自助领取'}
             </Button>
           </Popconfirm>
-        ),
-        can('mall:coupon:issue') && (
-          <Button
-            key="issue"
-            type="link"
-            disabled={!row.enabled || row.takeType !== 'ADMIN'}
-            onClick={() => setIssuing(row)}
-          >
-            {LIST_ACTION.issueCoupon}
-          </Button>
         ),
         can('mall:coupon-template:edit') && (
           <Popconfirm
@@ -273,6 +316,7 @@ export default function CouponTemplatePage() {
         </Space>
       </Card>
       <AdminProTable<CouponTemplate>
+        workspaceColumns={{ defaultHidden: ['validUntil', 'threshold'] }}
         rememberContext="main"
         rowKey="id"
         search={false}
@@ -296,7 +340,7 @@ export default function CouponTemplatePage() {
           ],
           onChange: (key) => setEnabled(key === 'all' ? undefined : key === 'true'),
         }}
-        scroll={{ x: 1200 }}
+
         toolBarRender={() => [
           can('mall:coupon:issue') && (
             <Button key="recover" onClick={() => setRecovering(true)}>

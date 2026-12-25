@@ -4,6 +4,7 @@ import {
   activityLifecycleTabs,
   ActivityLifecycleTag,
   ActivityEntity,
+  ActivityTimeRange,
   rewardRuleOverview,
   discountRuleOverview,
   discountProductCount,
@@ -59,6 +60,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
   const columns: ProColumns<ActivityListRow>[] = [
     {
       title: '活动名称',
+      width: 226,
       dataIndex: 'name',
       render: (_, row) => (
         <ActivityEntity
@@ -76,6 +78,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
       ? [
           {
             title: '活动类型',
+            width: 95,
             key: 'conditionType',
             search: false,
             renderText: (_: unknown, row: ActivityListRow) =>
@@ -89,12 +92,14 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
       : [
           {
             title: '折扣规则',
+            width: 168,
             key: 'discountRule',
             search: false,
             renderText: (_: unknown, row: ActivityListRow) => discountRuleOverview(row),
           },
           {
             title: '适用商品',
+            width: 98,
             key: 'productCount',
             search: false,
             renderText: (_: unknown, row: ActivityListRow) => discountProductCount(row),
@@ -102,14 +107,16 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
         ]),
     {
       title: '活动时间',
+      width: 174,
       dataIndex: 'startTime',
       search: false,
-      renderText: (_, row) => `${row.startTime} 至 ${row.endTime}`,
+      render: (_, row) => <ActivityTimeRange start={row.startTime} end={row.endTime} />,
     },
     ...(kind === 'reward'
       ? [
           {
             title: '规则概览',
+            width: 206,
             key: 'rewardRules',
             search: false,
             renderText: (_: unknown, row: ActivityListRow) => rewardRuleOverview(row),
@@ -118,15 +125,16 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
       : []),
     {
       title: '状态',
+      width: 108,
       dataIndex: 'lifecycle',
       search: false,
       render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
-    { title: '备注', dataIndex: 'remark', search: false },
+    { title: '备注', width: 180, dataIndex: 'remark', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 142,
       fixed: 'right',
       render: (_, row) => [
         row.status === 0 && can('mall:promotion:update') && can('mall:promotion:query') && (
@@ -175,6 +183,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
         />
       )}
       <AdminProTable<ActivityListRow>
+        workspaceColumns={{ defaultHidden: ['remark'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
@@ -183,7 +192,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
         })}
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1000 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}

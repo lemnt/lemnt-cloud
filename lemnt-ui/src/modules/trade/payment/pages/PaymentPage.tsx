@@ -14,7 +14,7 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/paymentApi';
 import PaymentTrendDrawer from './PaymentTrendDrawer';
 import type { PaymentRecord, RefundRecord, PaymentFilter, RefundFilter } from '../api/paymentApi';
-import { paymentStates, refundStates } from '../paymentPresentation';
+import { paymentStates, refundStates, transactionStatusTabs } from '../paymentPresentation';
 export function PaymentPage() {
   return <TransactionPage refund={false} />;
 }
@@ -44,6 +44,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
       ? [
           {
             title: '退款交易号',
+            width: 205,
             dataIndex: 'refundNo',
             search: false,
             render: (_: unknown, row: PaymentRecord | RefundRecord) =>
@@ -55,6 +56,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
           },
           {
             title: '售后单号',
+            width: 198,
             dataIndex: 'afterSaleNo',
             render: (_: unknown, row: PaymentRecord | RefundRecord) =>
               'refundNo' in row ? (
@@ -70,12 +72,16 @@ function TransactionPage({ refund }: { refund: boolean }) {
       : []),
     {
       title: refund ? '原支付单号' : '支付单号',
+      width: 205,
       dataIndex: 'paymentNo',
+      order: 3,
       render: (_, row) => <BusinessDetailLink target="payment" value={row.paymentNo} />,
     },
     {
       title: '订单号',
+      width: 198,
       dataIndex: 'orderNo',
+      order: 2,
       search: !refund,
       render: (_, row) => (
         <BusinessDetailLink target={paymentOrderTarget(row.orderNo)} value={row.orderNo} />
@@ -83,13 +89,27 @@ function TransactionPage({ refund }: { refund: boolean }) {
     },
     {
       title: '支付渠道',
+      width: 110,
       dataIndex: 'channel',
       valueType: 'select',
       search: !refund,
       valueEnum: { ALIPAY: '支付宝', WECHAT: '微信支付', WALLET: '钱包余额', SANDBOX: '沙箱' },
     },
-    { title: refund ? '退款金额（元）' : '支付金额（元）', dataIndex: 'amount', search: false },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: states },
+    {
+      title: refund ? '退款金额（元）' : '支付金额（元）',
+      width: 130,
+      dataIndex: 'amount',
+      search: false,
+    },
+    { title: '状态', width: 118, dataIndex: 'status', search: false, valueEnum: states },
+    {
+      title: '渠道交易号',
+      key: 'channelTradeNo',
+      width: 190,
+      search: false,
+      ellipsis: true,
+      renderText: (_, row) => ('refundNo' in row ? row.channelRefundNo : row.channelTradeNo) || '—',
+    },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title={`没有${title}列表权限`} />;
   return (
@@ -103,6 +123,11 @@ function TransactionPage({ refund }: { refund: boolean }) {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: refund ? ['orderNo', 'channelTradeNo'] : [] }}
+        statusTabs={transactionStatusTabs(states, filters.status, (status) => {
+          setFilters((current) => ({ ...current, status }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         options={{ reload: false }}
@@ -122,13 +147,13 @@ function TransactionPage({ refund }: { refund: boolean }) {
         columns={columns}
         dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
+
         onSubmit={(v) => {
           setFilters({
             paymentNo: typeof v.paymentNo === 'string' ? v.paymentNo : undefined,
             orderNo: typeof v.orderNo === 'string' ? v.orderNo : undefined,
             afterSaleNo: typeof v.afterSaleNo === 'string' ? v.afterSaleNo : undefined,
-            status: typeof v.status === 'string' ? v.status : undefined,
+            status: filters.status,
             channel: typeof v.channel === 'string' ? v.channel : undefined,
           });
           setPage({ ...page, pageNum: 1 });

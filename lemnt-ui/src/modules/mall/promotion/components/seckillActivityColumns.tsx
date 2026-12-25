@@ -1,5 +1,9 @@
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { ActivityEntity, ActivityLifecycleTag } from './activityListPresentation';
+import {
+  ActivityEntity,
+  ActivityLifecycleTag,
+  ActivityTimeRange,
+} from './activityListPresentation';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Popconfirm } from 'antd';
 import type { SeckillActivity, SeckillConfig } from '../types';
@@ -23,6 +27,7 @@ export function seckillActivityColumns({
   return [
     {
       title: '活动名称',
+      width: 185,
       dataIndex: 'name',
       render: (_, row) => (
         <ActivityEntity
@@ -32,16 +37,18 @@ export function seckillActivityColumns({
         />
       ),
     },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '秒杀价（元）', dataIndex: 'seckillPrice', search: false },
+    { title: '商品', width: 136, dataIndex: 'spuName', search: false },
+    { title: '秒杀价（元）', width: 103, dataIndex: 'seckillPrice', search: false },
     {
       title: '活动库存',
+      width: 88,
       dataIndex: 'stock',
       search: false,
       render: (_, row) => `${row.stock}/${row.totalStock}`,
     },
     {
       title: '秒杀时段',
+      width: 135,
       dataIndex: 'configId',
       search: true,
       valueType: 'select',
@@ -55,20 +62,22 @@ export function seckillActivityColumns({
     },
     {
       title: '状态',
+      width: 100,
       dataIndex: 'lifecycle',
       search: false,
       render: (_, row) => <ActivityLifecycleTag row={row} seckill />,
     },
     {
       title: '活动时间',
+      width: 174,
       dataIndex: 'startTime',
       search: false,
-      render: (_, row) => `${row.startTime} 至 ${row.endTime}`,
+      render: (_, row) => <ActivityTimeRange start={row.startTime} end={row.endTime} />,
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 138,
       fixed: 'right',
       render: (_, row) => [
         row.status === 0 && can('mall:promotion:update') && can('mall:promotion:query') && (

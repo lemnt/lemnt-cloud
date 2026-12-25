@@ -1,4 +1,5 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { activityStatusTabs } from '../components/activityListPresentation';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
@@ -8,7 +9,7 @@ import {
   ProFormDigit,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Descriptions, Image, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Descriptions, Image, Modal, Popconfirm, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
@@ -44,8 +45,14 @@ export function BannerPage() {
   });
   const detail = useQuery<Banner>({
     queryKey: ['banner', 'detail', editor?.id],
-    queryFn: () => api.getBanner(editor?.id ?? ''),
+    queryFn: async () => {
+      const value = await api.getBanner(editor?.id ?? '');
+      if (value.id !== editor?.id) throw Error('返回的 Banner 编号不匹配');
+      return value;
+    },
     enabled: !!editor?.id && can('mall:promotion:query'),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const save = useMutation({
     mutationFn: async (value: BannerSave) => {
@@ -73,10 +80,12 @@ export function BannerPage() {
   const columns: ProColumns<Banner>[] = [
     {
       title: 'Banner标题',
+      width: 260,
       dataIndex: 'title',
       render: (_, row) => (
         <AdminEntityCell
           title={row.title}
+          multiline
           onDetail={
             can('mall:promotion:query')
               ? () => setEditor({ id: row.id, readOnly: true })
@@ -89,6 +98,7 @@ export function BannerPage() {
     },
     {
       title: '投放位置',
+      width: 130,
       dataIndex: 'position',
       valueType: 'select',
       valueEnum: POSITIONS,
@@ -96,6 +106,7 @@ export function BannerPage() {
     },
     {
       title: '跳转链接',
+      width: 250,
       dataIndex: 'url',
       search: false,
       ellipsis: true,
@@ -108,21 +119,23 @@ export function BannerPage() {
           row.url
         ),
     },
-    { title: '点击量', dataIndex: 'browseCount', search: false },
-    { title: '排序', dataIndex: 'sort', search: false },
+    { title: '点击量', width: 90, dataIndex: 'browseCount', search: false },
+    { title: '排序', width: 80, dataIndex: 'sort', search: false },
     {
       title: '状态',
+      width: 100,
       dataIndex: 'status',
+      search: false,
       valueType: 'select',
       valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 138,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:update') && (
+        can('mall:promotion:update') && can('mall:promotion:query') && (
           <Button key="edit" type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
             {LIST_ACTION.edit}
           </Button>
@@ -161,23 +174,30 @@ export function BannerPage() {
         />
       )}
       <AdminProTable<Banner>
+        workspaceColumns={{ defaultHidden: ['sort'] }}
+        statusTabs={{
+          ...activityStatusTabs(filters.status, (status) => {
+            setFilters((current) => ({ ...current, status }));
+            setPage((current) => ({ ...current, pageNum: 1 }));
+          }),
+          items: [
+            { key: 'all', label: '全部' },
+            { key: '0', label: '开启' },
+            { key: '1', label: '关闭' },
+          ],
+        }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1000 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(value) => {
           setFilters({
             title: typeof value.title === 'string' ? value.title : undefined,
-            status:
-              value.status === 0 || value.status === '0'
-                ? 0
-                : value.status === 1 || value.status === '1'
-                  ? 1
-                  : undefined,
+            status: filters.status,
           });
           setPage({ ...page, pageNum: 1 });
         }}
@@ -206,88 +226,124 @@ export function BannerPage() {
           ),
         ]}
       />
-      {editor?.id && (detail.isFetching || detail.isError) && (
-        <Descriptions
-          column={1}
-          items={[
-            {
-              key: 'loading',
-              label: '详情',
-              children: detail.isError ? `读取失败：${String(detail.error)}` : '正在读取…',
-            },
-          ]}
-        />
-      )}
-      {editor && (!editor.id || (loaded && !detail.isFetching && !detail.isError)) && (
-        <AdminModalForm<BannerSave>
-          key={`${editor.id ?? 'new'}-${detail.dataUpdatedAt}`}
-          open
-          title={`${editor.readOnly ? '查看' : editor.id ? '编辑' : '新增'} Banner`}
-          width={720}
-          initialValues={initial}
-          modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !save.isPending }}
-          onOpenChange={(open) => {
-            if (!open && !save.isPending) setEditor(undefined);
-          }}
-          submitter={editor.readOnly ? false : { submitButtonProps: { loading: save.isPending } }}
-          onFinish={async (value) => {
-            if (!can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create')) {
-              message.error('没有 Banner 保存权限');
-              return false;
-            }
-            try {
-              await save.mutateAsync(value);
-              message.success('已保存');
-              setEditor(undefined);
-              await refresh();
-              return true;
-            } catch (error) {
-              message.error(String(error));
-              return false;
-            }
-          }}
-        >
-          {editor.readOnly ? (
-            <BannerDetails value={loaded!} />
-          ) : (
-            <>
-              <ProFormText name="title" label="标题" rules={[{ required: true }, { max: 100 }]} />
-              <ProFormText name="url" label="跳转链接" rules={[{ required: true }, { max: 500 }]} />
-              <ProFormText
-                name="picUrl"
-                label="图片地址"
-                rules={[{ required: true }, { max: 500 }]}
+      {editor?.id &&
+        (!can('mall:promotion:query') ||
+          detail.isError ||
+          !loaded ||
+          (detail.isFetching && !detail.isFetchedAfterMount)) && (
+          <Modal
+            open
+            title={editor.readOnly ? '查看 Banner' : '编辑 Banner'}
+            footer={<Button onClick={() => setEditor(undefined)}>关闭</Button>}
+            onCancel={() => setEditor(undefined)}
+            maskClosable={false}
+          >
+            {!can('mall:promotion:query') ? (
+              <Result status="403" title="没有 Banner 查询权限" />
+            ) : detail.isError ? (
+              <Alert
+                type="error"
+                title="详情读取失败"
+                description={String(detail.error)}
+                action={<Button onClick={() => detail.refetch()}>重试</Button>}
               />
-              <ProFormSelect
-                name="position"
-                label="位置"
-                options={Object.entries(POSITIONS).map(([value, item]) => ({
-                  value: Number(value),
-                  label: item.text,
-                }))}
-                rules={[{ required: true }]}
-              />
-              <ProFormSelect
-                name="status"
-                label="状态"
-                options={[
-                  { value: 0, label: '开启' },
-                  { value: 1, label: '关闭' },
-                ]}
-                rules={[{ required: true }]}
-              />
-              <ProFormDigit
-                name="sort"
-                label="排序"
-                min={0}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormTextArea name="memo" label="备注" fieldProps={{ maxLength: 255 }} />
-            </>
-          )}
-        </AdminModalForm>
-      )}
+            ) : (
+              <Spin tip="正在读取 Banner…">
+                <div style={{ minHeight: 100 }} />
+              </Spin>
+            )}
+          </Modal>
+        )}
+      {editor &&
+        (!editor.id ||
+          (can('mall:promotion:query') &&
+            loaded &&
+            !detail.isError &&
+            (!detail.isFetching || detail.isFetchedAfterMount))) && (
+          <AdminModalForm<BannerSave>
+            key={editor.id ?? 'new'}
+            open
+            title={`${editor.readOnly ? '查看' : editor.id ? '编辑' : '新增'} Banner`}
+            width={720}
+            initialValues={initial}
+            modalProps={{
+              destroyOnHidden: true,
+              maskClosable: false,
+              closable: !save.isPending,
+              keyboard: !save.isPending,
+            }}
+            disabled={save.isPending}
+            onOpenChange={(open) => {
+              if (!open && !save.isPending) setEditor(undefined);
+            }}
+            submitter={editor.readOnly ? false : { submitButtonProps: { loading: save.isPending } }}
+            onFinish={async (value) => {
+              if (
+                editor.readOnly ||
+                save.isPending ||
+                !can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create') ||
+                (editor.id && !can('mall:promotion:query'))
+              ) {
+                message.error('没有 Banner 保存权限');
+                return false;
+              }
+              try {
+                await save.mutateAsync(value);
+                message.success('已保存');
+                setEditor(undefined);
+                await refresh();
+                return true;
+              } catch (error) {
+                message.error(String(error));
+                return false;
+              }
+            }}
+          >
+            {editor.readOnly ? (
+              <BannerDetails value={loaded!} />
+            ) : (
+              <>
+                <ProFormText name="title" label="标题" rules={[{ required: true }, { max: 100 }]} />
+                <ProFormText
+                  name="url"
+                  label="跳转链接"
+                  rules={[{ required: true }, { max: 500 }]}
+                />
+                <ProFormText
+                  name="picUrl"
+                  label="图片地址"
+                  rules={[{ required: true }, { max: 500 }]}
+                />
+                <ProFormSelect
+                  name="position"
+                  label="位置"
+                  options={Object.entries(POSITIONS).map(([value, item]) => ({
+                    value: Number(value),
+                    label: item.text,
+                  }))}
+                  rules={[{ required: true }]}
+                />
+                <ProFormSelect
+                  name="status"
+                  label="状态"
+                  options={[
+                    { value: 0, label: '开启' },
+                    { value: 1, label: '关闭' },
+                  ]}
+                  rules={[{ required: true }]}
+                />
+                <ProFormDigit
+                  name="sort"
+                  label="排序"
+                  min={0}
+                  fieldProps={{ precision: 0 }}
+                  rules={[{ required: true }]}
+                />
+                <ProFormTextArea name="memo" label="备注" fieldProps={{ maxLength: 255 }} />
+              </>
+            )}
+          </AdminModalForm>
+        )}
     </AdminListPage>
   );
 }

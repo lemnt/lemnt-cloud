@@ -17,7 +17,7 @@
 
 - GET `/trade/admin/orders/status-counts`：`trade:fulfillment:list`。按当前订单筛选返回全量状态分组计数，不受分页及当前选择状态限制；无匹配返回 0。运单号筛选是精确匹配，订单列表、状态计数、统计以及退款订单归属共用相同谓词。全局工作量与筛选区间统计仍明确分开。
 - GET `/member/member-users/briefs`：`member:user:query`。最多 100 个正整数会员 ID，仅返回存在的 ID、当前昵称和头像；不返回手机号、密码、资产等字段。订单页仅在拥有该权限时请求；缺失或失败仍显示真实会员 ID。
-- GET `/spec-values/summaries`：`spec-value:list`。最多 100 个规格 ID；每组返回真实数量及按 ID 稳定排序的最多三个规格值，为空时返回 0。使用一次窗口查询而非逐行查询。
+- GET `/spec-values/summaries`：`product:spec-value:list`。最多 100 个规格 ID；每组返回真实数量及按 ID 稳定排序的最多三个规格值，为空时返回 0。使用一次窗口查询而非逐行查询。
 
 上述变更无 DDL；规格查询依赖现有 MySQL 8 窗口函数支持。先升级 member、product、order 服务及网关，再发布 UI；现有动态 member 路由保留。新订单和规格路由在网关内置清单中包含 GET/HEAD/OPTIONS。未引入物流轨迹、打印、第三方商品采集等无现成业务合同的入口；不模拟后台没有的历史昵称、商品更新时间等数据。
 

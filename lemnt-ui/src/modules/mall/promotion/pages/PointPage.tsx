@@ -1,5 +1,5 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
-import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { ActivityEntity } from '../components/activityListPresentation';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { activityStatusTabs } from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
@@ -51,11 +51,13 @@ export function PointActivityPage() {
   const columns: ProColumns<PointActivity>[] = [
     {
       title: '商品',
+      width: 270,
       dataIndex: 'spuName',
       search: false,
       render: (_, row) => (
-        <AdminDetailLink
-          value={row.spuName ?? row.id}
+        <ActivityEntity
+          name={row.spuName ?? row.id}
+          id={row.id}
           onDetail={
             can('mall:promotion:query')
               ? () =>
@@ -67,26 +69,28 @@ export function PointActivityPage() {
         />
       ),
     },
-    { title: '所需积分', dataIndex: 'point', search: false },
-    { title: '补差金额（元）', dataIndex: 'price', search: false },
+    { title: '所需积分', width: 120, dataIndex: 'point', search: false },
+    { title: '补差金额（元）', width: 130, dataIndex: 'price', search: false },
     {
       title: '活动库存',
+      width: 110,
       dataIndex: 'stock',
       search: false,
       render: (_, row) => `${row.stock}/${row.totalStock}`,
     },
-    { title: '排序', dataIndex: 'sort', search: false },
+    { title: '排序', width: 80, dataIndex: 'sort', search: false },
     {
       title: '状态',
+      width: 100,
       dataIndex: 'status',
       valueType: 'select',
       valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
-    { title: '活动编号', dataIndex: 'id', search: false },
+    { title: '活动编号', width: 182, dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 142,
       fixed: 'right',
       render: (_, row) => [
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
@@ -137,6 +141,7 @@ export function PointActivityPage() {
         />
       )}
       <AdminProTable<PointActivity>
+        workspaceColumns={{ defaultHidden: ['sort', 'id'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         statusTabs={activityStatusTabs(filters.status, (status) => {
@@ -146,7 +151,7 @@ export function PointActivityPage() {
         options={{ reload: false }}
         search={false}
         rowKey="id"
-        scroll={{ x: 1000 }}
+
         columns={columns.map((column) =>
           column.dataIndex === 'status' ? { ...column, search: false } : column,
         )}
