@@ -1,6 +1,45 @@
 import { ProTable } from '@ant-design/pro-components';
-import { Grid } from 'antd';
-import type { ParamsType, ProTableProps } from '@ant-design/pro-components';
+import { AdminStateTag } from './AdminStateTag';
+import {
+  resolveTableState,
+  isNumericMeasure,
+  adminColumnKind,
+  adminColumnWidth,
+} from './adminTablePresentation';
+import { lastValidPage } from '@/shared/listContext/listContextMemory';
+import { useAdminTableContext } from './useAdminTableContext';
+import { AdminRowActions } from './AdminRowActions';
+import { isValidElement, useEffect, useState } from 'react';
+import { Grid, Tabs } from 'antd';
+import type { ReactNode } from 'react';
+import type {
+  ColumnsState,
+  ParamsType,
+  ProColumns,
+  ProTableProps,
+} from '@ant-design/pro-components';
+
+export interface AdminTableStatusTabs {
+  activeKey: string;
+  items: { key: string; label: ReactNode }[];
+  onChange: (key: string) => void;
+}
+
+type AdminProTableProps<Data extends object, Params extends ParamsType, ValueType> = ProTableProps<
+  Data,
+  Params,
+  ValueType
+> & {
+  /** 同一批数据的状态筛选，显示在查询卡片之后、表格操作之前。 */
+  statusTabs?: AdminTableStatusTabs;
+  /** 主列表显式开启：仅当前登录会话记住已提交筛选与分页。 */
+  rememberContext?: string;
+  rememberScope?: string;
+  /** 只有已成功取得的总条数才可用于处理页尾删除，不能以失败或加载中的零值裁剪页码。 */
+  knownTotal?: number;
+  /** 运营列表显式开启：尊重业务列宽，低频列可通过原生列设置重新显示。 */
+  workspaceColumns?: { defaultHidden?: readonly string[] };
+};
 
 /**
  * 管理列表统一紧凑密度、搜索与分页外观。
@@ -18,29 +57,194 @@ export function AdminProTable<
   pagination,
   scroll,
   columns,
+  statusTabs,
+  cardProps,
+  rememberContext,
+  rememberScope,
+  knownTotal,
+  workspaceColumns,
+  columnsState,
   ...props
-}: ProTableProps<DataType, Params, ValueType>) {
+}: AdminProTableProps<DataType, Params, ValueType>) {
   const screens = Grid.useBreakpoint();
-  const visibleColumnCount = columns?.filter((column) => !column.hideInTable).length ?? 0;
+  const defaults: Record<string, ColumnsState> = Object.fromEntries(
+    (workspaceColumns?.defaultHidden ?? []).map((key) => [key, { show: false }]),
+  );
+  const [selectedColumns, setSelectedColumns] = useState<Record<string, ColumnsState>>(
+    () => defaults,
+  );
+  const tableColumnsState = workspaceColumns
+    ? {
+        defaultValue: defaults,
+        value: selectedColumns,
+        // ProTable can notify from its own state updater; defer the parent update.
+        onChange: (map: Record<string, ColumnsState>) =>
+          queueMicrotask(() => setSelectedColumns(map)),
+        ...columnsState,
+      }
+    : columnsState;
+  const columnIsVisible = (column: ProColumns<DataType, ValueType>) => {
+    if (column.hideInTable) return false;
+    const key = column.key ?? column.dataIndex;
+    return (
+      !workspaceColumns ||
+      key == null ||
+      tableColumnsState?.value?.[Array.isArray(key) ? key.join('-') : String(key)]?.show !== false
+    );
+  };
+  const remembered = useAdminTableContext(rememberContext, rememberScope, {
+    ...props,
+    pagination,
+    search,
+  });
+  const rememberedPagination = remembered.pagination;
+  useEffect(() => {
+    if (
+      pagination === false ||
+      !pagination ||
+      knownTotal === undefined ||
+      !Number.isSafeInteger(knownTotal) ||
+      knownTotal < 0
+    )
+      return;
+    const current = pagination.current;
+    const size = pagination.pageSize;
+    if (
+      !current ||
+      !size ||
+      !Number.isSafeInteger(current) ||
+      !Number.isSafeInteger(size) ||
+      size < 1
+    )
+      return;
+    const last = lastValidPage(knownTotal, size);
+    if (last !== undefined && current > last) pagination.onChange?.(last, size);
+  }, [pagination, knownTotal]);
+  const visible = columns?.filter(columnIsVisible) ?? [];
+  // 默认一列核心实体/文本吸收剩余宽度，避免金额、状态、操作平均摊宽。
+  const flexible = visible.find(
+    (column) =>
+      !column.fixed &&
+      !column.children?.length &&
+      ['entity', 'long'].includes(adminColumnKind(column.title)),
+  );
+  let contentWidth = 0;
   // 小屏完整保留横向滚动，固定操作列不挤占可读区域。
-  const displayColumns =
-    screens.md === false
-      ? columns?.map((column) => (column.fixed ? { ...column, fixed: undefined } : column))
-      : columns;
+  const displayColumns = columns?.map((source) => {
+    const column = { ...source };
+    if (!column.hideInTable && !column.children?.length) {
+      const action =
+        column.valueType === 'option' ||
+        (column.title === '操作' && !column.dataIndex && !!column.render);
+      const kind = adminColumnKind(column.title, action);
+      const width =
+        workspaceColumns && typeof column.width === 'number' && column.width > 0
+          ? column.width
+          : adminColumnWidth(
+              kind,
+              column.title,
+              typeof column.width === 'number' || typeof column.width === 'string'
+                ? column.width
+                : undefined,
+            );
+      if (columnIsVisible(source)) contentWidth += typeof width === 'number' ? width : 128;
+      column.className = [column.className, `admin-column-${kind}`].filter(Boolean).join(' ');
+      if (source === flexible && typeof width === 'number' && !column.fixed && !workspaceColumns) {
+        column.width = undefined;
+        column.minWidth = width;
+      } else {
+        column.width = width;
+      }
+      if (
+        column.ellipsis === undefined &&
+        !column.render &&
+        !column.renderText &&
+        !column.valueEnum &&
+        (kind === 'long' || kind === 'entity')
+      )
+        column.ellipsis = { showTitle: true };
+      if (action && column.render) {
+        const render = column.render;
+        column.render = (...args) => {
+          const value = render(...args);
+          if (
+            value &&
+            typeof value === 'object' &&
+            !isValidElement(value) &&
+            !Array.isArray(value) &&
+            'props' in value &&
+            'children' in value
+          )
+            return { ...value, children: <AdminRowActions>{value.children}</AdminRowActions> };
+          return <AdminRowActions>{value as ReactNode}</AdminRowActions>;
+        };
+      }
+    }
+    if (screens.md === false && column.fixed) column.fixed = undefined;
+    if (column.align == null && isNumericMeasure(column.title)) column.align = 'right';
+    if (
+      column.dataIndex === 'status' &&
+      column.valueEnum &&
+      !column.render &&
+      typeof column.valueEnum === 'object'
+    ) {
+      const values = column.valueEnum;
+      column.render = (dom, row) => {
+        const state = resolveTableState((row as { status?: unknown }).status, values);
+        return state ? <AdminStateTag tone={state.tone}>{state.label}</AdminStateTag> : dom;
+      };
+    }
+    return column;
+  });
+  const minScrollWidth = contentWidth + (props.rowSelection ? 48 : 0) + (props.expandable ? 48 : 0);
+  const x =
+    typeof scroll?.x === 'number'
+      ? Math.max(scroll.x, minScrollWidth)
+      : scroll?.x === undefined || scroll.x === 'max-content'
+        ? minScrollWidth || undefined
+        : scroll.x;
+  const displayScroll = visible.length >= 2 || scroll ? { ...scroll, x } : undefined;
   return (
     <ProTable<DataType, Params, ValueType>
       {...props}
+      actionRef={remembered.actionRef}
+      request={remembered.request}
+      onSubmit={remembered.onSubmit}
+      onReset={remembered.onReset}
+      formRef={remembered.formRef}
       columns={displayColumns}
-      className={['admin-pro-table', className].filter(Boolean).join(' ')}
+      columnsState={tableColumnsState}
+      className={[
+        'admin-pro-table',
+        statusTabs && 'admin-status-table',
+        workspaceColumns && 'admin-operations-table',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      cardProps={
+        statusTabs && cardProps !== false
+          ? {
+              ...cardProps,
+              title: (
+                <>
+                  {cardProps?.title}
+                  <Tabs {...statusTabs} className="admin-table-status-tabs" />
+                </>
+              ),
+              headerBordered: true,
+            }
+          : cardProps
+      }
       defaultSize={defaultSize}
-      search={search === false ? false : { labelWidth: 'auto', ...search }}
+      search={search === false ? false : { labelWidth: 'auto', layout: 'vertical', ...search }}
       options={
         options === false
           ? false
           : { density: true, reload: !!props.request, setting: true, fullScreen: false, ...options }
       }
       pagination={
-        pagination === false
+        rememberedPagination === false
           ? false
           : {
               defaultCurrent: 1,
@@ -48,10 +252,11 @@ export function AdminProTable<
               showSizeChanger: true,
               pageSizeOptions: [10, 20, 50, 100],
               showTotal: (total) => `共 ${total} 条`,
-              ...pagination,
+              ...rememberedPagination,
             }
       }
-      scroll={scroll ?? (visibleColumnCount >= 4 ? { x: 'max-content' } : undefined)}
+      tableLayout={props.tableLayout ?? 'fixed'}
+      scroll={displayScroll}
     />
   );
 }

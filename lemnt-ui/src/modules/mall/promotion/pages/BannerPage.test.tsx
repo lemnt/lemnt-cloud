@@ -54,12 +54,21 @@ it('列表、新增、编辑和删除权限相互独立', () => {
   permissions.delete('mall:promotion:create');
   expect(render(<BannerPage />)).not.toContain('编辑');
   permissions.add('mall:promotion:update');
-  expect(render(<BannerPage />)).toContain('编辑');
-  expect(render(<BannerPage />)).not.toContain('详情');
+  expect(render(<BannerPage />)).not.toContain('编辑');
+  expect(render(<BannerPage />)).not.toContain('aria-label="查看详情：测试 Banner"');
   permissions.add('mall:promotion:query');
-  expect(render(<BannerPage />)).toContain('详情');
+  expect(render(<BannerPage />)).toContain('编辑');
+  expect(render(<BannerPage />)).toContain('aria-label="查看详情：测试 Banner"');
+  expect(render(<BannerPage />)).not.toContain('>详情<');
   permissions.add('mall:promotion:delete');
-  expect(render(<BannerPage />)).toContain('删除');
+  const actions = render(<BannerPage />);
+  expect(actions).not.toContain('aria-label="更多操作"');
+  expect(actions).toContain('>删除<');
+  expect(actions).toContain('>编辑<');
+  permissions.delete('mall:promotion:update');
+  expect(render(<BannerPage />)).toContain('>删除<');
+  permissions.delete('mall:promotion:delete');
+  expect(render(<BannerPage />)).not.toContain('>删除<');
 });
 
 it('Banner 页面已注册菜单 component 键', () => {

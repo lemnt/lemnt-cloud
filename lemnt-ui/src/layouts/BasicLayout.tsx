@@ -1,7 +1,18 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ProLayout } from '@ant-design/pro-components';
 import { FullscreenOutlined, LockOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
-import { App, Button, Dropdown, Grid, Result, Spin, Tooltip, Typography, theme } from 'antd';
+import {
+  App,
+  Breadcrumb,
+  Button,
+  Dropdown,
+  Grid,
+  Result,
+  Spin,
+  Tooltip,
+  Typography,
+  theme,
+} from 'antd';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/stores/userStore';
 import { useScreenLock } from '@/stores/screenLockStore';
@@ -14,9 +25,15 @@ import { getToken } from '../shared/auth/token';
 import { findRoute, type MenuRoute } from '../router/menu';
 import { pages, standalonePages } from '../router/routes';
 import { resolvePageTrail } from '../router/pageTrail';
+import { listContextEpoch } from '@/shared/listContext/listContextMemory';
 import { PageCache } from './PageCache';
 import { MenuIcon } from './MenuIcon';
+import { WorkspaceActions } from './WorkspaceActions';
+import { DualSidebar, PRIMARY_SIDER_WIDTH, SECONDARY_SIDER_WIDTH } from './DualSidebar';
+import { buildNavigationDomains, findNavigationDomain, domainEntryPath } from './navigationDomains';
 import styles from './basicLayout.module.css';
+
+const COMPACT_SECONDARY_SIDER_WIDTH = 164;
 
 function navigation(routes: MenuRoute[]): {
   path: string;
@@ -40,13 +57,14 @@ export default function BasicLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
-  const [collapsed, setCollapsed] = useState<boolean>();
+  const [mobileCollapsed, setMobileCollapsed] = useState(true);
+  const [panelPreference, setPanelPreference] = useState<{ compact: boolean; expanded: boolean }>();
   const settings = useLayoutSettings((state) => state.settings);
   const { message } = App.useApp();
   const { token } = theme.useToken();
   useEffect(() => {
     // 以真实路由切换为准；独立页使用父级菜单路径仅用于导航高亮。
-    if (screens.md === false) queueMicrotask(() => setCollapsed(true));
+    if (screens.md === false) queueMicrotask(() => setMobileCollapsed(true));
   }, [location.key, screens.md]);
   if (!getToken())
     return (
@@ -86,6 +104,26 @@ export default function BasicLayout() {
   const menuPath = standalone
     ? resolvePageTrail(session.menus, location.pathname).at(-1)?.path
     : location.pathname;
+  const domains = buildNavigationDomains(session.menus);
+  const activeDomain = findNavigationDomain(domains, menuPath);
+  const isMobile = screens.md === false;
+  const isCompact = screens.lg === false;
+  const secondarySiderWidth = isCompact ? COMPACT_SECONDARY_SIDER_WIDTH : SECONDARY_SIDER_WIDTH;
+  const panelExpanded =
+    panelPreference?.compact === isCompact ? panelPreference.expanded : !isCompact;
+  const isPanelOpen = Boolean(activeDomain?.hasPanel && panelExpanded);
+  const siderWidth = isMobile ? 256 : PRIMARY_SIDER_WIDTH + (isPanelOpen ? secondarySiderWidth : 0);
+  const currentTitle =
+    route?.meta?.title ||
+    route?.name ||
+    (standalone
+      ? resolvePageTrail(session.menus, location.pathname).at(-1)?.meta?.title
+      : undefined);
+  const headerItems = Array.from(new Set([activeDomain?.title, currentTitle].filter(Boolean))).map(
+    (title) => ({ title }),
+  );
+  const setPanelExpanded = (expanded: boolean) =>
+    setPanelPreference({ compact: isCompact, expanded });
   const Page =
     location.pathname === '/index'
       ? pages['home/index']
@@ -99,13 +137,38 @@ export default function BasicLayout() {
   return (
     <ProLayout
       {...settings}
-      className={`app-shell ${styles.shell}`}
-      title="lemnt-cloud 管理平台"
-      logo={<BrandLogo />}
+      className={`app-shell ${styles.shell} ${!isMobile ? styles.desktopShell : ''}`}
+      style={{ '--admin-sider-width': `${siderWidth}px` } as CSSProperties}
+      title="lemnt-cloud"
+      logo={isMobile ? <BrandLogo /> : false}
       locale="zh-CN"
-      collapsed={collapsed}
-      onCollapse={setCollapsed}
-      siderWidth={256}
+      layout="mix"
+      splitMenus={false}
+      fixSiderbar
+      breakpoint={false}
+      collapsed={isMobile ? mobileCollapsed : false}
+      onCollapse={setMobileCollapsed}
+      siderWidth={siderWidth}
+      collapsedButtonRender={isMobile ? undefined : false}
+      menuContentRender={(props, defaultDom) =>
+        props.isMobile ? (
+          defaultDom
+        ) : (
+          <DualSidebar
+            domains={domains}
+            activeDomain={activeDomain}
+            selectedPath={menuPath}
+            isPanelOpen={isPanelOpen}
+            onTogglePanel={() => setPanelExpanded(!isPanelOpen)}
+            onSelectDomain={(domain) => {
+              setPanelExpanded(true);
+              if (domain.key === activeDomain?.key) return;
+              const path = domainEntryPath(domain);
+              if (path) navigate(path);
+            }}
+          />
+        )
+      }
       menu={{ locale: false }}
       menuProps={{
         classNames: { popup: { root: styles.menuPopup } },
@@ -113,6 +176,8 @@ export default function BasicLayout() {
       }}
       token={{
         sider: {
+          paddingInlineLayoutMenu: 0,
+          paddingBlockLayoutMenu: 0,
           colorMenuBackground: token.colorBgContainer,
           colorBgMenuItemCollapsedElevated: token.colorBgElevated,
           colorBgMenuItemHover: token.colorPrimaryBg,
@@ -131,21 +196,25 @@ export default function BasicLayout() {
           colorTextCollapsedButtonHover: token.colorPrimaryHover,
         },
         header: {
-          heightLayoutHeader: 56,
+          heightLayoutHeader: 64,
           colorTextMenuSelected: token.colorPrimary,
           colorBgMenuItemSelected: token.colorPrimaryBg,
         },
         pageContainer: {
-          paddingInlinePageContainerContent: screens.sm === false ? 12 : 24,
-          paddingBlockPageContainerContent: screens.sm === false ? 12 : 24,
+          paddingInlinePageContainerContent: screens.sm === false ? 12 : 20,
+          paddingBlockPageContainerContent: screens.sm === false ? 12 : 20,
         },
       }}
+      headerContentRender={() =>
+        !isMobile && <Breadcrumb className={styles.headerBreadcrumb} items={headerItems} />
+      }
       onMenuHeaderClick={() => navigate('/index')}
       headerRender={settings.headerRender}
       menuRender={settings.menuRender}
       footerRender={settings.footerRender === false ? false : () => <ApplicationFooter />}
       location={{ ...location, pathname: menuPath ?? '/' }}
       actionsRender={() => [
+        <WorkspaceActions key="workspace" />,
         <HeaderNotice key="notice" />,
         <Tooltip key="fullscreen" title="全屏">
           <Button
@@ -216,7 +285,13 @@ export default function BasicLayout() {
       }}
     >
       <PageCache
-        key={JSON.stringify([session.user.user.userId, session.user.permissions, session.menus])}
+        key={JSON.stringify([
+          session.user.user.userId,
+          session.user.permissions,
+          session.menus,
+          listContextEpoch(),
+        ])}
+        userId={session.user.user.userId}
         menus={session.menus}
       >
         {Page ? (

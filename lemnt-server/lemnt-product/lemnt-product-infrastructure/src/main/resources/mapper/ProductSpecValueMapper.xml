@@ -24,4 +24,18 @@
         <include refid="baseColumn"/>
         FROM product_spec_value WHERE id=#{id} FOR UPDATE
     </select>
+    <select id="previews" resultType="com.lemnt.product.infrastructure.product.dataobject.ProductSpecValuePreviewDO">
+        SELECT spec_id,name,value_count FROM (
+            SELECT spec_id,name,COUNT(*) OVER (PARTITION BY spec_id) AS value_count,
+                   ROW_NUMBER() OVER (PARTITION BY spec_id ORDER BY id) AS rn
+            FROM product_spec_value
+            WHERE
+            <choose>
+                <when test="specIds != null and !specIds.isEmpty()">
+                    spec_id IN <foreach collection="specIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+                </when>
+                <otherwise>1=0</otherwise>
+            </choose>
+        ) ranked WHERE rn &lt;= 3 ORDER BY spec_id,rn
+    </select>
 </mapper>

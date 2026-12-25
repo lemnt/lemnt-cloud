@@ -1,0 +1,111 @@
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 560px;
+  padding: clamp(30px, 4vw, 64px);
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(145deg, #11213a 12%, #1d3c77 62%, #2556af);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgb(17 33 58 / 12%);
+}
+.panel::after {
+  content: '';
+  position: absolute;
+  bottom: -140px;
+  right: -140px;
+  width: 450px;
+  height: 450px;
+  border: 1px solid rgb(255 255 255 / 17%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 46px rgb(255 255 255 / 4%),
+    0 0 0 94px rgb(255 255 255 / 3%);
+  pointer-events: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  font-weight: 650;
+}
+.brand span {
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 12%);
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  font-size: 27px;
+}
+.intro {
+  margin: 40px 0 28px;
+}
+.intro h1 {
+  font-size: clamp(27px, 3.2vw, 43px);
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 0 0 18px;
+}
+.intro p {
+  font-size: 15px;
+  color: #d1dff6;
+  line-height: 1.8;
+  margin: 0;
+}
+.diagram {
+  z-index: 1;
+  padding: 18px;
+  background: rgb(255 255 255 / 9%);
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 14px;
+}
+.diagramTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.diagramTitle span {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: #c3d5f5;
+  font-weight: 400;
+  display: flex;
+  gap: 5px;
+}
+.diagramGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.diagramGrid > div {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 62px;
+  padding: 12px 10px;
+  background: rgb(255 255 255 / 8%);
+  border-radius: 9px;
+  font-size: 13px;
+}
+.diagramGrid :global(.anticon) {
+  font-size: 22px;
+  color: #b8d4ff;
+}
+.caption {
+  margin-top: 24px;
+  color: #d1dff6;
+  font-size: 12px;
+}
+@media (max-width: 800px) {
+  .panel {
+    display: none;
+  }
+}

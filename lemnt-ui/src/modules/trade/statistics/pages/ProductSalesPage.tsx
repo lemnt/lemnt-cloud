@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Radio, Result, Table } from 'antd';
 import {
@@ -9,6 +9,13 @@ import {
   AdminStatisticsSection,
   formatStatisticAmount,
 } from '@/shared/components/AdminStatisticsPage';
+import {
+  ShoppingOutlined,
+  AppstoreOutlined,
+  ShoppingCartOutlined,
+  DollarOutlined,
+} from '@ant-design/icons';
+import { AdminAmountTrend } from '@/shared/components/AdminAmountTrend';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   getProductSalesDays,
@@ -21,9 +28,9 @@ import {
 export default function ProductSalesPage() {
   const { can } = usePermission();
   const allowed = can('trade:statistics:query');
-  const [range, setRange] = useState<StatisticsRange>();
-  const [sort, setSort] = useState<'QUANTITY' | 'AMOUNT'>('QUANTITY');
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
+  const [sort, setSort] = useAdminListState<'QUANTITY' | 'AMOUNT'>('sort', 'QUANTITY');
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const enabled = allowed && !!range;
 
   const summary = useQuery({
@@ -80,26 +87,40 @@ export default function ProductSalesPage() {
       <AdminStatisticGrid>
         <AdminStatisticCard
           title="在售出单SPU数"
+          icon={<ShoppingOutlined />}
           value={totals?.spuCount}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="售出SKU数"
+          icon={<AppstoreOutlined />}
           value={totals?.skuCount}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="已售件数"
+          icon={<ShoppingCartOutlined />}
           value={totals?.saleQuantity}
           loading={summary.isLoading}
         />
         <AdminStatisticCard
           title="销售额（元）"
+          icon={<DollarOutlined />}
           value={formatStatisticAmount(totals?.saleAmount)}
           loading={summary.isLoading}
         />
       </AdminStatisticGrid>
 
+      <AdminStatisticsSection title="商品销售金额趋势">
+        <AdminAmountTrend
+          rows={(days.isError ? [] : (days.data ?? [])).map((day) => ({
+            day: day.day,
+            amount: day.saleAmount,
+          }))}
+          label="销售金额"
+          emptyText={!enabled ? '请选择统计日期后查询' : days.isError ? '数据读取失败' : '暂无数据'}
+        />
+      </AdminStatisticsSection>
       <AdminStatisticsSection title="按日销售">
         <Table
           size="small"
@@ -118,7 +139,7 @@ export default function ProductSalesPage() {
           columns={[
             { title: '日期', dataIndex: 'day' },
             { title: '订单数', dataIndex: 'orderCount', align: 'right' },
-            { title: '已售件数', dataIndex: 'saleQuantity', align: 'right' },
+            { title: '售出件数', dataIndex: 'saleQuantity', align: 'right' },
             {
               title: '销售额（元）',
               dataIndex: 'saleAmount',
@@ -171,14 +192,14 @@ export default function ProductSalesPage() {
           columns={[
             { title: 'SPU编号', dataIndex: 'spuId', align: 'right' },
             { title: '商品名称', dataIndex: 'spuName', width: 240, ellipsis: true },
-            { title: '已售件数', dataIndex: 'saleQuantity', align: 'right' },
+            { title: '售出件数', dataIndex: 'saleQuantity', align: 'right' },
             {
               title: '销售额（元）',
               dataIndex: 'saleAmount',
               align: 'right',
               render: formatStatisticAmount,
             },
-            { title: '涉及订单数', dataIndex: 'orderCount', align: 'right' },
+            { title: '订单数', dataIndex: 'orderCount', align: 'right' },
           ]}
         />
       </AdminStatisticsSection>

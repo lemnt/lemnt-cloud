@@ -23,3 +23,21 @@ it('没有核销查询权限时拒绝', () => {
 it('店员核销台已注册路由', () => {
   expect(pages['trade/pick-up-verify/index']).toBeDefined();
 });
+
+it('确认核销要求当前八位码与有效待核销订单匹配', async () => {
+  const { canVerifyPreview } = await import('./PickUpVerifyPage');
+  const preview = {
+    orderNo: 'TR1',
+    status: 'PAID',
+    storeId: '7',
+    storeName: '门店',
+    storePhone: null,
+    storeAddress: null,
+    verifyCode: '12345678',
+  };
+  expect(canVerifyPreview('12345678', preview)).toBe(true);
+  expect(canVerifyPreview('12345679', preview)).toBe(false);
+  expect(canVerifyPreview('12345678', undefined)).toBe(false);
+  expect(canVerifyPreview('12345678', { ...preview, status: 'COMPLETED' })).toBe(false);
+  expect(canVerifyPreview('12345678', { ...preview, storeId: null })).toBe(false);
+});

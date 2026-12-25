@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useEffect, useRef, useState } from 'react';
 import { ProFormDependency, ProFormSelect } from '@ant-design/pro-components';
 import { App, Button, Dropdown, Form, Popconfirm } from 'antd';
@@ -133,7 +134,7 @@ export default function RolePage() {
     if (can('system:role:remove')) {
       items.push({
         key: 'delete',
-        label: '删除',
+        label: LIST_ACTION.remove,
         danger: true,
         disabled: remove.isPending,
         onClick: () => {
@@ -152,7 +153,7 @@ export default function RolePage() {
           type="link"
           onClick={() => navigate(`/system/role/edit?id=${role.roleId}`)}
         >
-          修改/菜单权限
+          {LIST_ACTION.edit}
         </Button>
       ),
       can('system:role:edit') && (
@@ -163,23 +164,29 @@ export default function RolePage() {
       items.length > 0 && (
         <Dropdown key="more" trigger={['click']} menu={{ items }}>
           <Button type="link" aria-label={`角色 ${role.roleName} 更多操作`}>
-            更多
+            {LIST_ACTION.more}
           </Button>
         </Dropdown>
       ),
     ];
   }
   const columns: ProColumns<Role>[] = [
-    { title: '角色编号', dataIndex: 'roleId', search: false },
+    { title: '创建时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
     { title: '角色名称', dataIndex: 'roleName' },
     { title: '权限标识', dataIndex: 'roleKey' },
     { title: '排序', dataIndex: 'roleSort', search: false },
+    {
+      title: '数据范围',
+      dataIndex: 'dataScope',
+      search: false,
+      renderText: (value) => scopeOptions.find((option) => option.value === value)?.label ?? '—',
+    },
     {
       title: '状态',
       dataIndex: 'status',
       valueEnum: systemStatusEnum,
     },
-    { title: '创建时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
+    { title: '角色编号', dataIndex: 'roleId', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -191,6 +198,7 @@ export default function RolePage() {
   return (
     <AdminListPage title="角色管理">
       <AdminProTable<Role>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="roleId"
         actionRef={action}
@@ -221,7 +229,7 @@ export default function RolePage() {
         toolBarRender={() => [
           can('system:role:add') && (
             <Button key="add" type="primary" onClick={() => navigate('/system/role/edit')}>
-              新增
+              新增角色
             </Button>
           ),
           can('system:role:remove') && (

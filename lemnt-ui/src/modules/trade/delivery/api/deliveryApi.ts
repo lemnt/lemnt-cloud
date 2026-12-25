@@ -294,3 +294,11 @@ export async function saveTemplate(key: string | null, v: TemplateValues) {
 export function deleteTemplate(key: string) {
   return confirmed({ url: base + '/templates/' + id(key), method: 'DELETE' });
 }
+
+/** 已启用快递公司选项，由后台真实选择列表提供。 */
+export async function getExpressOptions() {
+  return array((await request<unknown>({ url: base + '/expresses/simple' })).data).map((raw) => {
+    const row = object(raw);
+    return { id: id(row.id), code: text(row.code), name: text(row.name) };
+  });
+}

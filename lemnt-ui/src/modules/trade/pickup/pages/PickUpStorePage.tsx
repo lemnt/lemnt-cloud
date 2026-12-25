@@ -1,3 +1,6 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Card, Input, Popconfirm, Result, Space } from 'antd';
@@ -16,8 +19,8 @@ export function PickUpStorePage() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<{ name?: string; status?: number }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filter, setFilter] = useAdminListState<{ name?: string; status?: number }>('filter', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [bind, setBind] = useState<{ id: string; value: string }>();
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<PickUpOrder>();
@@ -54,9 +57,24 @@ export function PickUpStorePage() {
     );
   }
   const columns: ProColumns<PickUpStore>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '门店名称', dataIndex: 'name', width: 170, ellipsis: true },
-    { title: '电话', dataIndex: 'phone', search: false },
+    {
+      title: '门店名称',
+      dataIndex: 'name',
+      width: 170,
+      ellipsis: true,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can('trade:pick-up-store:query')
+              ? () =>
+                  navigate('/trade/pick-up-store/edit?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
+      ),
+    },
+    { title: '联系电话', dataIndex: 'phone', search: false },
     { title: '地址', dataIndex: 'detailAddress', search: false, width: 240, ellipsis: true },
     {
       title: '营业时间',
@@ -76,6 +94,7 @@ export function PickUpStorePage() {
       valueType: 'select',
       valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
+    { title: '门店编号', dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -86,7 +105,7 @@ export function PickUpStorePage() {
             type="link"
             onClick={() => navigate(`/trade/pick-up-store/edit?id=${encodeURIComponent(row.id)}`)}
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('trade:pick-up-store:update') && (
@@ -95,7 +114,7 @@ export function PickUpStorePage() {
             type="link"
             onClick={() => setBind({ id: row.id, value: row.verifyUserIds.join(',') })}
           >
-            绑定店员
+            {LIST_ACTION.bindClerks}
           </Button>
         ),
         can('trade:pick-up-store:delete') && (
@@ -113,7 +132,7 @@ export function PickUpStorePage() {
             }}
           >
             <Button type="link" danger>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -126,6 +145,8 @@ export function PickUpStorePage() {
         <Alert type="error" title="门店读取失败" description={String(stores.error)} />
       )}
       <AdminProTable<PickUpStore>
+        knownTotal={stores.isSuccess && !stores.isFetching ? stores.data?.total : undefined}
+        rememberContext="main"
         rowKey="id"
         options={{ reload: false }}
         columns={columns}

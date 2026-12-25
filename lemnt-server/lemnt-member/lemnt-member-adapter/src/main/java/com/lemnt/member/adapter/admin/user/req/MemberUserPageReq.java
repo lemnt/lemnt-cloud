@@ -1,19 +1,17 @@
 package com.lemnt.member.adapter.admin.user.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import org.springframework.format.annotation.DateTimeFormat;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 后台会员列表独立筛选。
- */
+/** 后台会员列表独立筛选。 */
 @Schema(description = "会员分页查询")
 public record MemberUserPageReq(
         @Schema(description = "手机号包含匹配") @Size(max = 24) String mobile,
@@ -34,6 +32,9 @@ public record MemberUserPageReq(
         @Schema(description = "创建时间上限，yyyy-MM-dd HH:mm:ss")
                 @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
                 LocalDateTime createEndTime,
+        @Schema(description = "会员编号精确匹配") @Positive Long memberId,
+        @Schema(description = "性别：0未知，1男，2女") @Min(0) @Max(2) Integer sex,
+        @Schema(description = "状态：0停用，1启用") @Min(0) @Max(1) Integer status,
         @Schema(description = "页码，从1开始") @Min(1) @Max(1000000) Integer pageNum,
         @Schema(description = "每页条数，最多100条") @Min(1) @Max(100) Integer pageSize)
         implements Serializable {}

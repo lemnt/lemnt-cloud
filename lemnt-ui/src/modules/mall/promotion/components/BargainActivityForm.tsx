@@ -7,6 +7,7 @@ import {
 import { Alert, Button, Form } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFormStep } from '@/shared/components/AdminStepForm';
+import { BargainRulePreview } from './CampaignRulePreviews';
 import { FormSection } from '@/shared/components/FormSection';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail, getSpuList } from '../../catalog/api/catalogApi';
@@ -63,7 +64,7 @@ export function BargainActivityForm({ value }: { value?: BargainActivity }) {
             />
             <ProFormDigit
               name="helpMaxCount"
-              label="成功所需助力人数"
+              label="助力人数上限（达标即成功）"
               min={1}
               fieldProps={{ precision: 0 }}
               rules={[{ required: true }]}
@@ -90,6 +91,7 @@ export function BargainActivityForm({ value }: { value?: BargainActivity }) {
               rules={[{ required: true }]}
             />
           </div>
+          <BargainRulePreview />
         </FormSection>
       </AdminFormStep>
     </>

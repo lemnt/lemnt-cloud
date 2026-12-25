@@ -3,25 +3,23 @@ package com.lemnt.product.application.product.executor;
 import com.lemnt.product.application.product.dto.ProductSpuDTO;
 import com.lemnt.product.application.product.qry.ProductSpuExportQry;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 商品按当前筛选条件导出，不把当前一页当作完整结果。
- */
+/** 商品按当前筛选条件导出，不把当前一页当作完整结果。 */
 @Component
 @RequiredArgsConstructor
 public class ProductSpuExportQueryExe {
     private static final int MAX_EXPORT_ROWS = 10000;
     private final ProductSpuPageQueryExe pageQuery;
 
-    /**
-     * 在同一只读事务中分页读取，超限或不完整时拒绝输出截断文件。
-     */
+    /** 在同一只读事务中分页读取，超限或不完整时拒绝输出截断文件。 */
     @Transactional(readOnly = true)
     public List<ProductSpuDTO> execute(ProductSpuExportQry query) {
         if (query == null) {
@@ -35,6 +33,7 @@ public class ProductSpuExportQueryExe {
                     pageQuery.execute(
                             new ProductSpuPageQry(
                                     query.name(),
+                                    query.keyword(),
                                     query.status(),
                                     page++,
                                     100,

@@ -3,6 +3,7 @@ import type { MenuRoute } from './menu';
 
 /** 独立页对应原列表的 component 注册键，而非依赖服务端可配置的菜单 URL。 */
 export const standalonePageParents: Record<string, string> = {
+  '/mall/promotion/diy/edit': 'mall/promotion/diy/index',
   '/mall/spu/edit': 'mall/spu/index',
   '/system/menu/edit': 'system/menu/index',
   '/trade/pay-channel/edit': 'trade/pay-channel/index',
@@ -19,6 +20,14 @@ export const standalonePageParents: Record<string, string> = {
   '/mall/promotion/seckill-activity/edit': 'mall/promotion/seckill-activity/index',
   '/mall/coupon/edit': 'mall/coupon/index',
   '/trade/delivery-templates/edit': 'trade/delivery/express-template/index',
+  '/mall/spu/detail': 'mall/spu/index',
+  '/trade/order/detail': 'trade/order/index',
+  '/trade/refund/detail': 'trade/refund/index',
+  '/trade/payment/detail': 'trade/payment/index',
+  '/trade/payment-refund/detail': 'trade/payment-refund/index',
+  '/trade/wallet-recharge/detail': 'trade/wallet-recharge/index',
+  '/trade/wallet/detail': 'trade/wallet/index',
+  '/member/user/detail': 'member/user/index',
 };
 
 function findTrail(menus: MenuRoute[], matches: (route: MenuRoute) => boolean): MenuRoute[] {

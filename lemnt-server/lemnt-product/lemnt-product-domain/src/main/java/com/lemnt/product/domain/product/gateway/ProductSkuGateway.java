@@ -89,6 +89,9 @@ public interface ProductSkuGateway {
      */
     Product lockById(Long id);
 
+    /** 人工调整只修改可用库存，仍以锁定时的实际库存作条件。 */
+    boolean adjustAvailableStock(Long id, int expectedStock, int targetStock);
+
     /**
      * 扣减可用库存。
      */

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSession } from '@/stores/userStore';
 import { useScreenLock } from '@/stores/screenLockStore';
 import { getToken } from '@/shared/auth/token';
+import { AuthExperience } from '../components/AuthExperience';
 import { unlockScreen } from '../api/screenLockApi';
 import type { InputRef } from 'antd';
 import type { ScreenLockRecord } from '../utils/screenLock';
@@ -81,40 +82,43 @@ export default function LockScreen({ record }: LockScreenProps) {
   const user = session.user?.user;
   return (
     <main className="screen-lock" aria-label="系统锁屏">
-      <div className="screen-lock-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</div>
-      <div className="screen-lock-date">
-        {now.toLocaleDateString('zh-CN', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          weekday: 'long',
-        })}
-      </div>
-      <section className="screen-lock-card">
-        <Avatar size={80} src={user?.avatar} icon={<UserOutlined />} />
-        <h1>{user?.nickName || user?.userName}</h1>
-        <p>
-          <LockOutlined /> 系统已锁定，请输入登录密码解锁
-        </p>
-        <Form<UnlockFormValues> form={form} onFinish={handleUnlock} disabled={isBusy}>
-          <Form.Item name="password" rules={[{ required: true, message: '请输入登录密码' }]}>
-            <Input.Password
-              ref={input}
-              aria-label="登录密码"
-              placeholder="请输入登录密码"
-              autoComplete="current-password"
-              size="large"
-            />
-          </Form.Item>
-          {error && <Alert type="error" title={error} showIcon className="screen-lock-error" />}
-          <Button type="primary" htmlType="submit" block size="large" loading={isBusy}>
-            解锁
+      <AuthExperience />
+      <div className="screen-lock-content">
+        <div className="screen-lock-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</div>
+        <div className="screen-lock-date">
+          {now.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'long',
+          })}
+        </div>
+        <section className="screen-lock-card">
+          <Avatar size={80} src={user?.avatar} icon={<UserOutlined />} />
+          <h1>{user?.nickName || user?.userName}</h1>
+          <p>
+            <LockOutlined /> 系统已锁定，请输入登录密码解锁
+          </p>
+          <Form<UnlockFormValues> form={form} onFinish={handleUnlock} disabled={isBusy}>
+            <Form.Item name="password" rules={[{ required: true, message: '请输入登录密码' }]}>
+              <Input.Password
+                ref={input}
+                aria-label="登录密码"
+                placeholder="请输入登录密码"
+                autoComplete="current-password"
+                size="large"
+              />
+            </Form.Item>
+            {error && <Alert type="error" title={error} showIcon className="screen-lock-error" />}
+            <Button type="primary" htmlType="submit" block size="large" loading={isBusy}>
+              解锁
+            </Button>
+          </Form>
+          <Button type="link" onClick={handleLogout} disabled={isBusy}>
+            退出重新登录
           </Button>
-        </Form>
-        <Button type="link" onClick={handleLogout} disabled={isBusy}>
-          退出重新登录
-        </Button>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

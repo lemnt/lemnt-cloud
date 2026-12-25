@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { getSpuList, getCategoryList } from './catalogApi';
+import { getSpuList, getCategoryList, getCategoryTree, getBrandPage } from './catalogApi';
 const { mockedRequest } = vi.hoisted(() => ({ mockedRequest: vi.fn() }));
 vi.mock('@/api/request', () => ({ request: mockedRequest }));
 beforeEach(() => mockedRequest.mockReset());
@@ -219,4 +219,63 @@ it('库存分组独立于上下架状态，查询与统计使用实际库存字�
     data: { onShelf: 1, offShelf: 2, recycled: 3, soldOut: 2, lowStock: 3 },
   });
   expect(await api.getSpuStatusCounts({})).toMatchObject({ soldOut: 2, lowStock: 3 });
+});
+
+it('分类树保留真实父子关系及字符串Long，品牌管理调用服务端分页', async () => {
+  mockedRequest.mockResolvedValueOnce({
+    code: 200,
+    data: [
+      {
+        id: '9007199254740993',
+        name: '根分类',
+        sort: 0,
+        status: 'ENABLED',
+        children: [
+          { id: '9007199254740995', name: '子分类', sort: 0, status: 'DISABLED', children: [] },
+        ],
+      },
+    ],
+  });
+  const tree = await getCategoryTree();
+  expect(tree[0].children?.[0]).toMatchObject({
+    id: '9007199254740995',
+    parentId: '9007199254740993',
+    status: 'DISABLED',
+  });
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/categories/tree' });
+  mockedRequest.mockResolvedValueOnce({
+    code: 200,
+    rows: [{ id: '2', name: '品牌', sort: 0, status: 'ENABLED' }],
+    total: 121,
+  });
+  expect(await getBrandPage({ pageNum: 3, pageSize: 20, status: 'ENABLED' })).toMatchObject({
+    total: 121,
+    data: [{ id: '2' }],
+  });
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/brands/page',
+    params: { pageNum: 3, pageSize: 20, status: 'ENABLED' },
+  });
+});
+
+it('通用关键词在商品分页及状态统计中保留精确字符串，不替换既有名称参数', async () => {
+  const { getSpuStatusCounts } = await import('./catalogApi');
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 0 });
+  await getSpuList({ keyword: ' 9007199254740993 ', pageNum: 1, pageSize: 20 });
+  expect(mockedRequest).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      url: '/spus',
+      params: expect.objectContaining({ keyword: '9007199254740993', pageNum: 1 }),
+    }),
+  );
+  mockedRequest.mockResolvedValueOnce({
+    data: { onShelf: 0, offShelf: 0, recycled: 0, soldOut: 0, lowStock: 0 },
+  });
+  await getSpuStatusCounts({ keyword: ' SKU-100 ' });
+  expect(mockedRequest).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      url: '/spus/count',
+      params: expect.objectContaining({ keyword: 'SKU-100' }),
+    }),
+  );
 });

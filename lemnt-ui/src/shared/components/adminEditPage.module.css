@@ -1,7 +1,7 @@
 .content,
 .wide {
   min-width: 0;
-  margin-inline: auto;
+  margin-inline: 0;
   padding-bottom: 80px;
 }
 
@@ -10,7 +10,7 @@
 }
 
 .wide {
-  max-width: 1560px;
+  width: 100%;
 }
 
 .content :global(.ant-form-item),
@@ -32,7 +32,8 @@
 }
 
 .footer :global(.ant-btn) {
-  min-width: 80px;
+  min-width: 88px;
+  min-height: 36px;
 }
 
 @media (max-width: 575px) {
@@ -48,5 +49,62 @@
 
   .footer :global(.ant-btn) {
     min-width: 68px;
+  }
+}
+
+.heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.heading :global(.ant-btn) {
+  padding-inline: 0;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.headingDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--ant-color-border-secondary, #e8edf4);
+  flex-shrink: 0;
+}
+
+.headingTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.footer:global(.ant-pro-footer-bar) {
+  justify-content: flex-end;
+}
+
+.footer :global(.ant-pro-footer-bar-left:empty) {
+  display: none;
+}
+
+.footer :global(.ant-pro-footer-bar-right) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer :global(.ant-pro-footer-bar-right > .ant-btn) {
+  margin-inline: 0;
+}
+
+@media (max-width: 575px) {
+  .heading {
+    gap: 5px;
+  }
+
+  .heading :global(.ant-btn) {
+    font-size: 13px;
   }
 }

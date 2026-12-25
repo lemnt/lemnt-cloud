@@ -17,7 +17,10 @@ vi.mock('@ant-design/pro-components', () => ({
     return <div>列表</div>;
   },
 }));
-vi.mock('antd', () => ({ Grid: { useBreakpoint: () => screens } }));
+vi.mock('antd', () => ({
+  Grid: { useBreakpoint: () => screens },
+  Tabs: () => <div>状态标签</div>,
+}));
 
 const columns: ProColumns<Row>[] = [
   { title: '编号', dataIndex: 'id' },
@@ -34,7 +37,7 @@ it('标准列表提供默认密度、搜索、操作栏与分页，并保持业�
     expect.objectContaining({
       className: 'admin-pro-table',
       defaultSize: 'middle',
-      search: { labelWidth: 'auto' },
+      search: { labelWidth: 'auto', layout: 'vertical' },
       options: { density: true, reload: true, setting: true, fullScreen: false },
       pagination: expect.objectContaining({
         defaultCurrent: 1,
@@ -42,10 +45,17 @@ it('标准列表提供默认密度、搜索、操作栏与分页，并保持业�
         showSizeChanger: true,
         pageSizeOptions: [10, 20, 50, 100],
       }),
-      scroll: { x: 'max-content' },
+      scroll: { x: 732 },
+      tableLayout: 'fixed',
       request,
       rowKey: 'id',
-      columns,
+      columns: [
+        expect.objectContaining({ title: '编号', width: 164 }),
+        expect.objectContaining({ title: '名称', minWidth: 224, width: undefined }),
+        expect.objectContaining({ title: '信息', width: 224 }),
+        expect.objectContaining({ title: '操作', width: 120 }),
+        columns[4],
+      ],
     }),
   );
 });
@@ -76,7 +86,7 @@ it('受控分页、选项、搜索及自定义横向滚动覆盖默认值', () =
   expect(renderTable).toHaveBeenLastCalledWith(
     expect.objectContaining({
       defaultSize: 'large',
-      search: { labelWidth: 72 },
+      search: { labelWidth: 72, layout: 'vertical' },
       options: expect.objectContaining({ reload: false }),
       pagination: expect.objectContaining({
         current: 3,
@@ -111,8 +121,60 @@ it('小屏取消固定操作列，保留宽度和原数据列定义', () => {
     const props = renderTable.mock.lastCall?.[0] as ProTableProps<Row, Record<string, unknown>>;
     expect(props.columns?.[3]).toMatchObject({ title: '操作', width: 120, fixed: undefined });
     expect(columns[3].fixed).toBe('right');
-    expect(props.scroll).toEqual({ x: 'max-content' });
+    expect(props.scroll).toEqual({ x: 732 });
   } finally {
     screens.md = true;
   }
+});
+
+it('状态标签作为原生表格卡片头，保留搜索、分页及业务操作', () => {
+  const onChange = vi.fn();
+  const onSubmit = vi.fn();
+  const toolBarRender = vi.fn();
+  renderToStaticMarkup(
+    <AdminProTable<Row>
+      columns={columns}
+      statusTabs={{
+        activeKey: 'active',
+        items: [{ key: 'active', label: '启用' }],
+        onChange,
+      }}
+      toolBarRender={toolBarRender}
+      onSubmit={onSubmit}
+      cardProps={{ title: '数据' }}
+    />,
+  );
+  const props = renderTable.mock.lastCall?.[0] as ProTableProps<Row, Record<string, unknown>>;
+  expect(props.className).toBe('admin-pro-table admin-status-table');
+  expect(props.cardProps).toMatchObject({ headerBordered: true });
+  expect(props.toolBarRender).toBe(toolBarRender);
+  expect(props.onSubmit).toBe(onSubmit);
+  expect(props.search).toEqual({ labelWidth: 'auto', layout: 'vertical' });
+});
+
+it('运营工作区仅统计默认可见列且保留原生列设置，普通表不改变列宽', () => {
+  const compact: ProColumns<Row>[] = [
+    { title: '编号', dataIndex: 'id', width: 100 },
+    { title: '名称', dataIndex: 'name', width: 180 },
+    { title: '辅助信息', key: 'optional', width: 220 },
+    { title: '操作', key: 'action', valueType: 'option', fixed: 'right', width: 152 },
+  ];
+  renderToStaticMarkup(
+    <AdminProTable<Row> columns={compact} workspaceColumns={{ defaultHidden: ['optional'] }} />,
+  );
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      scroll: { x: 432 },
+      columnsState: expect.objectContaining({
+        defaultValue: { optional: { show: false } },
+        value: { optional: { show: false } },
+      }),
+      columns: expect.arrayContaining([
+        expect.objectContaining({ title: '编号', width: 100 }),
+        expect.objectContaining({ title: '辅助信息', width: 220 }),
+      ]),
+    }),
+  );
+  renderToStaticMarkup(<AdminProTable<Row> columns={compact} />);
+  expect(renderTable).toHaveBeenLastCalledWith(expect.objectContaining({ scroll: { x: 764 } }));
 });

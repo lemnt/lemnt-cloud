@@ -23,7 +23,9 @@ export function RolePermissionTree({
   standalone = false,
   onChange,
 }: RolePermissionTreeProps) {
-  const [expanded, setExpanded] = useState<number[]>(() => nodes.map((node) => node.id));
+  const [expanded, setExpanded] = useState<number[]>(() =>
+    standalone ? [] : nodes.map((node) => node.id),
+  );
   const [search, setSearch] = useState('');
   const { token } = theme.useToken();
   const allKeys = permissionNodeIds(nodes);
@@ -64,7 +66,7 @@ export function RolePermissionTree({
     setSearch(next);
     const text = next.trim().toLocaleLowerCase();
     if (!text) {
-      setExpanded(nodes.map((node) => node.id));
+      setExpanded(standalone ? [] : nodes.map((node) => node.id));
       return;
     }
     const ancestors = new Set<number>();

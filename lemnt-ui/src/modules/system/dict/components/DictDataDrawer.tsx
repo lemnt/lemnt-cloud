@@ -1,12 +1,12 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormDigit,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
-  ProTable,
 } from '@ant-design/pro-components';
-import { App, Button, Drawer, Popconfirm, Tag } from 'antd';
+import { App, Button, Card, Drawer, Popconfirm, Tag } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { SystemStatus, systemStatusEnum, systemStatusOptions } from '@/modules/system/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -18,6 +18,7 @@ import {
   updateDictData,
 } from '../api/dictApi';
 import { dictKeys } from '../hooks/dictKeys';
+import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminModalForm as ModalForm } from '@/shared/components/AdminModalForm';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import type { CreateDictDataRequest, DictData, DictType } from '../types';
@@ -25,6 +26,7 @@ import type { CreateDictDataRequest, DictData, DictType } from '../types';
 interface DictDataDrawerProps {
   dictionary: DictType;
   onClose: () => void;
+  embedded?: boolean;
 }
 const colors: Record<string, string | undefined> = {
   default: undefined,
@@ -35,7 +37,7 @@ const colors: Record<string, string | undefined> = {
   danger: 'error',
 };
 
-export function DictDataDrawer({ dictionary, onClose }: DictDataDrawerProps) {
+export function DictDataDrawer({ dictionary, onClose, embedded }: DictDataDrawerProps) {
   const action = useRef<ActionType | undefined>(undefined);
   const [initial, setInitial] = useState<CreateDictDataRequest>();
   const [editingId, setEditingId] = useState<number>();
@@ -108,7 +110,7 @@ export function DictDataDrawer({ dictionary, onClose }: DictDataDrawerProps) {
       render: (_, row) => [
         can('system:dict:edit') && (
           <Button key="edit" type="link" disabled={isOpening} onClick={() => showForm(row)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('system:dict:remove') && (
@@ -118,16 +120,16 @@ export function DictDataDrawer({ dictionary, onClose }: DictDataDrawerProps) {
             onConfirm={() => handleDelete([row.dictCode])}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
       ],
     },
   ];
-  return (
-    <Drawer title={`${dictionary.dictName}：字典数据`} open size={1000} onClose={onClose}>
-      <ProTable<DictData>
+  const contents = (
+    <>
+      <AdminProTable<DictData>
         rowKey="dictCode"
         actionRef={action}
         columns={columns}
@@ -153,7 +155,7 @@ export function DictDataDrawer({ dictionary, onClose }: DictDataDrawerProps) {
         toolBarRender={() => [
           can('system:dict:add') && (
             <Button key="add" type="primary" loading={isOpening} onClick={() => showForm()}>
-              新增
+              新增字典项
             </Button>
           ),
           can('system:dict:remove') && (
@@ -234,6 +236,23 @@ export function DictDataDrawer({ dictionary, onClose }: DictDataDrawerProps) {
           <ProFormTextArea name="remark" label="备注" />
         </ModalForm>
       )}
+    </>
+  );
+  return embedded ? (
+    <Card
+      size="small"
+      title={`${dictionary.dictName}：字典数据`}
+      extra={
+        <Button type="text" onClick={onClose}>
+          关闭
+        </Button>
+      }
+    >
+      {contents}
+    </Card>
+  ) : (
+    <Drawer title={`${dictionary.dictName}：字典数据`} open size={1000} onClose={onClose}>
+      {contents}
     </Drawer>
   );
 }

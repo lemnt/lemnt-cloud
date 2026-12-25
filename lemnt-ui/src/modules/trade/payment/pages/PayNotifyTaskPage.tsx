@@ -1,3 +1,6 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result, Table } from 'antd';
@@ -23,8 +26,10 @@ export function PayNotifyTaskPage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:pay-notify';
-  const [filters, setFilters] = useState<Omit<api.PayNotifyFilter, 'pageNum' | 'pageSize'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<
+    Omit<api.PayNotifyFilter, 'pageNum' | 'pageSize'>
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [selected, setSelected] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -48,32 +53,39 @@ export function PayNotifyTaskPage() {
     }
   }
   const columns: ProColumns<api.PayNotifyTask>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '类型', dataIndex: 'type', valueType: 'select', valueEnum: typeEnum },
-    { title: '业务单号', dataIndex: 'bizNo' },
-    { title: '订单号', dataIndex: 'orderNo' },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
+    {
+      title: '任务编号',
+      width: 180,
+      dataIndex: 'id',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.id}
+          onDetail={can(prefix + ':query') ? () => setSelected(row.id) : undefined}
+        />
+      ),
+    },
+    { title: '类型', width: 110, dataIndex: 'type', valueType: 'select', valueEnum: typeEnum },
+    { title: '业务单号', width: 180, dataIndex: 'bizNo' },
+    { title: '订单号', width: 180, dataIndex: 'orderNo' },
+    { title: '状态', width: 104, dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     {
       title: '尝试次数',
+      width: 88,
       dataIndex: 'notifyTimes',
       search: false,
       render: (_, row) => `${row.notifyTimes}/${row.maxNotifyTimes}`,
     },
-    { title: '下次派发', dataIndex: 'nextNotifyTime', search: false },
-    { title: '最后响应', dataIndex: 'lastResponse', search: false, ellipsis: true },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '下次派发', width: 170, dataIndex: 'nextNotifyTime', search: false },
+    { title: '最后响应', width: 220, dataIndex: 'lastResponse', search: false, ellipsis: true },
+    { title: '创建时间', width: 170, dataIndex: 'createTime', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 150,
+      width: 138,
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setSelected(row.id)}>
-              详情
-            </Button>
-          )}
           {can(prefix + ':retry') && row.status !== 'SUCCESS' && (
             <Popconfirm
               title="确认重发该任务？"
@@ -89,7 +101,7 @@ export function PayNotifyTaskPage() {
               }}
             >
               <Button type="link" disabled={retry.isPending}>
-                重发
+                {LIST_ACTION.retryDispatch}
               </Button>
             </Popconfirm>
           )}
@@ -110,12 +122,15 @@ export function PayNotifyTaskPage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['lastResponse', 'createTime', 'orderNo'] }}
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 1200 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

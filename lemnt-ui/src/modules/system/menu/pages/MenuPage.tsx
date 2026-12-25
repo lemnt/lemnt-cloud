@@ -1,7 +1,10 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useEffect, useRef, useState } from 'react';
 
-import { App, Button, Popconfirm } from 'antd';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { useSession } from '@/stores/userStore';
@@ -11,30 +14,41 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { deleteMenu, getMenuList } from '../api/menuApi';
 import { menuKeys } from '../hooks/menuKeys';
 import { menuTree } from '../types';
-import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import type { ProColumns } from '@ant-design/pro-components';
 import type { Menu, MenuQuery } from '../types';
 
 export default function MenuPage() {
-  const action = useRef<ActionType | undefined>(undefined);
   const navigate = useNavigate();
   const location = useLocation();
   const lastReload = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (location.state?.reloadFromEdit && location.key !== lastReload.current) {
-      lastReload.current = location.key;
-      action.current?.reload();
-    }
-  }, [location.key, location.state]);
   const [expanded, setExpanded] = useState<React.Key[]>([]);
-  const [rowIds, setRowIds] = useState<number[]>([]);
+  const [filters, setFilters] = useAdminListState<MenuQuery>('filters', {});
+  const [selectedMenu, setSelectedMenu] = useAdminListState<string | undefined>(
+    'selectedMenu',
+    undefined,
+  );
   const { message } = App.useApp();
   const { can } = usePermission();
   const queryClient = useQueryClient();
   const initialize = useSession((state) => state.initialize);
+  const list = useQuery({
+    queryKey: menuKeys.list(filters),
+    queryFn: () => getMenuList(filters),
+    enabled: can('system:menu:list'),
+  });
+  const refetchList = list.refetch;
+  const tree = menuTree(list.data ?? []);
+  const rowIds = (list.data ?? []).map((row) => row.menuId);
 
+  useEffect(() => {
+    if (location.state?.reloadFromEdit && location.key !== lastReload.current) {
+      lastReload.current = location.key;
+      void refetchList();
+    }
+  }, [location.key, location.state, refetchList]);
   async function refreshMenus() {
     await queryClient.invalidateQueries({ queryKey: menuKeys.all });
-    action.current?.reload();
+    await list.refetch();
     await queryClient.invalidateQueries({ queryKey: ['session', 'menus'] });
     try {
       await initialize();
@@ -71,7 +85,7 @@ export default function MenuPage() {
             type="link"
             onClick={() => navigate(`/system/menu/edit?id=${record.menuId}`)}
           >
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         record.menuType !== 'F' && can('system:menu:add') && (
@@ -80,7 +94,7 @@ export default function MenuPage() {
             type="link"
             onClick={() => navigate(`/system/menu/edit?parentId=${record.menuId}`)}
           >
-            新增子菜单
+            {LIST_ACTION.addChildMenu}
           </Button>
         ),
         can('system:menu:remove') && (
@@ -98,7 +112,7 @@ export default function MenuPage() {
             }}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -106,40 +120,63 @@ export default function MenuPage() {
     },
   ];
 
+  if (!can('system:menu:list')) return <Result status="403" title="没有菜单列表权限" />;
   return (
     <AdminListPage title="菜单管理">
-      <AdminProTable<Menu, MenuQuery>
-        search={{ labelWidth: 'auto' }}
-        rowKey="menuId"
-        actionRef={action}
-        columns={columns}
-        scroll={{ x: 'max-content' }}
-        pagination={false}
-        expandable={{
-          expandedRowKeys: expanded,
-          onExpandedRowsChange: (keys) => setExpanded([...keys]),
-        }}
-        request={async (params) => {
-          const filters = { menuName: params.menuName, status: params.status };
-          const items = await queryClient.fetchQuery({
-            queryKey: menuKeys.list(filters),
-            queryFn: () => getMenuList(filters),
-          });
-          setRowIds(items.map((item) => item.menuId));
-          return { data: menuTree(items), success: true };
-        }}
-        onRequestError={(error) => message.error(error.message)}
-        toolBarRender={() => [
-          can('system:menu:add') && (
-            <Button key="add" type="primary" onClick={() => navigate('/system/menu/edit')}>
-              新增
-            </Button>
-          ),
-          <Button key="expand" onClick={() => setExpanded(expanded.length ? [] : rowIds)}>
-            {expanded.length ? '折叠全部' : '展开全部'}
-          </Button>,
-        ]}
-      />
+      {list.isError && (
+        <Alert
+          type="error"
+          title="菜单读取失败"
+          action={<Button onClick={() => void list.refetch()}>重试</Button>}
+        />
+      )}
+      <AdminTreePanel
+        title="菜单树"
+        nodes={mapAdminTree(
+          tree,
+          (row) => String(row.menuId),
+          (row) => row.menuName,
+        )}
+        selected={selectedMenu}
+        onSelect={setSelectedMenu}
+        loading={list.isLoading}
+      >
+        <AdminProTable<Menu, MenuQuery>
+          rememberContext="main"
+          search={{ labelWidth: 'auto' }}
+          rowKey="menuId"
+          columns={columns}
+          scroll={{ x: 'max-content' }}
+          pagination={false}
+          expandable={{
+            expandedRowKeys: expanded,
+            onExpandedRowsChange: (keys) => setExpanded([...keys]),
+          }}
+          loading={list.isFetching}
+          dataSource={filterAdminTree(tree, selectedMenu, (row) => String(row.menuId))}
+          onSubmit={(params) => {
+            setSelectedMenu(undefined);
+            setFilters({
+              menuName: typeof params.menuName === 'string' ? params.menuName : undefined,
+              status: typeof params.status === 'string' ? params.status : undefined,
+            });
+          }}
+          onReset={() => {
+            setSelectedMenu(undefined);
+            setFilters({});
+          }}
+          toolBarRender={() => [
+            can('system:menu:add') && (
+              <Button key="add" type="primary" onClick={() => navigate('/system/menu/edit')}>
+                新增菜单
+              </Button>
+            ),
+            <Button key="expand" onClick={() => setExpanded(expanded.length ? [] : rowIds)}>
+              {expanded.length ? '折叠全部' : '展开全部'}
+            </Button>,
+          ]}
+        />
+      </AdminTreePanel>
     </AdminListPage>
   );
 }

@@ -1,6 +1,11 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
+import { LIST_ACTION } from '@/shared/components/listActions';
+import { useRef, useState } from 'react';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Descriptions, Drawer, Result, Table } from 'antd';
+import { Alert, App, Button, Descriptions, Drawer, Result } from 'antd';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -15,31 +20,32 @@ function newRequestNo() {
 /** 会员钱包：查看余额与流水，人工调整以 requestNo 幂等。 */
 export function WalletPage() {
   const { can } = usePermission(),
-    { message } = App.useApp(),
+    { message, modal } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:wallet';
-  const [filters, setFilters] = useState<{ memberId?: string }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
-  const [detailMember, setDetailMember] = useState<string>();
+  const [params, setParams] = useSearchParams();
+  const rawId = params.get('memberId') ?? '';
+  const linkedId =
+    /^[1-9]\d{0,18}$/.test(rawId) && BigInt(rawId) <= 9223372036854775807n ? rawId : undefined;
+  const filters = { memberId: linkedId };
+  const invalidLinkedId = !!rawId && !linkedId;
+  const adjusting = useRef(false);
+  const [walletPage, setWalletPage] = useAdminListState('wallet-page', {
+    memberId: linkedId,
+    pageNum: 1,
+    pageSize: 20,
+  });
+  const page = {
+    pageNum: walletPage.memberId === linkedId ? walletPage.pageNum : 1,
+    pageSize: walletPage.pageSize,
+  };
+  const setPage = (value: { pageNum: number; pageSize: number }) =>
+    setWalletPage({ ...value, memberId: linkedId });
   const [adjustMember, setAdjustMember] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
     queryFn: () => api.getWallets({ ...filters, ...page }),
-    enabled: can(prefix + ':list'),
-  });
-  const detail = useQuery({
-    queryKey: [prefix, 'detail', detailMember],
-    queryFn: () => api.getWallet(detailMember ?? ''),
-    enabled: !!detailMember && can(prefix + ':query'),
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-  const transactions = useQuery({
-    queryKey: [prefix, 'transactions', detailMember],
-    queryFn: () => api.getWalletTransactions(detailMember ?? '', { pageNum: 1, pageSize: 50 }),
-    enabled: !!detailMember && can(prefix + ':query'),
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    enabled: can(prefix + ':list') && !invalidLinkedId,
   });
   const adjust = useMutation({
     mutationFn: (values: api.WalletAdjustValues) => api.adjustWallet(adjustMember ?? '', values),
@@ -52,28 +58,39 @@ export function WalletPage() {
     }
   }
   const columns: ProColumns<api.Wallet>[] = [
-    { title: '钱包编号', dataIndex: 'id', search: false },
-    { title: '会员编号', dataIndex: 'memberId' },
-    { title: '可用余额', dataIndex: 'balance', search: false },
-    { title: '冻结金额', dataIndex: 'freezePrice', search: false },
-    { title: '累计净消费', dataIndex: 'totalExpense', search: false },
-    { title: '累计充值', dataIndex: 'totalRecharge', search: false },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
+    {
+      title: '钱包编号',
+      width: 190,
+      dataIndex: 'id',
+      search: false,
+      render: (_, row) => (
+        <BusinessDetailLink target="wallet" value={row.memberId}>
+          {row.id}
+        </BusinessDetailLink>
+      ),
+    },
+    {
+      title: '会员编号',
+      width: 182,
+      dataIndex: 'memberId',
+      initialValue: rawId || undefined,
+      render: (_, row) => <BusinessDetailLink target="member" value={row.memberId} />,
+    },
+    { title: '可用余额', width: 120, dataIndex: 'balance', search: false },
+    { title: '冻结金额', width: 110, dataIndex: 'freezePrice', search: false },
+    { title: '累计净消费', width: 120, dataIndex: 'totalExpense', search: false },
+    { title: '累计充值', width: 120, dataIndex: 'totalRecharge', search: false },
+    { title: '创建时间', width: 164, dataIndex: 'createTime', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 172,
+      width: 125,
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setDetailMember(row.memberId)}>
-              详情
-            </Button>
-          )}
           {can(prefix + ':adjust') && (
             <Button type="link" onClick={() => setAdjustMember(row.memberId)}>
-              调整余额
+              {LIST_ACTION.adjustBalance}
             </Button>
           )}
         </>
@@ -81,9 +98,9 @@ export function WalletPage() {
     },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包列表权限" />;
-  const value = detail.data;
   return (
     <AdminListPage title="会员钱包">
+      {invalidLinkedId && <Alert type="warning" title="会员编号不合法，请重置筛选或输入正确编号" />}
       {rows.isError && (
         <Alert
           type="error"
@@ -93,23 +110,35 @@ export function WalletPage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['createTime'] }}
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        key={rawId || 'all-wallets'}
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新
           </Button>,
         ]}
         onSubmit={(v) => {
-          setFilters({ memberId: typeof v.memberId === 'string' ? v.memberId : undefined });
+          const memberId =
+            typeof v.memberId === 'string' ? v.memberId.trim() || undefined : undefined;
+          if (
+            memberId &&
+            (!/^[1-9]\d{0,18}$/.test(memberId) || BigInt(memberId) > 9223372036854775807n)
+          ) {
+            message.warning('会员编号不合法');
+            return;
+          }
+          setParams(memberId ? { memberId } : {}, { replace: true });
           setPage({ ...page, pageNum: 1 });
         }}
         onReset={() => {
-          setFilters({});
+          setParams({}, { replace: true });
           setPage({ ...page, pageNum: 1 });
         }}
         pagination={{
@@ -119,54 +148,6 @@ export function WalletPage() {
           onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
         }}
       />
-      <Drawer
-        open={!!detailMember}
-        title="钱包详情"
-        onClose={() => setDetailMember(undefined)}
-        width={760}
-      >
-        {detail.isFetching ? (
-          '正在读取…'
-        ) : detail.isError ? (
-          <Alert
-            type="error"
-            title="详情读取失败"
-            description={String(detail.error)}
-            action={<Button onClick={() => detail.refetch()}>重试</Button>}
-          />
-        ) : (
-          value && (
-            <>
-              <Descriptions
-                column={2}
-                items={[
-                  { key: 'member', label: '会员编号', children: value.memberId },
-                  { key: 'balance', label: '可用余额', children: value.balance },
-                  { key: 'freeze', label: '冻结金额', children: value.freezePrice },
-                  { key: 'expense', label: '累计净消费', children: value.totalExpense },
-                  { key: 'recharge', label: '累计充值', children: value.totalRecharge },
-                ]}
-              />
-              <Table
-                rowKey={(row) => row.transactionNo}
-                size="small"
-                loading={transactions.isFetching}
-                dataSource={transactions.data?.records ?? []}
-                pagination={false}
-                scroll={{ y: 360 }}
-                columns={[
-                  { title: '流水号', dataIndex: 'transactionNo', ellipsis: true },
-                  { title: '类型', dataIndex: 'bizType' },
-                  { title: '业务单号', dataIndex: 'bizNo', ellipsis: true },
-                  { title: '金额', dataIndex: 'amount' },
-                  { title: '交易后余额', dataIndex: 'balanceAfter' },
-                  { title: '时间', dataIndex: 'createTime' },
-                ]}
-              />
-            </>
-          )
-        )}
-      </Drawer>
       {adjustMember && (
         <AdminModalForm<api.WalletAdjustValues>
           key={adjustMember}
@@ -179,8 +160,31 @@ export function WalletPage() {
             if (!open && !adjust.isPending) setAdjustMember(undefined);
           }}
           onFinish={async (values) => {
-            if (adjust.isPending || !can(prefix + ':adjust')) return false;
+            if (adjusting.current || adjust.isPending || !can(prefix + ':adjust')) return false;
+            adjusting.current = true;
             try {
+              const approved = await new Promise<boolean>((resolve) => {
+                modal.confirm({
+                  title: '确认钱包余额调整',
+                  content: (
+                    <Descriptions
+                      size="small"
+                      column={1}
+                      items={[
+                        { key: 'member', label: '会员编号', children: adjustMember },
+                        { key: 'amount', label: '调整金额（元）', children: values.amount },
+                        { key: 'reason', label: '调整原因', children: values.reason },
+                        { key: 'request', label: '请求编号', children: values.requestNo },
+                      ]}
+                    />
+                  ),
+                  okText: '确认记账',
+                  cancelText: '继续编辑',
+                  onOk: () => resolve(true),
+                  onCancel: () => resolve(false),
+                });
+              });
+              if (!approved || !can(prefix + ':adjust')) return false;
               await adjust.mutateAsync(values);
               message.success('已调整余额');
               setAdjustMember(undefined);
@@ -189,9 +193,12 @@ export function WalletPage() {
             } catch (e) {
               message.error(String(e));
               return false;
+            } finally {
+              adjusting.current = false;
             }
           }}
         >
+          <Alert type="warning" title="金额变更须确认后记账；余额以服务端校验及最终回执为准。" />
           <ProFormText
             name="requestNo"
             label="请求编号"
@@ -223,8 +230,11 @@ export function WalletPage() {
 export function WalletTransferPage() {
   const { can } = usePermission();
   const prefix = 'trade:wallet-transfer';
-  const [filters, setFilters] = useState<{ fromMemberId?: string; toMemberId?: string }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{ fromMemberId?: string; toMemberId?: string }>(
+    'transfer-filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('transfer-page', { pageNum: 1, pageSize: 20 });
   const [selected, setSelected] = useState<string>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -239,25 +249,34 @@ export function WalletTransferPage() {
     refetchOnReconnect: false,
   });
   const columns: ProColumns<api.WalletTransfer>[] = [
-    { title: '转账单号', dataIndex: 'transferNo', search: false },
-    { title: '转出会员', dataIndex: 'fromMemberId' },
-    { title: '转入会员', dataIndex: 'toMemberId' },
-    { title: '金额（元）', dataIndex: 'amount', search: false },
-    { title: '备注', dataIndex: 'remark', search: false, ellipsis: true },
-    { title: '状态', dataIndex: 'status', search: false },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
     {
-      title: '操作',
-      valueType: 'option',
-      width: 100,
-      fixed: 'right',
-      render: (_, row) =>
-        can(prefix + ':query') && (
-          <Button type="link" onClick={() => setSelected(row.transferNo)}>
-            详情
-          </Button>
-        ),
+      title: '转账单号',
+      width: 210,
+      dataIndex: 'transferNo',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.transferNo}
+          onDetail={can(prefix + ':query') ? () => setSelected(row.transferNo) : undefined}
+        />
+      ),
     },
+    {
+      title: '转出会员',
+      width: 175,
+      dataIndex: 'fromMemberId',
+      render: (_, row) => <BusinessDetailLink target="member" value={row.fromMemberId} />,
+    },
+    {
+      title: '转入会员',
+      width: 175,
+      dataIndex: 'toMemberId',
+      render: (_, row) => <BusinessDetailLink target="member" value={row.toMemberId} />,
+    },
+    { title: '金额（元）', width: 120, dataIndex: 'amount', search: false },
+    { title: '状态', width: 90, dataIndex: 'status', search: false },
+    { title: '备注', width: 175, dataIndex: 'remark', search: false, ellipsis: true },
+    { title: '创建时间', width: 165, dataIndex: 'createTime', search: false },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title="没有钱包转账列表权限" />;
   const value = detail.data;
@@ -272,12 +291,15 @@ export function WalletTransferPage() {
         />
       )}
       <AdminProTable
+        workspaceColumns={{ defaultHidden: ['remark'] }}
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
+
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

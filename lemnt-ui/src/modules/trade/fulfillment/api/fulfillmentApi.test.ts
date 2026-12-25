@@ -1,12 +1,15 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import {
   shipOrder,
+  getOrders,
   getOrderPromotions,
   getOrderStatistics,
+  orderStatisticsFilter,
   getOrderWorkload,
   getAfterSalePromotions,
   refundAfterSale,
 } from './fulfillmentApi';
+import { fulfillmentKeys } from '../constants';
 const { mockedRequest } = vi.hoisted(() => ({ mockedRequest: vi.fn() }));
 vi.mock('@/api/request', () => ({ request: mockedRequest }));
 beforeEach(() => mockedRequest.mockReset());
@@ -177,4 +180,114 @@ it('零现金售后没有支付退款编号，不能接受伪造的非零无流�
     },
   });
   await expect(refundAfterSale('RF1')).rejects.toThrow();
+});
+
+it('后台备注使用独立接口，允许清空且拒绝未确认更新', async () => {
+  const api = await import('./fulfillmentApi');
+  mockedRequest.mockResolvedValueOnce({ data: { remark: '旧备注' } });
+  expect(await api.getOrderRemark('TR1')).toBe('旧备注');
+  expect(mockedRequest).toHaveBeenLastCalledWith({ url: '/trade/admin/orders/TR1/remark' });
+  mockedRequest.mockResolvedValueOnce({ data: true });
+  await api.updateOrderRemark('TR1', '');
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/TR1/remark',
+    method: 'PUT',
+    data: { remark: '' },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: false });
+  await expect(api.updateOrderRemark('TR1', '新备注')).rejects.toThrow('未确认');
+  await expect(api.updateOrderRemark('TR1', 'x'.repeat(501))).rejects.toThrow('500');
+});
+
+it('订单日期与大整数会员编号通过真实分页契约发送，不在当前页做假筛选', async () => {
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 0 });
+  const params = {
+    memberId: '9007199254740993',
+    from: '2026-12-01',
+    to: '2026-12-24',
+    status: 'PAID',
+    pageNum: 2,
+    pageSize: 20,
+  };
+  expect(await getOrders(params)).toEqual({ records: [], total: 0 });
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/trade/admin/orders', params });
+});
+
+it('订单汇总完整应用列表筛选且分页不改变汇总缓存键或请求', async () => {
+  const filter = {
+    orderNo: ' TR1 ',
+    status: 'PAID',
+    memberId: '9223372036854775807',
+    from: '2026-12-01',
+    to: '2026-12-31',
+  };
+  const page = { ...filter, pageNum: 3, pageSize: 20 };
+  const current = orderStatisticsFilter(page);
+  const nextPage = { ...page, pageNum: 4, pageSize: 50 };
+  const expected = { ...filter, orderNo: 'TR1' };
+  expect(current).toEqual(expected);
+  expect(fulfillmentKeys.orderStatistics(current)).toEqual(
+    fulfillmentKeys.orderStatistics(orderStatisticsFilter(nextPage)),
+  );
+  expect(fulfillmentKeys.orderStatistics(current)).not.toEqual(
+    fulfillmentKeys.orderStatistics(orderStatisticsFilter({ ...filter, status: 'CLOSED' })),
+  );
+  mockedRequest.mockResolvedValueOnce({
+    data: {
+      orderCount: 32,
+      orderPayPrice: '9007199254740991.99',
+      afterSaleCount: 2,
+      afterSalePrice: '0.03',
+    },
+  });
+  expect(await getOrderStatistics(page)).toEqual({
+    orderCount: 32,
+    orderPayPrice: '9007199254740991.99',
+    afterSaleCount: 2,
+    afterSalePrice: '0.03',
+  });
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/summary',
+    params: expected,
+  });
+});
+
+it('订单运单过滤与汇总一致，状态计数忽略当前状态和分页', async () => {
+  const { getOrderStatusCounts, orderStatusCountsFilter } = await import('./fulfillmentApi');
+  const q = {
+    orderNo: 'TR1',
+    memberId: '9223372036854775807',
+    from: '2026-12-01',
+    to: '2026-12-31',
+    trackingNo: ' SF-1 ',
+    status: 'PAID',
+    pageNum: 9,
+    pageSize: 20,
+  };
+  expect(orderStatisticsFilter(q)).toEqual({
+    orderNo: 'TR1',
+    memberId: q.memberId,
+    from: q.from,
+    to: q.to,
+    trackingNo: 'SF-1',
+    status: 'PAID',
+  });
+  expect(orderStatusCountsFilter(q)).toEqual({
+    orderNo: 'TR1',
+    memberId: q.memberId,
+    from: q.from,
+    to: q.to,
+    trackingNo: 'SF-1',
+  });
+  const data = { total: 4, counts: { PAID: 3, SHIPPED: 1 } };
+  mockedRequest.mockResolvedValueOnce({ data });
+  expect(await getOrderStatusCounts(q)).toEqual(data);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/status-counts',
+    params: { orderNo: 'TR1', memberId: q.memberId, from: q.from, to: q.to, trackingNo: 'SF-1' },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: { total: 5, counts: data.counts } });
+  await expect(getOrderStatusCounts(q)).rejects.toThrow('不一致');
+  mockedRequest.mockResolvedValueOnce({ data: { total: 1, counts: { UNKNOWN: 1 } } });
+  await expect(getOrderStatusCounts(q)).rejects.toThrow('未知订单状态');
 });

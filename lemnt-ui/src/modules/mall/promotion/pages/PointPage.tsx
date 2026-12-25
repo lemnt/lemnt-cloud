@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { ActivityEntity } from '../components/activityListPresentation';
+import { LIST_ACTION } from '@/shared/components/listActions';
+import { activityStatusTabs } from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,8 +17,11 @@ export function PointActivityPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<Pick<PointActivityFilter, 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<Pick<PointActivityFilter, 'status'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
   const rows = useQuery({
     queryKey: ['point', 'activities', filters, page],
@@ -43,42 +49,50 @@ export function PointActivityPage() {
     }
   }
   const columns: ProColumns<PointActivity>[] = [
-    { title: '活动编号', dataIndex: 'id', search: false },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '所需积分', dataIndex: 'point', search: false },
-    { title: '补差金额', dataIndex: 'price', search: false },
     {
-      title: '库存',
+      title: '商品',
+      width: 270,
+      dataIndex: 'spuName',
+      search: false,
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.spuName ?? row.id}
+          id={row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () =>
+                  navigate(
+                    `/mall/promotion/point-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
+                  )
+              : undefined
+          }
+        />
+      ),
+    },
+    { title: '所需积分', width: 120, dataIndex: 'point', search: false },
+    { title: '补差金额（元）', width: 130, dataIndex: 'price', search: false },
+    {
+      title: '活动库存',
+      width: 110,
       dataIndex: 'stock',
       search: false,
       render: (_, row) => `${row.stock}/${row.totalStock}`,
     },
-    { title: '排序', dataIndex: 'sort', search: false },
+    { title: '排序', width: 80, dataIndex: 'sort', search: false },
     {
       title: '状态',
+      width: 100,
       dataIndex: 'status',
       valueType: 'select',
       valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
     },
+    { title: '活动编号', width: 182, dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 142,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() =>
-              navigate(
-                `/mall/promotion/point-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
-              )
-            }
-          >
-            详情
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
           <Button
             key="edit"
@@ -87,7 +101,7 @@ export function PointActivityPage() {
               navigate(`/mall/promotion/point-activity/edit?id=${encodeURIComponent(row.id)}`)
             }
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -97,7 +111,7 @@ export function PointActivityPage() {
             onConfirm={() => mutate(row.id, false)}
           >
             <Button type="link" disabled={change.isPending}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -108,7 +122,7 @@ export function PointActivityPage() {
             onConfirm={() => mutate(row.id, true)}
           >
             <Button type="link" danger disabled={change.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -127,23 +141,22 @@ export function PointActivityPage() {
         />
       )}
       <AdminProTable<PointActivity>
+        workspaceColumns={{ defaultHidden: ['sort', 'id'] }}
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        statusTabs={activityStatusTabs(filters.status, (status) => {
+          setFilters((current) => ({ ...current, status }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         options={{ reload: false }}
+        search={false}
         rowKey="id"
-        scroll={{ x: 1000 }}
-        columns={columns}
+
+        columns={columns.map((column) =>
+          column.dataIndex === 'status' ? { ...column, search: false } : column,
+        )}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        onSubmit={(v) => {
-          setFilters({
-            status:
-              v.status === 0 || v.status === '0'
-                ? 0
-                : v.status === 1 || v.status === '1'
-                  ? 1
-                  : undefined,
-          });
-          setPage({ ...page, pageNum: 1 });
-        }}
         onReset={() => {
           setFilters({});
           setPage({ ...page, pageNum: 1 });

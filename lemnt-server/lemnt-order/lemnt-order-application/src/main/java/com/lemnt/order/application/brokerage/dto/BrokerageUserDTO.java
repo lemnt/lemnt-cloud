@@ -2,10 +2,9 @@ package com.lemnt.order.application.brokerage.dto;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-/**
- * 分销用户输出。
- */
+/** 分销用户输出。 */
 public record BrokerageUserDTO(
         Long id,
         Long bindUserId,
@@ -15,5 +14,9 @@ public record BrokerageUserDTO(
         BigDecimal brokeragePrice,
         BigDecimal frozenPrice,
         long firstLevelCount,
-        long secondLevelCount)
+        long secondLevelCount,
+        String nickname,
+        String avatar,
+        LocalDateTime bindUserTime,
+        LocalDateTime brokerageTime)
         implements Serializable {}

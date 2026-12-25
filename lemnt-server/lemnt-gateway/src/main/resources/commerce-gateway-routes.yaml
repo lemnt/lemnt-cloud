@@ -84,6 +84,7 @@ spring:
                     _genkey_49: /trade/app/orders/{orderNo}/tracks
                     _genkey_50: /trade/app/brokerage/product-commission
                     _genkey_51: /trade/admin/orders/workload
+                    _genkey_52: /trade/admin/orders/status-counts
             - id: commerce-order-options
               uri: lb://lemnt-order
               order: -8
@@ -178,6 +179,7 @@ spring:
                     _genkey_82: /mall/app/comments
                     _genkey_83: /trade/app/brokerage/product-commission
                     _genkey_84: /trade/admin/orders/workload
+                    _genkey_85: /trade/admin/orders/status-counts
             - id: commerce-order-post
               uri: lb://lemnt-order
               order: -8
@@ -434,6 +436,7 @@ spring:
                     _genkey_28: /spus/export
                     _genkey_29: /spus/simple
                     _genkey_30: /spus/{id}
+                    _genkey_31: /spec-values/summaries
             - id: commerce-product-options
               uri: lb://lemnt-product
               order: -8
@@ -481,6 +484,9 @@ spring:
                     _genkey_35: /spus/{id}/restore
                     _genkey_36: /spus/{id}/shelf
                     _genkey_37: /app/comments
+                    _genkey_38: /spus/{id}/category
+                    _genkey_39: /spus/{id}/stock-adjustments/{skuId}
+                    _genkey_40: /spec-values/summaries
             - id: commerce-product-post
               uri: lb://lemnt-product
               order: -8
@@ -517,6 +523,8 @@ spring:
                     _genkey_5: /specs/{id}
                     _genkey_6: /spus/{id}
                     _genkey_7: /spus/{id}/shelf
+                    _genkey_8: /spus/{id}/category
+                    _genkey_9: /spus/{id}/stock-adjustments/{skuId}
             - id: commerce-promotion-delete
               uri: lb://lemnt-promotion
               order: -8
@@ -621,6 +629,9 @@ spring:
                     _genkey_67: /mall/app/articles
                     _genkey_68: /mall/app/articles/detail
                     _genkey_69: /mall/app/article-categories
+                    _genkey_70: /mall/promotion/diy-templates/{id}/versions
+                    _genkey_71: /mall/admin/coupon-issuances/preview/{templateId}
+                    _genkey_72: /mall/admin/coupon-issuances/{requestNo}
             - id: commerce-promotion-options
               uri: lb://lemnt-promotion
               order: -8
@@ -722,6 +733,11 @@ spring:
                     _genkey_89: /mall/app/articles/detail
                     _genkey_90: /mall/app/article-categories
                     _genkey_91: /mall/app/articles/{id}/browse
+                    _genkey_92: /mall/promotion/diy-templates/{id}/versions
+                    _genkey_93: /mall/promotion/diy-templates/{id}/versions/{versionId}/rollback
+                    _genkey_94: /mall/admin/coupon-issuances/preview/{templateId}
+                    _genkey_95: /mall/admin/coupon-issuances/{requestNo}
+                    _genkey_96: /mall/admin/coupon-issuances
             - id: commerce-promotion-post
               uri: lb://lemnt-promotion
               order: -8
@@ -750,6 +766,7 @@ spring:
                     _genkey_16: /mall/promotion/seckill-configs
                     _genkey_17: /mall/promotion/articles
                     _genkey_18: /mall/promotion/article-categories
+                    _genkey_19: /mall/admin/coupon-issuances
             - id: commerce-promotion-put
               uri: lb://lemnt-promotion
               order: -8
@@ -789,3 +806,4 @@ spring:
                     _genkey_27: /mall/promotion/articles/{id}
                     _genkey_28: /mall/promotion/article-categories/{id}
                     _genkey_29: /mall/app/articles/{id}/browse
+                    _genkey_30: /mall/promotion/diy-templates/{id}/versions/{versionId}/rollback

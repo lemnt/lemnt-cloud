@@ -11,14 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminFormStep, AdminStepForm } from '@/shared/components/AdminStepForm';
-import { FormSection } from '@/shared/components/FormSection';
-import formStyles from '@/shared/components/formSection.module.css';
-import { usePermission } from '@/shared/hooks/usePermission';
-import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
-import { createCouponTemplate, getCouponTemplates, updateCouponTemplate } from '../api/checkoutApi';
-import { couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
-import { checkoutKeys } from '../hooks/checkoutKeys';
-import { CouponTemplateDetails } from '../components/CouponTemplateDetails';
+import { couponTemplateSteps } from '../components/couponTemplateSteps';
 import { CouponScopeFields } from '../components/CouponScopeFields';
 import {
   COUPON_TEMPLATE_DEFAULTS,
@@ -28,6 +21,15 @@ import {
   validateCouponIssuance,
   validateCouponScope,
 } from '../couponTemplateForm';
+import { useBusinessBack } from '@/shared/components/BusinessDetailLink';
+import { FormSection } from '@/shared/components/FormSection';
+import formStyles from '@/shared/components/formSection.module.css';
+import { usePermission } from '@/shared/hooks/usePermission';
+import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
+import { createCouponTemplate, getCouponTemplates, updateCouponTemplate } from '../api/checkoutApi';
+import { couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
+import { checkoutKeys } from '../hooks/checkoutKeys';
+import { CouponTemplateDetails } from '../components/CouponTemplateDetails';
 import type { CouponTemplateCreateRequest } from '../types';
 
 const LIST_PATH = '/mall/coupon';
@@ -49,7 +51,9 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   const allowed =
     can('mall:coupon-template:list') &&
     (isEditing || (!viewOnly && can('mall:coupon-template:add')));
-  const back = () => navigate(listPath);
+  const businessBack = useBusinessBack(listPath);
+  const back = readOnly ? businessBack.back : () => navigate(listPath);
+  const backText = readOnly ? businessBack.backText : undefined;
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
     queryFn: getCouponTemplates,
@@ -58,32 +62,31 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     refetchOnReconnect: false,
   });
   const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
-  const scopeAccess = {
-    spu: can('product:spu:list'),
-    category: can('product:category:list'),
-  };
+  const scopeAccess = { spu: can('product:spu:list'), category: can('product:category:list') };
   const save = useMutation({
     mutationFn: async (values: CouponTemplateCreateRequest) => {
       validateCouponBenefit(values);
       validateCouponIssuance(values, current?.issuedCount);
       validateCouponScope(values, scopeAccess, current);
-      const payload = couponTemplatePayload(values);
+      if (values.takeType === 'REGISTER' && current?.takeType !== 'REGISTER')
+        throw Error('注册赠送仅用于保留已有历史模板');
       if (isEditing) {
-        if (!(await updateCouponTemplate(id, payload))) throw new Error('模板未确认保存成功');
-      } else await createCouponTemplate(payload);
+        if (!(await updateCouponTemplate(id, couponTemplatePayload(values))))
+          throw new Error('模板未确认保存成功');
+      } else await createCouponTemplate(couponTemplatePayload(values));
     },
   });
   const guard = useStandaloneEditGuard(save.isPending);
   const title = isEditing ? (readOnly ? '查看优惠券模板' : '修改优惠券模板') : '新建优惠券模板';
   if (!allowed)
     return (
-      <AdminEditPage title={title} onBack={back}>
+      <AdminEditPage title={title} onBack={back} backText={backText}>
         <Result status="403" title="没有优惠券模板操作权限" />
       </AdminEditPage>
     );
   if (isEditing && (templates.isFetching || templates.isPending))
     return (
-      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Spin tip="正在读取模板…">
           <div style={{ height: 160 }} />
         </Spin>
@@ -91,7 +94,7 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     );
   if (isEditing && templates.isError)
     return (
-      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Alert
           type="error"
           title="模板读取失败"
@@ -102,60 +105,26 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     );
   if (isEditing && !current)
     return (
-      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Result status="404" title="模板不存在或已被删除" />
       </AdminEditPage>
     );
   if (readOnly && current)
     return (
-      <AdminEditPage title={title} onBack={back}>
+      <AdminEditPage title={title} onBack={back} backText={backText}>
         <CouponTemplateDetails value={current} />
       </AdminEditPage>
     );
   return (
-    <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+    <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
       {guard.dialog}
       <AdminStepForm<CouponTemplateCreateRequest>
+        steps={couponTemplateSteps(scopeAccess, current)}
+        saving={save.isPending}
         dateFormatter="string"
         initialValues={current ? couponTemplateEditorValues(current) : COUPON_TEMPLATE_DEFAULTS}
         disabled={readOnly || save.isPending}
-        saving={save.isPending}
         onDirty={guard.markDirty}
-        steps={[
-          {
-            title: '基本与优惠',
-            fields: [
-              'code',
-              'name',
-              'kind',
-              'threshold',
-              'description',
-              'fixedAmount',
-              'discountPercent',
-              'discountLimit',
-            ],
-            validate: validateCouponBenefit,
-          },
-          {
-            title: '发放与有效期',
-            fields: [
-              'totalCount',
-              'takeType',
-              'takeLimitCount',
-              'validityType',
-              'fixedStartTerm',
-              'fixedEndTerm',
-              'validFrom',
-              'validUntil',
-            ],
-            validate: (values) => validateCouponIssuance(values, current?.issuedCount),
-          },
-          {
-            title: '适用范围',
-            fields: ['productScope', 'productScopeValues'],
-            validate: (values) => validateCouponScope(values, scopeAccess, current),
-          },
-        ]}
         onFinish={async (values) => {
           if (save.isPending || readOnly || !allowed) return false;
           if (!can(isEditing ? 'mall:coupon-template:edit' : 'mall:coupon-template:add')) {
@@ -251,7 +220,8 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
             <div className={formStyles.grid}>
               <ProFormDigit
                 name="totalCount"
-                label="总发放数量（-1不限）"
+                label="会员自助领取总名额（-1不限）"
+                tooltip="仅限制会员自助领取，后台发放仍遵循每人累计限领规则。"
                 min={-1}
                 fieldProps={{ precision: 0 }}
                 rules={[{ required: true }]}
@@ -263,7 +233,7 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
                   { label: '会员领取', value: 'USER' },
                   { label: '后台发放', value: 'ADMIN' },
                   ...(current?.takeType === 'REGISTER'
-                    ? [{ label: '注册赠送（原有配置）', value: 'REGISTER' }]
+                    ? [{ label: '注册赠送（历史类型）', value: 'REGISTER' }]
                     : []),
                 ]}
                 rules={[{ required: true }]}
@@ -285,8 +255,13 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
               />
             </div>
           </FormSection>
+          <FormSection number={4} title="适用范围" description="全部商品外需选择具体商品或分类">
+            <CouponScopeFields access={scopeAccess} />
+          </FormSection>
+        </AdminFormStep>
+        <AdminFormStep index={2}>
           <FormSection
-            number={4}
+            number={5}
             title="有效期"
             description="固定日期按数据库时区，领取后生效按天数计算"
           >
@@ -336,11 +311,6 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
                 }
               </ProFormDependency>
             </div>
-          </FormSection>
-        </AdminFormStep>
-        <AdminFormStep index={2}>
-          <FormSection number={5} title="适用范围" description="全部商品外需选择具体商品或分类">
-            <CouponScopeFields access={scopeAccess} />
           </FormSection>
         </AdminFormStep>
       </AdminStepForm>

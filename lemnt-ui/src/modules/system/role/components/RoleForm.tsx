@@ -4,7 +4,7 @@ import { systemStatusOptions } from '@/modules/system/constants';
 import { FormSection } from '@/shared/components/FormSection';
 import { RolePermissionTree } from './RolePermissionTree';
 import type { PermissionNode } from '../types';
-import styles from '@/shared/components/formSection.module.css';
+import styles from './roleForm.module.css';
 
 interface RoleFormProps {
   nodes: PermissionNode[];
@@ -13,7 +13,7 @@ interface RoleFormProps {
 
 export function RoleForm({ nodes, disabled }: RoleFormProps) {
   return (
-    <>
+    <div className={styles.sections}>
       <FormSection number={1} title="角色信息">
         <div className={styles.grid}>
           <ProFormText
@@ -44,10 +44,10 @@ export function RoleForm({ nodes, disabled }: RoleFormProps) {
         </div>
       </FormSection>
       <FormSection number={2} title="菜单权限" description="勾选此角色可以访问的菜单与操作">
-        <Form.Item name="menuIds" label="菜单权限">
+        <Form.Item name="menuIds" className={styles.permissionField}>
           <RolePermissionTree nodes={nodes} disabled={disabled} standalone />
         </Form.Item>
       </FormSection>
-    </>
+    </div>
   );
 }

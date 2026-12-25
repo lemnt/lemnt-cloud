@@ -1,4 +1,14 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { LIST_ACTION } from '@/shared/components/listActions';
+import {
+  activityLifecycleTabs,
+  ActivityLifecycleTag,
+  ActivityEntity,
+  ActivityTimeRange,
+  rewardRuleOverview,
+  discountRuleOverview,
+  discountProductCount,
+} from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +17,7 @@ import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/promotionApi';
-import type { ActivityKind, ActivitySummary, ActivityFilter } from '../types';
+import type { ActivityKind, ActivityListRow, ActivityFilter } from '../types';
 
 /** 两类活动共享列表和状态操作，各自保留独立规则与请求。 */
 export function ActivityPage({ kind }: { kind: ActivityKind }) {
@@ -16,9 +26,12 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
   const cache = useQueryClient();
   const navigate = useNavigate();
   const editPath = `/mall/promotion/${kind}-activity/edit`;
-  const label = kind === 'reward' ? '满减活动' : '折扣活动';
-  const [filters, setFilters] = useState<Pick<ActivityFilter, 'name' | 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const label = kind === 'reward' ? '满减赠活动' : '限时折扣活动';
+  const [filters, setFilters] = useAdminListState<Pick<ActivityFilter, 'name' | 'lifecycle'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: ['promotion', kind, 'page', filters, page],
     queryFn: () => api.getActivityPage(kind, { ...filters, ...page }),
@@ -44,40 +57,93 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
       message.error(String(error));
     }
   }
-  const columns: ProColumns<ActivitySummary>[] = [
-    { title: '活动编号', dataIndex: 'id', search: false },
-    { title: '活动名称', dataIndex: 'name' },
+  const columns: ProColumns<ActivityListRow>[] = [
+    {
+      title: '活动名称',
+      width: 226,
+      dataIndex: 'name',
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.name}
+          id={row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () => navigate(`${editPath}?id=${encodeURIComponent(row.id)}&view=1`)
+              : undefined
+          }
+        />
+      ),
+    },
+    ...(kind === 'reward'
+      ? [
+          {
+            title: '活动类型',
+            width: 95,
+            key: 'conditionType',
+            search: false,
+            renderText: (_: unknown, row: ActivityListRow) =>
+              row.conditionType === 'PRICE'
+                ? '满金额'
+                : row.conditionType === 'COUNT'
+                  ? '满件数'
+                  : '未返回',
+          },
+        ]
+      : [
+          {
+            title: '折扣规则',
+            width: 168,
+            key: 'discountRule',
+            search: false,
+            renderText: (_: unknown, row: ActivityListRow) => discountRuleOverview(row),
+          },
+          {
+            title: '适用商品',
+            width: 98,
+            key: 'productCount',
+            search: false,
+            renderText: (_: unknown, row: ActivityListRow) => discountProductCount(row),
+          },
+        ]),
+    {
+      title: '活动时间',
+      width: 174,
+      dataIndex: 'startTime',
+      search: false,
+      render: (_, row) => <ActivityTimeRange start={row.startTime} end={row.endTime} />,
+    },
+    ...(kind === 'reward'
+      ? [
+          {
+            title: '规则概览',
+            width: 206,
+            key: 'rewardRules',
+            search: false,
+            renderText: (_: unknown, row: ActivityListRow) => rewardRuleOverview(row),
+          },
+        ]
+      : []),
     {
       title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      width: 108,
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
-    { title: '开始时间', dataIndex: 'startTime', search: false },
-    { title: '结束时间', dataIndex: 'endTime', search: false },
-    { title: '备注', dataIndex: 'remark', search: false },
+    { title: '备注', width: 180, dataIndex: 'remark', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 142,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => navigate(`${editPath}?id=${encodeURIComponent(row.id)}&view=1`)}
-          >
-            详情
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:update') && can('mall:promotion:query') && (
           <Button
             key="edit"
             type="link"
             onClick={() => navigate(`${editPath}?id=${encodeURIComponent(row.id)}`)}
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -87,7 +153,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
             onConfirm={() => mutate(row.id, false)}
           >
             <Button type="link" disabled={change.isPending}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -98,7 +164,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
             onConfirm={() => mutate(row.id, true)}
           >
             <Button type="link" danger disabled={change.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -116,22 +182,24 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
           action={<Button onClick={() => rows.refetch()}>重试</Button>}
         />
       )}
-      <AdminProTable<ActivitySummary>
+      <AdminProTable<ActivityListRow>
+        workspaceColumns={{ defaultHidden: ['remark'] }}
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
+          setFilters((current) => ({ ...current, lifecycle }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1000 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status:
-              v.status === 0 || v.status === '0'
-                ? 0
-                : v.status === 1 || v.status === '1'
-                  ? 1
-                  : undefined,
+            lifecycle: filters.lifecycle,
           });
           setPage({ ...page, pageNum: 1 });
         }}

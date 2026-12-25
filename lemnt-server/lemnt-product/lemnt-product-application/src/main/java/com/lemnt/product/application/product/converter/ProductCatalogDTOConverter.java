@@ -106,6 +106,8 @@ public final class ProductCatalogDTOConverter {
                         value.virtualSalesCount(),
                         value.specType(),
                         value.giveIntegral(),
-                        value.subCommissionType());
+                        value.subCommissionType(),
+                        value.salesCount(),
+                        value.createTime());
     }
 }

@@ -10,6 +10,7 @@ import com.lemnt.promotion.domain.product.model.ProductSpu;
 import com.lemnt.promotion.domain.promotion.gateway.BargainActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.BargainHelpGateway;
 import com.lemnt.promotion.domain.promotion.gateway.BargainRecordGateway;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import com.lemnt.promotion.domain.promotion.model.BargainActivity;
 import com.lemnt.promotion.domain.promotion.model.BargainHelp;
 import com.lemnt.promotion.domain.promotion.model.BargainRecord;
@@ -249,6 +250,11 @@ public class BargainRecordService {
                 value.startTime(),
                 value.endTime(),
                 value.status(),
+                ActivityLifecycle.at(
+                        value.status(),
+                        value.startTime(),
+                        value.endTime(),
+                        ActivityLifecycle.now()),
                 value.spuId(),
                 spu == null ? null : spu.name(),
                 spu == null ? null : spu.image(),

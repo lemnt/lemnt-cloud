@@ -1,0 +1,15 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  gap: 16px;
+  align-items: start;
+}
+.master,
+.detail {
+  min-width: 0;
+}
+@media (max-width: 1199px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

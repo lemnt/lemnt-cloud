@@ -45,7 +45,7 @@ export function DeliveryRuleTable({ kind, areas, disabled = false }: DeliveryRul
           key: name,
           render: (_, row) => (
             <Form.Item name={[row.name, name]} rules={[{ required: true }]}>
-              <Input aria-label={`${title} ${row.name + 1} ${label}`} />
+              <Input disabled={disabled} aria-label={`${title} ${row.name + 1} ${label}`} />
             </Form.Item>
           ),
         });
@@ -94,6 +94,7 @@ export function DeliveryRuleTable({ kind, areas, disabled = false }: DeliveryRul
                     <Form.Item name={[row.name, 'freeCount']} rules={[{ required: true }]}>
                       <InputNumber
                         aria-label={`${title} ${row.name + 1} 包邮数量门槛`}
+                        disabled={disabled}
                         min={0}
                         max={MAX_INTEGER}
                         precision={0}

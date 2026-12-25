@@ -3,9 +3,19 @@ export interface Page<T> {
   records: T[];
   total: number;
 }
-export interface PageQuery {
+export interface OrderListFilter {
   orderNo?: string;
   status?: string;
+  memberId?: string;
+  from?: string;
+  to?: string;
+  trackingNo?: string;
+}
+export interface OrderStatusCounts {
+  total: number;
+  counts: Record<string, number>;
+}
+export interface PageQuery extends OrderListFilter {
   pageNum: number;
   pageSize: number;
 }

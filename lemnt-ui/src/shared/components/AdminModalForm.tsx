@@ -1,4 +1,3 @@
-import { EditOutlined } from '@ant-design/icons';
 import { ModalForm } from '@ant-design/pro-components';
 import type { ModalFormProps } from '@ant-design/pro-components';
 import type { ReactNode } from 'react';
@@ -23,9 +22,6 @@ export function AdminModalForm<Values extends object>({
       width={width}
       title={
         <div className="admin-dialog-title">
-          <span className="admin-dialog-icon" aria-hidden="true">
-            <EditOutlined />
-          </span>
           <div>
             <span className="admin-dialog-heading">{title}</span>
             {description && <p className="admin-dialog-description">{description}</p>}

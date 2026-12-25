@@ -54,10 +54,15 @@ export async function getMemberStatistics(params: MemberStatisticsRange) {
 }
 
 export async function getMembers(q: MemberUserPageQuery) {
+  if (q.sex !== undefined && ![0, 1, 2].includes(q.sex)) throw Error('会员性别筛选不合法');
+  if (q.status !== undefined && ![0, 1].includes(q.status)) throw Error('会员状态筛选不合法');
   return decodePage(
     await request<unknown>({
       url: '/member/member-users',
       params: {
+        memberId: q.memberId ? memberId(q.memberId.trim()) : undefined,
+        sex: q.sex,
+        status: q.status,
         mobile: q.mobile?.trim() || undefined,
         email: q.email?.trim() || undefined,
         nickname: q.nickname?.trim() || undefined,
@@ -355,5 +360,45 @@ export async function deleteSignConfig(id: string) {
         method: 'DELETE',
       })
     ).data,
+  );
+}
+
+export interface MemberBrief {
+  id: string;
+  nickname: string | null;
+  avatar: string | null;
+}
+
+/** 当前昵称、头像按显式的有界ID批量查询，不返回手机号等资料。 */
+export async function getMemberBriefs(ids: string[]): Promise<MemberBrief[]> {
+  const unique = [...new Set(ids.map(memberId))];
+  if (!unique.length || unique.length > 100) throw Error('会员编号数量不合法');
+  const expected = new Set(unique);
+  const seen = new Set<string>();
+  return list(
+    (
+      await request<unknown>({
+        url: '/member/member-users/briefs',
+        params: { ids: unique },
+        paramsSerializer: { indexes: null },
+      })
+    ).data,
+    (raw) => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('会员摘要不合法');
+      const value = raw as Record<string, unknown>;
+      const id = memberId(value.id);
+      if (!expected.has(id) || seen.has(id)) throw Error('会员摘要编号不一致');
+      seen.add(id);
+      if (
+        (value.nickname != null && typeof value.nickname !== 'string') ||
+        (value.avatar != null && typeof value.avatar !== 'string')
+      )
+        throw Error('会员摘要格式不合法');
+      return {
+        id,
+        nickname: value.nickname == null ? null : value.nickname,
+        avatar: value.avatar == null ? null : value.avatar,
+      };
+    },
   );
 }

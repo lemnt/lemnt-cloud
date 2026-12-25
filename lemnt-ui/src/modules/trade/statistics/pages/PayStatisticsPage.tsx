@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Result, Spin } from 'antd';
 import {
@@ -9,6 +9,12 @@ import {
   AdminStatisticsSection,
   formatStatisticAmount,
 } from '@/shared/components/AdminStatisticsPage';
+import {
+  CheckCircleOutlined,
+  DollarOutlined,
+  RollbackOutlined,
+  WalletOutlined,
+} from '@ant-design/icons';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getPaySummary, type StatisticsRange } from '../api/statisticsApi';
 
@@ -16,7 +22,7 @@ import { getPaySummary, type StatisticsRange } from '../api/statisticsApi';
 export default function PayStatisticsPage() {
   const { can } = usePermission();
   const canView = can('trade:payment-statistics:query');
-  const [range, setRange] = useState<StatisticsRange>();
+  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
   const stats = useQuery({
     queryKey: ['pay', 'statistics', range],
     queryFn: () => getPaySummary(range!),
@@ -43,24 +49,28 @@ export default function PayStatisticsPage() {
           <AdminStatisticGrid columns={4}>
             <AdminStatisticCard
               title="支付成功笔数"
+              icon={<CheckCircleOutlined />}
               value={data?.payCount}
               loading={loading}
               description="按支付记录创建时间归期"
             />
             <AdminStatisticCard
               title="支付金额（元）"
+              icon={<DollarOutlined />}
               value={formatStatisticAmount(data?.payAmount)}
               loading={loading}
               description="按支付记录创建时间归期"
             />
             <AdminStatisticCard
               title="退款成功笔数"
+              icon={<RollbackOutlined />}
               value={data?.refundCount}
               loading={loading}
               description="按退款记录创建时间归期"
             />
             <AdminStatisticCard
               title="退款金额（元）"
+              icon={<WalletOutlined />}
               value={formatStatisticAmount(data?.refundAmount)}
               loading={loading}
               description="按退款记录创建时间归期"

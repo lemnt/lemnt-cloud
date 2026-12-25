@@ -26,6 +26,7 @@ import {
   type PromotionSkuKind,
   type PromotionSkuRow,
 } from '../promotionSkuSelection';
+import { campaignStockExample, skuRuleExample } from '../campaignRulePreview';
 import styles from './promotionSkuEditor.module.css';
 
 export { validatePromotionSelection } from '../promotionSkuSelection';
@@ -451,6 +452,8 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
         Number.isSafeInteger(batchValue) &&
         batchValue >= selectedField.min &&
         batchValue <= MAX_COUNT;
+  const stockExample =
+    kind === 'point' || kind === 'seckill' ? campaignStockExample(kind, rows) : undefined;
   function applyBatch() {
     if (!ready || !rows.length || !batchValid) return;
     const changes = rows.flatMap((_, index) => [
@@ -527,12 +530,33 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
         </Button>
         <Typography.Text type="secondary">已选择 {rows.length} 个 SKU</Typography.Text>
       </div>
+      <Alert
+        type={stockExample?.valid === false ? 'warning' : 'info'}
+        showIcon
+        title={`本次配置影响 ${rows.length} 个 SKU`}
+        description={
+          kind === 'point'
+            ? stockExample?.valid
+              ? `配置兑换库存 ${stockExample.stock} 件；若全部按配置兑换，共需 ${stockExample.point} 积分及 ¥${stockExample.cash} 补差（不代表实际成交）。`
+              : '兑换库存合计须大于 0 且不超过 2147483647；兑换积分与现金补差独立。'
+            : kind === 'seckill'
+              ? `配置秒杀库存合计：${stockExample?.stock ?? '待填写'} 件，必须为正数且不超过 2147483647。与商品普通可用库存独立；实际参与仍受秒杀时段及商品校验约束。`
+              : kind === 'discount'
+                ? '按购买 1 件预览优惠价格（金额向下保留两位）；会员价、其他优惠和活动冲突仍由服务端计算。'
+                : '拼团价按单件预览，实际成团和商品库存由服务端校验。'
+        }
+      />
       <Form.List
         name="products"
         rules={[
           {
             validator: async (_, value: PromotionSkuRow[]) => {
               validatePromotionSelection(kind, value, singleSpu);
+              if (
+                (kind === 'point' || kind === 'seckill') &&
+                campaignStockExample(kind, value)?.valid === false
+              )
+                throw new Error('活动库存合计必须为 1 至 2147483647');
               for (const row of value) {
                 if (bySpu.has(spuOf(row))) {
                   if (!findSku(row)) throw new Error('存在已失效或不属于所选商品的 SKU');
@@ -650,6 +674,16 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
               })),
             );
           }
+          columns.push({
+            title: kind === 'point' ? '单件兑换预览' : '单件活动价预览',
+            key: 'rulePreview',
+            width: 258,
+            render: (_, field) => {
+              const row = rows[field.name];
+              if (!row) return '—';
+              return skuRuleExample(kind, row, findSku(row)?.price);
+            },
+          });
           return (
             <>
               <Table<Row>

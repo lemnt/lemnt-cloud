@@ -16,9 +16,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-/**
- * 装修页面仅操作对应表。
- */
+/** 装修页面仅操作对应表。 */
 @Component
 @RequiredArgsConstructor
 public class DiyPageGatewayImpl implements DiyPageGateway {
@@ -84,5 +82,10 @@ public class DiyPageGatewayImpl implements DiyPageGateway {
     @Override
     public void delete(Long id) {
         mapper.deleteById(id);
+    }
+
+    @Override
+    public void deleteByTemplateId(Long templateId) {
+        mapper.delete(Wrappers.<DiyPageDO>lambdaQuery().eq(DiyPageDO::getTemplateId, templateId));
     }
 }

@@ -1,3 +1,4 @@
+export type ActivityLifecycle = 'UPCOMING' | 'ACTIVE' | 'ENDED' | 'CLOSED';
 export type ActivityKind = 'reward' | 'discount';
 export interface ActivitySummary {
   id: string;
@@ -6,6 +7,8 @@ export interface ActivitySummary {
   startTime: string;
   endTime: string;
   remark: string | null;
+  /** 服务端活动时间快照，不代表库存或参与资格。 */
+  lifecycle?: ActivityLifecycle;
 }
 export interface RewardValues {
   name: string;
@@ -38,6 +41,31 @@ export interface DiscountValues {
 }
 export type RewardActivity = ActivitySummary & RewardValues;
 export type DiscountActivity = ActivitySummary & DiscountValues;
+export interface RewardOverview {
+  ruleCount: number;
+  first?: {
+    limit: string;
+    discountPrice: string;
+    freeDelivery: boolean;
+    point: number;
+    couponGift: boolean;
+  };
+}
+export interface DiscountOverview {
+  ruleCount: number;
+  productCount: number;
+  first?: {
+    discountType: 'PRICE' | 'PERCENT';
+    discountPercent: number | null;
+    discountPrice: string | null;
+  };
+}
+/** 只读列表概览不需要完整商品、模板或 SKU 关联；兼容旧服务未返回概览的情况。 */
+export type ActivityListRow = ActivitySummary &
+  Partial<RewardValues & DiscountValues> & {
+    rewardOverview?: RewardOverview;
+    discountOverview?: DiscountOverview;
+  };
 /** 表单内部状态，提交时转换为各业务独立请求，隐藏字段不发送。 */
 export interface ActivityEditorValues {
   name: string;
@@ -67,6 +95,7 @@ export interface ActivityFilter {
   status?: 0 | 1;
   pageNum: number;
   pageSize: number;
+  lifecycle?: ActivityLifecycle;
 }
 export interface SeckillConfig {
   id: string;
@@ -113,6 +142,8 @@ export interface SeckillActivity {
   stock: number;
   totalStock: number;
   products: SeckillProduct[];
+  /** 服务端活动时间快照，不代表库存或参与资格。 */
+  lifecycle?: ActivityLifecycle;
 }
 export interface SeckillActivitySave {
   spuId: string;
@@ -132,6 +163,7 @@ export interface SeckillActivityFilter {
   configId?: string;
   pageNum: number;
   pageSize: number;
+  lifecycle?: ActivityLifecycle;
 }
 export interface CombinationProductLine {
   skuId: string;
@@ -153,6 +185,8 @@ export interface CombinationActivity {
   status: 0 | 1;
   limitDuration: number;
   products: CombinationProductLine[];
+  /** 服务端活动时间快照，不代表库存或参与资格。 */
+  lifecycle?: ActivityLifecycle;
 }
 export interface CombinationActivitySave {
   name: string;
@@ -172,6 +206,7 @@ export interface CombinationActivityFilter {
   spuId?: string;
   pageNum: number;
   pageSize: number;
+  lifecycle?: ActivityLifecycle;
 }
 export interface CombinationRecord {
   id: string;
@@ -216,6 +251,8 @@ export interface BargainActivity {
   randomMinPrice: string;
   randomMaxPrice: string;
   successCount: number;
+  /** 服务端活动时间快照，不代表库存或参与资格。 */
+  lifecycle?: ActivityLifecycle;
 }
 export interface BargainActivitySave {
   name: string;
@@ -237,6 +274,7 @@ export interface BargainActivityFilter {
   status?: 0 | 1;
   pageNum: number;
   pageSize: number;
+  lifecycle?: ActivityLifecycle;
 }
 export interface BargainRecord {
   id: string;
@@ -357,4 +395,12 @@ export interface DiyPage {
   remark: string | null;
   previewPicUrls: string[];
   property: string;
+}
+
+/** 可回滚的不可变发布快照。 */
+export interface DiyReleaseVersion {
+  id: string;
+  version: number;
+  publishedTime: string;
+  active: boolean;
 }

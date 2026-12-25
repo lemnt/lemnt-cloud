@@ -6,9 +6,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 管理端佣金记录。
- */
+/** 管理端佣金记录。 */
 @Schema(description = "管理端佣金记录")
 public record BrokerageRecordRes(
         @Schema(description = "编号") Long id,
@@ -23,5 +21,6 @@ public record BrokerageRecordRes(
         @Schema(description = "冻结天数") Integer frozenDays,
         @Schema(description = "解冻时间") LocalDateTime unfreezeTime,
         @Schema(description = "来源层级") Integer sourceUserLevel,
-        @Schema(description = "创建时间") LocalDateTime createTime)
+        @Schema(description = "创建时间") LocalDateTime createTime,
+        @Schema(description = "来源会员编号") Long sourceUserId)
         implements Serializable {}

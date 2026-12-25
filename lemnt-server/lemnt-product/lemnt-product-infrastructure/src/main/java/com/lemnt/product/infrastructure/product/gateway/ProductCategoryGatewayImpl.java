@@ -40,6 +40,11 @@ public class ProductCategoryGatewayImpl implements ProductCategoryGateway {
     }
 
     @Override
+    public ProductCategory lockCategory(Long id) {
+        return ProductCatalogConverter.category(categoryMapper.lockCategory(id));
+    }
+
+    @Override
     public ProductCategory saveCategory(ProductCategory value) {
         var row = ProductCatalogConverter.category(value);
         if (value.id() == null) {

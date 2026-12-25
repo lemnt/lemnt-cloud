@@ -1,3 +1,93 @@
 .stack {
   width: 100%;
 }
+
+.orderWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.orderList,
+.orderWorkspace > * {
+  min-width: 0;
+}
+
+.quickPanel {
+  min-width: 0;
+  position: sticky;
+  top: 76px;
+}
+
+.quickBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.quickBody .quickNumber {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.quickSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 7px;
+  padding: 12px;
+  background: var(--ant-color-primary-bg);
+}
+
+.quickDivider {
+  padding-top: 12px;
+  border-top: 1px solid var(--ant-color-border-secondary);
+}
+
+.quickDivider :global(.ant-timeline) {
+  margin-top: 12px;
+}
+
+.quickItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 10px;
+}
+
+.quickItem > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.quickFooter {
+  border-top: 1px solid var(--ant-color-border-secondary);
+  padding-top: 12px;
+}
+
+@media (max-width: 991px) {
+  .orderWorkspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.statusNote {
+  color: var(--ant-color-text-secondary);
+  line-height: 16px;
+  font-size: 12px;
+}
+.compactSummary :global(.ant-card-head) {
+  min-height: 36px;
+}
+.compactSummary :global(.ant-card-body) {
+  padding-block: 10px;
+}
+.compactSummary :global(.ant-descriptions-item-content) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

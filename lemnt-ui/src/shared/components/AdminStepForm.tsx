@@ -1,6 +1,8 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { App, Button, Form, Steps } from 'antd';
+import { App, Button, Card, Form, Steps, Typography } from 'antd';
 import type { ProFormProps } from '@ant-design/pro-components';
+import { AdminStateTag } from './AdminStateTag';
+import styles from './adminStepForm.module.css';
 import { AdminEditForm } from './AdminEditPage';
 
 export interface AdminStep<Values extends object> {
@@ -65,7 +67,7 @@ export function AdminStepForm<Values extends object>({
   function goTo(index: number) {
     setStep(index);
     if (index !== step)
-      requestAnimationFrame(() => anchor.current?.scrollIntoView({ block: 'start' }));
+      requestAnimationFrame(() => anchor.current?.scrollIntoView({ block: 'nearest' }));
   }
 
   function showError(reason: unknown, fallback: number) {
@@ -126,11 +128,17 @@ export function AdminStepForm<Values extends object>({
 
   return (
     <StepContext.Provider value={{ step, onDirty, initialValues: props.initialValues }}>
-      <div ref={anchor} style={{ scrollMarginTop: 88 }}>
+      <div ref={anchor} className="admin-step-header">
         <Steps
           current={step}
-          items={steps.map(({ title }) => ({ title }))}
-          style={{ marginBottom: 24 }}
+          items={steps.map(({ title }, index) => ({
+            title,
+            disabled: saving || validating || index > step,
+          }))}
+          onChange={(index) => {
+            if (index <= step && !saving && !validating) goTo(index);
+          }}
+          size="small"
         />
       </div>
       <AdminEditForm<Values>
@@ -178,7 +186,33 @@ export function AdminStepForm<Values extends object>({
           ],
         }}
       >
-        {children}
+        <div className={styles.layout}>
+          <div className={styles.fields}>{children}</div>
+          <aside className={styles.aside}>
+            <Card size="small" title="编辑概览">
+              <Typography.Text strong>
+                步骤 {step + 1} / {steps.length}
+              </Typography.Text>
+              <div className={styles.progress}>
+                {steps.map((definition, index) => (
+                  <div key={definition.title} className={styles.row}>
+                    <span>{definition.title}</span>
+                    {index === step ? (
+                      <AdminStateTag tone="processing">当前</AdminStateTag>
+                    ) : index < step ? (
+                      <AdminStateTag tone="success">已通过</AdminStateTag>
+                    ) : (
+                      <AdminStateTag>待填写</AdminStateTag>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Typography.Text type="secondary" className={styles.note}>
+                前进时校验当前步骤，最终保存前重新校验全部内容。
+              </Typography.Text>
+            </Card>
+          </aside>
+        </div>
       </AdminEditForm>
     </StepContext.Provider>
   );

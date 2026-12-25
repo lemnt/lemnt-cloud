@@ -1,18 +1,18 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
+import com.lemnt.product.application.product.dto.ProductStockAdjustmentDTO;
+import com.lemnt.product.application.product.dto.ProductSpuCategoryMoveDTO;
+import com.lemnt.product.adapter.admin.product.res.ProductStockAdjustmentRes;
+import com.lemnt.product.adapter.admin.product.res.ProductSpuCategoryMoveRes;
 import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.dto.*;
 
-/**
- * 商品管理接口独立响应转换。
- */
+/** 商品管理接口独立响应转换。 */
 public final class ProductManagementResConverter {
     private ProductManagementResConverter() {}
 
-    /**
-     * 转换SKU新增响应。
-     */
+    /** 转换SKU新增响应。 */
     public static ProductSkuAddRes skuAdd(ProductSkuDTO value) {
         return new ProductSkuAddRes(
                 value.id(),
@@ -36,9 +36,7 @@ public final class ProductManagementResConverter {
                 value.status());
     }
 
-    /**
-     * 转换SKU详情响应。
-     */
+    /** 转换SKU详情响应。 */
     public static ProductSkuDetailRes skuDetail(ProductSkuDTO value) {
         return new ProductSkuDetailRes(
                 value.id(),
@@ -62,9 +60,7 @@ public final class ProductManagementResConverter {
                 value.status());
     }
 
-    /**
-     * 转换SKU分页响应。
-     */
+    /** 转换SKU分页响应。 */
     public static ProductSkuPageRes skuPage(ProductSkuDTO value) {
         return new ProductSkuPageRes(
                 value.id(),
@@ -77,9 +73,7 @@ public final class ProductManagementResConverter {
                 value.status());
     }
 
-    /**
-     * 转换品牌分页。
-     */
+    /** 转换品牌分页。 */
     public static ProductBrandPageRes brand(ProductBrandDTO value) {
         return new ProductBrandPageRes(
                 value.id(),
@@ -90,16 +84,12 @@ public final class ProductManagementResConverter {
                 value.status());
     }
 
-    /**
-     * 转换品牌选择。
-     */
+    /** 转换品牌选择。 */
     public static ProductBrandSimpleRes brandSimple(ProductBrandDTO value) {
         return new ProductBrandSimpleRes(value.id(), value.name());
     }
 
-    /**
-     * 转换分类树。
-     */
+    /** 转换分类树。 */
     public static ProductCategoryTreeRes tree(ProductCategoryTreeDTO value) {
         return new ProductCategoryTreeRes(
                 value.id(),
@@ -110,9 +100,7 @@ public final class ProductManagementResConverter {
                 value.children().stream().map(ProductManagementResConverter::tree).toList());
     }
 
-    /**
-     * 转换商品状态统计。
-     */
+    /** 转换商品状态统计。 */
     public static ProductSpuCountRes count(ProductSpuStatusCountDTO value) {
         return new ProductSpuCountRes(
                 value.onShelf(),
@@ -122,16 +110,12 @@ public final class ProductManagementResConverter {
                 value.lowStock());
     }
 
-    /**
-     * 转换上架商品选择。
-     */
+    /** 转换上架商品选择。 */
     public static ProductSpuSimpleRes simple(ProductSpuDTO value) {
         return new ProductSpuSimpleRes(value.id(), value.code(), value.name());
     }
 
-    /**
-     * 转换批量商品详情。
-     */
+    /** 转换批量商品详情。 */
     public static ProductSpuBatchRes batch(ProductSpuDTO value) {
         return new ProductSpuBatchRes(
                 value.id(),
@@ -151,9 +135,7 @@ public final class ProductManagementResConverter {
                 value.sort());
     }
 
-    /**
-     * 批量接口的SKU独立响应。
-     */
+    /** 批量接口的SKU独立响应。 */
     public static ProductSpuBatchSkuRes batchSku(ProductSkuDTO value) {
         return new ProductSpuBatchSkuRes(
                 value.id(),
@@ -179,9 +161,7 @@ public final class ProductManagementResConverter {
                 value.volume());
     }
 
-    /**
-     * 编号转为文本，状态转换为展示名称，不向导出文件添加不存在的经营字段。
-     */
+    /** 编号转为文本，状态转换为展示名称，不向导出文件添加不存在的经营字段。 */
     public static ProductSpuExportRes export(ProductSpuDTO value) {
         String status =
                 switch (value.status()) {
@@ -202,5 +182,20 @@ public final class ProductManagementResConverter {
                 value.introduction(),
                 value.sliderPicUrls() == null ? null : String.join("\n", value.sliderPicUrls()),
                 value.sort());
+    }
+
+    public static ProductSpuCategoryMoveRes move(ProductSpuCategoryMoveDTO result) {
+        return new ProductSpuCategoryMoveRes(
+                result.spuId(), result.applied(), result.categoryId(), result.message());
+    }
+
+    public static ProductStockAdjustmentRes adjust(ProductStockAdjustmentDTO result) {
+        return new ProductStockAdjustmentRes(
+                result.requestNo(),
+                result.spuId(),
+                result.skuId(),
+                result.applied(),
+                result.resultingStock(),
+                result.message());
     }
 }

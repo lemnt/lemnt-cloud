@@ -25,6 +25,7 @@ interface AdminDetailSectionProps {
   title: ReactNode;
   items?: DescriptionsProps['items'];
   children?: ReactNode;
+  extra?: ReactNode;
   /** Narrower drawer surfaces need at most two fields per row. */
   compact?: boolean;
 }
@@ -34,11 +35,12 @@ export function AdminDetailSection({
   title,
   items,
   children,
+  extra,
   compact = false,
 }: AdminDetailSectionProps) {
   return (
     <section className={styles.section} aria-label={typeof title === 'string' ? title : undefined}>
-      <ProCard title={title} size="small" variant="outlined" headerBordered>
+      <ProCard title={title} extra={extra} size="small" variant="outlined" headerBordered>
         {items && (
           <Descriptions
             size="small"

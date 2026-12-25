@@ -15,7 +15,8 @@ export function object(v: unknown): Record<string, unknown> {
 }
 export function memberId(v: unknown): string {
   if (typeof v === 'number' && Number.isSafeInteger(v)) v = String(v);
-  if (typeof v !== 'string' || !/^[1-9]\d{0,18}$/.test(v)) throw Error('会员标识不合法');
+  if (typeof v !== 'string' || !/^[1-9]\d{0,18}$/.test(v) || BigInt(v) > 9223372036854775807n)
+    throw Error('会员标识不合法');
   return v;
 }
 function text(v: unknown): string {

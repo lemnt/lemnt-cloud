@@ -5,17 +5,17 @@ import com.lemnt.promotion.adapter.admin.promotion.req.DiyPageSaveReq;
 import com.lemnt.promotion.adapter.admin.promotion.req.DiyTemplatePageReq;
 import com.lemnt.promotion.adapter.admin.promotion.req.DiyTemplateSaveReq;
 import com.lemnt.promotion.adapter.admin.promotion.res.DiyPageRes;
+import com.lemnt.promotion.adapter.admin.promotion.res.DiyReleaseVersionRes;
 import com.lemnt.promotion.adapter.admin.promotion.res.DiyTemplateRes;
 import com.lemnt.promotion.application.promotion.cmd.DiyPageSaveCmd;
 import com.lemnt.promotion.application.promotion.cmd.DiyTemplateSaveCmd;
 import com.lemnt.promotion.application.promotion.dto.DiyPageDTO;
+import com.lemnt.promotion.application.promotion.dto.DiyReleaseVersionDTO;
 import com.lemnt.promotion.application.promotion.dto.DiyTemplateDTO;
 import com.lemnt.promotion.application.promotion.qry.DiyPagePageQry;
 import com.lemnt.promotion.application.promotion.qry.DiyTemplatePageQry;
 
-/**
- * 装修请求及响应转换。
- */
+/** 装修请求及响应转换。 */
 public final class DiyConverter {
     private DiyConverter() {}
 
@@ -72,5 +72,10 @@ public final class DiyConverter {
                 value.remark(),
                 value.previewPicUrls(),
                 value.property());
+    }
+
+    public static DiyReleaseVersionRes version(DiyReleaseVersionDTO value) {
+        return new DiyReleaseVersionRes(
+                value.id().toString(), value.version(), value.publishedTime(), value.active());
     }
 }

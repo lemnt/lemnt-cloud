@@ -1,4 +1,11 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { LIST_ACTION } from '@/shared/components/listActions';
+import {
+  activityLifecycleTabs,
+  ActivityLifecycleTag,
+  ActivityEntity,
+  ActivityTimeRange,
+} from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,10 +21,10 @@ export function CombinationActivityPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<
-    Pick<CombinationActivityFilter, 'name' | 'status' | 'spuId'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<
+    Pick<CombinationActivityFilter, 'name' | 'lifecycle' | 'spuId'>
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
   const rows = useQuery({
     queryKey: ['combination', 'activities', filters, page],
@@ -45,42 +52,48 @@ export function CombinationActivityPage() {
     }
   }
   const columns: ProColumns<CombinationActivity>[] = [
-    { title: '活动编号', dataIndex: 'id', search: false },
-    { title: '活动名称', dataIndex: 'name' },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '拼团价', dataIndex: 'combinationPrice', search: false },
-    { title: '成团人数', dataIndex: 'userSize', search: false },
     {
-      title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      title: '活动名称',
+      width: 218,
+      dataIndex: 'name',
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.name}
+          id={row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () =>
+                  navigate(
+                    `/mall/promotion/combination-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
+                  )
+              : undefined
+          }
+        />
+      ),
     },
+    { title: '商品', width: 190, dataIndex: 'spuName', search: false },
+    { title: '拼团价（元）', width: 108, dataIndex: 'combinationPrice', search: false },
+    { title: '成团人数', width: 88, dataIndex: 'userSize', search: false },
     {
       title: '活动时间',
+      width: 174,
       dataIndex: 'startTime',
       search: false,
-      render: (_, row) => `${row.startTime} 至 ${row.endTime}`,
+      render: (_, row) => <ActivityTimeRange start={row.startTime} end={row.endTime} />,
+    },
+    {
+      title: '状态',
+      width: 108,
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 196,
+      width: 138,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() =>
-              navigate(
-                `/mall/promotion/combination-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
-              )
-            }
-          >
-            详情
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
           <Button
             key="edit"
@@ -89,7 +102,7 @@ export function CombinationActivityPage() {
               navigate(`/mall/promotion/combination-activity/edit?id=${encodeURIComponent(row.id)}`)
             }
           >
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -99,7 +112,7 @@ export function CombinationActivityPage() {
             onConfirm={() => mutate(row.id, false)}
           >
             <Button type="link" disabled={change.isPending}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -110,7 +123,7 @@ export function CombinationActivityPage() {
             onConfirm={() => mutate(row.id, true)}
           >
             <Button type="link" danger disabled={change.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -129,21 +142,23 @@ export function CombinationActivityPage() {
         />
       )}
       <AdminProTable<CombinationActivity>
+        workspaceColumns={{}}
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
+          setFilters((current) => ({ ...current, lifecycle }));
+          setPage((current) => ({ ...current, pageNum: 1 }));
+        })}
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1100 }}
+
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status:
-              v.status === 0 || v.status === '0'
-                ? 0
-                : v.status === 1 || v.status === '1'
-                  ? 1
-                  : undefined,
+            lifecycle: filters.lifecycle,
             spuId: typeof v.spuId === 'string' ? v.spuId : undefined,
           });
           setPage({ ...page, pageNum: 1 });
@@ -180,12 +195,12 @@ export function CombinationActivityPage() {
 /** 拼团记录只读查询。 */
 export function CombinationRecordPage() {
   const { can } = usePermission();
-  const [filters, setFilters] = useState<{
+  const [filters, setFilters] = useAdminListState<{
     userId?: string;
     activityId?: string;
     status?: 0 | 1 | 2;
-  }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: ['combination', 'records', filters, page],
     queryFn: () => api.getCombinationRecordPage({ ...filters, ...page }),
@@ -193,9 +208,14 @@ export function CombinationRecordPage() {
   });
   const columns: ProColumns<CombinationRecord>[] = [
     { title: '记录编号', dataIndex: 'id', search: false },
-    { title: '活动编号', dataIndex: 'activityId', search: true },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '会员', dataIndex: 'nickname', search: false },
+    { title: '团长记录编号', dataIndex: 'headId', search: false },
+    {
+      title: '参与人数',
+      dataIndex: 'userCount',
+      search: false,
+      render: (_, row) => `${row.userCount}/${row.userSize}`,
+    },
+    { title: '订单编号', dataIndex: 'orderId', search: false },
     {
       title: '状态',
       dataIndex: 'status',
@@ -206,16 +226,11 @@ export function CombinationRecordPage() {
         2: { text: '失败', status: 'Error' },
       },
     },
-    { title: '团长记录', dataIndex: 'headId', search: false },
-    {
-      title: '人数',
-      dataIndex: 'userCount',
-      search: false,
-      render: (_, row) => `${row.userCount}/${row.userSize}`,
-    },
-    { title: '拼团价', dataIndex: 'combinationPrice', search: false },
-    { title: '订单编号', dataIndex: 'orderId', search: false },
-    { title: '过期时间', dataIndex: 'expireTime', search: false },
+    { title: '到期时间', dataIndex: 'expireTime', search: false },
+    { title: '活动编号', dataIndex: 'activityId', search: true },
+    { title: '商品', dataIndex: 'spuName', search: false },
+    { title: '会员', dataIndex: 'nickname', search: false },
+    { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false },
     { title: '结束时间', dataIndex: 'endTime', search: false },
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有拼团记录列表权限" />;
@@ -230,6 +245,8 @@ export function CombinationRecordPage() {
         />
       )}
       <AdminProTable<CombinationRecord>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1200 }}

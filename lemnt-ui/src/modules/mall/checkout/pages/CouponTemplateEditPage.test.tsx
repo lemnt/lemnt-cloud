@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import CouponTemplateEditPage from './CouponTemplateEditPage';
+import CouponTemplatePage from './CouponTemplatePage';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { catalogKeys } from '../../catalog/hooks/catalogKeys';
 import type { CouponTemplate } from '../types';
@@ -36,15 +37,18 @@ const template: CouponTemplate = {
   fixedEndTerm: 7,
 };
 
-function render(search = '', value: CouponTemplate = template) {
+function render(search = '', value: CouponTemplate = template, list = false) {
   const cache = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   cache.setQueryData(checkoutKeys.templates(), [value]);
   cache.setQueryData(catalogKeys.categories(), [{ id: '9007199254740995', name: '已知分类' }]);
-  const router = createMemoryRouter([{ path: '/edit', element: <CouponTemplateEditPage /> }], {
-    initialEntries: ['/edit' + search],
-  });
+  const router = createMemoryRouter(
+    [{ path: '/edit', element: list ? <CouponTemplatePage /> : <CouponTemplateEditPage /> }],
+    {
+      initialEntries: ['/edit' + search],
+    },
+  );
   return renderToStaticMarkup(
     <QueryClientProvider client={cache}>
       <App>
@@ -100,14 +104,22 @@ it('只读折扣目标分类使用授权名称，无法名称解析时保留原�
   expect(render('?id=' + template.id, scoped)).toContain('已知分类（9007199254740995）');
 });
 
-it('新增编辑页展示三步；缺目录权限时保留原有指定商品编号', () => {
+it('只拥有列表权限可从优惠券模板名称进入已有只读详情，不出现编辑按钮', () => {
+  permissions.add('mall:coupon-template:list');
+  const html = render('', template, true);
+  expect(html).toContain('aria-label="查看详情：测试优惠券"');
+  expect(html).not.toContain('>详情<');
+  expect(html).not.toContain('>编辑<');
+});
+
+it('三步沿用新版顺序；缺目录权限保留历史编号并不加载目录', () => {
   permissions.add('mall:coupon-template:list');
   permissions.add('mall:coupon-template:add');
   permissions.add('mall:coupon-template:edit');
   const create = render();
-  expect(create).toContain('基本与优惠');
-  expect(create).toContain('发放与有效期');
-  expect(create).toContain('适用范围');
+  expect(create).toContain('基本信息与优惠');
+  expect(create).toContain('发放与适用范围');
+  expect(create).toContain('有效期');
   expect(create).toContain('下一步');
   const scoped = {
     ...template,

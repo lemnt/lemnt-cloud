@@ -1,37 +1,28 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
 import com.lemnt.product.adapter.admin.product.req.*;
-import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.application.product.cmd.*;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSkuSpec;
 
-/**
- * 目录请求转换器。
- */
+/** 目录请求转换器。 */
 public final class ProductCatalogReqConverter {
     private ProductCatalogReqConverter() {}
 
-    /**
-     * 分类。
-     */
+    /** 分类。 */
     public static ProductCategorySaveCmd category(Long id, ProductCategorySaveReq req) {
         return new ProductCategorySaveCmd(
                 id, req.parentId(), req.name(), req.picUrl(), req.sort(), req.status());
     }
 
-    /**
-     * 品牌。
-     */
+    /** 品牌。 */
     public static ProductBrandSaveCmd brand(Long id, ProductBrandSaveReq req) {
         return new ProductBrandSaveCmd(
                 id, req.name(), req.picUrl(), req.description(), req.sort(), req.status());
     }
 
-    /**
-     * 创建。
-     */
+    /** 创建。 */
     public static ProductSpuCreateCmd create(ProductSpuCreateReq req) {
         return new ProductSpuCreateCmd(
                 req.code(),
@@ -86,9 +77,7 @@ public final class ProductCatalogReqConverter {
                 req.subCommissionType());
     }
 
-    /**
-     * 更新。
-     */
+    /** 更新。 */
     public static ProductSpuUpdateCmd update(Long id, ProductSpuUpdateReq req) {
         return new ProductSpuUpdateCmd(
                 id,
@@ -145,12 +134,11 @@ public final class ProductCatalogReqConverter {
                 req.subCommissionType());
     }
 
-    /**
-     * 转换分页查询或分页响应。
-     */
+    /** 转换分页查询或分页响应。 */
     public static ProductSpuPageQry page(ProductSpuPageReq req) {
         return new ProductSpuPageQry(
                 req.name(),
+                req.keyword(),
                 req.status(),
                 req.pageNum(),
                 req.pageSize(),
@@ -159,40 +147,30 @@ public final class ProductCatalogReqConverter {
                 req.stockStatus());
     }
 
-    /**
-     * 上架状态。
-     */
+    /** 上架状态。 */
     public static ProductSpuShelfCmd shelf(Long id, ProductSpuShelfReq req) {
         return new ProductSpuShelfCmd(id, req.onShelf());
     }
 
-    /**
-     * 分类。
-     */
+    /** 分类。 */
     public static ProductCategorySaveCmd category(Long id, MallCategoryCreateReq req) {
         return new ProductCategorySaveCmd(
                 id, req.parentId(), req.name(), req.picUrl(), req.sort(), req.status());
     }
 
-    /**
-     * 分类。
-     */
+    /** 分类。 */
     public static ProductCategorySaveCmd category(Long id, MallCategoryUpdateReq req) {
         return new ProductCategorySaveCmd(
                 id, req.parentId(), req.name(), req.picUrl(), req.sort(), req.status());
     }
 
-    /**
-     * 品牌。
-     */
+    /** 品牌。 */
     public static ProductBrandSaveCmd brand(Long id, MallBrandCreateReq req) {
         return new ProductBrandSaveCmd(
                 id, req.name(), req.picUrl(), req.description(), req.sort(), req.status());
     }
 
-    /**
-     * 品牌。
-     */
+    /** 品牌。 */
     public static ProductBrandSaveCmd brand(Long id, MallBrandUpdateReq req) {
         return new ProductBrandSaveCmd(
                 id, req.name(), req.picUrl(), req.description(), req.sort(), req.status());

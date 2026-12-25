@@ -6,15 +6,19 @@ import com.lemnt.promotion.adapter.admin.promotion.converter.DiyConverter;
 import com.lemnt.promotion.adapter.admin.promotion.req.DiyPropertyReq;
 import com.lemnt.promotion.adapter.admin.promotion.req.DiyTemplatePageReq;
 import com.lemnt.promotion.adapter.admin.promotion.req.DiyTemplateSaveReq;
+import com.lemnt.promotion.adapter.admin.promotion.res.DiyReleaseVersionRes;
 import com.lemnt.promotion.adapter.admin.promotion.res.DiyTemplateRes;
 import com.lemnt.promotion.application.promotion.cmd.DiyPropertyCmd;
+import com.lemnt.promotion.application.promotion.cmd.DiyTemplateRollbackCmd;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplateCreateCmdExe;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplateDeleteCmdExe;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplateDetailQueryExe;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplatePageQueryExe;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplatePropertyCmdExe;
+import com.lemnt.promotion.application.promotion.executor.DiyTemplateRollbackCmdExe;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplateUpdateCmdExe;
 import com.lemnt.promotion.application.promotion.executor.DiyTemplateUseCmdExe;
+import com.lemnt.promotion.application.promotion.executor.DiyTemplateVersionsQueryExe;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,10 +35,9 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
+import java.util.List;
 
-/**
- * 后台装修模板管理。
- */
+/** 后台装修模板管理。 */
 @Tag(name = "装修模板")
 @RestController
 @RequestMapping("/mall/promotion/diy-templates")
@@ -47,6 +50,8 @@ public class DiyTemplateController {
     private final DiyTemplateDetailQueryExe detail;
     private final DiyTemplatePageQueryExe page;
     private final DiyTemplatePropertyCmdExe property;
+    private final DiyTemplateVersionsQueryExe versions;
+    private final DiyTemplateRollbackCmdExe rollback;
 
     @GetMapping
     @Operation(summary = "装修模板分页")
@@ -80,10 +85,24 @@ public class DiyTemplateController {
     }
 
     @PutMapping("/{id}/use")
-    @Operation(summary = "启用装修模板")
+    @Operation(summary = "发布并启用装修模板")
     @RequiresPermissions("mall:promotion:update")
     public R<Boolean> use(@PathVariable Long id) {
         return R.ok(use.execute(id));
+    }
+
+    @GetMapping("/{id}/versions")
+    @Operation(summary = "装修模板已发布版本")
+    @RequiresPermissions("mall:promotion:query")
+    public R<List<DiyReleaseVersionRes>> versions(@PathVariable Long id) {
+        return R.ok(versions.execute(id).stream().map(DiyConverter::version).toList());
+    }
+
+    @PutMapping("/{id}/versions/{versionId}/rollback")
+    @Operation(summary = "回滚已发布装修模板版本")
+    @RequiresPermissions("mall:promotion:update")
+    public R<Boolean> rollback(@PathVariable Long id, @PathVariable Long versionId) {
+        return R.ok(rollback.execute(new DiyTemplateRollbackCmd(id, versionId)));
     }
 
     @DeleteMapping("/{id}")

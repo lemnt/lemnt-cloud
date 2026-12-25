@@ -63,6 +63,7 @@ public final class SeckillActivityConverter {
         return new SeckillActivityPageQry(
                 req.name(),
                 req.status(),
+                req.lifecycle(),
                 req.configId(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
@@ -88,6 +89,7 @@ public final class SeckillActivityConverter {
                 dto.seckillPrice(),
                 dto.name(),
                 dto.status(),
+                dto.lifecycle(),
                 dto.remark(),
                 dto.startTime(),
                 dto.endTime(),

@@ -92,7 +92,14 @@ it('有效期严格右开并支持原始日期控件值，TERM 仅检验有效�
   expect(() => validateCouponIssuance(date)).not.toThrow();
   expect(() => validateCouponIssuance({ ...date, validUntil: date.validFrom })).toThrow('过期时间');
   expect(() => validateCouponIssuance({ ...date, validFrom: null })).toThrow('过期时间');
-  const raw = { ...date, validFrom: { valueOf: () => 1000 }, validUntil: { valueOf: () => 2000 } };
+  const raw = {
+    ...date,
+    validFrom: { format: () => date.validFrom },
+    validUntil: { format: () => date.validUntil },
+  };
+  expect(() => validateCouponIssuance({ ...date, validFrom: '2026-02-30 10:00:00' })).toThrow(
+    '过期时间',
+  );
   expect(() => validateCouponIssuance(raw as unknown as CouponTemplateCreateRequest)).not.toThrow();
 });
 

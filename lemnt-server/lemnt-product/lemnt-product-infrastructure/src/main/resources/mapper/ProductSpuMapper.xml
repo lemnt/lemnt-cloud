@@ -143,6 +143,11 @@
     <sql id="stockViewFilter">
         FROM product_spu s WHERE s.status!='DELETED'
         <if test="filter.name != null">AND s.name LIKE CONCAT('%',#{filter.name},'%')</if>
+        <if test="filter.keyword != null">
+            AND (s.name LIKE CONCAT('%',#{filter.keyword},'%')
+                 OR s.code LIKE CONCAT('%',#{filter.keyword},'%')
+                 <if test="filter.keywordId != null">OR s.id=#{filter.keywordId}</if>)
+        </if>
         <if test="filter.categoryId != null">AND s.category_id=#{filter.categoryId}</if>
         <if test="filter.brandId != null">AND s.brand_id=#{filter.brandId}</if>
         <if test="filter.status != null">AND s.status=#{filter.status}</if>

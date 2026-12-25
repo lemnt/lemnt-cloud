@@ -3,6 +3,7 @@ package com.lemnt.product.adapter.admin.product.res;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -26,5 +27,7 @@ public record ProductSpuPageRes(
         @Schema(description = "最低售价，单位元；无SKU则为空") String price,
         @Schema(description = "最低划线价，单位元；任一SKU未记录则为空") String marketPrice,
         @Schema(description = "最低成本价，单位元；任一SKU未记录则为空") String costPrice,
-        @Schema(description = "有效SKU可用库存合计，单位件") long stock)
+        @Schema(description = "有效SKU可用库存合计，单位件") long stock,
+        @Schema(description = "实际净销量，支付确认件数减已退件数") Integer salesCount,
+        @Schema(description = "真实创建时间，历史未知为空") LocalDateTime createTime)
         implements Serializable {}

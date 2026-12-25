@@ -1,0 +1,33 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
+  min-width: 0;
+}
+.actions :global(.ant-btn-link) {
+  height: 28px;
+  padding-inline: 2px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 112px;
+  gap: 2px;
+}
+.menuItem :global(.ant-btn) {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 10px;
+  height: 32px;
+  text-align: start;
+}
+.menuItem :global(.ant-btn-link:not(.ant-btn-dangerous):not(:disabled)) {
+  color: var(--ant-color-text);
+}
+.menuItem :global(.ant-btn:not(:disabled):hover) {
+  background: var(--ant-color-fill-tertiary);
+}

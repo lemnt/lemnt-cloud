@@ -70,7 +70,9 @@ public final class ProductCatalogConverter {
                         row.getVirtualSalesCount(),
                         row.getSpecType(),
                         row.getGiveIntegral(),
-                        row.getSubCommissionType());
+                        row.getSubCommissionType(),
+                        row.getSalesCount(),
+                        row.getCreateTime());
     }
 
     /**

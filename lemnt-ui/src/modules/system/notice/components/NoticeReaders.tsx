@@ -1,4 +1,5 @@
-import { ProTable } from '@ant-design/pro-components';
+import { AdminProTable } from '@/shared/components/AdminProTable';
+
 import { App, Drawer } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { getNoticeReadUsers } from '../api/noticeApi';
@@ -23,7 +24,7 @@ export function NoticeReaders({ notice, onClose }: NoticeReadersProps) {
   ];
   return (
     <Drawer title={`${notice.noticeTitle}：已读用户`} open size={900} onClose={onClose}>
-      <ProTable<NoticeReadUser>
+      <AdminProTable<NoticeReadUser>
         rowKey="userId"
         columns={columns}
         request={(params) => {

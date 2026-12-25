@@ -250,6 +250,41 @@ CREATE TABLE IF NOT EXISTS promotion_diy_page (
     UNIQUE KEY uk_diy_page_template_name(template_id,name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '商城装修页面';
 
+CREATE TABLE IF NOT EXISTS promotion_diy_release (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '发布版本编号',
+    template_id BIGINT NOT NULL COMMENT '草稿模板编号',
+    version_no INT NOT NULL COMMENT '同模板发布序号',
+    published_time DATETIME(3) NOT NULL COMMENT '版本发布时间',
+    name VARCHAR(100) NOT NULL COMMENT '发布时模板名称',
+    remark VARCHAR(255) NULL COMMENT '发布时备注',
+    preview_pic_urls LONGTEXT NOT NULL COMMENT '发布时预览图片JSON数组',
+    property LONGTEXT NOT NULL COMMENT '发布时模板属性JSON',
+    UNIQUE KEY uk_diy_release_template_version(template_id,version_no),
+    CONSTRAINT fk_diy_release_template FOREIGN KEY(template_id) REFERENCES promotion_diy_template(id),
+    CONSTRAINT chk_diy_release_version CHECK(version_no > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '不可变装修模板发布版本';
+
+CREATE TABLE IF NOT EXISTS promotion_diy_release_page (
+    release_id BIGINT NOT NULL COMMENT '发布版本编号',
+    page_id BIGINT NOT NULL COMMENT '发布时草稿页面编号',
+    name VARCHAR(100) NOT NULL COMMENT '发布时页面名称',
+    remark VARCHAR(255) NULL COMMENT '发布时备注',
+    preview_pic_urls LONGTEXT NOT NULL COMMENT '发布时预览图片JSON数组',
+    property LONGTEXT NOT NULL COMMENT '发布时页面属性JSON',
+    PRIMARY KEY(release_id,page_id),
+    UNIQUE KEY uk_diy_release_page_name(release_id,name),
+    CONSTRAINT fk_diy_release_page_release FOREIGN KEY(release_id) REFERENCES promotion_diy_release(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '不可变装修页面发布版本';
+
+CREATE TABLE IF NOT EXISTS promotion_diy_state (
+    id TINYINT NOT NULL PRIMARY KEY COMMENT '唯一状态行固定编号1',
+    release_id BIGINT NULL COMMENT '当前启用版本编号',
+    CONSTRAINT chk_diy_state_singleton CHECK(id = 1),
+    CONSTRAINT fk_diy_state_release FOREIGN KEY(release_id) REFERENCES promotion_diy_release(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '装修当前生效版本及事务互斥状态';
+
+INSERT IGNORE INTO promotion_diy_state(id,release_id) VALUES (1,NULL);
+
 CREATE TABLE IF NOT EXISTS promotion_coupon (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
     template_id BIGINT NOT NULL COMMENT '优惠券模板编号',
@@ -285,6 +320,19 @@ CREATE TABLE IF NOT EXISTS promotion_coupon (
     gift_sequence INT NULL COMMENT '同一订单、模板和会员下的赠券发放序号，从1开始',
     UNIQUE KEY uk_mall_coupon_gift (source_order_no, template_id, member_id, gift_sequence)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员持券及领取时规则快照';
+
+CREATE TABLE IF NOT EXISTS promotion_coupon_admin_issue (
+    operator_id BIGINT NOT NULL COMMENT '后台操作员编号',
+    request_no VARCHAR(64) NOT NULL COMMENT '同次确认生成的幂等请求编号',
+    template_id BIGINT NOT NULL COMMENT '来源优惠券模板编号',
+    template_rule_hash CHAR(64) NOT NULL COMMENT '确认时模板规则摘要',
+    member_ids LONGTEXT NOT NULL COMMENT '确认的目标会员编号JSON数组',
+    quantity INT NOT NULL COMMENT '每会员发券张数',
+    outcomes LONGTEXT NOT NULL COMMENT '已完成会员结果JSON数组，撤回券后保留',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY(operator_id, request_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '后台优惠券批次幂等发放事实';
 
 CREATE TABLE IF NOT EXISTS promotion_discount_product (
     id BIGINT NOT NULL PRIMARY KEY COMMENT '主键编号',

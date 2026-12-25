@@ -42,6 +42,9 @@ export interface MemberPage<T> {
   total: number;
 }
 export interface MemberUserPageQuery {
+  memberId?: string;
+  sex?: number;
+  status?: number;
   mobile?: string;
   email?: string;
   nickname?: string;
@@ -167,12 +170,14 @@ export const memberKeys = {
   all: ['member-account'] as const,
   users: (q: MemberUserPageQuery) => ['member-account', 'users', q] as const,
   detail: (id?: string) => ['member-account', 'detail', id] as const,
+  briefs: (ids: string[]) => ['member-account', 'briefs', ids] as const,
   metadata: (kind: MetadataKind) => ['member-account', 'metadata', kind] as const,
   records: (kind: RecordKind, q: MemberPageQuery) =>
     ['member-account', 'records', kind, q] as const,
   config: ['member-account', 'config'] as const,
   signs: ['member-account', 'signs'] as const,
 };
+export const memberSexLabels: Record<number, string> = { 0: '未知', 1: '男', 2: '女' };
 export const memberStatusOptions = [
   { label: '启用', value: 1 },
   { label: '停用', value: 0 },

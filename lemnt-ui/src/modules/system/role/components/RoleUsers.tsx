@@ -1,5 +1,6 @@
+import { AdminProTable } from '@/shared/components/AdminProTable';
 import { useRef, useState } from 'react';
-import { ProTable } from '@ant-design/pro-components';
+
 import { App, Button, Drawer, Popconfirm, Segmented } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { userKeys } from '@/modules/system/user/hooks/userKeys';
@@ -42,7 +43,7 @@ export function RoleUsers({ role, onClose }: RoleUsersProps) {
           setSelected([]);
         }}
       />
-      <ProTable<User>
+      <AdminProTable<User>
         key={String(allocated)}
         rowKey="userId"
         actionRef={action}

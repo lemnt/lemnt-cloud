@@ -250,6 +250,7 @@ CREATE TABLE IF NOT EXISTS pay_payment_refund (
     UNIQUE KEY uk_payment_refund_after_sale(after_sale_no),
     KEY idx_payment_refund_payment(payment_no),
     KEY idx_payment_refund_status_time(status,create_time),
+    KEY idx_payment_refund_status_order(status,order_no),
     CONSTRAINT fk_payment_refund_payment FOREIGN KEY(payment_no) REFERENCES pay_payment(payment_no),
     CONSTRAINT chk_payment_refund_amount CHECK(amount>0),
     CONSTRAINT chk_payment_refund_status CHECK(status IN ('WAITING','SUCCESS','FAILED'))

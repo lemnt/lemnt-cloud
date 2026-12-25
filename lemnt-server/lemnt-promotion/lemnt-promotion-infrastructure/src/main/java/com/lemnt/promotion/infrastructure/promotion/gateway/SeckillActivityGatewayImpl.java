@@ -63,6 +63,8 @@ public class SeckillActivityGatewayImpl implements SeckillActivityGateway {
                         new Page<SeckillActivityDO>(filter.pageNum(), filter.pageSize()),
                         filter.name(),
                         filter.status(),
+                        filter.lifecycle() == null ? null : filter.lifecycle().name(),
+                        filter.asOf(),
                         filter.configId());
         return PageResult.of(
                 page.getRecords().stream().map(SeckillConverter::model).toList(), page.getTotal());

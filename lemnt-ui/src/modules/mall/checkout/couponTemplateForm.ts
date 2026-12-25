@@ -89,13 +89,27 @@ export function validateCouponBenefit(values: CouponTemplateCreateRequest) {
   }
 }
 
-/** 原始日期控件值可能是 Dayjs；最终日期由 ProForm dateFormatter 统一序列化。 */
-function timestamp(value: unknown) {
-  if (typeof value === 'string') return Date.parse(value.replace(' ', 'T'));
-  return Number(value ?? NaN);
+/** 业务时间比较使用数据库时区的本地日期文字，不依赖浏览器 UTC 或夏令时转换。 */
+function timestamp(value: unknown): string | undefined {
+  const text =
+    typeof value === 'string'
+      ? value.replace('T', ' ')
+      : value &&
+          typeof value === 'object' &&
+          'format' in value &&
+          typeof value.format === 'function'
+        ? String(value.format('YYYY-MM-DD HH:mm:ss'))
+        : '';
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(text);
+  if (!match) return undefined;
+  const [year, month, day, hours, minutes, seconds] = match.slice(1).map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1 || hours > 23 || minutes > 59 || seconds > 59)
+    return undefined;
+  const maxDay = new Date(Date.UTC(year + 400, month, 0)).getUTCDate();
+  return day <= maxDay ? text : undefined;
 }
 
-export function validateCouponIssuance(values: CouponTemplateCreateRequest, issuedCount = 0) {
+export function validateCouponDistribution(values: CouponTemplateCreateRequest, issuedCount = 0) {
   const total = values.totalCount;
   const perMember = values.takeLimitCount;
   if (!limit(total)) throw new Error('总发放数量须为正整数或-1');
@@ -107,17 +121,24 @@ export function validateCouponIssuance(values: CouponTemplateCreateRequest, issu
     if (perMember !== -1 && perMember > total) throw new Error('每人限领数不能超过发放总量');
     if (total < issuedCount) throw new Error('发放总量不能小于已发数量');
   }
+}
+
+export function validateCouponValidity(values: CouponTemplateCreateRequest) {
   if (values.validityType === 'DATE') {
     const from = timestamp(values.validFrom);
     const until = timestamp(values.validUntil);
-    if (!Number.isFinite(from) || !Number.isFinite(until) || until <= from)
-      throw new Error('过期时间必须晚于生效时间');
+    if (!from || !until || until <= from) throw new Error('过期时间必须晚于生效时间');
   } else if (values.validityType === 'TERM') {
     if (!integer(values.fixedStartTerm, 0) || !integer(values.fixedEndTerm, 1))
       throw new Error('领取后生效天数须为非负整数，有效天数须为正整数');
   } else {
     throw new Error('请选择有效期类型');
   }
+}
+
+export function validateCouponIssuance(values: CouponTemplateCreateRequest, issuedCount = 0) {
+  validateCouponDistribution(values, issuedCount);
+  validateCouponValidity(values);
 }
 
 export function canEditCouponScope(scope: Scope, access: CouponScopeAccess) {

@@ -5,6 +5,7 @@ import com.lemnt.promotion.application.promotion.dto.DiscountActivityDTO;
 import com.lemnt.promotion.application.promotion.qry.DiscountActivityPageQry;
 import com.lemnt.promotion.application.promotion.service.ActivityManagementService;
 import com.lemnt.promotion.domain.promotion.model.ActivityFilter;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,11 @@ public class DiscountActivityPageQueryExe {
     public PageResult<DiscountActivityDTO> execute(DiscountActivityPageQry query) {
         return service.pageDiscount(
                 new ActivityFilter(
-                        query.name(), query.status(), query.pageNum(), query.pageSize()));
+                        query.name(),
+                        query.status(),
+                        query.lifecycle(),
+                        ActivityLifecycle.now(),
+                        query.pageNum(),
+                        query.pageSize()));
     }
 }

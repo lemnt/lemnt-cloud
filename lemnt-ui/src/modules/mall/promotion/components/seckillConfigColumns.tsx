@@ -1,3 +1,5 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Popconfirm } from 'antd';
 import type { SeckillConfig } from '../types';
@@ -17,29 +19,33 @@ export function seckillConfigColumns({
   onChange,
 }: SeckillConfigColumnActions): ProColumns<SeckillConfig>[] {
   return [
-    { title: '时段编号', dataIndex: 'id', search: false },
-    { title: '名称', dataIndex: 'name' },
+    {
+      title: '时段名称',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={can('mall:promotion:query') ? () => onOpen(row.id, true) : undefined}
+        />
+      ),
+    },
+    { title: '开始时间', dataIndex: 'startTime', search: false },
+    { title: '结束时间', dataIndex: 'endTime', search: false },
     {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
       valueEnum: { 0: { text: '开启' }, 1: { text: '关闭' } },
     },
-    { title: '开始', dataIndex: 'startTime', search: false },
-    { title: '结束', dataIndex: 'endTime', search: false },
+    { title: '时段编号', dataIndex: 'id', search: false },
     { title: '关联活动', dataIndex: 'activityCount', search: false },
     {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button key="detail" type="link" onClick={() => onOpen(row.id, true)}>
-            详情
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:update') && (
           <Button key="edit" type="link" onClick={() => onOpen(row.id, false)}>
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         row.status === 0 && can('mall:promotion:update') && (
@@ -49,7 +55,7 @@ export function seckillConfigColumns({
             onConfirm={() => onChange(row.id, false)}
           >
             <Button type="link" disabled={closing}>
-              关闭
+              {LIST_ACTION.close}
             </Button>
           </Popconfirm>
         ),
@@ -60,7 +66,7 @@ export function seckillConfigColumns({
             onConfirm={() => onChange(row.id, true)}
           >
             <Button type="link" danger disabled={closing}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),

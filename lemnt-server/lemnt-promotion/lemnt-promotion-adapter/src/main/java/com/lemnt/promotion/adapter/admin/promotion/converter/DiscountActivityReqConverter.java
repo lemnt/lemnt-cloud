@@ -59,6 +59,7 @@ public final class DiscountActivityReqConverter {
         return new DiscountActivityPageQry(
                 req.name(),
                 req.status(),
+                req.lifecycle(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
     }

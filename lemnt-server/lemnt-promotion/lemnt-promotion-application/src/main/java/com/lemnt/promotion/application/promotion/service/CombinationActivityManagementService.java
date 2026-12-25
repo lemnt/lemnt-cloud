@@ -16,11 +16,13 @@ import com.lemnt.promotion.domain.product.model.ProductSpu;
 import com.lemnt.promotion.domain.promotion.gateway.CombinationActivityGateway;
 import com.lemnt.promotion.domain.promotion.gateway.CombinationProductGateway;
 import com.lemnt.promotion.domain.promotion.gateway.CombinationRecordGateway;
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import com.lemnt.promotion.domain.promotion.model.CombinationActivity;
 import com.lemnt.promotion.domain.promotion.model.CombinationFilter;
 import com.lemnt.promotion.domain.promotion.model.CombinationProduct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -200,7 +202,7 @@ public class CombinationActivityManagementService {
         return dto(value);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResult<CombinationActivityDTO> page(CombinationActivityPageQry qry) {
         require(
                 qry.pageNum() != null
@@ -209,15 +211,20 @@ public class CombinationActivityManagementService {
                         && qry.pageSize() >= 1
                         && qry.pageSize() <= 100,
                 "分页参数不合法");
+        var asOf = ActivityLifecycle.now();
         var page =
                 activities.page(
                         new CombinationFilter(
                                 qry.name(),
                                 qry.status(),
+                                qry.lifecycle(),
+                                asOf,
                                 qry.spuId(),
                                 qry.pageNum(),
                                 qry.pageSize()));
-        return PageResult.of(page.getRecords().stream().map(this::dto).toList(), page.getTotal());
+        return PageResult.of(
+                page.getRecords().stream().map(value -> dto(value, asOf)).toList(),
+                page.getTotal());
     }
 
     /**
@@ -292,6 +299,10 @@ public class CombinationActivityManagementService {
     }
 
     private CombinationActivityDTO dto(CombinationActivity value) {
+        return dto(value, ActivityLifecycle.now());
+    }
+
+    private CombinationActivityDTO dto(CombinationActivity value, LocalDateTime asOf) {
         var spu = spus.findSpu(value.spuId());
         var lines = products.byActivityId(value.id());
         var min =
@@ -313,6 +324,7 @@ public class CombinationActivityManagementService {
                 value.userSize(),
                 value.virtualGroup(),
                 value.status(),
+                ActivityLifecycle.at(value.status(), value.startTime(), value.endTime(), asOf),
                 value.limitDuration(),
                 lines.stream()
                         .map(

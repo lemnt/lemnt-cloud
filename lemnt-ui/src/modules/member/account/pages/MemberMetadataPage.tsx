@@ -1,3 +1,5 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
   ProFormText,
@@ -21,10 +23,10 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
   const label = kind === 'levels' ? '等级' : kind === 'groups' ? '分组' : '标签';
   const prefix = 'member:' + (kind === 'levels' ? 'level' : kind === 'groups' ? 'group' : 'tag');
   const [editing, setEditing] = useState<MemberMetadata | null>();
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     LevelFilterValues & { startTime?: string; endTime?: string }
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: [...memberKeys.metadata(kind), filters, page],
     queryFn: async (): Promise<MemberMetadata[] | { records: MemberMetadata[]; total: number }> =>
@@ -47,8 +49,9 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
     }
   }
   const columns: ProColumns<MemberMetadata>[] = [
-    { title: 'ID', dataIndex: 'id' },
-    { title: '名称', dataIndex: 'name' },
+    { title: `${label}名称`, dataIndex: 'name' },
+    { title: `${label}编号`, dataIndex: 'id' },
+    ...(kind !== 'levels' ? [{ title: '备注', dataIndex: 'remark' }] : []),
     ...(kind !== 'levels'
       ? [
           { title: '创建时间', dataIndex: 'createTime', search: false },
@@ -66,7 +69,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
           { title: '经验门槛', dataIndex: 'experience' },
           { title: '支付比例（%）', dataIndex: 'discountPercent' },
         ]
-      : [{ title: '备注', dataIndex: 'remark' }]),
+      : []),
     ...(kind !== 'tags'
       ? [
           {
@@ -89,7 +92,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
       render: (_, r) => [
         can(prefix + ':update') && (
           <Button key="edit" type="link" onClick={() => setEditing(r)}>
-            编辑
+            {LIST_ACTION.edit}
           </Button>
         ),
         can(prefix + ':delete') && (
@@ -107,7 +110,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
             }}
           >
             <Button danger type="link" disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -126,6 +129,12 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
         />
       )}
       <AdminProTable<MemberMetadata>
+        knownTotal={
+          rows.isSuccess && !rows.isFetching && !Array.isArray(rows.data)
+            ? rows.data?.total
+            : undefined
+        }
+        rememberContext="main"
         rowKey="id"
         search={{}}
         columns={columns.map((column) => ({

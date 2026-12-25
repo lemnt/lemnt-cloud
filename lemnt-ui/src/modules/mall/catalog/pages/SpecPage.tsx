@@ -1,7 +1,10 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Popconfirm, Result, Space, Tag, Tooltip } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -34,10 +37,14 @@ function SpecManager({ parentId }: { parentId?: string }) {
     { message } = App.useApp(),
     cache = useQueryClient(),
     navigate = useNavigate();
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     Pick<api.SpecFilter, 'name' | 'createTimeStart' | 'createTimeEnd'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  >('filters', {}, parentId ?? 'specs');
+  const [page, setPage] = useAdminListState(
+    'page',
+    { pageNum: 1, pageSize: 20 },
+    parentId ?? 'specs',
+  );
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['product-specs', prefix, parentId, filters, page],
@@ -46,6 +53,17 @@ function SpecManager({ parentId }: { parentId?: string }) {
         ? api.getSpecValues({ ...filters, ...page, specId: parentId })
         : api.getSpecs({ ...filters, ...page }),
     enabled: can(prefix + ':list'),
+  });
+  const specIds = (rows.data?.records ?? []).map((row) => row.id).sort();
+  const summaries = useQuery({
+    queryKey: ['product-specs', 'value-summaries', specIds],
+    queryFn: () => api.getSpecValueSummaries(specIds),
+    enabled:
+      !valueMode &&
+      can('product:spec:list') &&
+      can('product:spec-value:list') &&
+      rows.isSuccess &&
+      specIds.length > 0,
   });
   const detail = useQuery({
     queryKey: ['product-specs', prefix, 'detail', editor?.id],
@@ -80,8 +98,61 @@ function SpecManager({ parentId }: { parentId?: string }) {
     }
   }
   const columns: ProColumns<api.ProductSpec>[] = [
+    {
+      title: valueMode ? '规格值' : '规格名称',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can(prefix + ':query') ? () => setEditor({ id: row.id, readOnly: true }) : undefined
+          }
+        />
+      ),
+    },
+    ...(valueMode
+      ? [
+          {
+            title: '所属规格',
+            key: 'spec',
+            search: false,
+            render: () => parent.data?.name ?? parentId ?? '—',
+          },
+        ]
+      : []),
+    ...(!valueMode && can('product:spec-value:list')
+      ? [
+          {
+            title: '规格值',
+            key: 'valueSummary',
+            width: 300,
+            search: false,
+            render: (_: unknown, row: api.ProductSpec) => {
+              const value = summaries.data?.find((item) => item.specId === row.id);
+              if (!value)
+                return summaries.isError ? (
+                  <Button type="link" onClick={() => summaries.refetch()}>
+                    读取失败，重试
+                  </Button>
+                ) : (
+                  '—'
+                );
+              return (
+                <Space wrap size={[4, 4]}>
+                  <span>{value.valueCount} 项</span>
+                  {value.previewValues.map((name, index) => (
+                    <Tooltip key={index} title={name}>
+                      <Tag>{name}</Tag>
+                    </Tooltip>
+                  ))}
+                  {value.valueCount > value.previewValues.length && <span>…</span>}
+                </Space>
+              );
+            },
+          },
+        ]
+      : []),
     { title: '编号', dataIndex: 'id', search: false },
-    { title: '名称', dataIndex: 'name' },
     { title: '备注', dataIndex: 'remark', search: false, render: (_, row) => row.remark || '—' },
     {
       title: '创建时间',
@@ -108,14 +179,9 @@ function SpecManager({ parentId }: { parentId?: string }) {
       valueType: 'option',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: true })}>
-              详情
-            </Button>
-          )}
           {can(prefix + ':edit') && can(prefix + ':query') && (
             <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
-              编辑
+              {LIST_ACTION.edit}
             </Button>
           )}
           {!valueMode && can('product:spec-value:list') && (
@@ -123,7 +189,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
               type="link"
               onClick={() => navigate('/spec-values?specId=' + encodeURIComponent(row.id))}
             >
-              规格值
+              {LIST_ACTION.manageSpecValues}
             </Button>
           )}
           {can(prefix + ':remove') && (
@@ -145,7 +211,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}
@@ -180,6 +246,9 @@ function SpecManager({ parentId }: { parentId?: string }) {
         />
       )}
       <AdminProTable<api.ProductSpec>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        rememberScope={parentId ?? 'specs'}
         dateFormatter="string"
         options={{ reload: false }}
         rowKey="id"

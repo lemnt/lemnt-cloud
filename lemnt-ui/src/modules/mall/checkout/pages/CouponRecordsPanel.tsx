@@ -1,8 +1,10 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef } from 'react';
 import { type ActionType, type ProColumns } from '@ant-design/pro-components';
 import { App, Button, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getCouponRecords, revokeCoupon } from '../api/checkoutApi';
 import { couponStatusEnum } from '../constants';
@@ -21,19 +23,35 @@ export default function CouponRecordsPanel() {
   });
   if (!can('mall:coupon:list')) return null;
   const columns: ProColumns<CouponManagementRecord>[] = [
-    { title: '券编号', dataIndex: 'id', search: false },
-    { title: '会员编号', dataIndex: 'memberId' },
-    { title: '模板编号', dataIndex: 'templateId' },
-    { title: '券名称', dataIndex: ['terms', 'name'], search: false },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: couponStatusEnum },
-    { title: '生效时间', dataIndex: ['terms', 'validFrom'], search: false },
-    { title: '到期时间', dataIndex: ['terms', 'validUntil'], search: false },
-    { title: '使用订单', dataIndex: 'orderNo', search: false },
-    { title: '核销时间', dataIndex: 'useTime', search: false },
+    { title: '优惠券编号', width: 175, dataIndex: 'id', search: false },
+    {
+      title: '模板名称（发放时）',
+      width: 225,
+      dataIndex: ['terms', 'name'],
+      search: false,
+      render: (_, row) => (
+        <BusinessDetailLink target="couponTemplate" value={row.templateId}>
+          {row.terms?.name ?? row.templateId}
+        </BusinessDetailLink>
+      ),
+    },
+    { title: '会员编号', width: 175, dataIndex: 'memberId' },
+    {
+      title: '状态',
+      width: 96,
+      dataIndex: 'status',
+      valueType: 'select',
+      valueEnum: couponStatusEnum,
+    },
+    { title: '使用时间', width: 168, dataIndex: 'useTime', search: false },
+    { title: '过期时间', width: 165, dataIndex: ['terms', 'validUntil'], search: false },
+    { title: '模板编号', width: 175, dataIndex: 'templateId' },
+    { title: '生效时间', width: 165, dataIndex: ['terms', 'validFrom'], search: false },
+    { title: '使用订单', width: 182, dataIndex: 'orderNo', search: false },
     {
       title: '操作',
       valueType: 'option',
-      width: 100,
+      width: 142,
       fixed: 'right',
       render: (_, row) =>
         can('mall:coupon:remove') && (row.status === 'AVAILABLE' || row.status === 'EXPIRED')
@@ -53,7 +71,7 @@ export default function CouponRecordsPanel() {
                 }}
               >
                 <Button type="link" danger disabled={revoke.isPending}>
-                  撤回
+                  {LIST_ACTION.revoke}
                 </Button>
               </Popconfirm>,
             ]
@@ -62,11 +80,13 @@ export default function CouponRecordsPanel() {
   ];
   return (
     <AdminProTable<CouponManagementRecord>
+      workspaceColumns={{ defaultHidden: ['templateId', 'terms-validFrom', 'useTime', 'orderNo'] }}
+      rememberContext="main"
       headerTitle="发券记录"
       rowKey="id"
       actionRef={action}
       columns={columns}
-      scroll={{ x: 1200 }}
+
       pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100] }}
       onRequestError={(reason) => message.error(String(reason))}
       request={async ({ current = 1, pageSize = 20, memberId, templateId, status }) =>

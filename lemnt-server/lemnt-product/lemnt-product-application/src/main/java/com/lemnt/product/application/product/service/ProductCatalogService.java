@@ -54,7 +54,7 @@ public class ProductCatalogService {
     }
 
     /**
-     * 按 SPU 原子保存完整 SKU 集合，价格、库存和规格不再通过独立后台接口修改。
+     * 按 SPU 原子保存完整 SKU 集合；既有 SKU 可用库存必须通过独立库存调整命令。
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateSpu(ProductSpu input) {

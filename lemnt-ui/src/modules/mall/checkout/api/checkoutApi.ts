@@ -7,7 +7,13 @@ import {
   decodeBoolean,
   positiveId,
 } from '../checkoutDecoders';
-import type { CouponTemplateCreateRequest } from '../types';
+import { decodeCouponIssuePreview, decodeCouponIssueResult } from '../couponBatchIssueDecoders';
+import {
+  COUPON_ISSUE_REQUEST_NO,
+  sameCouponIssueRequest,
+  validateCouponIssueTargets,
+} from '../couponBatchIssue';
+import type { CouponBatchIssueRequest, CouponTemplateCreateRequest } from '../types';
 
 export async function getCouponTemplates() {
   return decodeArray(
@@ -123,4 +129,40 @@ export async function revokeCoupon(memberId: string, couponId: string) {
       })
     ).data,
   );
+}
+
+/** 实时读取将要发放的规则，不占用名额。 */
+export async function getCouponIssuePreview(templateId: string) {
+  const preview = decodeCouponIssuePreview(
+    (
+      await request<unknown>({
+        url: '/mall/admin/coupon-issuances/preview/' + positiveId(templateId),
+      })
+    ).data,
+  );
+  if (preview.template.id !== templateId) throw new Error('发券模板编号不匹配');
+  return preview;
+}
+
+/** 同次确认始终使用原请求编号和相同参数；服务器持久化逐会员结果。 */
+export async function issueCouponBatch(data: CouponBatchIssueRequest) {
+  validateCouponIssueTargets(data.memberIds, data.quantity);
+  const batch = decodeCouponIssueResult(
+    (await request<unknown>({ url: '/mall/admin/coupon-issuances', method: 'POST', data })).data,
+  );
+  if (!sameCouponIssueRequest(data, batch)) throw new Error('发券响应与原批次不符');
+  return batch;
+}
+
+export async function getCouponIssueResult(requestNo: string) {
+  if (!COUPON_ISSUE_REQUEST_NO.test(requestNo)) throw new Error('请输入完整发券请求编号');
+  const batch = decodeCouponIssueResult(
+    (
+      await request<unknown>({
+        url: '/mall/admin/coupon-issuances/' + encodeURIComponent(requestNo),
+      })
+    ).data,
+  );
+  if (batch.requestNo !== requestNo) throw new Error('查询结果与请求编号不符');
+  return batch;
 }

@@ -11,4 +11,7 @@
         <result property="sort" column="sort"/>
         <result property="status" column="status"/>
     </resultMap>
+    <select id="lockCategory" resultMap="CategoryResult" useCache="false" flushCache="true">
+        SELECT id, parent_id, name, pic_url, sort, status FROM product_category WHERE id=#{id} FOR UPDATE
+    </select>
 </mapper>

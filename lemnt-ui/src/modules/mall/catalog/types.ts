@@ -10,6 +10,15 @@ export interface Category {
   sort: number;
   status: TaxonomyStatus;
 }
+export interface CategoryTree extends Category {
+  children?: CategoryTree[];
+}
+export interface BrandQuery {
+  name?: string;
+  status?: TaxonomyStatus;
+  pageNum: number;
+  pageSize: number;
+}
 export interface Brand {
   id: string;
   name: string;
@@ -73,6 +82,8 @@ export interface Spu {
   marketPrice?: string;
   costPrice?: string;
   stock?: number;
+  salesCount?: number;
+  createTime?: string;
   specType?: boolean | null;
   categoryId: string;
   brandId: string;
@@ -84,6 +95,7 @@ export interface Spu {
 /** 商品列表与状态统计共用的真实商品筛选字段。 */
 export interface SpuFilter {
   name?: string;
+  keyword?: string;
   categoryId?: string;
   brandId?: string;
 }

@@ -2,6 +2,35 @@ import { lazy, type ComponentType } from 'react';
 
 /** 后端 component 仅作为注册键使用，不执行任意路径导入。 */
 export const pages: Record<string, ComponentType> = {
+  'mall/spu/detail': lazy(() => import('../modules/mall/catalog/pages/SpuDetailPage')),
+  'trade/brokerage/config': lazy(() =>
+    import('../modules/trade/brokerage/pages/BrokerageConfigPage').then((m) => ({
+      default: m.BrokerageConfigPage,
+    })),
+  ),
+  'trade/order/detail': lazy(() => import('../modules/trade/fulfillment/pages/OrderDetailPage')),
+  'trade/refund/detail': lazy(
+    () => import('../modules/trade/fulfillment/pages/AfterSaleDetailPage'),
+  ),
+  'trade/payment/detail': lazy(() =>
+    import('../modules/trade/payment/pages/PaymentDetailPage').then((m) => ({
+      default: m.PaymentDetailPage,
+    })),
+  ),
+  'trade/payment-refund/detail': lazy(() =>
+    import('../modules/trade/payment/pages/PaymentDetailPage').then((m) => ({
+      default: m.PaymentRefundDetailPage,
+    })),
+  ),
+  'trade/wallet-recharge/detail': lazy(
+    () => import('../modules/trade/payment/pages/WalletRechargeDetailPage'),
+  ),
+  'trade/wallet/detail': lazy(() => import('../modules/trade/payment/pages/WalletDetailPage')),
+  'member/user/detail': lazy(() => import('../modules/member/account/pages/MemberUserDetailPage')),
+  'system/cache/index': lazy(() => import('../modules/system/cache/pages/CachePage')),
+  'trade/delivery/areas/index': lazy(
+    () => import('../modules/trade/delivery/pages/DeliveryAreaPage'),
+  ),
   'system/menu/edit': lazy(() => import('../modules/system/menu/pages/MenuEditPage')),
   'trade/pay-channel/edit': lazy(
     () => import('../modules/trade/payment/pages/PayChannelConfigEditPage'),
@@ -168,6 +197,11 @@ export const pages: Record<string, ComponentType> = {
   'mall/promotion/article/index': lazy(() =>
     import('../modules/mall/promotion/pages/ArticlePage').then((m) => ({ default: m.ArticlePage })),
   ),
+  'mall/promotion/article-category/index': lazy(() =>
+    import('../modules/mall/promotion/pages/ArticlePage').then((m) => ({
+      default: m.ArticleCategoryPage,
+    })),
+  ),
   'mall/promotion/banner/index': lazy(() =>
     import('../modules/mall/promotion/pages/BannerPage').then((m) => ({
       default: m.BannerPage,
@@ -183,6 +217,7 @@ export const pages: Record<string, ComponentType> = {
       default: m.DiyPageView,
     })),
   ),
+  'mall/promotion/diy/edit': lazy(() => import('../modules/mall/promotion/pages/DiyDesignerPage')),
   'mall/comment/index': lazy(() => import('../modules/mall/catalog/pages/CommentPage')),
   'member/user/index': lazy(() => import('../modules/member/account/pages/MemberUserPage')),
   'member/level/index': lazy(() =>
@@ -232,6 +267,7 @@ export const pages: Record<string, ComponentType> = {
 
 /** 表单独立页不占菜单，按固定路径解析，权限仍由页面内的 can 校验。 */
 export const standalonePages: Record<string, string> = {
+  '/mall/promotion/diy/edit': 'mall/promotion/diy/edit',
   '/mall/spu/edit': 'mall/spu/edit',
   '/system/menu/edit': 'system/menu/edit',
   '/trade/pay-channel/edit': 'trade/pay-channel/edit',
@@ -248,4 +284,12 @@ export const standalonePages: Record<string, string> = {
   '/mall/promotion/seckill-activity/edit': 'mall/promotion/seckill-activity/edit',
   '/mall/coupon/edit': 'mall/coupon/edit',
   '/trade/delivery-templates/edit': 'trade/delivery/template/edit',
+  '/mall/spu/detail': 'mall/spu/detail',
+  '/trade/order/detail': 'trade/order/detail',
+  '/trade/refund/detail': 'trade/refund/detail',
+  '/trade/payment/detail': 'trade/payment/detail',
+  '/trade/payment-refund/detail': 'trade/payment-refund/detail',
+  '/trade/wallet-recharge/detail': 'trade/wallet-recharge/detail',
+  '/trade/wallet/detail': 'trade/wallet/detail',
+  '/member/user/detail': 'member/user/detail',
 };

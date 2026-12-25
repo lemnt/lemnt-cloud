@@ -91,6 +91,21 @@ export function decodeOrder(v: unknown): OrderSummary {
   };
 }
 /** 订单与成功支付退款分别计数，人民币元按字符串展示。 */
+export function decodeOrderStatusCounts(v: unknown): import('./types').OrderStatusCounts {
+  const row = object(v),
+    raw = object(row.counts),
+    counts: Record<string, number> = {};
+  let total = 0;
+  for (const [key, value] of Object.entries(raw)) {
+    const valid = state(key);
+    const count = integer(value);
+    counts[valid] = count;
+    total += count;
+  }
+  if (!Number.isSafeInteger(total) || total !== integer(row.total))
+    throw Error('订单状态数量汇总不一致');
+  return { total, counts };
+}
 export function decodeOrderStatistics(v: unknown) {
   const row = object(v);
   return {

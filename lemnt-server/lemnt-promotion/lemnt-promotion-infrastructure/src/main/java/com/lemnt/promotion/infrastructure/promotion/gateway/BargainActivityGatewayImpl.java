@@ -60,15 +60,22 @@ public class BargainActivityGatewayImpl implements BargainActivityGateway {
         var page =
                 mapper.selectPage(
                         new Page<BargainActivityDO>(filter.pageNum(), filter.pageSize()),
-                        Wrappers.<BargainActivityDO>lambdaQuery()
-                                .like(
-                                        filter.name() != null && !filter.name().isBlank(),
-                                        BargainActivityDO::getName,
-                                        filter.name())
-                                .eq(
-                                        filter.status() != null,
+                        ActivityLifecycleQuery.apply(
+                                        Wrappers.<BargainActivityDO>lambdaQuery()
+                                                .like(
+                                                        filter.name() != null
+                                                                && !filter.name().isBlank(),
+                                                        BargainActivityDO::getName,
+                                                        filter.name())
+                                                .eq(
+                                                        filter.status() != null,
+                                                        BargainActivityDO::getStatus,
+                                                        filter.status()),
+                                        filter.lifecycle(),
+                                        filter.asOf(),
                                         BargainActivityDO::getStatus,
-                                        filter.status())
+                                        BargainActivityDO::getStartTime,
+                                        BargainActivityDO::getEndTime)
                                 .orderByDesc(BargainActivityDO::getId));
         return PageResult.of(
                 page.getRecords().stream().map(BargainConverter::model).toList(), page.getTotal());

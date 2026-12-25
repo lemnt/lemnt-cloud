@@ -8,19 +8,20 @@ import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.paymentrefund.gateway.PaymentRefundGateway;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefund;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefundFilter;
+import com.lemnt.pay.domain.paymentrefund.model.PaymentRefundOrderTotal;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefundTotal;
 import com.lemnt.pay.infrastructure.paymentrefund.converter.PaymentRefundConverter;
 import com.lemnt.pay.infrastructure.paymentrefund.dataobject.PaymentRefundDO;
 import com.lemnt.pay.infrastructure.paymentrefund.mapper.PaymentRefundMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * 支付退款表存储实现。
- */
+/** 支付退款表存储实现。 */
 @Component
 @RequiredArgsConstructor
 public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
@@ -32,6 +33,17 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
     public PaymentRefundTotal total(String orderNo) {
         var value = mapper.total(orderNo);
         return new PaymentRefundTotal(value.refundCount(), value.refundAmount());
+    }
+
+    @Override
+    public List<PaymentRefundOrderTotal> totalsByOrder(
+            String afterOrderNo, int limit, List<String> orderNos) {
+        return mapper.totalsByOrder(afterOrderNo, limit, orderNos).stream()
+                .map(
+                        value ->
+                                new PaymentRefundOrderTotal(
+                                        value.orderNo(), value.refundCount(), value.refundAmount()))
+                .toList();
     }
 
     @Override

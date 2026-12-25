@@ -1,3 +1,5 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormText,
@@ -7,8 +9,16 @@ import {
   ProFormTextArea,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Form, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  AdminTreePanel,
+  filterAdminTree,
+  mapAdminTree,
+  adminTreeLevels,
+} from '@/shared/components/AdminTreePanel';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
+import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
@@ -17,7 +27,8 @@ import * as api from '../api/catalogApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { taxonomyStatusEnum, taxonomyStatusOptions } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
-import type { Category, Brand, TaxonomyStatus } from '../types';
+import { CatalogImageInput } from '../components/CatalogImageInput';
+import type { Category, CategoryTree, Brand, BrandQuery, TaxonomyStatus } from '../types';
 
 interface TaxonomyFormValues {
   name: string;
@@ -31,18 +42,37 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   const isCategory = kind === 'category';
   const label = isCategory ? '分类' : '品牌';
   const { can } = usePermission();
-  const permission = (action: string) => can(`mall:${kind}:${action}`);
+  const permission = (action: string) => can(`product:${kind}:${action}`);
   const client = useQueryClient();
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useAdminListState<string | undefined>(
+    'selectedCategory',
+    undefined,
+  );
+  const [newParent, setNewParent] = useState<string>();
   const [editing, setEditing] = useState<Category | Brand>();
   const [isOpening, setIsOpening] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const operation = useRef(false);
-  const query = useQuery<Category[] | Brand[]>({
-    queryKey: isCategory ? catalogKeys.categories() : catalogKeys.brands(),
-    queryFn: isCategory ? api.getCategoryList : api.getBrandList,
-    enabled: permission('list'),
+  const [brandParams, setBrandParams] = useAdminListState<BrandQuery>('brandParams', {
+    pageNum: 1,
+    pageSize: 20,
   });
+  const tree = useQuery({
+    queryKey: catalogKeys.categoryTree(),
+    queryFn: api.getCategoryTree,
+    enabled: isCategory && permission('list'),
+  });
+  const brands = useQuery({
+    queryKey: catalogKeys.brandPage(brandParams),
+    queryFn: () => api.getBrandPage(brandParams),
+    enabled: !isCategory && permission('list'),
+  });
+  const query = isCategory ? tree : brands;
+  const data: (CategoryTree | Brand)[] = isCategory
+    ? filterAdminTree(tree.data ?? [], selectedCategory, (row) => row.id)
+    : (brands.data?.data ?? []);
   const save = useMutation<unknown, Error, TaxonomyFormValues>({
     mutationFn: (values: TaxonomyFormValues) => {
       if (isCategory) {
@@ -66,7 +96,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     },
   });
   const deletion = useMutation({ mutationFn: isCategory ? api.deleteCategory : api.deleteBrand });
-  const isBusy = save.isPending || deletion.isPending || isOpening;
+  const isBusy = save.isPending || deletion.isPending || isOpening || uploading;
   async function refresh() {
     try {
       await client.invalidateQueries({ queryKey: catalogKeys.all });
@@ -110,29 +140,82 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
       operation.current = false;
     }
   }
+  const categoryLevels = adminTreeLevels(tree.data ?? [], (row) => row.id);
   const columns: ProColumns<Category | Brand>[] = [
-    { title: '编号', dataIndex: 'id' },
-    { title: `${label}名称`, dataIndex: 'name' },
+    {
+      title: `${label}名称`,
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.name}
+          description={'编号：' + row.id}
+          image={row.picUrl}
+          compact
+        />
+      ),
+    },
     ...(isCategory
       ? [
           {
+            title: '层级',
+            key: 'level',
+            search: false,
+            align: 'right' as const,
+            render: (_: unknown, row: Category | Brand) => categoryLevels.get(row.id) ?? '—',
+          },
+          {
             title: '父分类',
+            key: 'parent',
+            search: false,
             render: (_: unknown, row: Category | Brand) =>
               'parentId' in row && row.parentId
-                ? (query.data?.find((item) => item.id === row.parentId)?.name ?? row.parentId)
+                ? (filterAdminTree(tree.data ?? [], row.parentId, (item) => item.id)[0]?.name ??
+                  row.parentId)
                 : '根分类',
           },
         ]
-      : []),
-    { title: '排序', dataIndex: 'sort' },
-    { title: '状态', dataIndex: 'status', valueEnum: taxonomyStatusEnum },
+      : [
+          {
+            title: '描述',
+            dataIndex: 'description',
+            search: false,
+            ellipsis: true,
+            renderText: (_: unknown, row: Category | Brand) =>
+              'description' in row ? row.description || '—' : '—',
+          },
+        ]),
+    { title: '排序', dataIndex: 'sort', search: false, align: 'right' },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueEnum: taxonomyStatusEnum,
+      render: (_, row) => (
+        <AdminStateTag tone={row.status === 'ENABLED' ? 'success' : 'default'}>
+          {row.status === 'ENABLED' ? '启用' : '停用'}
+        </AdminStateTag>
+      ),
+    },
     {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
         permission('edit') && permission('query') && (
           <Button key="edit" type="link" disabled={isBusy} onClick={() => edit(row.id)}>
-            修改
+            {LIST_ACTION.edit}
+          </Button>
+        ),
+        isCategory && permission('add') && (
+          <Button
+            key="child"
+            type="link"
+            disabled={isBusy}
+            onClick={() => {
+              setEditing(undefined);
+              setNewParent(row.id);
+              setOpen(true);
+            }}
+          >
+            {LIST_ACTION.addChildCategory}
           </Button>
         ),
         permission('remove') && (
@@ -143,7 +226,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
             disabled={isBusy}
           >
             <Button type="link" danger disabled={isBusy}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -151,6 +234,54 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
     },
   ];
   if (!permission('list')) return <Result status="403" title={`没有${label}查询权限`} />;
+  const list = (
+    <AdminProTable<Category | Brand>
+      knownTotal={brands.isSuccess && !brands.isFetching ? brands.data?.total : undefined}
+      rememberContext="main"
+      rowKey="id"
+      search={isCategory ? false : undefined}
+      columns={columns}
+      loading={query.isFetching}
+      dataSource={data}
+      pagination={
+        isCategory
+          ? false
+          : {
+              current: brandParams.pageNum,
+              pageSize: brandParams.pageSize,
+              total: brands.data?.total ?? 0,
+              onChange: (pageNum, pageSize) =>
+                setBrandParams((params) => ({ ...params, pageNum, pageSize })),
+            }
+      }
+      onSubmit={(values) =>
+        setBrandParams((params) => ({
+          ...params,
+          name: typeof values.name === 'string' ? values.name : undefined,
+          status:
+            values.status === 'ENABLED' || values.status === 'DISABLED' ? values.status : undefined,
+          pageNum: 1,
+        }))
+      }
+      onReset={() => setBrandParams((params) => ({ pageNum: 1, pageSize: params.pageSize }))}
+      toolBarRender={() => [
+        permission('add') && (
+          <Button
+            key="add"
+            type="primary"
+            disabled={isBusy}
+            onClick={() => {
+              setEditing(undefined);
+              setNewParent(undefined);
+              setOpen(true);
+            }}
+          >
+            新增{label}
+          </Button>
+        ),
+      ]}
+    />
+  );
   return (
     <AdminListPage title={`${label}管理`}>
       {query.isError && (
@@ -161,44 +292,48 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
           action={<Button onClick={() => query.refetch()}>重试</Button>}
         />
       )}
-      <AdminProTable<Category | Brand>
-        rowKey="id"
-        search={false}
-        columns={columns}
-        loading={query.isFetching}
-        dataSource={query.data ?? []}
-        pagination={{ defaultPageSize: 10 }}
-        toolBarRender={() => [
-          permission('add') && (
-            <Button
-              key="add"
-              type="primary"
-              disabled={isBusy}
-              onClick={() => {
-                setEditing(undefined);
-                setOpen(true);
-              }}
-            >
-              新增{label}
-            </Button>
-          ),
-        ]}
-      />
+      {isCategory ? (
+        <AdminTreePanel
+          title="分类树"
+          nodes={mapAdminTree(
+            tree.data ?? [],
+            (row) => row.id,
+            (row) => row.name,
+          )}
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          loading={tree.isLoading}
+        >
+          {list}
+        </AdminTreePanel>
+      ) : (
+        list
+      )}
       <AdminModalForm<TaxonomyFormValues>
         key={`${kind}-${editing?.id ?? 'new'}-${open}`}
         title={`${editing ? '修改' : '新增'}${label}`}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (!uploading) setOpen(next);
+        }}
         initialValues={{
           ...editing,
-          parentId: editing && 'parentId' in editing ? (editing.parentId ?? undefined) : undefined,
+          parentId: editing && 'parentId' in editing ? (editing.parentId ?? undefined) : newParent,
           sort: editing?.sort ?? 0,
           status: editing?.status ?? 'ENABLED',
         }}
-        modalProps={{ destroyOnHidden: true, maskClosable: false }}
-        submitter={{ submitButtonProps: { loading: save.isPending } }}
+        modalProps={{
+          destroyOnHidden: true,
+          maskClosable: false,
+          closable: !uploading,
+          keyboard: !uploading,
+        }}
+        submitter={{
+          submitButtonProps: { loading: save.isPending, disabled: uploading },
+          resetButtonProps: { disabled: uploading },
+        }}
         onFinish={async (values) => {
-          if (operation.current) return false;
+          if (operation.current || uploading || !permission(editing ? 'edit' : 'add')) return false;
           operation.current = true;
           try {
             await save.mutateAsync(values);
@@ -224,12 +359,14 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
             name="parentId"
             label="父分类（留空为根分类）"
             disabled={Boolean(editing)}
-            options={(query.data as Category[] | undefined)
+            options={tree.data
               ?.filter((row) => row.parentId === null && row.id !== editing?.id)
               .map((row) => ({ label: row.name, value: row.id }))}
           />
         )}
-        <ProFormText name="picUrl" label="图片 URL" rules={[{ max: 500 }]} />
+        <Form.Item name="picUrl" label="图片 URL" rules={[{ max: 500 }]}>
+          <CatalogImageInput label="图片 URL" disabled={isBusy} onUploadState={setUploading} />
+        </Form.Item>
         {!isCategory && <ProFormTextArea name="description" label="描述" rules={[{ max: 2000 }]} />}
         <ProFormDigit
           name="sort"

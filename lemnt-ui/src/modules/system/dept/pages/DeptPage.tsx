@@ -1,14 +1,16 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormDigit,
   ProFormRadio,
   ProFormText,
   ProFormTreeSelect,
-  type ActionType,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { App, Button, InputNumber, Popconfirm } from 'antd';
-import { useQueryClient } from '@tanstack/react-query';
+import { Alert, App, Button, InputNumber, Popconfirm, Result } from 'antd';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum, systemStatusOptions } from '@/modules/system/constants';
@@ -22,18 +24,21 @@ import {
   saveDepartment,
   saveDepartmentOrder,
 } from '../api/deptApi';
-import { deptTree, type Dept, type DeptInput, type DeptNode } from '../types';
+import { deptTree, type Dept, type DeptInput, type DeptNode, type DeptQuery } from '../types';
 import { AdminModalForm as ModalForm } from '@/shared/components/AdminModalForm';
 
 export default function DeptPage() {
-  const action = useRef<ActionType | undefined>(undefined);
   const [editing, setEditing] = useState<Dept>();
   const [initial, setInitial] = useState<Partial<DeptInput>>();
   const [parents, setParents] = useState<DeptNode[]>([]);
   const [open, setOpen] = useState(false);
   const [orders, setOrders] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState<React.Key[]>([]);
-  const [rows, setRows] = useState<Dept[]>([]);
+  const [filters, setFilters] = useAdminListState<DeptQuery>('filters', {});
+  const [selectedDept, setSelectedDept] = useAdminListState<string | undefined>(
+    'selectedDept',
+    undefined,
+  );
   const [saving, setSaving] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,10 +49,18 @@ export default function DeptPage() {
   const queryClient = useQueryClient();
   const permissions = usePermission();
   const can = (operation: string) => permissions.can(`system:dept:${operation}`);
+  const list = useQuery({
+    queryKey: deptKeys.list(filters),
+    queryFn: () => listDepartments(filters),
+    enabled: can('list'),
+  });
+  const rows = list.data ?? [];
+  const tree = deptTree(rows);
   async function refreshDepartments() {
     try {
       await queryClient.invalidateQueries({ queryKey: deptKeys.all });
-      await action.current?.reload();
+      await list.refetch();
+      setOrders({});
     } catch (reason) {
       message.error(`操作已成功，但部门列表刷新失败：${String(reason)}`);
     }
@@ -90,6 +103,7 @@ export default function DeptPage() {
 
   const columns: ProColumns<DeptNode>[] = [
     { title: '部门名称', dataIndex: 'deptName' },
+    { title: '负责人', dataIndex: 'leader', search: false },
     {
       title: '排序',
       dataIndex: 'orderNum',
@@ -118,7 +132,7 @@ export default function DeptPage() {
       render: (_, record) => [
         can('edit') && (
           <Button key="edit" type="link" disabled={isBusy} onClick={() => showForm(record)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('add') && (
@@ -128,7 +142,7 @@ export default function DeptPage() {
             disabled={isBusy}
             onClick={() => showForm(undefined, record.deptId)}
           >
-            新增子部门
+            {LIST_ACTION.addChildDepartment}
           </Button>
         ),
         record.parentId !== 0 && can('remove') && (
@@ -153,7 +167,7 @@ export default function DeptPage() {
             }}
           >
             <Button danger type="link" disabled={isBusy} loading={deletingId === record.deptId}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -161,74 +175,98 @@ export default function DeptPage() {
     },
   ];
 
+  if (!can('list')) return <Result status="403" title="没有部门列表权限" />;
   return (
     <AdminListPage title="部门管理">
-      <AdminProTable<DeptNode>
-        search={{ labelWidth: 'auto' }}
-        rowKey="deptId"
-        actionRef={action}
-        columns={columns}
-        scroll={{ x: 'max-content' }}
-        pagination={false}
-        expandable={{
-          expandedRowKeys: expanded,
-          onExpandedRowsChange: (keys) => setExpanded([...keys]),
-        }}
-        request={async (filters) => {
-          const query = { deptName: filters.deptName, status: filters.status };
-          const data = await queryClient.fetchQuery({
-            queryKey: deptKeys.list(query),
-            queryFn: () => listDepartments(query),
-          });
-          setRows(data);
-          setOrders({});
-          return { data: deptTree(data), success: true };
-        }}
-        onRequestError={(reason) => message.error(reason.message)}
-        toolBarRender={() => [
-          can('add') && (
+      {list.isError && (
+        <Alert
+          type="error"
+          title="部门读取失败"
+          action={<Button onClick={() => void list.refetch()}>重试</Button>}
+        />
+      )}
+      <AdminTreePanel
+        title="组织结构"
+        nodes={mapAdminTree(
+          tree,
+          (row) => String(row.deptId),
+          (row) => row.deptName,
+        )}
+        selected={selectedDept}
+        onSelect={setSelectedDept}
+        loading={list.isLoading}
+      >
+        <AdminProTable<DeptNode>
+          rememberContext="main"
+          search={{ labelWidth: 'auto' }}
+          rowKey="deptId"
+          columns={columns}
+          scroll={{ x: 'max-content' }}
+          pagination={false}
+          expandable={{
+            expandedRowKeys: expanded,
+            onExpandedRowsChange: (keys) => setExpanded([...keys]),
+          }}
+          loading={list.isFetching}
+          dataSource={filterAdminTree(tree, selectedDept, (row) => String(row.deptId))}
+          onSubmit={(params) => {
+            setSelectedDept(undefined);
+            setFilters({
+              deptName: typeof params.deptName === 'string' ? params.deptName : undefined,
+              status: typeof params.status === 'string' ? params.status : undefined,
+            });
+            setOrders({});
+          }}
+          onReset={() => {
+            setSelectedDept(undefined);
+            setFilters({});
+            setOrders({});
+          }}
+          toolBarRender={() => [
+            can('add') && (
+              <Button
+                key="add"
+                type="primary"
+                disabled={isBusy}
+                loading={isOpening}
+                onClick={() => showForm()}
+              >
+                新增部门
+              </Button>
+            ),
             <Button
-              key="add"
-              type="primary"
-              disabled={isBusy}
-              loading={isOpening}
-              onClick={() => showForm()}
+              key="expand"
+              onClick={() => setExpanded(expanded.length ? [] : rows.map((row) => row.deptId))}
             >
-              新增
-            </Button>
-          ),
-          <Button
-            key="expand"
-            onClick={() => setExpanded(expanded.length ? [] : rows.map((row) => row.deptId))}
-          >
-            {expanded.length ? '折叠全部' : '展开全部'}
-          </Button>,
-          can('edit') && (
-            <Button
-              key="sort"
-              loading={saving}
-              disabled={isBusy || !Object.keys(orders).length}
-              onClick={async () => {
-                if (operation.current) return;
-                operation.current = true;
-                setSaving(true);
-                try {
-                  await saveDepartmentOrder(orders);
-                  message.success('排序已保存');
-                  await refreshDepartments();
-                } catch (reason) {
-                  message.error(String(reason));
-                } finally {
-                  operation.current = false;
-                  setSaving(false);
-                }
-              }}
-            >
-              保存排序
-            </Button>
-          ),
-        ]}
-      />
+              {expanded.length ? '折叠全部' : '展开全部'}
+            </Button>,
+            can('edit') && (
+              <Button
+                key="sort"
+                loading={saving}
+                disabled={isBusy || !Object.keys(orders).length}
+                onClick={async () => {
+                  if (operation.current) return;
+                  operation.current = true;
+                  setSaving(true);
+                  try {
+                    await saveDepartmentOrder(orders);
+                    message.success('排序已保存');
+                    await refreshDepartments();
+                  } catch (reason) {
+                    message.error(String(reason));
+                  } finally {
+                    operation.current = false;
+                    setSaving(false);
+                  }
+                }}
+              >
+                保存排序
+              </Button>
+            ),
+          ]}
+        />
+      </AdminTreePanel>
       {open && (
         <ModalForm<DeptInput>
           description="设置部门层级、负责人和联系信息"

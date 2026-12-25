@@ -1,3 +1,4 @@
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useRef, useState } from 'react';
 import {
   ProFormTextArea,
@@ -7,7 +8,7 @@ import {
   type ActionType,
   type ProColumns,
 } from '@ant-design/pro-components';
-import { Alert, App, Button, Drawer, Image, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Drawer, Image, Popconfirm, Result, Space, Typography } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -68,18 +69,63 @@ export default function CommentPage() {
     }
   }
   const columns: ProColumns<ProductCommentRecord>[] = [
-    { title: '评价编号', dataIndex: 'id', search: false },
-    { title: 'SPU编号', dataIndex: 'spuId' },
     {
-      title: '会员编号',
-      dataIndex: 'memberId',
-      renderText: (value) => (value === '0' ? '后台自评' : value),
+      title: '评价时间范围',
+      dataIndex: 'createTimeRange',
+      hideInTable: true,
+      valueType: 'dateTimeRange',
+      search: {
+        transform: (value: string[]) => ({
+          createTimeStart: value[0]?.replace(' ', 'T'),
+          createTimeEnd: value[1]?.replace(' ', 'T'),
+        }),
+      },
     },
-    { title: '订单ID', dataIndex: 'orderId' },
+    {
+      title: '评价内容',
+      dataIndex: 'content',
+      search: false,
+      width: 240,
+      render: (_, row) => (
+        <Space orientation="vertical" size={4}>
+          {can('product:comment:query') ? (
+            <AdminDetailLink
+              value={row.content || row.id}
+              onDetail={() => show(row)}
+              disabled={busy}
+              multiline
+            />
+          ) : (
+            <Typography.Paragraph ellipsis={{ rows: 2, tooltip: row.content }}>
+              {row.content}
+            </Typography.Paragraph>
+          )}
+          <Image.PreviewGroup>
+            {(row.picUrls ?? [])
+              .filter((url) => safeImage(url))
+              .slice(0, 3)
+              .map((url, index) => (
+                <Image key={index} src={url} alt={`评价图片 ${index + 1}`} width={40} height={40} />
+              ))}
+          </Image.PreviewGroup>
+          {(row.picUrls?.length ?? 0) > 3 && (
+            <Typography.Text type="secondary">更多图片见详情</Typography.Text>
+          )}
+        </Space>
+      ),
+    },
     {
       title: '商品快照',
       dataIndex: 'spuName',
-      renderText: (value) => value ?? '未记录',
+      width: 220,
+      render: (_, row) => (
+        <Space align="start">
+          {safeImage(row.skuPicUrl) && (
+            <Image width={48} height={48} src={safeImage(row.skuPicUrl)} alt="商品 SKU 图片" />
+          )}
+          <Typography.Text>{row.spuName ?? '未记录'}</Typography.Text>
+        </Space>
+      ),
     },
     {
       title: '会员昵称快照',
@@ -99,36 +145,39 @@ export default function CommentPage() {
       },
     },
     {
-      title: '描述/服务',
-      search: false,
-      render: (_, row) => `${row.descriptionScores ?? '未记录'} / ${row.benefitScores ?? '未记录'}`,
-    },
-    { title: '评价内容', dataIndex: 'content', search: false, width: 240, ellipsis: true },
-    {
       title: '可见',
       dataIndex: 'visible',
       valueType: 'select',
       valueEnum: { true: { text: '显示' }, false: { text: '隐藏' } },
     },
     {
-      title: '已回复',
+      title: '回复状态',
       dataIndex: 'replied',
       valueType: 'select',
-      valueEnum: { true: { text: '是' }, false: { text: '否' } },
-      render: (_, row) => (row.replyStatus ? '是' : '否'),
+      valueEnum: { true: { text: '已回复' }, false: { text: '未回复' } },
+      render: (_, row) => (row.replyStatus ? '已回复' : '未回复'),
     },
     { title: '评价时间', dataIndex: 'createTime', search: false },
+    { title: '评价编号', dataIndex: 'id', search: false },
+    { title: '商品编号', dataIndex: 'spuId' },
     {
-      title: '评价时间范围',
-      dataIndex: 'createTimeRange',
-      hideInTable: true,
-      valueType: 'dateTimeRange',
-      search: {
-        transform: (value: string[]) => ({
-          createTimeStart: value[0]?.replace(' ', 'T'),
-          createTimeEnd: value[1]?.replace(' ', 'T'),
-        }),
-      },
+      title: '会员编号',
+      dataIndex: 'memberId',
+      renderText: (value) => (value === '0' ? '后台自评' : value),
+    },
+    { title: '订单编号', dataIndex: 'orderId' },
+    {
+      title: '描述/服务',
+      search: false,
+      render: (_, row) => `${row.descriptionScores ?? '未记录'} / ${row.benefitScores ?? '未记录'}`,
+    },
+    {
+      title: '商家回复',
+      dataIndex: 'replyContent',
+      search: false,
+      width: 200,
+      ellipsis: true,
+      renderText: (value) => value ?? '—',
     },
     {
       title: '操作',
@@ -136,11 +185,6 @@ export default function CommentPage() {
       width: 210,
       fixed: 'right',
       render: (_, row) => [
-        can('product:comment:query') ? (
-          <Button key="detail" type="link" disabled={busy} onClick={() => show(row)}>
-            详情
-          </Button>
-        ) : null,
         can('product:comment:query') && can('product:comment:reply') ? (
           <Button key="reply" type="link" disabled={busy} onClick={() => show(row, true)}>
             回复
@@ -181,6 +225,7 @@ export default function CommentPage() {
     <AdminListPage title="商品评价">
       {error ? <Alert type="error" showIcon message={error} /> : null}
       <AdminProTable<ProductCommentRecord>
+        rememberContext="main"
         toolBarRender={() =>
           can('product:comment:create')
             ? [
@@ -192,7 +237,7 @@ export default function CommentPage() {
                     setCreating(true);
                   }}
                 >
-                  添加自评
+                  新增自评
                 </Button>,
               ]
             : []
@@ -200,7 +245,7 @@ export default function CommentPage() {
         columns={columns}
         actionRef={action}
         rowKey="id"
-        scroll={{ x: 1400 }}
+        scroll={{ x: 1700 }}
         pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100] }}
         request={async (params) => {
           const query: ProductCommentQuery = {

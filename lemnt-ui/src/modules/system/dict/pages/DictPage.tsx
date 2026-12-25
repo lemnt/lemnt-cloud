@@ -1,6 +1,7 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-components';
-import { App, Button, Popconfirm } from 'antd';
+import { App, Button, Card, Empty, Popconfirm } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -14,6 +15,7 @@ import {
   refreshDictCache,
   updateDictType,
 } from '../api/dictApi';
+import styles from './dictPage.module.css';
 import { DictDataDrawer } from '../components/DictDataDrawer';
 import { dictKeys } from '../hooks/dictKeys';
 import { AdminModalForm as ModalForm } from '@/shared/components/AdminModalForm';
@@ -88,7 +90,7 @@ export default function DictPage() {
       render: (_, row) => [
         can('system:dict:edit') && (
           <Button key="edit" type="link" disabled={isOpening} onClick={() => showForm(row)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('system:dict:remove') && (
@@ -98,7 +100,7 @@ export default function DictPage() {
             onConfirm={() => handleDelete([row.dictId])}
           >
             <Button type="link" danger disabled={remove.isPending}>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -107,67 +109,89 @@ export default function DictPage() {
   ];
   return (
     <AdminListPage title="字典管理">
-      <AdminProTable<DictType>
-        search={{ labelWidth: 'auto' }}
-        rowKey="dictId"
-        actionRef={action}
-        columns={columns}
-        scroll={{ x: 'max-content' }}
-        rowSelection={{
-          selectedRowKeys: selected,
-          onChange: (keys) => setSelected(keys.map(Number)),
-        }}
-        request={(params) => {
-          const filters = {
-            pageNum: params.current,
-            pageSize: params.pageSize,
-            dictName: params.dictName,
-            dictType: params.dictType,
-            status: params.status,
-          };
-          return queryClient.fetchQuery({
-            queryKey: dictKeys.types(filters),
-            queryFn: () => getDictTypeList(filters),
-          });
-        }}
-        onRequestError={(error) => message.error(error.message)}
-        toolBarRender={() => [
-          can('system:dict:add') && (
-            <Button key="add" type="primary" loading={isOpening} onClick={() => showForm()}>
-              新增
-            </Button>
-          ),
-          can('system:dict:remove') && (
-            <Popconfirm
-              key="delete"
-              title="确认删除所选字典？"
-              disabled={!selected.length}
-              onConfirm={() => handleDelete(selected)}
-            >
-              <Button danger disabled={!selected.length} loading={remove.isPending}>
-                批量删除
-              </Button>
-            </Popconfirm>
-          ),
-          can('system:dict:remove') && (
-            <Button
-              key="cache"
-              loading={cache.isPending}
-              onClick={async () => {
-                try {
-                  await cache.mutateAsync();
-                  await refresh();
-                  message.success('缓存已刷新');
-                } catch (error) {
-                  message.error(String(error));
-                }
-              }}
-            >
-              刷新缓存
-            </Button>
-          ),
-        ]}
-      />
+      <div className={styles.layout}>
+        <div className={styles.master}>
+          <AdminProTable<DictType>
+            rememberContext="main"
+            search={{ labelWidth: 'auto' }}
+            rowKey="dictId"
+            actionRef={action}
+            columns={columns}
+            scroll={{ x: 'max-content' }}
+            rowSelection={{
+              selectedRowKeys: selected,
+              onChange: (keys) => setSelected(keys.map(Number)),
+            }}
+            request={(params) => {
+              const filters = {
+                pageNum: params.current,
+                pageSize: params.pageSize,
+                dictName: params.dictName,
+                dictType: params.dictType,
+                status: params.status,
+              };
+              return queryClient.fetchQuery({
+                queryKey: dictKeys.types(filters),
+                queryFn: () => getDictTypeList(filters),
+              });
+            }}
+            onRequestError={(error) => message.error(error.message)}
+            toolBarRender={() => [
+              can('system:dict:add') && (
+                <Button key="add" type="primary" loading={isOpening} onClick={() => showForm()}>
+                  新增字典
+                </Button>
+              ),
+              can('system:dict:remove') && (
+                <Popconfirm
+                  key="delete"
+                  title="确认删除所选字典？"
+                  disabled={!selected.length}
+                  onConfirm={() => handleDelete(selected)}
+                >
+                  <Button danger disabled={!selected.length} loading={remove.isPending}>
+                    批量删除
+                  </Button>
+                </Popconfirm>
+              ),
+              can('system:dict:remove') && (
+                <Button
+                  key="cache"
+                  loading={cache.isPending}
+                  onClick={async () => {
+                    try {
+                      await cache.mutateAsync();
+                      await refresh();
+                      message.success('缓存已刷新');
+                    } catch (error) {
+                      message.error(String(error));
+                    }
+                  }}
+                >
+                  刷新缓存
+                </Button>
+              ),
+            ]}
+          />
+        </div>
+        <div className={styles.detail}>
+          {dictionary ? (
+            <DictDataDrawer
+              embedded
+              key={dictionary.dictId}
+              dictionary={dictionary}
+              onClose={() => setDictionary(undefined)}
+            />
+          ) : (
+            <Card size="small" title="字典数据">
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="选择左侧字典类型后维护字典数据"
+              />
+            </Card>
+          )}
+        </div>
+      </div>
       {initial && (
         <ModalForm<CreateDictTypeRequest>
           description="维护字典名称、类型与状态"
@@ -205,13 +229,6 @@ export default function DictPage() {
           <ProFormSelect name="status" label="状态" options={systemStatusOptions} />
           <ProFormTextArea name="remark" label="备注" />
         </ModalForm>
-      )}
-      {dictionary && (
-        <DictDataDrawer
-          key={dictionary.dictId}
-          dictionary={dictionary}
-          onClose={() => setDictionary(undefined)}
-        />
       )}
     </AdminListPage>
   );

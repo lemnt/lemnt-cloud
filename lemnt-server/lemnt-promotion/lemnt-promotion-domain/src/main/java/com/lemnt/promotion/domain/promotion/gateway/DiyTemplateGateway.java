@@ -4,15 +4,15 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.promotion.domain.promotion.model.DiyTemplate;
 import com.lemnt.promotion.domain.promotion.model.DiyTemplateFilter;
 
-/**
- * 装修模板存储契约。
- */
+import java.time.LocalDateTime;
+
+/** 装修模板存储契约。 */
 public interface DiyTemplateGateway {
     DiyTemplate find(Long id);
 
     DiyTemplate findByName(String name);
 
-    DiyTemplate findUsed();
+    void markUsed(Long id, LocalDateTime activationTime);
 
     DiyTemplate save(DiyTemplate value);
 

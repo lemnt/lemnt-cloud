@@ -130,3 +130,26 @@ export interface CouponManagementRecord extends Coupon {
   } | null;
   useTime: string | null;
 }
+
+export interface CouponBatchIssueRequest {
+  requestNo: string;
+  templateId: string;
+  templateRuleHash: string;
+  memberIds: string[];
+  quantity: number;
+}
+
+export interface CouponBatchIssueOutcome {
+  memberId: string;
+  couponIds: string[];
+  rejectionReason: string | null;
+}
+
+export interface CouponBatchIssueResult extends CouponBatchIssueRequest {
+  outcomes: CouponBatchIssueOutcome[];
+}
+
+export interface CouponBatchIssuePreview {
+  template: CouponTemplate;
+  templateRuleHash: string;
+}

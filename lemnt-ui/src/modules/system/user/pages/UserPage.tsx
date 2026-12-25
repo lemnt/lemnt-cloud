@@ -1,9 +1,11 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useEffect, useRef, useState } from 'react';
 import { ProFormText } from '@ant-design/pro-components';
 import { App, Button, Dropdown, Popconfirm } from 'antd';
 import type { MenuProps } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { SystemStatus, systemStatusEnum } from '@/modules/system/constants';
@@ -136,7 +138,7 @@ export default function UserPage() {
     if (can('system:user:remove')) {
       items.push({
         key: 'delete',
-        label: '删除',
+        label: LIST_ACTION.remove,
         danger: true,
         disabled: remove.isPending,
         onClick: () => {
@@ -155,33 +157,35 @@ export default function UserPage() {
           type="link"
           onClick={() => navigate(`/system/user/edit?id=${user.userId}`)}
         >
-          修改
+          {LIST_ACTION.edit}
         </Button>
       ),
       items.length > 0 && (
         <Dropdown key="more" trigger={['click']} menu={{ items }}>
           <Button type="link" aria-label={`用户 ${user.userName} 更多操作`}>
-            更多
+            {LIST_ACTION.more}
           </Button>
         </Dropdown>
       ),
     ];
   }
   const columns: ProColumns<User>[] = [
-    { title: '用户编号', dataIndex: 'userId', search: false },
     {
-      title: '用户账号',
+      title: '用户信息',
+      key: 'userInfo',
       dataIndex: 'userName',
-      render: (_, user) =>
-        can('system:user:query') ? (
-          <Button type="link" onClick={() => setDetailUserId(user.userId)}>
-            {user.userName}
-          </Button>
-        ) : (
-          user.userName
-        ),
+      search: false,
+      render: (_, user) => (
+        <AdminEntityCell
+          title={user.nickName || user.userName}
+          description={`${user.userName} · ID ${user.userId}`}
+          image={user.avatar ?? null}
+          compact
+          onDetail={can('system:user:query') ? () => setDetailUserId(user.userId) : undefined}
+        />
+      ),
     },
-    { title: '用户昵称', dataIndex: 'nickName', search: false },
+    { title: '用户账号', dataIndex: 'userName', hideInTable: true },
     { title: '部门', dataIndex: ['dept', 'deptName'], search: false },
     {
       title: '部门筛选',
@@ -190,7 +194,7 @@ export default function UserPage() {
       valueType: 'treeSelect',
       fieldProps: departmentFieldProps,
     },
-    { title: '手机号码', dataIndex: 'phonenumber' },
+    { title: '手机号', dataIndex: 'phonenumber' },
     {
       title: '状态',
       dataIndex: 'status',
@@ -213,6 +217,7 @@ export default function UserPage() {
         <Button onClick={() => departments.refetch()}>部门加载失败，点击重试</Button>
       )}
       <AdminProTable<User>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         scroll={{ x: 1100 }}
         rowKey="userId"
@@ -246,7 +251,7 @@ export default function UserPage() {
         toolBarRender={() => [
           can('system:user:add') && can('system:user:query') && (
             <Button key="add" type="primary" onClick={() => navigate('/system/user/edit')}>
-              新增
+              新增用户
             </Button>
           ),
           can('system:user:remove') && (

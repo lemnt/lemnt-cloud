@@ -50,15 +50,22 @@ public class RewardActivityGatewayImpl implements RewardActivityGateway {
         var page =
                 mapper.selectPage(
                         new Page<RewardActivityDO>(filter.pageNum(), filter.pageSize()),
-                        Wrappers.<RewardActivityDO>lambdaQuery()
-                                .like(
-                                        filter.name() != null && !filter.name().isBlank(),
-                                        RewardActivityDO::getName,
-                                        filter.name())
-                                .eq(
-                                        filter.status() != null,
+                        ActivityLifecycleQuery.apply(
+                                        Wrappers.<RewardActivityDO>lambdaQuery()
+                                                .like(
+                                                        filter.name() != null
+                                                                && !filter.name().isBlank(),
+                                                        RewardActivityDO::getName,
+                                                        filter.name())
+                                                .eq(
+                                                        filter.status() != null,
+                                                        RewardActivityDO::getStatus,
+                                                        filter.status()),
+                                        filter.lifecycle(),
+                                        filter.asOf(),
                                         RewardActivityDO::getStatus,
-                                        filter.status())
+                                        RewardActivityDO::getStartTime,
+                                        RewardActivityDO::getEndTime)
                                 .orderByDesc(RewardActivityDO::getId));
         return PageResult.of(
                 page.getRecords().stream().map(PromotionConverter::model).toList(),

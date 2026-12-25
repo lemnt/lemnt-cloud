@@ -1,5 +1,7 @@
 package com.lemnt.promotion.application.promotion.dto;
 
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,5 +23,6 @@ public record CombinationActivityDTO(
         Integer userSize,
         Boolean virtualGroup,
         Integer status,
+        ActivityLifecycle lifecycle,
         Integer limitDuration,
         List<CombinationProductDTO> products) {}

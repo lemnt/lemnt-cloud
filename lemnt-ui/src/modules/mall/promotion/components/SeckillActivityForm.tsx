@@ -8,6 +8,7 @@ import {
 import { FormSection } from '@/shared/components/FormSection';
 import { AdminFormStep } from '@/shared/components/AdminStepForm';
 import type { SeckillActivity, SeckillConfig } from '../types';
+import { SeckillSchedulePreview } from './SeckillSchedulePreview';
 import { SeckillActivityDetails } from './SeckillActivityDetails';
 import { PromotionSkuSelector, PromotionSkuTable, PromotionSpuSelect } from './PromotionSkuEditor';
 import formStyles from '@/shared/components/formSection.module.css';
@@ -82,6 +83,7 @@ export function SeckillActivityForm({
               rules={[{ required: true }]}
             />
           </div>
+          <SeckillSchedulePreview configs={configs} />
           <PromotionSkuTable kind="seckill" />
         </FormSection>
       </AdminFormStep>

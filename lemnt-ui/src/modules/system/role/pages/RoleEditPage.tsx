@@ -105,12 +105,7 @@ function RoleEditor({ rawId }: RoleEditorProps) {
     menuIds: tree.data.checkedKeys,
   };
   return (
-    <AdminEditPage
-      title={title}
-      subTitle="配置角色信息与权限范围"
-      onBack={() => navigate(listPath)}
-      saving={save.isPending}
-    >
+    <AdminEditPage title={title} wide onBack={() => navigate(listPath)} saving={save.isPending}>
       {guard.dialog}
       <AdminEditForm<CreateRoleRequest>
         initialValues={initial}

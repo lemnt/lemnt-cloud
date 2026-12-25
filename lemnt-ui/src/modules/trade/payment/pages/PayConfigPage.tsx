@@ -1,3 +1,6 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
   ProFormText,
@@ -22,8 +25,12 @@ export function PayAppPage() {
     { message } = App.useApp(),
     cache = useQueryClient();
   const prefix = 'trade:pay-app';
-  const [filters, setFilters] = useState<{ appKey?: string; name?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{
+    appKey?: string;
+    name?: string;
+    status?: 0 | 1;
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: [prefix, filters, page],
@@ -52,11 +59,22 @@ export function PayAppPage() {
     }
   }
   const columns: ProColumns<api.PayApp>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
+    {
+      title: '应用名称',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can(prefix + ':query') ? () => setEditor({ id: row.id, readOnly: true }) : undefined
+          }
+        />
+      ),
+    },
     { title: '应用标识', dataIndex: 'appKey' },
-    { title: '应用名', dataIndex: 'name' },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
     { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '编号', dataIndex: 'id', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -64,12 +82,9 @@ export function PayAppPage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button
-              type="link"
-              onClick={() => setEditor({ id: row.id, readOnly: !can(prefix + ':update') })}
-            >
-              {can(prefix + ':update') ? '编辑' : '详情'}
+          {can(prefix + ':query') && can(prefix + ':update') && (
+            <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
+              {LIST_ACTION.edit}
             </Button>
           )}
           {can(prefix + ':update') && (
@@ -106,7 +121,7 @@ export function PayAppPage() {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}
@@ -129,6 +144,8 @@ export function PayAppPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}
@@ -265,8 +282,12 @@ export function PayChannelConfigPage() {
     cache = useQueryClient();
   const prefix = 'trade:pay-channel';
   const navigate = useNavigate();
-  const [filters, setFilters] = useState<{ appId?: string; code?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{
+    appId?: string;
+    code?: string;
+    status?: 0 | 1;
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: [prefix, filters, page],
     queryFn: () => api.getPayChannels({ ...filters, ...page }),
@@ -281,18 +302,32 @@ export function PayChannelConfigPage() {
     }
   }
   const columns: ProColumns<api.PayChannelConfig>[] = [
-    { title: '编号', dataIndex: 'id', search: false },
-    { title: '应用编号', dataIndex: 'appId' },
-    { title: '渠道编码', dataIndex: 'code' },
-    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
+    { title: '所属应用编号', dataIndex: 'appId' },
+    {
+      title: '渠道编码',
+      dataIndex: 'code',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.code}
+          onDetail={
+            can(prefix + ':query')
+              ? () =>
+                  navigate('/trade/pay-channel/edit?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
+      ),
+    },
     { title: '费率（%）', dataIndex: 'feeRate', search: false },
+    { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: statusEnum },
+    { title: '创建时间', dataIndex: 'createTime', search: false },
+    { title: '编号', dataIndex: 'id', search: false },
     {
       title: '渠道配置',
       dataIndex: 'configConfigured',
       search: false,
       render: (_, row) => (row.configConfigured ? '已配置' : '未配置'),
     },
-    { title: '创建时间', dataIndex: 'createTime', search: false },
     {
       title: '操作',
       valueType: 'option',
@@ -300,18 +335,12 @@ export function PayChannelConfigPage() {
       fixed: 'right',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
+          {can(prefix + ':query') && can(prefix + ':update') && (
             <Button
               type="link"
-              onClick={() =>
-                navigate(
-                  '/trade/pay-channel/edit?id=' +
-                    encodeURIComponent(row.id) +
-                    (can(prefix + ':update') ? '' : '&view=1'),
-                )
-              }
+              onClick={() => navigate('/trade/pay-channel/edit?id=' + encodeURIComponent(row.id))}
             >
-              {can(prefix + ':update') ? '编辑' : '详情'}
+              {LIST_ACTION.edit}
             </Button>
           )}
           {can(prefix + ':remove') && (
@@ -329,7 +358,7 @@ export function PayChannelConfigPage() {
               }}
             >
               <Button type="link" danger disabled={remove.isPending}>
-                删除
+                {LIST_ACTION.remove}
               </Button>
             </Popconfirm>
           )}
@@ -349,6 +378,8 @@ export function PayChannelConfigPage() {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         columns={columns}

@@ -8,6 +8,7 @@ import {
   AdminStatisticsPage,
   AdminStatisticsSection,
   formatStatisticAmount,
+  recentDateRange,
 } from './AdminStatisticsPage';
 
 describe('统一统计布局', () => {
@@ -47,4 +48,10 @@ describe('统一统计布局', () => {
     expect(html).toContain('按日明细');
     expect(html).toContain('明细数据');
   });
+});
+
+it('快捷日期以本地日历计算，包含今天且跨月不丢天数', () => {
+  const now = new Date(2026, 11, 3, 23, 59);
+  expect(recentDateRange(1, now)).toEqual({ from: '2026-12-03', to: '2026-12-03' });
+  expect(recentDateRange(7, now)).toEqual({ from: '2026-11-27', to: '2026-12-03' });
 });

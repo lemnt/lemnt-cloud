@@ -1,19 +1,19 @@
 .shell:global(.app-shell) :global(.ant-layout-sider.ant-pro-sider) {
-  background: #fff;
+  background: var(--ant-color-bg-container, #fff);
   box-shadow: 2px 0 12px rgb(15 23 42 / 3%);
 }
 
 .shell :global(.ant-pro-sider-logo .anticon) {
-  color: #1677ff;
+  color: var(--ant-color-primary, #1677ff);
 }
 
 .menuPopup:global(.ant-menu-submenu-popup) :global(.ant-menu) {
-  background: #fff;
+  background: var(--ant-color-bg-container, #fff);
 }
 
 .shell :global(.ant-pro-sider .ant-menu-submenu-selected > .ant-menu-submenu-title),
 .menuPopup :global(.ant-menu-submenu-selected > .ant-menu-submenu-title) {
-  color: #1677ff;
+  color: var(--ant-color-primary, #1677ff);
 }
 
 .sessionState {
@@ -39,4 +39,43 @@
 
 .loadingContent .loadingDescription {
   margin: 20px 0 0;
+}
+
+.headerBreadcrumb {
+  margin-inline-start: 14px;
+  line-height: 20px;
+  font-size: 13px;
+}
+
+.desktopShell:global(.app-shell) :global(.ant-pro-sider-fixed-mix) {
+  inset-block-start: 0 !important;
+  height: 100dvh !important;
+  z-index: 101 !important;
+}
+.desktopShell:global(.app-shell) :global(.ant-pro-layout-header.ant-pro-layout-header-mix) {
+  inset-inline-start: var(--admin-sider-width, 292px) !important;
+  inset-inline-end: 0 !important;
+  width: calc(100% - var(--admin-sider-width, 292px)) !important;
+  padding-inline: 0 !important;
+  background: var(--ant-color-bg-container, #fff) !important;
+  border-bottom: 1px solid var(--ant-color-border-secondary, #e5eaf1);
+}
+.desktopShell:global(.app-shell) :global(.ant-pro-global-header-logo) {
+  display: none !important;
+}
+.desktopShell:global(.app-shell) :global(.ant-pro-global-header) {
+  padding-inline: 0 !important;
+}
+@media (max-width: 991px) {
+  .headerBreadcrumb {
+    display: none;
+  }
+}
+
+@media (min-width: 992px) {
+  .desktopShell :global(.admin-list-page .ant-page-header-breadcrumb),
+  .desktopShell :global(.admin-statistics-page .ant-page-header-breadcrumb),
+  .desktopShell :global(.admin-edit-page .ant-page-header-breadcrumb) {
+    display: none;
+  }
 }

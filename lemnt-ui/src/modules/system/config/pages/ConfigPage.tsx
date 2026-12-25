@@ -1,3 +1,4 @@
+import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
   ProFormRadio,
@@ -52,13 +53,13 @@ export default function ConfigPage() {
     }
   }
   const columns: ProColumns<Config>[] = [
-    { title: '参数编号', dataIndex: 'configId', search: false },
+    { title: '创建时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
     { title: '参数名称', dataIndex: 'configName', width: 180, ellipsis: true },
     { title: '参数键名', dataIndex: 'configKey', width: 220, ellipsis: true },
     { title: '参数键值', dataIndex: 'configValue', search: false, width: 240, ellipsis: true },
     { title: '系统内置', dataIndex: 'configType', valueEnum: { '1': '是', '0': '否' } },
     { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime', search: false },
-    { title: '创建时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
+    { title: '参数编号', dataIndex: 'configId', search: false },
     { title: '备注', dataIndex: 'remark', search: false, width: 220, ellipsis: true },
     {
       title: '操作',
@@ -66,7 +67,7 @@ export default function ConfigPage() {
       render: (_, record) => [
         can('edit') && (
           <Button key="edit" type="link" onClick={() => edit(record)}>
-            修改
+            {LIST_ACTION.edit}
           </Button>
         ),
         can('remove') && (
@@ -76,7 +77,7 @@ export default function ConfigPage() {
             onConfirm={() => remove([record.configId!])}
           >
             <Button type="link" danger>
-              删除
+              {LIST_ACTION.remove}
             </Button>
           </Popconfirm>
         ),
@@ -86,6 +87,7 @@ export default function ConfigPage() {
   return (
     <AdminListPage title="参数管理">
       <AdminProTable<Config>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="configId"
         actionRef={action}
@@ -118,7 +120,7 @@ export default function ConfigPage() {
                 setOpen(true);
               }}
             >
-              新增
+              新增参数
             </Button>
           ),
           can('remove') && (

@@ -72,6 +72,7 @@ it('分销用户、佣金与提现走管理端路径并严格解码', async () =
 });
 
 it('分销操作参数受控', async () => {
+  mockedRequest.mockResolvedValue({ data: true });
   await api.setEnabled('1', true);
   expect(mockedRequest).toHaveBeenLastCalledWith({
     url: '/trade/admin/brokerage/users/1/enabled',
@@ -96,4 +97,30 @@ it('分销操作参数受控', async () => {
   expect(await api.unfreeze()).toBe(1);
   mockedRequest.mockResolvedValue({ data: 'x' });
   await expect(api.unfreeze()).rejects.toThrow('解冻');
+});
+
+it('筛选保留显式false和0、长编号，禁止浮点金额与未确认成功', async () => {
+  mockedRequest.mockResolvedValue({ rows: [user], total: 1 });
+  await api.getUsers({
+    userId: '9007199254740993',
+    brokerageEnabled: false,
+    pageNum: 1,
+    pageSize: 20,
+  });
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/brokerage/users',
+    params: { userId: '9007199254740993', brokerageEnabled: false, pageNum: 1, pageSize: 20 },
+  });
+  mockedRequest.mockResolvedValue({ rows: [record], total: 1 });
+  await api.getRecords({ status: 0, pageNum: 1, pageSize: 20 });
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/brokerage/records',
+    params: { status: 0, pageNum: 1, pageSize: 20 },
+  });
+  mockedRequest.mockResolvedValue({ rows: [{ ...user, brokeragePrice: 10 }], total: 1 });
+  await expect(api.getUsers({ pageNum: 1, pageSize: 20 })).rejects.toThrow('金额');
+  mockedRequest.mockResolvedValue({ data: false });
+  await expect(api.setEnabled('1', true)).rejects.toThrow('未确认');
+  await expect(api.updateBind('1', '1')).rejects.toThrow('自己');
+  await expect(api.auditWithdraw('4', true)).rejects.toThrow('未确认');
 });

@@ -423,7 +423,10 @@ it('会员筛选白名单包含源条件，标签重复键序列化且大ID不�
     pageNum: 2,
     pageSize: 20,
   };
-  await api.getMembers({ ...filters, ...{ status: 0, pointBizType: 2 } });
+  await api.getMembers({
+    ...filters,
+    ...{ memberId: '9007199254740993', sex: 0, status: 0, pointBizType: 2 },
+  });
   const request = mockedRequest.mock.calls[0][0];
   expect(request.params).toEqual({
     ...filters,
@@ -431,6 +434,9 @@ it('会员筛选白名单包含源条件，标签重复键序列化且大ID不�
     email: 'shop.test',
     nickname: '会员',
     tagIds: ['9', '10'],
+    memberId: '9007199254740993',
+    sex: 0,
+    status: 0,
   });
   const params = new URL(axios.getUri(request), 'https://test.example').searchParams;
   expect(params.getAll('tagIds')).toEqual(['9', '10']);
@@ -488,4 +494,28 @@ it('后台手机号按字符串发送，省略或null不提交，空串交由后
   expect(mockedRequest.mock.calls[2][0].data).not.toHaveProperty('mobile');
   await api.updateMember('9', { nickname: '昵称', mobile: '' });
   expect(mockedRequest.mock.calls[3][0].data.mobile).toBe('');
+});
+
+it('关联会员摘要只发送明确批量ID、保留长ID，拒绝额外或重复记录', async () => {
+  const id = '9223372036854775807';
+  mockedRequest.mockResolvedValueOnce({
+    data: [{ id, nickname: '昵称', avatar: null, mobile: '不应输出' }],
+  });
+  expect(await api.getMemberBriefs([id, id, '2'])).toEqual([
+    { id, nickname: '昵称', avatar: null },
+  ]);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/member/member-users/briefs',
+    params: { ids: [id, '2'] },
+    paramsSerializer: { indexes: null },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: [{ id: '3', nickname: '其他', avatar: null }] });
+  await expect(api.getMemberBriefs([id])).rejects.toThrow('编号不一致');
+  mockedRequest.mockResolvedValueOnce({
+    data: [
+      { id, nickname: '昵称', avatar: null },
+      { id, nickname: '昵称', avatar: null },
+    ],
+  });
+  await expect(api.getMemberBriefs([id])).rejects.toThrow('编号不一致');
 });

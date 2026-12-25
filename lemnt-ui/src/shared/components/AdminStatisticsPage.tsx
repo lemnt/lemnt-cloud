@@ -1,6 +1,6 @@
-import { PageContainer, ProCard } from '@ant-design/pro-components';
-import { Button, Form, Input, Statistic } from 'antd';
-import { useAdminPageBreadcrumb } from '@/shared/hooks/useAdminPageBreadcrumb';
+import { ProCard } from '@ant-design/pro-components';
+import { Button, Form, Input, Space, Statistic } from 'antd';
+import { AdminListPage } from './AdminListPage';
 import type { ReactNode } from 'react';
 import styles from './adminStatisticsPage.module.css';
 
@@ -11,11 +11,10 @@ interface AdminStatisticsPageProps {
 
 /** 统计整页与列表/编辑页共用 PageContainer 和授权菜单面包屑。 */
 export function AdminStatisticsPage({ title, children }: AdminStatisticsPageProps) {
-  const breadcrumb = useAdminPageBreadcrumb(title);
   return (
-    <PageContainer title={title} breadcrumb={breadcrumb} className="admin-statistics-page">
+    <AdminListPage title={title} className="admin-statistics-page">
       <AdminStatisticsContent>{children}</AdminStatisticsContent>
-    </PageContainer>
+    </AdminListPage>
   );
 }
 
@@ -34,11 +33,29 @@ interface AdminDateRangeFilterProps {
   loading?: boolean;
 }
 
-/** 保留 YYYY-MM-DD 传输契约与手动查询，不擅自设置统计区间。 */
+export function recentDateRange(days: 1 | 7 | 30, now = new Date()): AdminDateRange {
+  const localDate = (d: Date) =>
+    [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, '0'),
+      String(d.getDate()).padStart(2, '0'),
+    ].join('-');
+  const from = new Date(now);
+  from.setDate(from.getDate() - (days - 1));
+  return { from: localDate(from), to: localDate(now) };
+}
+
+/** 保留 YYYY-MM-DD 传输契约；快捷区间由用户点击确认。 */
 export function AdminDateRangeFilter({ onFinish, loading = false }: AdminDateRangeFilterProps) {
+  const [form] = Form.useForm<AdminDateRange>();
   return (
     <ProCard size="small" variant="outlined" className={styles.filterCard}>
-      <Form<AdminDateRange> layout="vertical" className={styles.filter} onFinish={onFinish}>
+      <Form<AdminDateRange>
+        form={form}
+        layout="vertical"
+        className={styles.filter}
+        onFinish={onFinish}
+      >
         <Form.Item
           name="from"
           label="开始日期"
@@ -65,9 +82,24 @@ export function AdminDateRangeFilter({ onFinish, loading = false }: AdminDateRan
           <Input type="date" />
         </Form.Item>
         <Form.Item className={styles.filterAction}>
-          <Button type="primary" htmlType="submit" loading={loading}>
-            查询
-          </Button>
+          <Space wrap>
+            <Button type="primary" htmlType="submit" loading={loading}>
+              查询
+            </Button>
+            {([1, 7, 30] as const).map((days) => (
+              <Button
+                key={days}
+                disabled={loading}
+                onClick={() => {
+                  const range = recentDateRange(days);
+                  form.setFieldsValue(range);
+                  form.submit();
+                }}
+              >
+                {days === 1 ? '今天' : `近${days}天`}
+              </Button>
+            ))}
+          </Space>
         </Form.Item>
       </Form>
     </ProCard>
@@ -93,6 +125,7 @@ interface AdminStatisticCardProps {
   value?: string | number | null;
   loading?: boolean;
   description?: ReactNode;
+  icon?: ReactNode;
 }
 
 /** 金额字符串直接渲染，不经过 Number 转换；缺省指标显示破折号而非假零。 */
@@ -101,6 +134,7 @@ export function AdminStatisticCard({
   value,
   loading = false,
   description,
+  icon,
 }: AdminStatisticCardProps) {
   const display =
     typeof value === 'number'
@@ -113,7 +147,12 @@ export function AdminStatisticCard({
   return (
     <ProCard size="small" variant="outlined" className={`admin-statistic-card ${metricClass}`}>
       <Statistic
-        title={title}
+        title={
+          <div className={styles.metricTitle}>
+            {title}
+            {icon && <span className={styles.metricIcon}>{icon}</span>}
+          </div>
+        }
         value={display ?? '—'}
         loading={loading}
         formatter={() => display ?? '—'}

@@ -1,13 +1,17 @@
+import { assertActivityLifecyclePage, decodeActivityLifecycle } from '../activityLifecycle';
 import { request } from '@/api/request';
 import type {
   ActivityKind,
   ActivitySummary,
+  ActivityListRow,
   ActivityFilter,
   ActivityEditorValues,
   RewardValues,
   DiscountValues,
   RewardActivity,
   DiscountActivity,
+  RewardOverview,
+  DiscountOverview,
 } from '../types';
 
 const path = (kind: ActivityKind) => `/mall/promotion/${kind}-activities`;
@@ -48,17 +52,75 @@ function summary(raw: unknown): ActivitySummary {
     id: activityId(v.id),
     name: text(v.name),
     status: v.status,
+    lifecycle: decodeActivityLifecycle(v.lifecycle),
     startTime: text(v.startTime),
     endTime: text(v.endTime),
     remark: v.remark == null ? null : text(v.remark),
   };
 }
-export async function getActivityPage(kind: ActivityKind, q: ActivityFilter) {
+function overviewCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+    throw Error('活动规则数量不合法');
+  return value;
+}
+
+function decodeRewardOverview(raw: unknown): RewardOverview {
+  const v = object(raw);
+  const ruleCount = overviewCount(v.ruleCount);
+  if (!ruleCount) return { ruleCount };
+  if (typeof v.firstFreeDelivery !== 'boolean' || typeof v.firstCouponGift !== 'boolean')
+    throw Error('满减首档概览不合法');
+  return {
+    ruleCount,
+    first: {
+      limit: decimal(v.firstLimit),
+      discountPrice: decimal(v.firstDiscountPrice),
+      freeDelivery: v.firstFreeDelivery,
+      point: v.firstPoint == null ? 0 : overviewCount(v.firstPoint),
+      couponGift: v.firstCouponGift,
+    },
+  };
+}
+
+function decodeDiscountOverview(raw: unknown): DiscountOverview {
+  const v = object(raw);
+  const ruleCount = overviewCount(v.ruleCount);
+  const productCount = overviewCount(v.productCount);
+  if (productCount > ruleCount || (ruleCount > 0 && productCount === 0))
+    throw Error('折扣商品数量不合法');
+  if (!ruleCount) return { ruleCount, productCount };
+  const type = v.firstDiscountType;
+  if (type === 'PRICE') {
+    return {
+      ruleCount,
+      productCount,
+      first: {
+        discountType: type,
+        discountPrice: decimal(v.firstDiscountPrice),
+        discountPercent: null,
+      },
+    };
+  }
+  if (type !== 'PERCENT') throw Error('折扣示例类型不合法');
+  const rate = overviewCount(v.firstDiscountPercent);
+  if (rate < 1 || rate > 9999) throw Error('折扣示例比例不合法');
+  return {
+    ruleCount,
+    productCount,
+    first: { discountType: type, discountPercent: rate, discountPrice: null },
+  };
+}
+
+export async function getActivityPage(
+  kind: ActivityKind,
+  q: ActivityFilter,
+): Promise<{ records: ActivityListRow[]; total: number }> {
   const r = await request<unknown>({
     url: path(kind),
     params: {
       name: q.name?.trim() || undefined,
       status: q.status,
+      lifecycle: q.lifecycle,
       pageNum: q.pageNum,
       pageSize: q.pageSize,
     },
@@ -66,10 +128,39 @@ export async function getActivityPage(kind: ActivityKind, q: ActivityFilter) {
   const total = r.total;
   if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0)
     throw Error('活动总数不合法');
-  return { records: array(r.rows).map(summary), total };
+  return assertActivityLifecyclePage(
+    {
+      records: array(r.rows).map((raw): ActivityListRow => {
+        const row = object(raw);
+        if (row.overview != null) {
+          if (kind === 'reward') {
+            if (row.conditionType !== 'PRICE' && row.conditionType !== 'COUNT')
+              throw Error('满减条件不合法');
+            return {
+              ...summary(row),
+              conditionType: row.conditionType,
+              rewardOverview: decodeRewardOverview(row.overview),
+            };
+          }
+          return { ...summary(row), discountOverview: decodeDiscountOverview(row.overview) };
+        }
+        if (kind === 'reward' && row.rules != null && row.productScopeValues != null)
+          return decodeReward(row);
+        if (kind === 'discount' && row.products != null) return decodeDiscount(row);
+        return summary(row);
+      }),
+      total,
+    },
+    q.lifecycle,
+  );
 }
 export async function getReward(id: string): Promise<RewardActivity> {
-  const v = object((await request<unknown>({ url: `${path('reward')}/${activityId(id)}` })).data);
+  return decodeReward(
+    (await request<unknown>({ url: `${path('reward')}/${activityId(id)}` })).data,
+  );
+}
+function decodeReward(raw: unknown): RewardActivity {
+  const v = object(raw);
   if (v.conditionType !== 'PRICE' && v.conditionType !== 'COUNT') throw Error('满减条件不合法');
   if (!['ALL', 'SPU_IDS', 'CATEGORY_IDS'].includes(String(v.productScope)))
     throw Error('商品范围不合法');
@@ -109,7 +200,12 @@ export async function getReward(id: string): Promise<RewardActivity> {
   };
 }
 export async function getDiscount(id: string): Promise<DiscountActivity> {
-  const v = object((await request<unknown>({ url: `${path('discount')}/${activityId(id)}` })).data);
+  return decodeDiscount(
+    (await request<unknown>({ url: `${path('discount')}/${activityId(id)}` })).data,
+  );
+}
+function decodeDiscount(raw: unknown): DiscountActivity {
+  const v = object(raw);
   return {
     ...summary(v),
     products: array(v.products).map((raw) => {
@@ -167,13 +263,17 @@ export function rewardPayload(v: ActivityEditorValues): RewardValues {
       .map((part) => part.trim())
       .filter(Boolean)
       .map((part) => {
-        const [key, count] = part.split(':');
-        activityId(key);
+        const fields = part.split(':');
+        if (fields.length !== 2) throw Error('赠送优惠券配置格式不合法');
+        const [rawKey, count] = fields;
+        const key = activityId(rawKey);
         const value = Number(count);
         if (!Number.isInteger(value) || value < 1 || value > 99)
           throw Error('赠送优惠券数量不合法');
         return [key, value] as const;
       });
+    if (new Set(coupons.map(([key]) => key)).size !== coupons.length)
+      throw Error('同一阶梯中的优惠券模板不可重复');
     const point = row.point == null ? 0 : Number(row.point);
     if (!Number.isInteger(point) || point < 0 || point > 1000000) throw Error('赠送积分不合法');
     return {
