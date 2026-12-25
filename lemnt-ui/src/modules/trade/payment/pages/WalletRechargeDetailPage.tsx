@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { AdminDetailStack } from '@/shared/components/AdminDetailTabs';
 import {
   BusinessDetailLink,
   useBusinessBack,
@@ -48,7 +49,7 @@ export default function WalletRechargeDetailPage() {
       ) : !value ? (
         <Spin />
       ) : (
-        <>
+        <AdminDetailStack>
           <AdminDetailSection
             title="充值单概况"
             items={[
@@ -84,7 +85,7 @@ export default function WalletRechargeDetailPage() {
             key={'refund:' + value.rechargeNo}
             filter={{ afterSaleNo: value.rechargeNo }}
           />
-        </>
+        </AdminDetailStack>
       )}
     </AdminEditPage>
   );

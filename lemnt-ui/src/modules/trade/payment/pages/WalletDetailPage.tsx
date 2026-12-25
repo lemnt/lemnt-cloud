@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { AdminDetailStack } from '@/shared/components/AdminDetailTabs';
 import {
   BusinessDetailLink,
   useBusinessBack,
@@ -47,7 +48,7 @@ export default function WalletDetailPage() {
       ) : !value ? (
         <Spin />
       ) : (
-        <>
+        <AdminDetailStack>
           <AdminDetailSection
             title="钱包概况"
             items={[
@@ -64,7 +65,7 @@ export default function WalletDetailPage() {
             ]}
           />
           <WalletTransactions key={value.memberId} memberId={value.memberId} />
-        </>
+        </AdminDetailStack>
       )}
     </AdminEditPage>
   );

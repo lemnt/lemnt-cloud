@@ -1,4 +1,4 @@
-import { PageContainer } from '@ant-design/pro-components';
+import { AdminListPage } from '@/shared/components/AdminListPage';
 import { UserOutlined } from '@ant-design/icons';
 import { Avatar, Card, Empty, Typography } from 'antd';
 import { Link } from 'react-router-dom';
@@ -27,8 +27,8 @@ export default function HomePage() {
     ...shortcuts.filter((item) => !priority.some((p) => p.path === item.path)),
   ].slice(0, 6);
   return (
-    <PageContainer
-      className={`admin-work-page ${styles.page}`}
+    <AdminListPage
+      className={styles.page}
       title="工作台"
       content={
         <div className={styles.welcome}>
@@ -61,6 +61,6 @@ export default function HomePage() {
           <Empty description="暂无可访问的菜单" />
         )}
       </Card>
-    </PageContainer>
+    </AdminListPage>
   );
 }

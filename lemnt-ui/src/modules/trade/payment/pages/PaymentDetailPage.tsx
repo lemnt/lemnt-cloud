@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { AdminDetailStack } from '@/shared/components/AdminDetailTabs';
 import {
   BusinessDetailLink,
   paymentAfterSaleTarget,
@@ -60,7 +61,7 @@ function TransactionDetailPage({ refund }: { refund: boolean }) {
       ) : !value ? (
         <Spin />
       ) : (
-        <>
+        <AdminDetailStack>
           <AdminDetailSection
             title={title}
             items={[
@@ -145,7 +146,7 @@ function TransactionDetailPage({ refund }: { refund: boolean }) {
           {!('refundNo' in value) && (
             <RelatedPaymentRefunds key={value.paymentNo} filter={{ paymentNo: value.paymentNo }} />
           )}
-        </>
+        </AdminDetailStack>
       )}
     </AdminEditPage>
   );

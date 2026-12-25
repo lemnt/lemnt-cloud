@@ -15,7 +15,7 @@ export default function SpuDetailPage() {
   const { can } = usePermission();
   const allowed = can('product:spu:list') && can('product:spu:query');
   return (
-    <AdminEditPage title="商品详情与库存" onBack={back} backText={backText} wide>
+    <AdminEditPage title="商品详情" onBack={back} backText={backText} wide>
       {!allowed ? (
         <Result status="403" title="没有商品详情权限" />
       ) : !id || !/^[1-9]\d*$/.test(id) ? (

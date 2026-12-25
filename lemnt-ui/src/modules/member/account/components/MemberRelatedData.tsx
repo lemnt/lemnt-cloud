@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, Button, Table, Tabs } from 'antd';
+import { Alert, Button, Table } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getCouponRecords } from '@/modules/mall/checkout/api/checkoutApi';
@@ -267,5 +268,5 @@ export function MemberRelatedData({ memberId }: { memberId: string }) {
       : []),
   ];
   if (!items.length) return null;
-  return <Tabs items={items} destroyOnHidden />;
+  return <AdminDetailTabs items={items} destroyOnHidden />;
 }

@@ -1,6 +1,6 @@
-import { PageContainer, ProCard } from '@ant-design/pro-components';
+import { ProCard } from '@ant-design/pro-components';
 import { Button, Form, Input, Space, Statistic } from 'antd';
-import { useAdminPageBreadcrumb } from '@/shared/hooks/useAdminPageBreadcrumb';
+import { AdminListPage } from './AdminListPage';
 import type { ReactNode } from 'react';
 import styles from './adminStatisticsPage.module.css';
 
@@ -11,15 +11,10 @@ interface AdminStatisticsPageProps {
 
 /** 统计整页与列表/编辑页共用 PageContainer 和授权菜单面包屑。 */
 export function AdminStatisticsPage({ title, children }: AdminStatisticsPageProps) {
-  const breadcrumb = useAdminPageBreadcrumb(title);
   return (
-    <PageContainer
-      title={title}
-      breadcrumb={breadcrumb}
-      className="admin-work-page admin-statistics-page"
-    >
+    <AdminListPage title={title} className="admin-statistics-page">
       <AdminStatisticsContent>{children}</AdminStatisticsContent>
-    </PageContainer>
+    </AdminListPage>
   );
 }
 

@@ -368,7 +368,7 @@ export default function SpuPage() {
   ];
   if (!can('product:spu:list')) return <Result status="403" title="没有商品列表权限" />;
   return (
-    <AdminListPage title="商品与库存">
+    <AdminListPage title="商品管理">
       {rows.isError && (
         <Alert
           type="error"
