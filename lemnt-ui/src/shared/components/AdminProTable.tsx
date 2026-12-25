@@ -6,8 +6,10 @@ import {
   adminColumnKind,
   adminColumnWidth,
 } from './adminTablePresentation';
+import { lastValidPage } from '@/shared/listContext/listContextMemory';
+import { useAdminTableContext } from './useAdminTableContext';
 import { AdminRowActions } from './AdminRowActions';
-import { isValidElement } from 'react';
+import { isValidElement, useEffect } from 'react';
 import { Grid, Tabs } from 'antd';
 import type { ReactNode } from 'react';
 import type { ParamsType, ProTableProps } from '@ant-design/pro-components';
@@ -25,6 +27,11 @@ type AdminProTableProps<Data extends object, Params extends ParamsType, ValueTyp
 > & {
   /** 同一批数据的状态筛选，显示在查询卡片之后、表格操作之前。 */
   statusTabs?: AdminTableStatusTabs;
+  /** 主列表显式开启：仅当前登录会话记住已提交筛选与分页。 */
+  rememberContext?: string;
+  rememberScope?: string;
+  /** 只有已成功取得的总条数才可用于处理页尾删除，不能以失败或加载中的零值裁剪页码。 */
+  knownTotal?: number;
 };
 
 /**
@@ -45,9 +52,40 @@ export function AdminProTable<
   columns,
   statusTabs,
   cardProps,
+  rememberContext,
+  rememberScope,
+  knownTotal,
   ...props
 }: AdminProTableProps<DataType, Params, ValueType>) {
   const screens = Grid.useBreakpoint();
+  const remembered = useAdminTableContext(rememberContext, rememberScope, {
+    ...props,
+    pagination,
+    search,
+  });
+  const rememberedPagination = remembered.pagination;
+  useEffect(() => {
+    if (
+      pagination === false ||
+      !pagination ||
+      knownTotal === undefined ||
+      !Number.isSafeInteger(knownTotal) ||
+      knownTotal < 0
+    )
+      return;
+    const current = pagination.current;
+    const size = pagination.pageSize;
+    if (
+      !current ||
+      !size ||
+      !Number.isSafeInteger(current) ||
+      !Number.isSafeInteger(size) ||
+      size < 1
+    )
+      return;
+    const last = lastValidPage(knownTotal, size);
+    if (last !== undefined && current > last) pagination.onChange?.(last, size);
+  }, [pagination, knownTotal]);
   const visible = columns?.filter((column) => !column.hideInTable) ?? [];
   // 默认一列核心实体/文本吸收剩余宽度，避免金额、状态、操作平均摊宽。
   const flexible = visible.find(
@@ -132,6 +170,11 @@ export function AdminProTable<
   return (
     <ProTable<DataType, Params, ValueType>
       {...props}
+      actionRef={remembered.actionRef}
+      request={remembered.request}
+      onSubmit={remembered.onSubmit}
+      onReset={remembered.onReset}
+      formRef={remembered.formRef}
       columns={displayColumns}
       className={['admin-pro-table', statusTabs && 'admin-status-table', className]
         .filter(Boolean)
@@ -158,7 +201,7 @@ export function AdminProTable<
           : { density: true, reload: !!props.request, setting: true, fullScreen: false, ...options }
       }
       pagination={
-        pagination === false
+        rememberedPagination === false
           ? false
           : {
               defaultCurrent: 1,
@@ -166,7 +209,7 @@ export function AdminProTable<
               showSizeChanger: true,
               pageSizeOptions: [10, 20, 50, 100],
               showTotal: (total) => `共 ${total} 条`,
-              ...pagination,
+              ...rememberedPagination,
             }
       }
       tableLayout={props.tableLayout ?? 'fixed'}

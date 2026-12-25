@@ -63,6 +63,7 @@ public final class CombinationConverter {
         return new CombinationActivityPageQry(
                 req.name(),
                 req.status(),
+                req.lifecycle(),
                 req.spuId(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
@@ -93,6 +94,7 @@ public final class CombinationConverter {
                 dto.userSize(),
                 dto.virtualGroup(),
                 dto.status(),
+                dto.lifecycle(),
                 dto.limitDuration(),
                 dto.products().stream()
                         .map(

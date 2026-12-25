@@ -1,5 +1,10 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { activityStatusTabs, ActivityEntity } from '../components/activityListPresentation';
+import {
+  activityLifecycleTabs,
+  ActivityLifecycleTag,
+  ActivityEntity,
+} from '../components/activityListPresentation';
 import { useState } from 'react';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Modal, Popconfirm, Result, Table } from 'antd';
@@ -16,8 +21,10 @@ export function BargainActivityPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<Pick<BargainActivityFilter, 'name' | 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<
+    Pick<BargainActivityFilter, 'name' | 'lifecycle'>
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
   const rows = useQuery({
     queryKey: ['bargain', 'activities', filters, page],
@@ -48,7 +55,17 @@ export function BargainActivityPage() {
     {
       title: '活动名称',
       dataIndex: 'name',
-      render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.name}
+          id={row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}&view=1`)
+              : undefined
+          }
+        />
+      ),
     },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false },
@@ -61,9 +78,9 @@ export function BargainActivityPage() {
     },
     {
       title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} />,
     },
     {
       title: '活动时间',
@@ -78,15 +95,6 @@ export function BargainActivityPage() {
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => navigate(`/mall/promotion/bargain-activity/edit?id=${row.id}&view=1`)}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
           <Button
             key="edit"
@@ -133,22 +141,22 @@ export function BargainActivityPage() {
         />
       )}
       <AdminProTable<BargainActivity>
-        statusTabs={activityStatusTabs(filters.status, (status) => {
-          setFilters((current) => ({ ...current, status }));
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
+          setFilters((current) => ({ ...current, lifecycle }));
           setPage((current) => ({ ...current, pageNum: 1 }));
         })}
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1200 }}
-        columns={columns.map((column) =>
-          column.dataIndex === 'status' ? { ...column, search: false } : column,
-        )}
+        columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status: filters.status,
+            lifecycle: filters.lifecycle,
           });
           setPage({ ...page, pageNum: 1 });
         }}
@@ -184,12 +192,12 @@ export function BargainActivityPage() {
 /** 砍价记录与助力只读查询。 */
 export function BargainRecordPage() {
   const { can } = usePermission();
-  const [filters, setFilters] = useState<{
+  const [filters, setFilters] = useAdminListState<{
     userId?: string;
     activityId?: string;
     status?: 1 | 2 | 3;
-  }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [helpFor, setHelpFor] = useState<BargainRecord>();
   const rows = useQuery({
     queryKey: ['bargain', 'records', filters, page],
@@ -245,6 +253,8 @@ export function BargainRecordPage() {
         />
       )}
       <AdminProTable<BargainRecord>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}

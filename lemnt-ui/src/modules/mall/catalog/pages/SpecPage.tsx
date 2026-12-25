@@ -1,3 +1,5 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -35,10 +37,14 @@ function SpecManager({ parentId }: { parentId?: string }) {
     { message } = App.useApp(),
     cache = useQueryClient(),
     navigate = useNavigate();
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     Pick<api.SpecFilter, 'name' | 'createTimeStart' | 'createTimeEnd'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  >('filters', {}, parentId ?? 'specs');
+  const [page, setPage] = useAdminListState(
+    'page',
+    { pageNum: 1, pageSize: 20 },
+    parentId ?? 'specs',
+  );
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['product-specs', prefix, parentId, filters, page],
@@ -81,7 +87,18 @@ function SpecManager({ parentId }: { parentId?: string }) {
     }
   }
   const columns: ProColumns<api.ProductSpec>[] = [
-    { title: valueMode ? '规格值' : '规格名称', dataIndex: 'name' },
+    {
+      title: valueMode ? '规格值' : '规格名称',
+      dataIndex: 'name',
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can(prefix + ':query') ? () => setEditor({ id: row.id, readOnly: true }) : undefined
+          }
+        />
+      ),
+    },
     ...(valueMode
       ? [
           {
@@ -119,11 +136,6 @@ function SpecManager({ parentId }: { parentId?: string }) {
       valueType: 'option',
       render: (_, row) => (
         <>
-          {can(prefix + ':query') && (
-            <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: true })}>
-              {LIST_ACTION.detail}
-            </Button>
-          )}
           {can(prefix + ':edit') && can(prefix + ':query') && (
             <Button type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
               {LIST_ACTION.edit}
@@ -191,6 +203,9 @@ function SpecManager({ parentId }: { parentId?: string }) {
         />
       )}
       <AdminProTable<api.ProductSpec>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
+        rememberScope={parentId ?? 'specs'}
         dateFormatter="string"
         options={{ reload: false }}
         rowKey="id"

@@ -83,7 +83,11 @@ export function CouponTemplateDetails({ value }: { value: CouponTemplate }) {
       <AdminDetailSection
         title="发放规则"
         items={[
-          { key: 'total', label: '总发放数量', children: limitLabel(value.totalCount) },
+          {
+            key: 'total',
+            label: '会员自助领取总名额',
+            children: value.takeType === 'USER' ? limitLabel(value.totalCount) : '不适用后台发放',
+          },
           { key: 'issued', label: '已发放数量', children: value.issuedCount },
           { key: 'used', label: '已使用数量', children: value.useCount },
           { key: 'take-type', label: '领取方式', children: TAKE_TYPES[value.takeType ?? 'ADMIN'] },

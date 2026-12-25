@@ -9,5 +9,6 @@ export const catalogKeys = {
   brand: (id: string) => [...catalogKeys.all, 'brand', id] as const,
   counts: (filters: SpuFilter) => [...catalogKeys.all, 'counts', filters] as const,
   spus: (params: SpuQuery) => [...catalogKeys.all, 'spus', params] as const,
+  bulkStockPreview: (ids: string[]) => [...catalogKeys.all, 'bulk-stock-preview', ids] as const,
   spu: (id: string) => [...catalogKeys.all, 'spu', id] as const,
 };

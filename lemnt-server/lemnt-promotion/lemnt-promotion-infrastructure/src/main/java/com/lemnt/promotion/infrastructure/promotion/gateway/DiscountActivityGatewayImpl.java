@@ -50,15 +50,22 @@ public class DiscountActivityGatewayImpl implements DiscountActivityGateway {
         var page =
                 mapper.selectPage(
                         new Page<DiscountActivityDO>(filter.pageNum(), filter.pageSize()),
-                        Wrappers.<DiscountActivityDO>lambdaQuery()
-                                .like(
-                                        filter.name() != null && !filter.name().isBlank(),
-                                        DiscountActivityDO::getName,
-                                        filter.name())
-                                .eq(
-                                        filter.status() != null,
+                        ActivityLifecycleQuery.apply(
+                                        Wrappers.<DiscountActivityDO>lambdaQuery()
+                                                .like(
+                                                        filter.name() != null
+                                                                && !filter.name().isBlank(),
+                                                        DiscountActivityDO::getName,
+                                                        filter.name())
+                                                .eq(
+                                                        filter.status() != null,
+                                                        DiscountActivityDO::getStatus,
+                                                        filter.status()),
+                                        filter.lifecycle(),
+                                        filter.asOf(),
                                         DiscountActivityDO::getStatus,
-                                        filter.status())
+                                        DiscountActivityDO::getStartTime,
+                                        DiscountActivityDO::getEndTime)
                                 .orderByDesc(DiscountActivityDO::getId));
         return PageResult.of(
                 page.getRecords().stream().map(PromotionConverter::model).toList(),

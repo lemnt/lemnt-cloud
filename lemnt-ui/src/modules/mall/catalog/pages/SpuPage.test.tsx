@@ -84,7 +84,8 @@ it('行操作按真实行状态限制，上架不能直接回收，回收站只�
   const active = render('ON_SHELF');
   expect(active).toContain('下架');
   expect(active).toContain('>编辑<');
-  expect(active).toContain('>详情<');
+  expect(active).toContain('aria-label="查看详情：测试商品"');
+  expect(active).not.toContain('>详情<');
   expect(active).toContain('编码：SP9');
   expect(active).toContain('实际净销量');
   expect(active).toContain('2026-12-01 12:00:00');
@@ -111,6 +112,7 @@ it('编辑权限不替代删除权限，只有列表权限不出现写入按钮'
   expect(html).not.toContain('移入回收站');
   expect(html).not.toContain('新增商品');
   expect(html).not.toContain('>上架<');
+  expect(html).not.toContain('aria-label="查看详情：测试商品"');
 });
 it('商品导出是独立权限，列表或编辑权限不隐式放开下载', () => {
   permissions.clear();

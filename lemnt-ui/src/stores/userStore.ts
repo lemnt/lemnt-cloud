@@ -4,6 +4,7 @@ import { request } from '@/api/request';
 import { queryClient } from '@/api/queryClient';
 import { normalizeMenus } from '@/router/menu';
 import { getToken, removeToken, setToken } from '@/shared/auth/token';
+import { clearListContexts } from '@/shared/listContext/listContextMemory';
 import { useScreenLock } from './screenLockStore';
 
 import type { MenuRoute, ServerRoute } from '@/router/menu';
@@ -36,6 +37,7 @@ export const useSession = create<Session>((set, get) => ({
   menus: [],
   loading: Boolean(getToken()),
   clearSession: () => {
+    clearListContexts();
     removeToken();
     queryClient.clear();
     try {
@@ -60,6 +62,16 @@ export const useSession = create<Session>((set, get) => ({
             (await request<ServerRoute[]>({ url: '/system/menus/routers' })).data,
         }),
       ]);
+      const previous = get().user;
+      if (
+        previous &&
+        (previous.user.userId !== info.data.user.userId ||
+          JSON.stringify([...previous.permissions].sort()) !==
+            JSON.stringify([...info.data.permissions].sort()) ||
+          JSON.stringify([...previous.roles].sort()) !==
+            JSON.stringify([...info.data.roles].sort()))
+      )
+        clearListContexts();
       set({ user: info.data, menus: normalizeMenus(routes) });
     } catch (reason) {
       set({ error: reason instanceof Error ? reason.message : '加载用户信息失败' });

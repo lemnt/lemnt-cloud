@@ -10,6 +10,7 @@ import { Alert, App, Button, Result, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminEditForm, AdminEditPage } from '@/shared/components/AdminEditPage';
+import { useBusinessBack } from '@/shared/components/BusinessDetailLink';
 import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -90,7 +91,9 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   const allowed =
     can('mall:coupon-template:list') &&
     (isEditing || (!viewOnly && can('mall:coupon-template:add')));
-  const back = () => navigate(listPath);
+  const businessBack = useBusinessBack(listPath);
+  const back = readOnly ? businessBack.back : () => navigate(listPath);
+  const backText = readOnly ? businessBack.backText : undefined;
   const templates = useQuery({
     queryKey: checkoutKeys.templates(),
     queryFn: getCouponTemplates,
@@ -110,13 +113,13 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   const title = isEditing ? (readOnly ? '查看优惠券模板' : '修改优惠券模板') : '新建优惠券模板';
   if (!allowed)
     return (
-      <AdminEditPage title={title} onBack={back}>
+      <AdminEditPage title={title} onBack={back} backText={backText}>
         <Result status="403" title="没有优惠券模板操作权限" />
       </AdminEditPage>
     );
   if (isEditing && (templates.isFetching || templates.isPending))
     return (
-      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Spin tip="正在读取模板…">
           <div style={{ height: 160 }} />
         </Spin>
@@ -125,7 +128,7 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
   if (isEditing && templates.isError)
     return (
-      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Alert
           type="error"
           title="模板读取失败"
@@ -136,18 +139,18 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
     );
   if (isEditing && !current)
     return (
-      <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+      <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Result status="404" title="模板不存在或已被删除" />
       </AdminEditPage>
     );
   if (readOnly && current)
     return (
-      <AdminEditPage title={title} onBack={back}>
+      <AdminEditPage title={title} onBack={back} backText={backText}>
         <CouponTemplateDetails value={current} />
       </AdminEditPage>
     );
   return (
-    <AdminEditPage title={title} onBack={back} saving={save.isPending}>
+    <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
       {guard.dialog}
       <AdminEditForm<CouponTemplateCreateRequest>
         initialValues={current ? valuesOf(current) : DEFAULTS}
@@ -246,7 +249,8 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
           <div className={formStyles.grid}>
             <ProFormDigit
               name="totalCount"
-              label="总发放数量（-1不限）"
+              label="会员自助领取总名额（-1不限）"
+              tooltip="仅限制会员自助领取，后台发放仍遵循每人累计限领规则。"
               min={-1}
               fieldProps={{ precision: 0 }}
               rules={[{ required: true }]}

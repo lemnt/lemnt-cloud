@@ -1,4 +1,5 @@
-import { activityStatusTabs } from '../components/activityListPresentation';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { activityLifecycleTabs } from '../components/activityListPresentation';
 import { useState } from 'react';
 
 import { Alert, App, Button, Modal, Result } from 'antd';
@@ -20,8 +21,8 @@ export function SeckillConfigPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<{ name?: string; status?: 0 | 1 }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<{ name?: string; status?: 0 | 1 }>('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['seckill', 'configs', filters, page],
@@ -101,6 +102,8 @@ export function SeckillConfigPage() {
         />
       )}
       <AdminProTable<SeckillConfig>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 900 }}
@@ -201,10 +204,10 @@ export function SeckillActivityPage() {
   const cache = useQueryClient();
   const navigate = useNavigate();
   const editPath = '/mall/promotion/seckill-activity/edit';
-  const [filters, setFilters] = useState<
-    Pick<SeckillActivityFilter, 'name' | 'status' | 'configId'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<
+    Pick<SeckillActivityFilter, 'name' | 'lifecycle' | 'configId'>
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: ['seckill', 'activities', filters, page],
     queryFn: () => api.getSeckillActivityPage({ ...filters, ...page }),
@@ -246,6 +249,11 @@ export function SeckillActivityPage() {
   if (!can('mall:promotion:list')) return <Result status="403" title="没有秒杀活动列表权限" />;
   return (
     <AdminListPage title="秒杀活动">
+      <Alert
+        type="info"
+        title="生命周期按活动日期判断，进行中不代表当前正处于每日秒杀时段。"
+        showIcon
+      />
       {rows.isError && (
         <Alert
           type="error"
@@ -255,22 +263,22 @@ export function SeckillActivityPage() {
         />
       )}
       <AdminProTable<SeckillActivity>
-        statusTabs={activityStatusTabs(filters.status, (status) => {
-          setFilters((current) => ({ ...current, status }));
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="list-2"
+        statusTabs={activityLifecycleTabs(filters.lifecycle, (lifecycle) => {
+          setFilters((current) => ({ ...current, lifecycle }));
           setPage((current) => ({ ...current, pageNum: 1 }));
         })}
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1100 }}
-        columns={columns.map((column) =>
-          column.dataIndex === 'status' ? { ...column, search: false } : column,
-        )}
+        columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
         onSubmit={(v) => {
           setFilters({
             name: typeof v.name === 'string' ? v.name : undefined,
-            status: filters.status,
+            lifecycle: filters.lifecycle,
             configId: typeof v.configId === 'string' ? v.configId : undefined,
           });
           setPage({ ...page, pageNum: 1 });

@@ -1,5 +1,5 @@
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { ActivityEntity } from './activityListPresentation';
+import { ActivityEntity, ActivityLifecycleTag } from './activityListPresentation';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Popconfirm } from 'antd';
 import type { SeckillActivity, SeckillConfig } from '../types';
@@ -24,7 +24,13 @@ export function seckillActivityColumns({
     {
       title: '活动名称',
       dataIndex: 'name',
-      render: (_, row) => <ActivityEntity name={row.name} id={row.id} />,
+      render: (_, row) => (
+        <ActivityEntity
+          name={row.name}
+          id={row.id}
+          onDetail={can('mall:promotion:query') ? () => onOpen(row.id, true) : undefined}
+        />
+      ),
     },
     { title: '商品', dataIndex: 'spuName', search: false },
     { title: '秒杀价（元）', dataIndex: 'seckillPrice', search: false },
@@ -49,9 +55,9 @@ export function seckillActivityColumns({
     },
     {
       title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum: { 0: { text: '开启', status: 'Success' }, 1: { text: '关闭', status: 'Default' } },
+      dataIndex: 'lifecycle',
+      search: false,
+      render: (_, row) => <ActivityLifecycleTag row={row} seckill />,
     },
     {
       title: '活动时间',
@@ -65,11 +71,6 @@ export function seckillActivityColumns({
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button key="detail" type="link" onClick={() => onOpen(row.id, true)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:update') && can('mall:promotion:query') && (
           <Button key="edit" type="link" onClick={() => onOpen(row.id, false)}>
             {LIST_ACTION.edit}

@@ -1,5 +1,5 @@
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import {
   Alert,
@@ -22,6 +22,7 @@ import styles from './kefuPage.module.css';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/kefuApi';
+import { createKefuComposer } from '../kefuComposer';
 import type { KefuConversation } from '../types';
 
 /** 客服工作台：左侧会话，右侧消息与回复。 */
@@ -30,7 +31,15 @@ export function KefuPage() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const [selected, setSelected] = useState<string>();
-  const [content, setContent] = useState('');
+  const [composer] = useState(createKefuComposer);
+  const composition = useSyncExternalStore(
+    composer.subscribe,
+    composer.getSnapshot,
+    composer.getSnapshot,
+  );
+  const content = selected ? (composition.drafts.get(selected)?.text ?? '') : '';
+  const isSending = !!selected && composition.sending.has(selected);
+  const isDeleting = !!selected && composition.deleting.has(selected);
   const [keyword, setKeyword] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const conversations = useQuery({
@@ -44,7 +53,7 @@ export function KefuPage() {
     enabled: !!selected && can('mall:promotion:query'),
   });
   const send = useMutation({
-    mutationFn: (value: string) => api.sendMessage(selected!, value),
+    mutationFn: ({ id, content }: { id: string; content: string }) => api.sendMessage(id, content),
   });
   const read = useMutation({ mutationFn: (id: string) => api.readConversation(id) });
   const pin = useMutation({
@@ -63,8 +72,8 @@ export function KefuPage() {
   );
 
   async function open(row: KefuConversation) {
+    if (composer.getSnapshot().deleting.has(row.id)) return;
     setSelected(row.id);
-    setContent('');
     if (can('mall:promotion:update') && row.adminUnreadMessageCount > 0) {
       try {
         await read.mutateAsync(row.id);
@@ -75,18 +84,30 @@ export function KefuPage() {
     }
   }
   async function submit() {
-    if (!selected) return;
+    const conversationId = selected;
+    if (!conversationId || !current) return;
     if (!can('mall:promotion:create')) {
       message.error('没有客服回复权限');
       return;
     }
     try {
-      await send.mutateAsync(content);
-      setContent('');
-      await cache.invalidateQueries({ queryKey: ['kefu', 'messages', selected] });
-      await cache.invalidateQueries({ queryKey: ['kefu', 'conversations'] });
+      if (
+        !(await composer.send(conversationId, (id, text) =>
+          send.mutateAsync({ id, content: text }),
+        ))
+      )
+        return;
     } catch (error) {
       message.error(String(error));
+      return;
+    }
+    try {
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ['kefu', 'messages', conversationId] }),
+        cache.invalidateQueries({ queryKey: ['kefu', 'conversations'] }),
+      ]);
+    } catch {
+      message.warning('回复已发送，消息刷新失败，请刷新后确认。');
     }
   }
   async function togglePin(row: KefuConversation) {
@@ -99,8 +120,14 @@ export function KefuPage() {
   }
   async function destroy(row: KefuConversation) {
     try {
-      await remove.mutateAsync(row.id);
-      if (selected === row.id) setSelected(undefined);
+      if (!can('mall:promotion:delete')) return;
+      if (!(await composer.remove(row.id, (id) => remove.mutateAsync(id)))) return;
+      setSelected((id) => (id === row.id ? undefined : id));
+      // 已经删除的会话立即从缓存移除，避免刷新期间被重新打开。
+      cache.setQueryData<KefuConversation[]>(['kefu', 'conversations'], (rows) =>
+        rows?.filter((entry) => entry.id !== row.id),
+      );
+      cache.removeQueries({ queryKey: ['kefu', 'messages', row.id] });
       await cache.invalidateQueries({ queryKey: ['kefu', 'conversations'] });
     } catch (error) {
       message.error(String(error));
@@ -167,7 +194,10 @@ export function KefuPage() {
                 className={`${styles.conversation} ${row.id === selected ? styles.active : ''}`}
                 onClick={() => open(row)}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
+                  if (
+                    event.target === event.currentTarget &&
+                    (event.key === 'Enter' || event.key === ' ')
+                  ) {
                     event.preventDefault();
                     void open(row);
                   }
@@ -191,6 +221,12 @@ export function KefuPage() {
                     <Popconfirm
                       key="delete"
                       title="确认删除该客服会话？"
+                      description={
+                        composition.drafts.get(row.id)?.text
+                          ? '该会话的未发送草稿也将删除。'
+                          : undefined
+                      }
+                      disabled={composition.sending.has(row.id) || composition.deleting.has(row.id)}
                       onConfirm={() => destroy(row)}
                       onPopupClick={(event) => event.stopPropagation()}
                     >
@@ -198,6 +234,10 @@ export function KefuPage() {
                         type="link"
                         size="small"
                         danger
+                        loading={composition.deleting.has(row.id)}
+                        disabled={
+                          composition.sending.has(row.id) || composition.deleting.has(row.id)
+                        }
                         onClick={(event) => event.stopPropagation()}
                       >
                         {LIST_ACTION.remove}
@@ -216,6 +256,11 @@ export function KefuPage() {
                     <Space>
                       {row.nickname || `会员 ${row.userId}`}
                       {row.adminPinned && <Tag color="gold">置顶</Tag>}
+                      {composition.sending.has(row.id) ? (
+                        <Tag color="processing">发送中</Tag>
+                      ) : composition.drafts.get(row.id)?.text.trim() ? (
+                        <Tag>草稿</Tag>
+                      ) : null}
                       {row.adminUnreadMessageCount > 0 && (
                         <Badge count={row.adminUnreadMessageCount} />
                       )}
@@ -275,18 +320,20 @@ export function KefuPage() {
               </div>
               <Input.TextArea
                 value={content}
-                onChange={(event) => setContent(event.target.value)}
+                onChange={(event) => composer.setDraft(current.id, event.target.value)}
                 rows={3}
                 maxLength={2000}
                 placeholder="输入回复内容"
-                disabled={!can('mall:promotion:create') || send.isPending}
+                disabled={!can('mall:promotion:create') || isDeleting}
               />
               <Button
                 type="primary"
                 style={{ marginTop: 8 }}
                 onClick={submit}
-                loading={send.isPending}
-                disabled={!content.trim() || !can('mall:promotion:create')}
+                loading={isSending}
+                disabled={
+                  !content.trim() || !can('mall:promotion:create') || isSending || isDeleting
+                }
               >
                 回复
               </Button>

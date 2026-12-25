@@ -1,22 +1,24 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { useState } from 'react';
-import { Alert, Button, Drawer, Table } from 'antd';
+import { Alert, Button, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getRefunds } from '../api/fulfillmentApi';
 import { fulfillmentKeys, refundStatusEnum } from '../constants';
 import type { RefundRequest } from '../types';
-import AfterSaleDetailPanel from './AfterSaleDetailPanel';
 
 export default function OrderAfterSalesPanel({ orderNo }: { orderNo: string }) {
   const { can } = usePermission();
   const [pageNum, setPageNum] = useState(1);
-  const [detail, setDetail] = useState<string>();
   const query = { orderNo, pageNum, pageSize: 20 };
   const rows = useQuery({
     queryKey: fulfillmentKeys.refunds(query),
-    queryFn: () => getRefunds(query),
+    queryFn: async () => {
+      const value = await getRefunds(query);
+      if (value.records.some((row) => row.orderNo !== orderNo)) throw Error('售后单不属于当前订单');
+      return value;
+    },
     enabled: can('trade:after-sale:list'),
     gcTime: 0,
   });
@@ -35,7 +37,7 @@ export default function OrderAfterSalesPanel({ orderNo }: { orderNo: string }) {
         rowKey="refundNo"
         scroll={{ x: 'max-content' }}
         loading={rows.isFetching}
-        dataSource={rows.data?.records ?? []}
+        dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
         pagination={{
           current: pageNum,
           pageSize: 20,
@@ -44,30 +46,16 @@ export default function OrderAfterSalesPanel({ orderNo }: { orderNo: string }) {
           showSizeChanger: false,
         }}
         columns={[
-          { title: '售后单号', dataIndex: 'refundNo' },
+          {
+            title: '售后单号',
+            dataIndex: 'refundNo',
+            render: (_, row) => <BusinessDetailLink target="afterSale" value={row.refundNo} />,
+          },
           { title: '订单项编号', dataIndex: 'orderItemId' },
           { title: '申请金额（元）', dataIndex: 'amount' },
           { title: '状态', render: (_, row) => refundStatusEnum[row.status].text },
-          {
-            title: '操作',
-            render: (_, row) =>
-              can('trade:after-sale:query') && (
-                <Button type="link" onClick={() => setDetail(row.refundNo)}>
-                  {LIST_ACTION.detail}
-                </Button>
-              ),
-          },
         ]}
       />
-      <Drawer
-        title="售后详情"
-        open={!!detail && can('trade:after-sale:query')}
-        onClose={() => setDetail(undefined)}
-        size="large"
-        destroyOnHidden
-      >
-        {detail && can('trade:after-sale:query') && <AfterSaleDetailPanel no={detail} />}
-      </Drawer>
     </AdminDetailSection>
   );
 }

@@ -28,6 +28,8 @@ public interface SeckillActivityMapper extends BaseMapper<SeckillActivityDO> {
             IPage<SeckillActivityDO> page,
             @Param("name") String name,
             @Param("status") Integer status,
+            @Param("lifecycle") String lifecycle,
+            @Param("asOf") LocalDateTime asOf,
             @Param("configId") Long configId);
 
     /**

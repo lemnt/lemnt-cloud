@@ -4,10 +4,12 @@ import {
   getOrders,
   getOrderPromotions,
   getOrderStatistics,
+  orderStatisticsFilter,
   getOrderWorkload,
   getAfterSalePromotions,
   refundAfterSale,
 } from './fulfillmentApi';
+import { fulfillmentKeys } from '../constants';
 const { mockedRequest } = vi.hoisted(() => ({ mockedRequest: vi.fn() }));
 vi.mock('@/api/request', () => ({ request: mockedRequest }));
 beforeEach(() => mockedRequest.mockReset());
@@ -209,4 +211,43 @@ it('订单日期与大整数会员编号通过真实分页契约发送，不在�
   };
   expect(await getOrders(params)).toEqual({ records: [], total: 0 });
   expect(mockedRequest).toHaveBeenCalledWith({ url: '/trade/admin/orders', params });
+});
+
+it('订单汇总完整应用列表筛选且分页不改变汇总缓存键或请求', async () => {
+  const filter = {
+    orderNo: ' TR1 ',
+    status: 'PAID',
+    memberId: '9223372036854775807',
+    from: '2026-12-01',
+    to: '2026-12-31',
+  };
+  const page = { ...filter, pageNum: 3, pageSize: 20 };
+  const current = orderStatisticsFilter(page);
+  const nextPage = { ...page, pageNum: 4, pageSize: 50 };
+  const expected = { ...filter, orderNo: 'TR1' };
+  expect(current).toEqual(expected);
+  expect(fulfillmentKeys.orderStatistics(current)).toEqual(
+    fulfillmentKeys.orderStatistics(orderStatisticsFilter(nextPage)),
+  );
+  expect(fulfillmentKeys.orderStatistics(current)).not.toEqual(
+    fulfillmentKeys.orderStatistics(orderStatisticsFilter({ ...filter, status: 'CLOSED' })),
+  );
+  mockedRequest.mockResolvedValueOnce({
+    data: {
+      orderCount: 32,
+      orderPayPrice: '9007199254740991.99',
+      afterSaleCount: 2,
+      afterSalePrice: '0.03',
+    },
+  });
+  expect(await getOrderStatistics(page)).toEqual({
+    orderCount: 32,
+    orderPayPrice: '9007199254740991.99',
+    afterSaleCount: 2,
+    afterSalePrice: '0.03',
+  });
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/summary',
+    params: expected,
+  });
 });

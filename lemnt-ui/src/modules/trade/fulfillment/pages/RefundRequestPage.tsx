@@ -1,9 +1,10 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
-import AfterSaleDetailPanel from './AfterSaleDetailPanel';
 import { ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Result, Space, Drawer, Popconfirm } from 'antd';
+import { Alert, App, Button, Result, Space, Popconfirm } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -23,8 +24,11 @@ export default function RefundRequestPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const client = useQueryClient();
-  const [query, setQuery] = useState<PageQuery>({ pageNum: 1, pageSize: 20, status: 'REQUESTED' });
-  const [detailNo, setDetailNo] = useState<string>();
+  const [query, setQuery] = useAdminListState<PageQuery>('query', {
+    pageNum: 1,
+    pageSize: 20,
+    status: 'REQUESTED',
+  });
   const [refusing, setRefusing] = useState<RefundRequest>();
   const [rejecting, setRejecting] = useState<RefundRequest>();
   const rows = useQuery({
@@ -60,9 +64,24 @@ export default function RefundRequestPage() {
     }
   }
   const columns: ProColumns<RefundRequest>[] = [
-    { title: '售后单号', dataIndex: 'refundNo', search: false },
-    { title: '订单编号', dataIndex: 'orderNo', fieldProps: { maxLength: 40 } },
-    { title: '会员编号', dataIndex: 'memberId', search: false },
+    {
+      title: '售后单号',
+      dataIndex: 'refundNo',
+      search: false,
+      render: (_, row) => <BusinessDetailLink target="afterSale" value={row.refundNo} />,
+    },
+    {
+      title: '订单编号',
+      dataIndex: 'orderNo',
+      fieldProps: { maxLength: 40 },
+      render: (_, row) => <BusinessDetailLink target="order" value={row.orderNo} />,
+    },
+    {
+      title: '会员编号',
+      dataIndex: 'memberId',
+      search: false,
+      render: (_, row) => <BusinessDetailLink target="member" value={row.memberId} />,
+    },
     { title: '申请金额（元）', dataIndex: 'amount', search: false },
     { title: '申请原因', dataIndex: 'reason', search: false },
     { title: '状态', dataIndex: 'status', valueEnum: refundStatusEnum, initialValue: 'REQUESTED' },
@@ -79,11 +98,6 @@ export default function RefundRequestPage() {
       title: '操作',
       valueType: 'option',
       render: (_, row) => [
-        can('trade:after-sale:query') && (
-          <Button key="detail" type="link" onClick={() => setDetailNo(row.refundNo)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('trade:after-sale:agree') && row.status === 'REQUESTED' && (
           <Popconfirm
             key="agree"
@@ -154,6 +168,8 @@ export default function RefundRequestPage() {
           />
         )}
         <AdminProTable<RefundRequest>
+          knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+          rememberContext="main"
           rowKey="refundNo"
           columns={columns}
           dataSource={rows.data?.records ?? []}
@@ -184,15 +200,6 @@ export default function RefundRequestPage() {
           }}
         />
       </Space>
-      <Drawer
-        title="售后详情"
-        open={!!detailNo}
-        width={960}
-        onClose={() => setDetailNo(undefined)}
-        destroyOnHidden
-      >
-        {detailNo && can('trade:after-sale:query') && <AfterSaleDetailPanel no={detailNo} />}
-      </Drawer>
       {refusing && (
         <AdminModalForm<{ reason: string }>
           title="拒收退货"

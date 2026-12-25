@@ -3,12 +3,14 @@ export interface Page<T> {
   records: T[];
   total: number;
 }
-export interface PageQuery {
+export interface OrderListFilter {
   orderNo?: string;
   status?: string;
   memberId?: string;
   from?: string;
   to?: string;
+}
+export interface PageQuery extends OrderListFilter {
   pageNum: number;
   pageSize: number;
 }

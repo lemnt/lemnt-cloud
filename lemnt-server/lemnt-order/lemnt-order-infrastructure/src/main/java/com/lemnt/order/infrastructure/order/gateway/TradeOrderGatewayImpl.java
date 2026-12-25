@@ -1,5 +1,9 @@
 package com.lemnt.order.infrastructure.order.gateway;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.TypeReference;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.order.domain.fulfillment.model.FulfillmentFilter;
 import com.lemnt.order.domain.fulfillment.model.OrderPage;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
@@ -9,23 +13,17 @@ import com.lemnt.order.infrastructure.order.converter.OrderDeliveryConverter;
 import com.lemnt.order.infrastructure.order.dataobject.TradeOrderDO;
 import com.lemnt.order.infrastructure.order.mapper.TradeOrderMapper;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.TypeReference;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * TradeOrder 表持久化实现。
- */
+/** TradeOrder 表持久化实现。 */
 @Component
 @RequiredArgsConstructor
 public class TradeOrderGatewayImpl implements TradeOrderGateway {
@@ -35,6 +33,22 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     public OrderTotal total(String orderNo) {
         var value = tradeOrderMapper.total(orderNo);
         return new OrderTotal(value.orderCount(), value.orderPayPrice());
+    }
+
+    @Override
+    public OrderTotal totalFiltered(FulfillmentFilter filter) {
+        var value = tradeOrderMapper.totalFiltered(filter);
+        return new OrderTotal(value.orderCount(), value.orderPayPrice());
+    }
+
+    @Override
+    public List<String> matchingOrderNos(FulfillmentFilter filter, List<String> orderNos) {
+        return orderNos.isEmpty() ? List.of() : tradeOrderMapper.matchingOrderNos(filter, orderNos);
+    }
+
+    @Override
+    public List<String> filteredOrderNos(FulfillmentFilter filter, int limit) {
+        return tradeOrderMapper.filteredOrderNos(filter, limit);
     }
 
     @Override
@@ -62,9 +76,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     }
 
     @Override
-    /**
-     * 查询订单。
-     */
+    /** 查询订单。 */
     @Transactional(readOnly = true)
     public OrderPage orders(FulfillmentFilter filter) {
         return new OrderPage(
@@ -79,9 +91,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         return tradeOrderMapper.databaseNow();
     }
 
-    /**
-     * 按状态与评价状态统计会员本人订单数量。
-     */
+    /** 按状态与评价状态统计会员本人订单数量。 */
     @Override
     public List<OrderStatusCount> memberStatusCounts(Long memberId) {
         return tradeOrderMapper.memberStatusCounts(memberId).stream()
@@ -121,9 +131,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                 .lt(TradeOrderDO::getReceiveTime, cutoff);
     }
 
-    /**
-     * 收货时间与完成状态同一条条件更新，不覆盖已有收货事实。
-     */
+    /** 收货时间与完成状态同一条条件更新，不覆盖已有收货事实。 */
     @Override
     public boolean completeReceipt(String orderNo, LocalDateTime receivedAt) {
         return tradeOrderMapper.update(
@@ -254,9 +262,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         }
     }
 
-    /**
-     * 保存订单主体，明细由应用层编排。
-     */
+    /** 保存订单主体，明细由应用层编排。 */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public TradeOrder saveHeader(TradeOrder order) {
@@ -309,9 +315,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                 List.of());
     }
 
-    /**
-     * 读取订单主体。
-     */
+    /** 读取订单主体。 */
     @Override
     public TradeOrder findHeader(String orderNo) {
         TradeOrderDO row =
@@ -346,9 +350,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                 List.of());
     }
 
-    /**
-     * 锁定订单主体。
-     */
+    /** 锁定订单主体。 */
     @Override
     public TradeOrder lockHeader(String orderNo) {
         // Caller must own a transaction. Lock header before reading payment rows.
@@ -490,9 +492,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                 == 1;
     }
 
-    /**
-     * 商城赠券快照以 JSON 保存，历史订单无该字段时按空赠券读取。
-     */
+    /** 商城赠券快照以 JSON 保存，历史订单无该字段时按空赠券读取。 */
     private static Map<Long, Integer> gifts(String json) {
         if (json == null || json.isBlank()) {
             return Map.of();

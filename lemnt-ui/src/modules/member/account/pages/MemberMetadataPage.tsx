@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
@@ -22,10 +23,10 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
   const label = kind === 'levels' ? '等级' : kind === 'groups' ? '分组' : '标签';
   const prefix = 'member:' + (kind === 'levels' ? 'level' : kind === 'groups' ? 'group' : 'tag');
   const [editing, setEditing] = useState<MemberMetadata | null>();
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     LevelFilterValues & { startTime?: string; endTime?: string }
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const rows = useQuery({
     queryKey: [...memberKeys.metadata(kind), filters, page],
     queryFn: async (): Promise<MemberMetadata[] | { records: MemberMetadata[]; total: number }> =>
@@ -128,6 +129,12 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
         />
       )}
       <AdminProTable<MemberMetadata>
+        knownTotal={
+          rows.isSuccess && !rows.isFetching && !Array.isArray(rows.data)
+            ? rows.data?.total
+            : undefined
+        }
+        rememberContext="main"
         rowKey="id"
         search={{}}
         columns={columns.map((column) => ({

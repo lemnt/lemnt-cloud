@@ -124,6 +124,7 @@ export default function PostPage() {
   return (
     <AdminListPage title="岗位管理">
       <AdminProTable<Post>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="postId"
         actionRef={action}

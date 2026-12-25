@@ -1,3 +1,4 @@
+import { assertActivityLifecyclePage, decodeActivityLifecycle } from '../activityLifecycle';
 import { request } from '@/api/request';
 import type {
   CombinationActivity,
@@ -66,6 +67,7 @@ function activity(raw: unknown): CombinationActivity {
     endTime: text(v.endTime),
     userSize: integer(v.userSize),
     virtualGroup: virtual,
+    lifecycle: decodeActivityLifecycle(v.lifecycle),
     status: activityStatus(v.status),
     limitDuration: integer(v.limitDuration),
     products: array(v.products).map(product),
@@ -106,18 +108,22 @@ function page<T>(r: unknown, decode: (value: unknown) => T) {
 }
 
 export async function getCombinationActivityPage(q: CombinationActivityFilter) {
-  return page(
-    await request<unknown>({
-      url: '/mall/promotion/combination-activities',
-      params: {
-        name: q.name?.trim() || undefined,
-        status: q.status,
-        spuId: q.spuId,
-        pageNum: q.pageNum,
-        pageSize: q.pageSize,
-      },
-    }),
-    activity,
+  return assertActivityLifecyclePage(
+    page(
+      await request<unknown>({
+        url: '/mall/promotion/combination-activities',
+        params: {
+          name: q.name?.trim() || undefined,
+          status: q.status,
+          lifecycle: q.lifecycle,
+          spuId: q.spuId,
+          pageNum: q.pageNum,
+          pageSize: q.pageSize,
+        },
+      }),
+      activity,
+    ),
+    q.lifecycle,
   );
 }
 export async function getCombinationActivity(id: string): Promise<CombinationActivity> {

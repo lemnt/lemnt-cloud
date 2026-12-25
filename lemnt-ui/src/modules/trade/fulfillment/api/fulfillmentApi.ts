@@ -13,18 +13,30 @@ import {
   decodeAfterSalePromotions,
   decodeRefundableItems,
 } from '../fulfillmentDecoders';
-import type { OrderAddressRequest, PageQuery, ShipmentRequest } from '../types';
+import type { OrderAddressRequest, OrderListFilter, PageQuery, ShipmentRequest } from '../types';
 const orderPath = (no: string) => `/trade/admin/orders/${encodeURIComponent(no)}`;
 export async function getOrders(params: PageQuery) {
   return decodePage(await request<unknown>({ url: '/trade/admin/orders', params }), decodeOrder);
 }
-/** 使用后端全量聚合，可按订单编号精确筛选。 */
-export async function getOrderStatistics(orderNo?: string) {
+/** 汇总与列表共用筛选字段，不包含分页。保留单号旧调用。 */
+export function orderStatisticsFilter(query: OrderListFilter): OrderListFilter {
+  const { orderNo, status, memberId, from, to } = query;
+  return {
+    ...(orderNo?.trim() ? { orderNo: orderNo.trim() } : {}),
+    ...(status ? { status } : {}),
+    ...(memberId ? { memberId } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+  };
+}
+export async function getOrderStatistics(filter?: string | OrderListFilter) {
   return decodeOrderStatistics(
     (
       await request<unknown>({
         url: '/trade/admin/orders/summary',
-        params: { orderNo: orderNo?.trim() || undefined },
+        params: orderStatisticsFilter(
+          typeof filter === 'string' ? { orderNo: filter } : (filter ?? {}),
+        ),
       })
     ).data,
   );

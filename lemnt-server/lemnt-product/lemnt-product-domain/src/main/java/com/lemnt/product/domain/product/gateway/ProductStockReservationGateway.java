@@ -11,6 +11,9 @@ public interface ProductStockReservationGateway {
      */
     int returnedQuantity(String orderNo, Long productId);
 
+    /** SKU锁下统计仍待释放的预占件数，调整库存时保留回补空间。 */
+    long activeQuantity(Long productId);
+
     /**
      * 预占中的SKU不能删除，确认或释放后的历史记录保留。
      */

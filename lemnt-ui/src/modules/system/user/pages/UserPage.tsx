@@ -175,27 +175,15 @@ export default function UserPage() {
       key: 'userInfo',
       dataIndex: 'userName',
       search: false,
-      render: (_, user) => {
-        const entity = (
-          <AdminEntityCell
-            title={user.nickName || user.userName}
-            description={`${user.userName} · ID ${user.userId}`}
-            image={user.avatar ?? null}
-            compact
-          />
-        );
-        return can('system:user:query') ? (
-          <Button
-            type="link"
-            className="admin-entity-link"
-            onClick={() => setDetailUserId(user.userId)}
-          >
-            {entity}
-          </Button>
-        ) : (
-          entity
-        );
-      },
+      render: (_, user) => (
+        <AdminEntityCell
+          title={user.nickName || user.userName}
+          description={`${user.userName} · ID ${user.userId}`}
+          image={user.avatar ?? null}
+          compact
+          onDetail={can('system:user:query') ? () => setDetailUserId(user.userId) : undefined}
+        />
+      ),
     },
     { title: '用户账号', dataIndex: 'userName', hideInTable: true },
     { title: '部门', dataIndex: ['dept', 'deptName'], search: false },
@@ -229,6 +217,7 @@ export default function UserPage() {
         <Button onClick={() => departments.refetch()}>部门加载失败，点击重试</Button>
       )}
       <AdminProTable<User>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         scroll={{ x: 1100 }}
         rowKey="userId"

@@ -1,4 +1,4 @@
-import { Tag } from 'antd';
+import { ActivityLifecycleTag } from './activityListPresentation';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { BargainActivity } from '../types';
 
@@ -11,12 +11,13 @@ export function BargainActivityDetails({ value }: { value: BargainActivity }) {
           { key: 'name', label: '名称', children: value.name },
           {
             key: 'status',
-            label: '状态',
-            children: (
-              <Tag color={value.status === 0 ? 'green' : undefined}>
-                {value.status === 0 ? '开启' : '关闭'}
-              </Tag>
-            ),
+            label: '启停状态',
+            children: value.status === 0 ? '开启' : '关闭',
+          },
+          {
+            key: 'lifecycle',
+            label: '生命周期',
+            children: <ActivityLifecycleTag row={value} />,
           },
           { key: 'start', label: '开始时间', children: value.startTime },
           { key: 'end', label: '结束时间', children: value.endTime },
@@ -51,7 +52,7 @@ export function BargainActivityDetails({ value }: { value: BargainActivity }) {
           {
             key: 'help',
             label: '助力规则',
-            children: `${value.helpMaxCount} 人成功，每人可帮砍 ${value.bargainCount} 次`,
+            children: `达到底价或累计 ${value.helpMaxCount} 人即成功。每位会员在本活动最多助力 ${value.bargainCount} 次，同一记录仅一次`,
           },
           { key: 'limit', label: '总限购数量', children: value.totalLimitCount },
           { key: 'success', label: '成功人数', children: value.successCount },

@@ -1,6 +1,8 @@
 import { Alert, Button, Image, Spin, Table } from 'antd';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { useQuery } from '@tanstack/react-query';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
+import { RelatedPaymentRefunds } from '@/modules/trade/payment/components/PaymentRelations';
 import { getAfterSale, getAfterSaleLogs, getAfterSalePromotions } from '../api/fulfillmentApi';
 import { fulfillmentKeys, refundStatusEnum, benefitStatusLabels } from '../constants';
 const states: Record<number, string> = {
@@ -22,7 +24,11 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
   });
   const detail = useQuery({
     queryKey: [...fulfillmentKeys.all, 'after-sale', no],
-    queryFn: () => getAfterSale(no),
+    queryFn: async () => {
+      const value = await getAfterSale(no);
+      if (value.refundNo !== no) throw Error('返回的售后单号不匹配');
+      return value;
+    },
     gcTime: 0,
   });
   const logs = useQuery({
@@ -48,8 +54,21 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
             title="售后单概况"
             items={[
               { key: 'no', label: '售后单号', children: detail.data.refundNo },
-              { key: 'order', label: '订单编号', children: detail.data.orderNo },
-              { key: 'member', label: '会员编号', children: detail.data.memberId },
+              {
+                key: 'order',
+                label: '订单编号',
+                children: <BusinessDetailLink target="order" value={detail.data.orderNo} />,
+              },
+              {
+                key: 'member',
+                label: '会员编号',
+                children: <BusinessDetailLink target="member" value={detail.data.memberId} />,
+              },
+              {
+                key: 'paymentNo',
+                label: '原支付单号',
+                children: <BusinessDetailLink target="payment" value={detail.data.paymentNo} />,
+              },
               { key: 'amount', label: '退款金额', children: `${detail.data.amount} 元` },
               {
                 key: 'state',
@@ -72,7 +91,15 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
             compact
             title="下单商品"
             items={[
-              { key: 'spu', label: '下单商品', children: detail.data.spuName ?? '未记录' },
+              {
+                key: 'spu',
+                label: '下单商品',
+                children: (
+                  <BusinessDetailLink target="spu" value={detail.data.spuId}>
+                    {detail.data.spuName ?? '未记录'}
+                  </BusinessDetailLink>
+                ),
+              },
               { key: 'sku', label: 'SKU 编号', children: detail.data.skuId ?? '未记录' },
               {
                 key: 'spec',
@@ -123,6 +150,7 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
               { key: 'refund', label: '退款成功时间', children: detail.data.refundTime ?? '—' },
             ]}
           />
+          <RelatedPaymentRefunds key={no} filter={{ afterSaleNo: no }} />
         </>
       )}
       {promotions.isLoading && <Spin />}

@@ -3,6 +3,7 @@ import { Alert, Button, Table, Tabs } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getCouponRecords } from '@/modules/mall/checkout/api/checkoutApi';
 import type { CouponManagementRecord } from '@/modules/mall/checkout/types';
@@ -154,7 +155,13 @@ function MemberCouponPanel({ memberId }: { memberId: string }) {
           scroll={{ x: 'max-content' }}
           columns={[
             { title: '券编号', dataIndex: 'id' },
-            { title: '模板编号', dataIndex: 'templateId' },
+            {
+              title: '模板编号',
+              dataIndex: 'templateId',
+              render: (_, row) => (
+                <BusinessDetailLink target="couponTemplate" value={row.templateId} />
+              ),
+            },
             { title: '券名称', render: (_, row) => row.terms?.name ?? '未记录' },
             {
               title: '优惠',
@@ -171,7 +178,11 @@ function MemberCouponPanel({ memberId }: { memberId: string }) {
             { title: '状态', render: (_, row) => couponStatusEnum[row.status]?.text ?? row.status },
             { title: '生效时间', render: (_, row) => row.terms?.validFrom ?? '未记录' },
             { title: '到期时间', render: (_, row) => row.terms?.validUntil ?? '未记录' },
-            { title: '使用订单', dataIndex: 'orderNo' },
+            {
+              title: '使用订单',
+              dataIndex: 'orderNo',
+              render: (_, row) => <BusinessDetailLink target="order" value={row.orderNo} />,
+            },
             { title: '核销时间', dataIndex: 'useTime' },
           ]}
         />

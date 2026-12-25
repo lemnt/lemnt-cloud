@@ -1,7 +1,12 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import {
+  BusinessDetailLink,
+  paymentOrderTarget,
+  paymentAfterSaleTarget,
+} from '@/shared/components/BusinessDetailLink';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Card, Descriptions, Drawer, Result, Table } from 'antd';
+import { Alert, Button, Card, Result, Table } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -9,9 +14,7 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/paymentApi';
 import PaymentTrendDrawer from './PaymentTrendDrawer';
 import type { PaymentRecord, RefundRecord, PaymentFilter, RefundFilter } from '../api/paymentApi';
-const paymentStates = { WAITING: '待支付', SUCCESS: '支付成功', CLOSED: '已关闭' };
-const paymentOrderStates = { ...paymentStates, SUCCESS: '已收款', RECONCILE_REQUIRED: '待对账' };
-const refundStates = { WAITING: '退款处理中', SUCCESS: '退款成功', FAILED: '退款失败' };
+import { paymentStates, refundStates } from '../paymentPresentation';
 export function PaymentPage() {
   return <TransactionPage refund={false} />;
 }
@@ -24,11 +27,10 @@ function TransactionPage({ refund }: { refund: boolean }) {
   const prefix = refund ? 'trade:payment-refund' : 'trade:payment';
   const title = refund ? '支付退单' : '支付单';
   const states = refund ? refundStates : paymentStates;
-  const [filters, setFilters] = useState<
+  const [filters, setFilters] = useAdminListState<
     Omit<PaymentFilter & RefundFilter, 'pageNum' | 'pageSize'>
-  >({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
-  const [selected, setSelected] = useState<string>();
+  >('filters', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [trendOpen, setTrendOpen] = useState(false);
   const canViewTrend = !refund && can('trade:payment:list') && can('trade:wallet-recharge:list');
   const rows = useQuery<{ records: (PaymentRecord | RefundRecord)[]; total: number }>({
@@ -37,22 +39,48 @@ function TransactionPage({ refund }: { refund: boolean }) {
       refund ? api.getRefunds({ ...filters, ...page }) : api.getPayments({ ...filters, ...page }),
     enabled: can(prefix + ':list'),
   });
-  const detail = useQuery<PaymentRecord | RefundRecord>({
-    queryKey: ['trade-payment', refund, 'detail', selected],
-    queryFn: () => (refund ? api.getRefund(selected ?? '') : api.getPayment(selected ?? '')),
-    enabled: !!selected && can(prefix + ':query'),
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
   const columns: ProColumns<PaymentRecord | RefundRecord>[] = [
     ...(refund
       ? [
-          { title: '退款交易号', dataIndex: 'refundNo', search: false },
-          { title: '售后单号', dataIndex: 'afterSaleNo' },
+          {
+            title: '退款交易号',
+            dataIndex: 'refundNo',
+            search: false,
+            render: (_: unknown, row: PaymentRecord | RefundRecord) =>
+              'refundNo' in row ? (
+                <BusinessDetailLink target="paymentRefund" value={row.refundNo} />
+              ) : (
+                '—'
+              ),
+          },
+          {
+            title: '售后单号',
+            dataIndex: 'afterSaleNo',
+            render: (_: unknown, row: PaymentRecord | RefundRecord) =>
+              'refundNo' in row ? (
+                <BusinessDetailLink
+                  target={paymentAfterSaleTarget(row.afterSaleNo)}
+                  value={row.afterSaleNo}
+                />
+              ) : (
+                '—'
+              ),
+          },
         ]
       : []),
-    { title: refund ? '原支付单号' : '支付单号', dataIndex: 'paymentNo' },
-    { title: '订单号', dataIndex: 'orderNo', search: !refund },
+    {
+      title: refund ? '原支付单号' : '支付单号',
+      dataIndex: 'paymentNo',
+      render: (_, row) => <BusinessDetailLink target="payment" value={row.paymentNo} />,
+    },
+    {
+      title: '订单号',
+      dataIndex: 'orderNo',
+      search: !refund,
+      render: (_, row) => (
+        <BusinessDetailLink target={paymentOrderTarget(row.orderNo)} value={row.orderNo} />
+      ),
+    },
     {
       title: '支付渠道',
       dataIndex: 'channel',
@@ -62,24 +90,8 @@ function TransactionPage({ refund }: { refund: boolean }) {
     },
     { title: refund ? '退款金额（元）' : '支付金额（元）', dataIndex: 'amount', search: false },
     { title: '状态', dataIndex: 'status', valueType: 'select', valueEnum: states },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 100,
-      fixed: 'right',
-      render: (_, row) =>
-        can(prefix + ':query') && (
-          <Button
-            type="link"
-            onClick={() => setSelected('refundNo' in row ? row.refundNo : row.paymentNo)}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
-    },
   ];
   if (!can(prefix + ':list')) return <Result status="403" title={`没有${title}列表权限`} />;
-  const value = detail.data;
   return (
     <AdminListPage title={title}>
       {rows.isError && (
@@ -91,6 +103,8 @@ function TransactionPage({ refund }: { refund: boolean }) {
         />
       )}
       <AdminProTable
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         toolBarRender={() => [
           ...(canViewTrend
@@ -131,81 +145,6 @@ function TransactionPage({ refund }: { refund: boolean }) {
         }}
       />
       {canViewTrend && trendOpen && <PaymentTrendDrawer onClose={() => setTrendOpen(false)} />}
-      <Drawer
-        open={!!selected}
-        title={`${title}详情`}
-        onClose={() => setSelected(undefined)}
-        width={600}
-      >
-        {detail.isFetching ? (
-          '正在读取…'
-        ) : detail.isError ? (
-          <Alert
-            type="error"
-            title="详情读取失败"
-            description={String(detail.error)}
-            action={<Button onClick={() => detail.refetch()}>重试</Button>}
-          />
-        ) : (
-          value && (
-            <Descriptions
-              column={1}
-              items={[
-                ...('refundNo' in value
-                  ? [
-                      { key: 'refund', label: '退款交易号', children: value.refundNo },
-                      { key: 'after', label: '售后单号', children: value.afterSaleNo },
-                    ]
-                  : [
-                      { key: 'id', label: '支付单ID', children: value.id },
-                      {
-                        key: 'paymentOrderNo',
-                        label: '支付主单号',
-                        children: value.paymentOrderNo ?? '—',
-                      },
-                      {
-                        key: 'paymentOrderStatus',
-                        label: '支付主单状态',
-                        children:
-                          value.paymentOrderStatus == null
-                            ? '—'
-                            : (paymentOrderStates[
-                                value.paymentOrderStatus as keyof typeof paymentOrderStates
-                              ] ?? value.paymentOrderStatus),
-                      },
-
-                      {
-                        key: 'feeRate',
-                        label: '成交费率',
-                        children: value.channelFeeRate == null ? '—' : value.channelFeeRate + '%',
-                      },
-                      {
-                        key: 'feeAmount',
-                        label: '按费率计算手续费（元）',
-                        children: value.channelFeeAmount ?? '—',
-                      },
-                    ]),
-                { key: 'payment', label: '支付单号', children: value.paymentNo },
-                { key: 'order', label: '订单号', children: value.orderNo },
-                { key: 'amount', label: '金额（元）', children: value.amount },
-                { key: 'channel', label: '渠道', children: value.channel },
-                {
-                  key: 'status',
-                  label: '状态',
-                  children:
-                    'refundNo' in value ? refundStates[value.status] : paymentStates[value.status],
-                },
-                {
-                  key: 'channelNo',
-                  label: '渠道交易号',
-                  children:
-                    ('refundNo' in value ? value.channelRefundNo : value.channelTradeNo) || '—',
-                },
-              ]}
-            />
-          )
-        )}
-      </Drawer>
     </AdminListPage>
   );
 }

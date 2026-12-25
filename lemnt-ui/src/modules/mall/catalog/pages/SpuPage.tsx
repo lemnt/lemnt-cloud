@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -23,6 +24,8 @@ import { exportSpus } from '../api/spuExportApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
+import { SpuBulkOperationModal } from '../components/SpuBulkOperationModal';
+import { MAX_BULK_SPUS_FOR_STOCK } from '../batchProductOperations';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
 
 /** 按真实状态计数管理商品，回收、恢复及删除保留服务端状态约束。 */
@@ -30,7 +33,7 @@ export default function SpuPage() {
   const { can } = usePermission(),
     client = useQueryClient(),
     { message } = App.useApp();
-  const [filters, setFilters] = useState<SpuFilter>({});
+  const [filters, setFilters] = useAdminListState<SpuFilter>('filters', {});
   const [params, setParams] = useSearchParams();
   const rawStatus = params.get('status');
   const status =
@@ -42,9 +45,19 @@ export default function SpuPage() {
       ? rawStatus
       : 'ON_SHELF';
   const [selected, setSelected] = useState<string[]>([]);
+  const [bulkOperation, setBulkOperation] = useState<{
+    mode: 'stock' | 'category';
+    products: Spu[];
+  }>();
   const [batchBusy, setBatchBusy] = useState(false);
   const batchLock = useRef(false);
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [pageState, setPageState] = useAdminListState('page', { status, pageNum: 1, pageSize: 20 });
+  const page = {
+    pageNum: pageState.status === status ? pageState.pageNum : 1,
+    pageSize: pageState.pageSize,
+  };
+  const setPage = (next: { pageNum: number; pageSize: number }) =>
+    setPageState({ ...next, status });
   const navigate = useNavigate();
   const stockStatus =
     status === 'SOLD_OUT' || status === 'LOW_STOCK' ? (status as SpuStockStatus) : undefined;
@@ -82,8 +95,19 @@ export default function SpuPage() {
   const restore = useMutation({ mutationFn: restoreSpu });
   const remove = useMutation({ mutationFn: deleteSpu });
   const busy =
-    batchBusy || shelf.isPending || recycle.isPending || restore.isPending || remove.isPending;
+    Boolean(bulkOperation) ||
+    batchBusy ||
+    shelf.isPending ||
+    recycle.isPending ||
+    restore.isPending ||
+    remove.isPending;
   const selectedRows = (rows.data?.data ?? []).filter((row) => selected.includes(row.id));
+  const batchReady =
+    selectedRows.length > 0 &&
+    selectedRows.length === selected.length &&
+    rows.isSuccess &&
+    !rows.isFetching &&
+    selectedRows.every((row) => row.status !== 'RECYCLED');
   const canBatchShelf = (onShelf: boolean) =>
     selectedRows.length > 0 &&
     selectedRows.length === selected.length &&
@@ -156,6 +180,11 @@ export default function SpuPage() {
       render: (_, row) => (
         <AdminEntityCell
           title={row.name}
+          onDetail={
+            can('product:spu:query')
+              ? () => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)
+              : undefined
+          }
           image={row.image}
           description={`编码：${row.code} · 编号：${row.id}`}
         />
@@ -227,15 +256,6 @@ export default function SpuPage() {
       fixed: 'right',
       width: 210,
       render: (_, row) => [
-        can('product:spu:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
           <Button
             key="edit"
@@ -269,6 +289,16 @@ export default function SpuPage() {
               {row.status === 'ON_SHELF' ? '下架' : '上架'}
             </Button>
           </Popconfirm>
+        ),
+        can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
+          <Button
+            key="stock"
+            type="link"
+            disabled={busy || rows.isFetching || !rows.isSuccess}
+            onClick={() => setBulkOperation({ mode: 'stock', products: [row] })}
+          >
+            调整库存
+          </Button>
         ),
         can('product:spu:edit') && row.status === 'OFF_SHELF' && (
           <Popconfirm
@@ -369,6 +399,8 @@ export default function SpuPage() {
         />
       )}
       <AdminProTable<Spu>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         statusTabs={{
           activeKey: status,
           onChange: (value) => {
@@ -434,6 +466,24 @@ export default function SpuPage() {
                 批量上架
               </Button>
             </Popconfirm>
+            {can('product:spu:query') && (
+              <Button
+                size="small"
+                disabled={busy || !batchReady || selectedRows.length > MAX_BULK_SPUS_FOR_STOCK}
+                onClick={() => setBulkOperation({ mode: 'stock', products: [...selectedRows] })}
+              >
+                批量调整库存
+              </Button>
+            )}
+            {can('product:category:list') && (
+              <Button
+                size="small"
+                disabled={busy || !batchReady || !categories.isSuccess || categories.isFetching}
+                onClick={() => setBulkOperation({ mode: 'category', products: [...selectedRows] })}
+              >
+                批量移动分类
+              </Button>
+            )}
             <Button type="link" size="small" onClick={() => setSelected([])}>
               取消选择
             </Button>
@@ -508,6 +558,18 @@ export default function SpuPage() {
           </Button>,
         ]}
       />
+      {bulkOperation && (
+        <SpuBulkOperationModal
+          mode={bulkOperation.mode}
+          products={bulkOperation.products}
+          categories={categories.data ?? []}
+          onClose={() => setBulkOperation(undefined)}
+          onFinished={async (anyApplied) => {
+            setSelected([]);
+            await refresh(anyApplied);
+          }}
+        />
+      )}
     </AdminListPage>
   );
 }

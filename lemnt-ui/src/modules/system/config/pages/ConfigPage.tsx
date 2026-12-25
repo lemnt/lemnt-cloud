@@ -87,6 +87,7 @@ export default function ConfigPage() {
   return (
     <AdminListPage title="参数管理">
       <AdminProTable<Config>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="configId"
         actionRef={action}

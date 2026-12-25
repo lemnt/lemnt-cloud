@@ -198,6 +198,7 @@ export default function RolePage() {
   return (
     <AdminListPage title="角色管理">
       <AdminProTable<Role>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="roleId"
         actionRef={action}

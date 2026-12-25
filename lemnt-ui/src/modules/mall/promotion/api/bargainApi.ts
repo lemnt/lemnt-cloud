@@ -1,3 +1,4 @@
+import { assertActivityLifecyclePage, decodeActivityLifecycle } from '../activityLifecycle';
 import { request } from '@/api/request';
 import type {
   BargainActivity,
@@ -52,6 +53,7 @@ function activity(raw: unknown): BargainActivity {
     name: text(v.name),
     startTime: text(v.startTime),
     endTime: text(v.endTime),
+    lifecycle: decodeActivityLifecycle(v.lifecycle),
     status: activityStatus(v.status),
     spuId: bargainId(v.spuId),
     spuName: v.spuName == null ? null : text(v.spuName),
@@ -105,17 +107,21 @@ function page<T>(r: unknown, decode: (value: unknown) => T) {
 }
 
 export async function getBargainActivityPage(q: BargainActivityFilter) {
-  return page(
-    await request<unknown>({
-      url: '/mall/promotion/bargain-activities',
-      params: {
-        name: q.name?.trim() || undefined,
-        status: q.status,
-        pageNum: q.pageNum,
-        pageSize: q.pageSize,
-      },
-    }),
-    activity,
+  return assertActivityLifecyclePage(
+    page(
+      await request<unknown>({
+        url: '/mall/promotion/bargain-activities',
+        params: {
+          name: q.name?.trim() || undefined,
+          status: q.status,
+          lifecycle: q.lifecycle,
+          pageNum: q.pageNum,
+          pageSize: q.pageSize,
+        },
+      }),
+      activity,
+    ),
+    q.lifecycle,
   );
 }
 export async function getBargainActivity(id: string): Promise<BargainActivity> {

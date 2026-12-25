@@ -11,4 +11,22 @@
         status='SUCCESS'
         <if test='orderNo != null'>AND order_no=#{orderNo}</if>
     </select>
+    <select id="totalsByOrder" resultType="com.lemnt.pay.infrastructure.paymentrefund.dataobject.PaymentRefundOrderTotalDO">
+        SELECT order_no, COUNT(*) AS refund_count, COALESCE(SUM(amount),0) AS refund_amount
+        FROM pay_payment_refund
+        WHERE status='SUCCESS'
+        <if test="afterOrderNo != null">AND order_no &gt; #{afterOrderNo}</if>
+        <if test="orderNos != null">
+            <choose>
+                <when test="!orderNos.isEmpty()">
+                    AND order_no IN
+                    <foreach collection="orderNos" item="no" open="(" separator="," close=")">#{no}</foreach>
+                </when>
+                <otherwise>AND 1=0</otherwise>
+            </choose>
+        </if>
+        GROUP BY order_no
+        ORDER BY order_no ASC
+        LIMIT #{limit}
+    </select>
 </mapper>

@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import {
@@ -33,8 +34,11 @@ export default function DeptPage() {
   const [open, setOpen] = useState(false);
   const [orders, setOrders] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState<React.Key[]>([]);
-  const [filters, setFilters] = useState<DeptQuery>({});
-  const [selectedDept, setSelectedDept] = useState<string>();
+  const [filters, setFilters] = useAdminListState<DeptQuery>('filters', {});
+  const [selectedDept, setSelectedDept] = useAdminListState<string | undefined>(
+    'selectedDept',
+    undefined,
+  );
   const [saving, setSaving] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -193,6 +197,7 @@ export default function DeptPage() {
         loading={list.isLoading}
       >
         <AdminProTable<DeptNode>
+          rememberContext="main"
           search={{ labelWidth: 'auto' }}
           rowKey="deptId"
           columns={columns}

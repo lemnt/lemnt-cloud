@@ -22,6 +22,12 @@ export const standalonePageParents: Record<string, string> = {
   '/trade/delivery-templates/edit': 'trade/delivery/express-template/index',
   '/mall/spu/detail': 'mall/spu/index',
   '/trade/order/detail': 'trade/order/index',
+  '/trade/refund/detail': 'trade/refund/index',
+  '/trade/payment/detail': 'trade/payment/index',
+  '/trade/payment-refund/detail': 'trade/payment-refund/index',
+  '/trade/wallet-recharge/detail': 'trade/wallet-recharge/index',
+  '/trade/wallet/detail': 'trade/wallet/index',
+  '/member/user/detail': 'member/user/index',
 };
 
 function findTrail(menus: MenuRoute[], matches: (route: MenuRoute) => boolean): MenuRoute[] {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Result, Spin, Table } from 'antd';
 import {
@@ -35,7 +35,7 @@ function growthText(value: number | null | undefined): string {
 export default function TradeStatisticsPage() {
   const { can } = usePermission();
   const allowed = can('trade:statistics:query');
-  const [range, setRange] = useState<StatisticsRange>();
+  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
   const enabled = allowed && !!range;
   const summary = useQuery({
     queryKey: ['trade', 'statistics', 'summary', range],

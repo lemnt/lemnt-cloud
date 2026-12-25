@@ -1,5 +1,7 @@
 package com.lemnt.promotion.adapter.admin.promotion.res;
 
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
@@ -16,6 +18,7 @@ public record BargainActivityRes(
         @Schema(description = "开始时间") LocalDateTime startTime,
         @Schema(description = "结束时间") LocalDateTime endTime,
         @Schema(description = "0 开启，1 关闭") Integer status,
+        @Schema(description = "活动生命周期，按服务端活动时间") ActivityLifecycle lifecycle,
         @Schema(description = "商品 SPU 编号") Long spuId,
         @Schema(description = "商品名称") String spuName,
         @Schema(description = "商品主图") String picUrl,

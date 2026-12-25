@@ -1,3 +1,5 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { ProFormText, type ProColumns } from '@ant-design/pro-components';
@@ -17,8 +19,8 @@ export function PickUpStorePage() {
   const { message } = App.useApp();
   const cache = useQueryClient();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<{ name?: string; status?: number }>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filter, setFilter] = useAdminListState<{ name?: string; status?: number }>('filter', {});
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [bind, setBind] = useState<{ id: string; value: string }>();
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<PickUpOrder>();
@@ -55,7 +57,23 @@ export function PickUpStorePage() {
     );
   }
   const columns: ProColumns<PickUpStore>[] = [
-    { title: '门店名称', dataIndex: 'name', width: 170, ellipsis: true },
+    {
+      title: '门店名称',
+      dataIndex: 'name',
+      width: 170,
+      ellipsis: true,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.name}
+          onDetail={
+            can('trade:pick-up-store:query')
+              ? () =>
+                  navigate('/trade/pick-up-store/edit?id=' + encodeURIComponent(row.id) + '&view=1')
+              : undefined
+          }
+        />
+      ),
+    },
     { title: '联系电话', dataIndex: 'phone', search: false },
     { title: '地址', dataIndex: 'detailAddress', search: false, width: 240, ellipsis: true },
     {
@@ -127,6 +145,8 @@ export function PickUpStorePage() {
         <Alert type="error" title="门店读取失败" description={String(stores.error)} />
       )}
       <AdminProTable<PickUpStore>
+        knownTotal={stores.isSuccess && !stores.isFetching ? stores.data?.total : undefined}
+        rememberContext="main"
         rowKey="id"
         options={{ reload: false }}
         columns={columns}

@@ -1,6 +1,7 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { activityStatusTabs } from '../components/activityListPresentation';
-import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,8 +17,11 @@ export function PointActivityPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<Pick<PointActivityFilter, 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<Pick<PointActivityFilter, 'status'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const navigate = useNavigate();
   const rows = useQuery({
     queryKey: ['point', 'activities', filters, page],
@@ -45,7 +49,24 @@ export function PointActivityPage() {
     }
   }
   const columns: ProColumns<PointActivity>[] = [
-    { title: '商品', dataIndex: 'spuName', search: false },
+    {
+      title: '商品',
+      dataIndex: 'spuName',
+      search: false,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.spuName ?? row.id}
+          onDetail={
+            can('mall:promotion:query')
+              ? () =>
+                  navigate(
+                    `/mall/promotion/point-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
+                  )
+              : undefined
+          }
+        />
+      ),
+    },
     { title: '所需积分', dataIndex: 'point', search: false },
     { title: '补差金额（元）', dataIndex: 'price', search: false },
     {
@@ -68,19 +89,6 @@ export function PointActivityPage() {
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() =>
-              navigate(
-                `/mall/promotion/point-activity/edit?id=${encodeURIComponent(row.id)}&view=1`,
-              )
-            }
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         row.status === 0 && can('mall:promotion:query') && can('mall:promotion:update') && (
           <Button
             key="edit"
@@ -129,6 +137,8 @@ export function PointActivityPage() {
         />
       )}
       <AdminProTable<PointActivity>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         statusTabs={activityStatusTabs(filters.status, (status) => {
           setFilters((current) => ({ ...current, status }));
           setPage((current) => ({ ...current, pageNum: 1 }));

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Radio, Result, Table } from 'antd';
 import {
@@ -28,9 +28,9 @@ import {
 export default function ProductSalesPage() {
   const { can } = usePermission();
   const allowed = can('trade:statistics:query');
-  const [range, setRange] = useState<StatisticsRange>();
-  const [sort, setSort] = useState<'QUANTITY' | 'AMOUNT'>('QUANTITY');
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
+  const [sort, setSort] = useAdminListState<'QUANTITY' | 'AMOUNT'>('sort', 'QUANTITY');
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const enabled = allowed && !!range;
 
   const summary = useQuery({

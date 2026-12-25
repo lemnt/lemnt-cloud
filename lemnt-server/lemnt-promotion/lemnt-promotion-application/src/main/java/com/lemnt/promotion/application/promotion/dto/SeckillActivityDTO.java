@@ -1,5 +1,7 @@
 package com.lemnt.promotion.application.promotion.dto;
 
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +17,7 @@ public record SeckillActivityDTO(
         BigDecimal seckillPrice,
         String name,
         Integer status,
+        ActivityLifecycle lifecycle,
         String remark,
         LocalDateTime startTime,
         LocalDateTime endTime,

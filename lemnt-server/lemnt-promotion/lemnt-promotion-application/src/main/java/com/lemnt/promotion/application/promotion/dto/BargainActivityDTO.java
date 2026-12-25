@@ -1,5 +1,7 @@
 package com.lemnt.promotion.application.promotion.dto;
 
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -12,6 +14,7 @@ public record BargainActivityDTO(
         LocalDateTime startTime,
         LocalDateTime endTime,
         Integer status,
+        ActivityLifecycle lifecycle,
         Long spuId,
         String spuName,
         String picUrl,

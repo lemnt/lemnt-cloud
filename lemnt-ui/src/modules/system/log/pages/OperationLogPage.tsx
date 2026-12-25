@@ -1,4 +1,4 @@
-import { LIST_ACTION } from '@/shared/components/listActions';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useRef, useState } from 'react';
 import { FieldCode } from '@ant-design/pro-components';
 import { App, Button, Descriptions, Drawer, Popconfirm, Typography } from 'antd';
@@ -47,7 +47,18 @@ export default function OperationLogPage() {
     action.current?.reload();
   }
   const columns: ProColumns<OperationLog>[] = [
-    { title: '模块标题', dataIndex: 'title', width: 180, ellipsis: true },
+    {
+      title: '模块标题',
+      dataIndex: 'title',
+      width: 180,
+      ellipsis: true,
+      render: (_, record) => (
+        <AdminDetailLink
+          value={record.title}
+          onDetail={can('system:operlog:query') ? () => setDetail(record) : undefined}
+        />
+      ),
+    },
     { title: '业务类型', dataIndex: 'businessType', valueEnum: businessTypes },
     { title: '操作人员', dataIndex: 'operName' },
     { title: '请求方式', dataIndex: 'requestMethod', search: false },
@@ -59,21 +70,11 @@ export default function OperationLogPage() {
     },
     { title: '操作时间', dataIndex: 'operTime', valueType: 'dateTime', search: false },
     { title: '操作时间', dataIndex: 'dateRange', valueType: 'dateRange', hideInTable: true },
-    {
-      title: '操作',
-      valueType: 'option',
-      render: (_, record) => [
-        can('system:operlog:query') && (
-          <Button key="detail" type="link" onClick={() => setDetail(record)}>
-            {LIST_ACTION.detail}
-          </Button>
-        ),
-      ],
-    },
   ];
   return (
     <AdminListPage title="操作日志">
       <AdminProTable<OperationLog, OperationLogSearch>
+        rememberContext="main"
         search={{ labelWidth: 'auto' }}
         rowKey="operId"
         actionRef={action}

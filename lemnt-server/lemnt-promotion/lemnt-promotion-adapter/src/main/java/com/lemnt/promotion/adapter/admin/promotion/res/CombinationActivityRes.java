@@ -1,5 +1,7 @@
 package com.lemnt.promotion.adapter.admin.promotion.res;
 
+import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
@@ -25,6 +27,7 @@ public record CombinationActivityRes(
         @Schema(description = "成团人数") Integer userSize,
         @Schema(description = "是否虚拟成团") Boolean virtualGroup,
         @Schema(description = "0 开启，1 关闭") Integer status,
+        @Schema(description = "活动生命周期，按服务端活动时间") ActivityLifecycle lifecycle,
         @Schema(description = "限制时长，小时") Integer limitDuration,
         @Schema(description = "拼团商品") List<CombinationProductRes> products)
         implements Serializable {}

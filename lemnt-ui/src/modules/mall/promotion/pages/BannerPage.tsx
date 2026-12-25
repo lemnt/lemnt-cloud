@@ -1,3 +1,4 @@
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import {
@@ -30,8 +31,11 @@ export function BannerPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useState<Pick<BannerFilter, 'title' | 'status'>>({});
-  const [page, setPage] = useState({ pageNum: 1, pageSize: 20 });
+  const [filters, setFilters] = useAdminListState<Pick<BannerFilter, 'title' | 'status'>>(
+    'filters',
+    {},
+  );
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
     queryKey: ['banner', 'page', filters, page],
@@ -71,7 +75,16 @@ export function BannerPage() {
       title: 'Banner标题',
       dataIndex: 'title',
       render: (_, row) => (
-        <AdminEntityCell title={row.title} description={`编号：${row.id}`} image={row.picUrl} />
+        <AdminEntityCell
+          title={row.title}
+          onDetail={
+            can('mall:promotion:query')
+              ? () => setEditor({ id: row.id, readOnly: true })
+              : undefined
+          }
+          description={`编号：${row.id}`}
+          image={row.picUrl}
+        />
       ),
     },
     {
@@ -109,15 +122,6 @@ export function BannerPage() {
       width: 196,
       fixed: 'right',
       render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button
-            key="detail"
-            type="link"
-            onClick={() => setEditor({ id: row.id, readOnly: true })}
-          >
-            {LIST_ACTION.detail}
-          </Button>
-        ),
         can('mall:promotion:update') && (
           <Button key="edit" type="link" onClick={() => setEditor({ id: row.id, readOnly: false })}>
             {LIST_ACTION.edit}
@@ -157,6 +161,8 @@ export function BannerPage() {
         />
       )}
       <AdminProTable<Banner>
+        knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
+        rememberContext="main"
         options={{ reload: false }}
         rowKey="id"
         scroll={{ x: 1000 }}

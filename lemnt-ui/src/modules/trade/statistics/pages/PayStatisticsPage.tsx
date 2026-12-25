@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Result, Spin } from 'antd';
 import {
@@ -22,7 +22,7 @@ import { getPaySummary, type StatisticsRange } from '../api/statisticsApi';
 export default function PayStatisticsPage() {
   const { can } = usePermission();
   const canView = can('trade:payment-statistics:query');
-  const [range, setRange] = useState<StatisticsRange>();
+  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
   const stats = useQuery({
     queryKey: ['pay', 'statistics', range],
     queryFn: () => getPaySummary(range!),

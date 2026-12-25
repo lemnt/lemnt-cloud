@@ -9,6 +9,24 @@ export const pages: Record<string, ComponentType> = {
     })),
   ),
   'trade/order/detail': lazy(() => import('../modules/trade/fulfillment/pages/OrderDetailPage')),
+  'trade/refund/detail': lazy(
+    () => import('../modules/trade/fulfillment/pages/AfterSaleDetailPage'),
+  ),
+  'trade/payment/detail': lazy(() =>
+    import('../modules/trade/payment/pages/PaymentDetailPage').then((m) => ({
+      default: m.PaymentDetailPage,
+    })),
+  ),
+  'trade/payment-refund/detail': lazy(() =>
+    import('../modules/trade/payment/pages/PaymentDetailPage').then((m) => ({
+      default: m.PaymentRefundDetailPage,
+    })),
+  ),
+  'trade/wallet-recharge/detail': lazy(
+    () => import('../modules/trade/payment/pages/WalletRechargeDetailPage'),
+  ),
+  'trade/wallet/detail': lazy(() => import('../modules/trade/payment/pages/WalletDetailPage')),
+  'member/user/detail': lazy(() => import('../modules/member/account/pages/MemberUserDetailPage')),
   'system/cache/index': lazy(() => import('../modules/system/cache/pages/CachePage')),
   'trade/delivery/areas/index': lazy(
     () => import('../modules/trade/delivery/pages/DeliveryAreaPage'),
@@ -268,4 +286,10 @@ export const standalonePages: Record<string, string> = {
   '/trade/delivery-templates/edit': 'trade/delivery/template/edit',
   '/mall/spu/detail': 'mall/spu/detail',
   '/trade/order/detail': 'trade/order/detail',
+  '/trade/refund/detail': 'trade/refund/detail',
+  '/trade/payment/detail': 'trade/payment/detail',
+  '/trade/payment-refund/detail': 'trade/payment-refund/detail',
+  '/trade/wallet-recharge/detail': 'trade/wallet-recharge/detail',
+  '/trade/wallet/detail': 'trade/wallet/detail',
+  '/member/user/detail': 'member/user/detail',
 };

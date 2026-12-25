@@ -32,6 +32,9 @@ public interface ProductSpuGateway {
     /** 更新商品SPU。 */
     boolean updateSpu(ProductSpu value);
 
+    /** 仅更新商品分类，避免覆盖整个 SPU 或 SKU。 */
+    boolean moveCategory(Long id, Long expectedCategoryId, Long targetCategoryId);
+
     /** 上架状态。 */
     boolean shelf(Long id, boolean onShelf);
 

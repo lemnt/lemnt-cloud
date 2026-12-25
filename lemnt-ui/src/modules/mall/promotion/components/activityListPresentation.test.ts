@@ -55,3 +55,39 @@ it('折扣概览按真实规则数与不同SPU计数，不混淆SKU和商品', (
   expect(discountProductCount(value)).toBe('1件商品');
   expect(discountRuleOverview(value)).toBe('8.5折 · 共2个SKU规则');
 });
+
+it('紧凑摘要区分规则总数、商品总数及首档，零和未读取不混淆', () => {
+  expect(
+    rewardRuleOverview({
+      ...row,
+      conditionType: 'COUNT',
+      rewardOverview: {
+        ruleCount: 5,
+        first: {
+          limit: '10.00',
+          discountPrice: '20.00',
+          freeDelivery: true,
+          point: 3,
+          couponGift: true,
+        },
+      },
+    }),
+  ).toBe('满10.00件减20.00元 · 包邮 · 赠3积分 · 赠券 · 共5档');
+  expect(
+    discountRuleOverview({
+      ...row,
+      discountOverview: {
+        ruleCount: 11,
+        productCount: 2,
+        first: { discountType: 'PERCENT', discountPercent: 8500, discountPrice: null },
+      },
+    }),
+  ).toBe('8.5折 · 共11个SKU规则');
+  expect(
+    discountProductCount({ ...row, discountOverview: { ruleCount: 0, productCount: 0 } }),
+  ).toBe('0件商品');
+  expect(
+    discountRuleOverview({ ...row, discountOverview: { ruleCount: 0, productCount: 0 } }),
+  ).toBe('无规则');
+  expect(discountProductCount(row)).toBe('未返回商品');
+});

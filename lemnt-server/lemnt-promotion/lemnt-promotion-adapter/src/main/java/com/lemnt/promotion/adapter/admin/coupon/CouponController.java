@@ -42,7 +42,7 @@ public class CouponController {
     private final CouponListQueryExe couponListQueryExe;
     private final CouponManagementPageQueryExe couponManagementPageQueryExe;
 
-    @Operation(summary = "为目标会员发券，每人每模板限一张，同次重试幂等")
+    @Operation(summary = "为目标会员发券，按模板累计限领规则；需要幂等重试请使用发券批次接口")
     @PostMapping("/members/{memberId}/coupons/{templateId}")
     @RequiresPermissions("mall:coupon:issue")
     public R<MallCouponIssueRes> issue(@PathVariable Long memberId, @PathVariable Long templateId) {

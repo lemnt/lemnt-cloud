@@ -61,6 +61,7 @@ public final class RewardActivityReqConverter {
         return new RewardActivityPageQry(
                 req.name(),
                 req.status(),
+                req.lifecycle(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
     }

@@ -1,3 +1,4 @@
+import { assertActivityLifecyclePage, decodeActivityLifecycle } from '../activityLifecycle';
 import { request } from '@/api/request';
 import type {
   SeckillActivity,
@@ -80,6 +81,7 @@ function activity(raw: unknown): SeckillActivity {
     picUrl: v.picUrl == null ? null : text(v.picUrl),
     seckillPrice: v.seckillPrice == null ? null : money(v.seckillPrice),
     name: text(v.name),
+    lifecycle: decodeActivityLifecycle(v.lifecycle),
     status: status(v.status),
     remark: v.remark == null ? null : text(v.remark),
     startTime: text(v.startTime),
@@ -148,18 +150,22 @@ export function deleteSeckillConfig(id: string) {
 }
 
 export async function getSeckillActivityPage(q: SeckillActivityFilter) {
-  return page(
-    await request<unknown>({
-      url: '/mall/promotion/seckill-activities',
-      params: {
-        name: q.name?.trim() || undefined,
-        status: q.status,
-        configId: q.configId,
-        pageNum: q.pageNum,
-        pageSize: q.pageSize,
-      },
-    }),
-    activity,
+  return assertActivityLifecyclePage(
+    page(
+      await request<unknown>({
+        url: '/mall/promotion/seckill-activities',
+        params: {
+          name: q.name?.trim() || undefined,
+          status: q.status,
+          lifecycle: q.lifecycle,
+          configId: q.configId,
+          pageNum: q.pageNum,
+          pageSize: q.pageSize,
+        },
+      }),
+      activity,
+    ),
+    q.lifecycle,
   );
 }
 export async function getSeckillActivity(id: string): Promise<SeckillActivity> {

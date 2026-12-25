@@ -10,6 +10,8 @@ import org.apache.ibatis.annotations.Param;
  */
 @Mapper
 public interface ProductStockReservationMapper extends BaseMapper<ProductStockReservationDO> {
+    long activeQuantity(@Param("skuId") Long skuId);
+
     /**
      * 持有商品行锁后读取真实预占行，不使用MyBatis缓存替代加锁。
      */
