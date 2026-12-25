@@ -18,6 +18,18 @@ public final class AdminOrderFilters {
             LocalDate to,
             int offset,
             int limit) {
+        return create(orderNo, status, memberId, from, to, offset, limit, null);
+    }
+
+    public static FulfillmentFilter create(
+            String orderNo,
+            String status,
+            Long memberId,
+            LocalDate from,
+            LocalDate to,
+            int offset,
+            int limit,
+            String trackingNo) {
         String no = orderNo == null || orderNo.isBlank() ? null : OrderRules.text(orderNo, 40);
         String state = status == null || status.isBlank() ? null : status;
         if (state != null
@@ -51,6 +63,9 @@ public final class AdminOrderFilters {
                 limit,
                 null,
                 from == null ? null : from.atStartOfDay(),
-                to == null ? null : to.plusDays(1).atStartOfDay());
+                to == null ? null : to.plusDays(1).atStartOfDay(),
+                trackingNo == null || trackingNo.isBlank()
+                        ? null
+                        : OrderRules.text(trackingNo, 100));
     }
 }

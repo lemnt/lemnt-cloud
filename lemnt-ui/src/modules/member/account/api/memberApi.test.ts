@@ -495,3 +495,27 @@ it('后台手机号按字符串发送，省略或null不提交，空串交由后
   await api.updateMember('9', { nickname: '昵称', mobile: '' });
   expect(mockedRequest.mock.calls[3][0].data.mobile).toBe('');
 });
+
+it('关联会员摘要只发送明确批量ID、保留长ID，拒绝额外或重复记录', async () => {
+  const id = '9223372036854775807';
+  mockedRequest.mockResolvedValueOnce({
+    data: [{ id, nickname: '昵称', avatar: null, mobile: '不应输出' }],
+  });
+  expect(await api.getMemberBriefs([id, id, '2'])).toEqual([
+    { id, nickname: '昵称', avatar: null },
+  ]);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/member/member-users/briefs',
+    params: { ids: [id, '2'] },
+    paramsSerializer: { indexes: null },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: [{ id: '3', nickname: '其他', avatar: null }] });
+  await expect(api.getMemberBriefs([id])).rejects.toThrow('编号不一致');
+  mockedRequest.mockResolvedValueOnce({
+    data: [
+      { id, nickname: '昵称', avatar: null },
+      { id, nickname: '昵称', avatar: null },
+    ],
+  });
+  await expect(api.getMemberBriefs([id])).rejects.toThrow('编号不一致');
+});

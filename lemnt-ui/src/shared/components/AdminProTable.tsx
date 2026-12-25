@@ -9,10 +9,15 @@ import {
 import { lastValidPage } from '@/shared/listContext/listContextMemory';
 import { useAdminTableContext } from './useAdminTableContext';
 import { AdminRowActions } from './AdminRowActions';
-import { isValidElement, useEffect } from 'react';
+import { isValidElement, useEffect, useState } from 'react';
 import { Grid, Tabs } from 'antd';
 import type { ReactNode } from 'react';
-import type { ParamsType, ProTableProps } from '@ant-design/pro-components';
+import type {
+  ColumnsState,
+  ParamsType,
+  ProColumns,
+  ProTableProps,
+} from '@ant-design/pro-components';
 
 export interface AdminTableStatusTabs {
   activeKey: string;
@@ -32,6 +37,8 @@ type AdminProTableProps<Data extends object, Params extends ParamsType, ValueTyp
   rememberScope?: string;
   /** 只有已成功取得的总条数才可用于处理页尾删除，不能以失败或加载中的零值裁剪页码。 */
   knownTotal?: number;
+  /** 运营列表显式开启：尊重业务列宽，低频列可通过原生列设置重新显示。 */
+  workspaceColumns?: { defaultHidden?: readonly string[] };
 };
 
 /**
@@ -55,9 +62,36 @@ export function AdminProTable<
   rememberContext,
   rememberScope,
   knownTotal,
+  workspaceColumns,
+  columnsState,
   ...props
 }: AdminProTableProps<DataType, Params, ValueType>) {
   const screens = Grid.useBreakpoint();
+  const defaults: Record<string, ColumnsState> = Object.fromEntries(
+    (workspaceColumns?.defaultHidden ?? []).map((key) => [key, { show: false }]),
+  );
+  const [selectedColumns, setSelectedColumns] = useState<Record<string, ColumnsState>>(
+    () => defaults,
+  );
+  const tableColumnsState = workspaceColumns
+    ? {
+        defaultValue: defaults,
+        value: selectedColumns,
+        // ProTable can notify from its own state updater; defer the parent update.
+        onChange: (map: Record<string, ColumnsState>) =>
+          queueMicrotask(() => setSelectedColumns(map)),
+        ...columnsState,
+      }
+    : columnsState;
+  const columnIsVisible = (column: ProColumns<DataType, ValueType>) => {
+    if (column.hideInTable) return false;
+    const key = column.key ?? column.dataIndex;
+    return (
+      !workspaceColumns ||
+      key == null ||
+      tableColumnsState?.value?.[Array.isArray(key) ? key.join('-') : String(key)]?.show !== false
+    );
+  };
   const remembered = useAdminTableContext(rememberContext, rememberScope, {
     ...props,
     pagination,
@@ -86,7 +120,7 @@ export function AdminProTable<
     const last = lastValidPage(knownTotal, size);
     if (last !== undefined && current > last) pagination.onChange?.(last, size);
   }, [pagination, knownTotal]);
-  const visible = columns?.filter((column) => !column.hideInTable) ?? [];
+  const visible = columns?.filter(columnIsVisible) ?? [];
   // 默认一列核心实体/文本吸收剩余宽度，避免金额、状态、操作平均摊宽。
   const flexible = visible.find(
     (column) =>
@@ -103,16 +137,19 @@ export function AdminProTable<
         column.valueType === 'option' ||
         (column.title === '操作' && !column.dataIndex && !!column.render);
       const kind = adminColumnKind(column.title, action);
-      const width = adminColumnWidth(
-        kind,
-        column.title,
-        typeof column.width === 'number' || typeof column.width === 'string'
+      const width =
+        workspaceColumns && typeof column.width === 'number' && column.width > 0
           ? column.width
-          : undefined,
-      );
-      contentWidth += typeof width === 'number' ? width : 128;
+          : adminColumnWidth(
+              kind,
+              column.title,
+              typeof column.width === 'number' || typeof column.width === 'string'
+                ? column.width
+                : undefined,
+            );
+      if (columnIsVisible(source)) contentWidth += typeof width === 'number' ? width : 128;
       column.className = [column.className, `admin-column-${kind}`].filter(Boolean).join(' ');
-      if (source === flexible && typeof width === 'number' && !column.fixed) {
+      if (source === flexible && typeof width === 'number' && !column.fixed && !workspaceColumns) {
         column.width = undefined;
         column.minWidth = width;
       } else {
@@ -176,7 +213,13 @@ export function AdminProTable<
       onReset={remembered.onReset}
       formRef={remembered.formRef}
       columns={displayColumns}
-      className={['admin-pro-table', statusTabs && 'admin-status-table', className]
+      columnsState={tableColumnsState}
+      className={[
+        'admin-pro-table',
+        statusTabs && 'admin-status-table',
+        workspaceColumns && 'admin-operations-table',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
       cardProps={

@@ -54,3 +54,17 @@
   font-size: 12px;
   line-height: 16px;
 }
+
+/* 运营表主要实体允许两行，完整内容仍可从标题提示及详情取得。 */
+.multilineTitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 20px;
+}
+.avatar {
+  border-radius: 50%;
+}

@@ -151,3 +151,30 @@ it('状态标签作为原生表格卡片头，保留搜索、分页及业务操�
   expect(props.onSubmit).toBe(onSubmit);
   expect(props.search).toEqual({ labelWidth: 'auto', layout: 'vertical' });
 });
+
+it('运营工作区仅统计默认可见列且保留原生列设置，普通表不改变列宽', () => {
+  const compact: ProColumns<Row>[] = [
+    { title: '编号', dataIndex: 'id', width: 100 },
+    { title: '名称', dataIndex: 'name', width: 180 },
+    { title: '辅助信息', key: 'optional', width: 220 },
+    { title: '操作', key: 'action', valueType: 'option', fixed: 'right', width: 152 },
+  ];
+  renderToStaticMarkup(
+    <AdminProTable<Row> columns={compact} workspaceColumns={{ defaultHidden: ['optional'] }} />,
+  );
+  expect(renderTable).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      scroll: { x: 432 },
+      columnsState: expect.objectContaining({
+        defaultValue: { optional: { show: false } },
+        value: { optional: { show: false } },
+      }),
+      columns: expect.arrayContaining([
+        expect.objectContaining({ title: '编号', width: 100 }),
+        expect.objectContaining({ title: '辅助信息', width: 220 }),
+      ]),
+    }),
+  );
+  renderToStaticMarkup(<AdminProTable<Row> columns={compact} />);
+  expect(renderTable).toHaveBeenLastCalledWith(expect.objectContaining({ scroll: { x: 764 } }));
+});

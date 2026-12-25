@@ -4,34 +4,31 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
 import com.lemnt.member.domain.user.model.Member;
+import com.lemnt.member.domain.user.model.MemberBrief;
 import com.lemnt.member.domain.user.model.MemberPageFilter;
 import com.lemnt.member.domain.user.model.MemberStatistics.Distribution;
 import com.lemnt.member.domain.user.model.MemberStatistics.Registration;
 import com.lemnt.member.infrastructure.user.converter.MemberConverter;
 import com.lemnt.member.infrastructure.user.dataobject.MemberDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberUserMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * member_user 表持久化实现。
- */
+/** member_user 表持久化实现。 */
 @Component
 @RequiredArgsConstructor
 public class MemberUserGatewayImpl implements MemberUserGateway {
 
     private final MemberUserMapper memberUserMapper;
 
-    /**
-     * 获取数据库当前时间。
-     */
-    /**
-     * 登录审计不通过资料更新覆盖其他字段。
-     */
+    /** 获取数据库当前时间。 */
+    /** 登录审计不通过资料更新覆盖其他字段。 */
     @Override
     public void recordLogin(Long memberId, LocalDateTime loginDate, String loginIp) {
         memberUserMapper.update(
@@ -47,33 +44,38 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         return memberUserMapper.now();
     }
 
-    /**
-     * 根据会员编号读取完整资料。
-     */
+    @Override
+    public List<MemberBrief> briefs(List<Long> ids) {
+        if (ids.isEmpty()) return List.of();
+        return memberUserMapper
+                .selectList(
+                        Wrappers.lambdaQuery(MemberDO.class)
+                                .select(MemberDO::getId, MemberDO::getNickname, MemberDO::getAvatar)
+                                .in(MemberDO::getId, ids))
+                .stream()
+                .map(row -> new MemberBrief(row.getId(), row.getNickname(), row.getAvatar()))
+                .toList();
+    }
+
+    /** 根据会员编号读取完整资料。 */
     @Override
     public Member findById(Long id) {
         return MemberConverter.toEntity(memberUserMapper.selectById(id));
     }
 
-    /**
-     * 锁定会员资料，串行化同一会员的写操作。
-     */
+    /** 锁定会员资料，串行化同一会员的写操作。 */
     @Override
     public Member lockById(Long id) {
         return MemberConverter.toEntity(memberUserMapper.lock(id));
     }
 
-    /**
-     * 查询会员资料。
-     */
+    /** 查询会员资料。 */
     @Override
     public List<Member> findPage(MemberPageFilter filter) {
         return memberUserMapper.profiles(filter).stream().map(MemberConverter::toEntity).toList();
     }
 
-    /**
-     * 统计符合资料筛选条件的会员数量。
-     */
+    /** 统计符合资料筛选条件的会员数量。 */
     @Override
     public long count(MemberPageFilter filter) {
         return memberUserMapper.profileCount(filter);
@@ -94,9 +96,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         return memberUserMapper.countByArea();
     }
 
-    /**
-     * 更新会员可维护资料，保留资产与关联数据。
-     */
+    /** 更新会员可维护资料，保留资产与关联数据。 */
     @Override
     public void updateProfile(Member value) {
         try {
@@ -107,33 +107,25 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         }
     }
 
-    /**
-     * 分配分组。
-     */
+    /** 分配分组。 */
     @Override
     public void assignGroup(Long memberId, Long groupId) {
         assignGroupRow(memberId, groupId);
     }
 
-    /**
-     * 按手机号查找会员。
-     */
+    /** 按手机号查找会员。 */
     @Override
     public Member findByMobile(String mobile) {
         return MemberConverter.toEntity(findByMobileRow(mobile));
     }
 
-    /**
-     * 按邮箱查找会员。
-     */
+    /** 按邮箱查找会员。 */
     @Override
     public Member findByEmail(String email) {
         return MemberConverter.toEntity(findByEmailRow(email));
     }
 
-    /**
-     * 保存新会员并读取数据库默认值。
-     */
+    /** 保存新会员并读取数据库默认值。 */
     @Override
     public Member save(Member member) {
         var row = MemberConverter.toDO(member);
@@ -141,9 +133,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         return findById(row.getId());
     }
 
-    /**
-     * 余额。
-     */
+    /** 余额。 */
     @Override
     public void balance(Long memberId, String type, Long balance) {
         if ("POINT".equals(type)) {
@@ -155,25 +145,19 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         }
     }
 
-    /**
-     * 分配等级。
-     */
+    /** 分配等级。 */
     @Override
     public void assignLevel(Long memberId, Long levelId) {
         assignLevelRow(memberId, levelId);
     }
 
-    /**
-     * 读取会员表密码，仅在应用层事务中用于登录或改密。
-     */
+    /** 读取会员表密码，仅在应用层事务中用于登录或改密。 */
     @Override
     public String findPasswordByMemberId(Long memberId) {
         return findPasswordByMemberIdRow(memberId);
     }
 
-    /**
-     * 写入由默认密码组件生成的哈希。
-     */
+    /** 写入由默认密码组件生成的哈希。 */
     @Override
     public void updatePassword(Long memberId, String password) {
         if (updatePasswordRow(memberId, password) != 1) {
@@ -181,9 +165,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         }
     }
 
-    /**
-     * 更新会员可维护资料，保留资产与关联数据。
-     */
+    /** 更新会员可维护资料，保留资产与关联数据。 */
     private int profileUpdateRow(MemberDO value) {
         return memberUserMapper.update(
                 null,
@@ -201,9 +183,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
                         .eq(MemberDO::getId, value.getId()));
     }
 
-    /**
-     * 分配分组。
-     */
+    /** 分配分组。 */
     private int assignGroupRow(Long memberId, Long groupId) {
         return memberUserMapper.update(
                 null,
@@ -212,25 +192,19 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
                         .eq(MemberDO::getId, memberId));
     }
 
-    /**
-     * 按手机号查找会员。
-     */
+    /** 按手机号查找会员。 */
     private MemberDO findByMobileRow(String mobile) {
         return memberUserMapper.selectOne(
                 Wrappers.<MemberDO>lambdaQuery().eq(MemberDO::getMobile, mobile).last("LIMIT 1"));
     }
 
-    /**
-     * 按邮箱查找会员。
-     */
+    /** 按邮箱查找会员。 */
     private MemberDO findByEmailRow(String email) {
         return memberUserMapper.selectOne(
                 Wrappers.<MemberDO>lambdaQuery().eq(MemberDO::getEmail, email).last("LIMIT 1"));
     }
 
-    /**
-     * 积分。
-     */
+    /** 积分。 */
     private int pointsRow(Long memberId, Long balance) {
         return memberUserMapper.update(
                 null,
@@ -239,9 +213,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
                         .eq(MemberDO::getId, memberId));
     }
 
-    /**
-     * 经验。
-     */
+    /** 经验。 */
     private int experienceRow(Long memberId, Long balance) {
         return memberUserMapper.update(
                 null,
@@ -250,9 +222,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
                         .eq(MemberDO::getId, memberId));
     }
 
-    /**
-     * 分配等级。
-     */
+    /** 分配等级。 */
     private int assignLevelRow(Long memberId, Long levelId) {
         return memberUserMapper.update(
                 null,
@@ -261,9 +231,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
                         .eq(MemberDO::getId, memberId));
     }
 
-    /**
-     * 读取既有会员表中的密码哈希。
-     */
+    /** 读取既有会员表中的密码哈希。 */
     private String findPasswordByMemberIdRow(Long memberId) {
         MemberDO member =
                 memberUserMapper.selectOne(
@@ -273,9 +241,7 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
         return member == null ? null : member.getPassword();
     }
 
-    /**
-     * 更新既有会员表中的密码哈希。
-     */
+    /** 更新既有会员表中的密码哈希。 */
     private int updatePasswordRow(Long memberId, String password) {
         return memberUserMapper.update(
                 null,

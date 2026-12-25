@@ -130,8 +130,14 @@ export default function MemberUserPage() {
         ? can('member:group:query')
         : can('member:tag:query');
   const columns: ProColumns<MemberProfile>[] = [
-    { title: '会员编号', dataIndex: 'id', hideInTable: true, fieldProps: { maxLength: 19 } },
-    { title: '昵称', dataIndex: 'nickname', hideInTable: true },
+    {
+      title: '会员编号',
+      dataIndex: 'id',
+      order: 3,
+      hideInTable: true,
+      fieldProps: { maxLength: 19 },
+    },
+    { title: '昵称', dataIndex: 'nickname', order: 5, hideInTable: true },
     {
       title: '标签（任一命中）',
       dataIndex: 'tagIds',
@@ -157,7 +163,9 @@ export default function MemberUserPage() {
     },
     {
       title: '会员信息',
+      key: 'memberEntity',
       dataIndex: 'nickname',
+      width: 222,
       search: false,
       render: (_, row) => {
         const to = businessDetailPath('member', row.id, menus, can);
@@ -170,26 +178,36 @@ export default function MemberUserPage() {
             description={`会员编号：${row.id}`}
             image={row.avatar ?? null}
             compact
+            avatar
+            multiline
           />
         );
       },
     },
-    { title: '手机号', dataIndex: 'mobile' },
+    { title: '手机号', dataIndex: 'mobile', order: 4, width: 116 },
     {
-      title: '等级',
+      title: '等级/标签',
       dataIndex: 'levelId',
-      renderText: (_, row) => row.levelName ?? (row.levelId ? `ID ${row.levelId}` : '未设置'),
+      width: 126,
+      render: (_, row) => (
+        <AdminEntityCell
+          title={row.levelName ?? (row.levelId ? `ID ${row.levelId}` : '未设置')}
+          description={memberTagsText(row)}
+        />
+      ),
       valueType: 'select',
       fieldProps: {
         options: (levels.data ?? []).map((v) => ({ label: v.name, value: v.id })),
         disabled: !can('member:level:query'),
       },
     },
-    { title: '积分', dataIndex: 'points', search: false, align: 'right' },
-    { title: '经验', dataIndex: 'experience', search: false, align: 'right' },
+    { title: '积分', dataIndex: 'points', search: false, align: 'right', width: 82 },
+    { title: '经验', dataIndex: 'experience', search: false, align: 'right', width: 82 },
     {
       title: '状态',
       dataIndex: 'status',
+      width: 86,
+      order: 2,
       valueType: 'select',
       valueEnum: { 0: '停用', 1: '启用' },
       render: (_, row) => (
@@ -198,7 +216,7 @@ export default function MemberUserPage() {
         </AdminStateTag>
       ),
     },
-    { title: '最近登录', dataIndex: 'loginDate', search: false },
+    { title: '最近登录', dataIndex: 'loginDate', search: false, width: 150 },
     { title: '真实姓名', dataIndex: 'name', search: false },
     {
       title: '性别',
@@ -229,7 +247,7 @@ export default function MemberUserPage() {
       title: '操作',
       valueType: 'option',
       fixed: 'right',
-      width: 240,
+      width: 164,
       render: (_, row) => (
         <Space wrap>
           {can('member:user:update') && (
@@ -265,10 +283,7 @@ export default function MemberUserPage() {
   ];
   if (!can('member:user:query')) return <Result status="403" title="没有会员查询权限" />;
   return (
-    <AdminListPage
-      title="会员管理"
-      extra={<Button onClick={() => setStatisticsOpen(true)}>会员统计</Button>}
-    >
+    <AdminListPage title="会员管理">
       <MemberStatisticsDrawer
         open={statisticsOpen}
         onClose={() => setStatisticsOpen(false)}
@@ -291,7 +306,15 @@ export default function MemberUserPage() {
         columns={columns}
         dataSource={users.isError ? [] : (users.data?.records ?? [])}
         loading={users.isFetching}
-        scroll={{ x: 1400 }}
+        workspaceColumns={{
+          defaultHidden: ['name', 'sex', 'email', 'groupId', 'tagNames', 'createTime'],
+        }}
+        search={{ span: { xs: 24, sm: 12, md: 12, lg: 8, xl: 6, xxl: 6 } }}
+        toolBarRender={() => [
+          <Button key="statistics" onClick={() => setStatisticsOpen(true)}>
+            会员统计
+          </Button>,
+        ]}
         dateFormatter="string"
         onSubmit={(v) =>
           setQuery({

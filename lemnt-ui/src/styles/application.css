@@ -495,3 +495,24 @@ body {
     margin-inline: 12px;
   }
 }
+
+/* 只在显式使用紧凑运营列的表格生效，系统管理维持既有操作与列规则。 */
+.app-shell .admin-operations-table .ant-table.ant-table-middle .ant-table-thead > tr > th,
+.app-shell .admin-operations-table .ant-table.ant-table-middle .ant-table-tbody > tr > td {
+  padding-inline: 8px;
+}
+.app-shell .admin-operations-table .admin-column-action .ant-btn-link {
+  font-size: 13px;
+}
+.app-shell .admin-operations-table .admin-column-metric {
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .admin-operations-table .admin-column-time {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: normal;
+}
+.app-shell .admin-operations-table .admin-column-entity button {
+  font-weight: 600;
+  font-size: 14px;
+}

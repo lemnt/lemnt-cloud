@@ -12,7 +12,12 @@ public final class OrderManagementReqConverter {
     /** 汇总与列表同口径，分页参数不参与统计。 */
     public static OrderStatisticsQry statistics(OrderStatisticsReq req) {
         return new OrderStatisticsQry(
-                req.orderNo(), req.status(), req.memberId(), req.from(), req.to());
+                req.orderNo(),
+                req.status(),
+                req.memberId(),
+                req.from(),
+                req.to(),
+                req.trackingNo());
     }
 
     /** 转换备注修改命令。 */

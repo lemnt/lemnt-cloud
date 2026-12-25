@@ -154,3 +154,36 @@ export async function deleteSpecValue(id: string) {
     throw Error('删除规格值未成功');
   return true;
 }
+
+export interface SpecValueSummary {
+  specId: string;
+  valueCount: number;
+  previewValues: string[];
+}
+/** 一次查询本页规格项的真实值总数及有限预览，不逐行查询。 */
+export async function getSpecValueSummaries(ids: string[]): Promise<SpecValueSummary[]> {
+  const unique = [...new Set(ids.map(specId))];
+  if (!unique.length || unique.length > 100) throw Error('规格编号数量不合法');
+  const r = await request<unknown>({
+    url: '/spec-values/summaries',
+    params: { specIds: unique },
+    paramsSerializer: { indexes: null },
+  });
+  const expected = new Set(unique),
+    seen = new Set<string>();
+  const result = decodeList(r.data, (raw) => {
+    const v = record(raw),
+      id = specId(v.specId),
+      count = decodeTotal(v.valueCount);
+    if (!expected.has(id) || seen.has(id)) throw Error('规格摘要编号不匹配');
+    seen.add(id);
+    const preview = decodeList(v.previewValues, (name) => {
+      if (typeof name !== 'string') throw Error('规格值名称不合法');
+      return name;
+    });
+    if (preview.length !== Math.min(count, 3)) throw Error('规格摘要数量与预览不一致');
+    return { specId: id, valueCount: count, previewValues: preview };
+  });
+  if (seen.size !== unique.length) throw Error('规格摘要不完整');
+  return result;
+}

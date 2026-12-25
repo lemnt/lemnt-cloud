@@ -9,6 +9,7 @@
         <if test="${prefix}deliveryType != null">AND COALESCE(o.delivery_type,1)=#{${prefix}deliveryType}</if>
         <if test="${prefix}createdFrom != null">AND o.create_time &gt;= #{${prefix}createdFrom}</if>
         <if test="${prefix}createdBefore != null">AND o.create_time &lt; #{${prefix}createdBefore}</if>
+        <if test="${prefix}trackingNo != null">AND EXISTS (SELECT 1 FROM order_shipment tracking WHERE tracking.order_no=o.order_no AND tracking.tracking_no=#{${prefix}trackingNo})</if>
     </sql>
 
     <select id="total" resultType="com.lemnt.order.infrastructure.order.dataobject.OrderTotalDO">
@@ -86,6 +87,14 @@
         <where>
             <include refid="fulfillmentPredicates"><property name="prefix" value=""/></include>
         </where>
+    </select>
+
+    <select id="adminStatusCounts" resultType="com.lemnt.order.infrastructure.order.dataobject.OrderStatusCountDO">
+        SELECT o.status, COUNT(*) AS cnt FROM order_info o
+        <where>
+            <include refid="fulfillmentPredicates"><property name="prefix" value=""/></include>
+        </where>
+        GROUP BY o.status
     </select>
 
     <select id="memberStatusCounts" resultType="com.lemnt.order.infrastructure.order.dataobject.OrderStatusCountDO">

@@ -34,6 +34,9 @@ public interface TradeOrderGateway {
     /** 查询订单。 */
     OrderPage orders(FulfillmentFilter filter);
 
+    /** 后台列表完整筛选状态分组。 */
+    List<OrderStatusCount> adminStatusCounts(FulfillmentFilter filter);
+
     /** 按状态与评价状态统计会员本人订单数量。 */
     List<OrderStatusCount> memberStatusCounts(Long memberId);
 

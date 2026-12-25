@@ -1,6 +1,6 @@
 import { AdminDetailLink } from './AdminDetailLink';
 import { Image, Tooltip, Typography } from 'antd';
-import { PictureOutlined } from '@ant-design/icons';
+import { PictureOutlined, UserOutlined } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import styles from './adminEntityCell.module.css';
 
@@ -9,6 +9,8 @@ interface AdminEntityCellProps {
   description?: ReactNode;
   image?: string | null;
   compact?: boolean;
+  multiline?: boolean;
+  avatar?: boolean;
   onDetail?: () => void;
   detailDisabled?: boolean;
 }
@@ -19,6 +21,8 @@ export function AdminEntityCell({
   description,
   image,
   compact,
+  multiline,
+  avatar,
   onDetail,
   detailDisabled,
 }: AdminEntityCellProps) {
@@ -26,9 +30,15 @@ export function AdminEntityCell({
   return (
     <div className={styles.entity}>
       {image !== undefined && (
-        <span className={compact ? styles.compactThumb : styles.thumb}>
+        <span
+          className={[compact ? styles.compactThumb : styles.thumb, avatar && styles.avatar]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {isImage ? (
             <Image src={image} alt={title} preview={false} className={styles.image} />
+          ) : avatar ? (
+            <UserOutlined aria-label="未配置头像" />
           ) : (
             <PictureOutlined aria-label="未配置图片" />
           )}
@@ -36,7 +46,18 @@ export function AdminEntityCell({
       )}
       <div className={styles.text}>
         {onDetail ? (
-          <AdminDetailLink value={title} onDetail={onDetail} disabled={detailDisabled} />
+          <AdminDetailLink
+            value={title}
+            onDetail={onDetail}
+            disabled={detailDisabled}
+            multiline={multiline}
+          />
+        ) : multiline ? (
+          <Tooltip title={title}>
+            <Typography.Text strong className={styles.multilineTitle}>
+              {title}
+            </Typography.Text>
+          </Tooltip>
         ) : (
           <Typography.Text strong ellipsis={{ tooltip: title }} className={styles.title}>
             {title}

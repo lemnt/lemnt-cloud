@@ -3,6 +3,7 @@ import {
   decodePage,
   decodeOrder,
   decodeOrderStatistics,
+  decodeOrderStatusCounts,
   decodeOrderWorkload,
   decodeDetail,
   decodeShipment,
@@ -20,13 +21,14 @@ export async function getOrders(params: PageQuery) {
 }
 /** 汇总与列表共用筛选字段，不包含分页。保留单号旧调用。 */
 export function orderStatisticsFilter(query: OrderListFilter): OrderListFilter {
-  const { orderNo, status, memberId, from, to } = query;
+  const { orderNo, status, memberId, from, to, trackingNo } = query;
   return {
     ...(orderNo?.trim() ? { orderNo: orderNo.trim() } : {}),
     ...(status ? { status } : {}),
     ...(memberId ? { memberId } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
+    ...(trackingNo?.trim() ? { trackingNo: trackingNo.trim() } : {}),
   };
 }
 export async function getOrderStatistics(filter?: string | OrderListFilter) {
@@ -37,6 +39,20 @@ export async function getOrderStatistics(filter?: string | OrderListFilter) {
         params: orderStatisticsFilter(
           typeof filter === 'string' ? { orderNo: filter } : (filter ?? {}),
         ),
+      })
+    ).data,
+  );
+}
+/** 状态页签独立查询：同样的其它筛选，但不受选中状态或页码影响。 */
+export function orderStatusCountsFilter(query: OrderListFilter): OrderListFilter {
+  return orderStatisticsFilter({ ...query, status: undefined });
+}
+export async function getOrderStatusCounts(query: OrderListFilter) {
+  return decodeOrderStatusCounts(
+    (
+      await request<unknown>({
+        url: '/trade/admin/orders/status-counts',
+        params: orderStatusCountsFilter(query),
       })
     ).data,
   );

@@ -9,6 +9,11 @@ export interface OrderListFilter {
   memberId?: string;
   from?: string;
   to?: string;
+  trackingNo?: string;
+}
+export interface OrderStatusCounts {
+  total: number;
+  counts: Record<string, number>;
 }
 export interface PageQuery extends OrderListFilter {
   pageNum: number;

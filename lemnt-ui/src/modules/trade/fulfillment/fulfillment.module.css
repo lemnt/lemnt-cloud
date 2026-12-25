@@ -75,3 +75,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.statusNote {
+  color: var(--ant-color-text-secondary);
+  line-height: 16px;
+  font-size: 12px;
+}
+.compactSummary :global(.ant-card-head) {
+  min-height: 36px;
+}
+.compactSummary :global(.ant-card-body) {
+  padding-block: 10px;
+}
+.compactSummary :global(.ant-descriptions-item-content) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

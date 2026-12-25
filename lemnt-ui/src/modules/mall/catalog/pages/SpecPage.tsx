@@ -4,7 +4,7 @@ import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Popconfirm, Result, Space, Tag, Tooltip } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -53,6 +53,17 @@ function SpecManager({ parentId }: { parentId?: string }) {
         ? api.getSpecValues({ ...filters, ...page, specId: parentId })
         : api.getSpecs({ ...filters, ...page }),
     enabled: can(prefix + ':list'),
+  });
+  const specIds = (rows.data?.records ?? []).map((row) => row.id).sort();
+  const summaries = useQuery({
+    queryKey: ['product-specs', 'value-summaries', specIds],
+    queryFn: () => api.getSpecValueSummaries(specIds),
+    enabled:
+      !valueMode &&
+      can('product:spec:list') &&
+      can('product:spec-value:list') &&
+      rows.isSuccess &&
+      specIds.length > 0,
   });
   const detail = useQuery({
     queryKey: ['product-specs', prefix, 'detail', editor?.id],
@@ -106,6 +117,38 @@ function SpecManager({ parentId }: { parentId?: string }) {
             key: 'spec',
             search: false,
             render: () => parent.data?.name ?? parentId ?? '—',
+          },
+        ]
+      : []),
+    ...(!valueMode && can('product:spec-value:list')
+      ? [
+          {
+            title: '规格值',
+            key: 'valueSummary',
+            width: 300,
+            search: false,
+            render: (_: unknown, row: api.ProductSpec) => {
+              const value = summaries.data?.find((item) => item.specId === row.id);
+              if (!value)
+                return summaries.isError ? (
+                  <Button type="link" onClick={() => summaries.refetch()}>
+                    读取失败，重试
+                  </Button>
+                ) : (
+                  '—'
+                );
+              return (
+                <Space wrap size={[4, 4]}>
+                  <span>{value.valueCount} 项</span>
+                  {value.previewValues.map((name, index) => (
+                    <Tooltip key={index} title={name}>
+                      <Tag>{name}</Tag>
+                    </Tooltip>
+                  ))}
+                  {value.valueCount > value.previewValues.length && <span>…</span>}
+                </Space>
+              );
+            },
           },
         ]
       : []),

@@ -37,6 +37,9 @@ public interface TradeOrderMapper extends BaseMapper<TradeOrderDO> {
     /** 订单数量。 */
     long orderCount(FulfillmentFilter filter);
 
+    /** 后台状态分组，筛选条件与订单分页一致。 */
+    List<OrderStatusCountDO> adminStatusCounts(FulfillmentFilter filter);
+
     /** 会员本人订单按状态与评价状态分组计数。 */
     List<OrderStatusCountDO> memberStatusCounts(@Param("memberId") Long memberId);
 
