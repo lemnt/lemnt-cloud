@@ -99,3 +99,27 @@ export function adminColumnWidth(
   if (typeof width === 'string') return width;
   return Math.max(base, width ?? 0);
 }
+
+/** 仅格式化明确标注为元的值与本地日期时间；不推测单位或时区，不舍入。 */
+export function formatWorkspaceCell(title: unknown, value: unknown): string | undefined {
+  if (typeof title !== 'string') return undefined;
+  const yuan = /(?:（元）|\(元\))$/.test(title);
+  const time = /时间$/.test(title);
+  if (!yuan && !time) return undefined;
+  if (value == null || value === '') return '—';
+  if (yuan) {
+    const raw =
+      typeof value === 'string'
+        ? value
+        : typeof value === 'number' && Number.isFinite(value)
+          ? String(value)
+          : '';
+    if (!/^-?\d+(?:\.\d+)?$/.test(raw)) return undefined;
+    const [integer, fraction = ''] = raw.split('.');
+    return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + fraction.padEnd(2, '0');
+  }
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)) {
+    return value.replace('T', ' ');
+  }
+  return undefined;
+}

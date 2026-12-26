@@ -99,6 +99,9 @@ public interface TradeOrderGateway {
     /** 保存订单主体，明细由应用层编排。 */
     TradeOrder saveHeader(TradeOrder order);
 
+    /** 按真实数值主键仅查询业务订单号，不读取收件人信息。 */
+    String orderNoById(Long orderId);
+
     /** 读取订单主体。 */
     TradeOrder findHeader(String orderNo);
 

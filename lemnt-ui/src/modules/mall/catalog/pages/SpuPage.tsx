@@ -374,14 +374,6 @@ export default function SpuPage() {
   if (!can('product:spu:list')) return <Result status="403" title="没有商品列表权限" />;
   return (
     <AdminListPage title="商品管理">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="商品列表读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       {counts.isError && (
         <Alert
           type="error"
@@ -437,6 +429,15 @@ export default function SpuPage() {
             { key: 'RECYCLED', label: `回收站（${counts.data?.recycled ?? '—'}）` },
           ],
         }}
+        loadError={
+          rows.isError
+            ? {
+                title: '商品列表读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['sort'] }}
         search={{ span: { xs: 24, sm: 12, md: 12, lg: 8, xl: 6, xxl: 6 } }}
         options={{ reload: false }}

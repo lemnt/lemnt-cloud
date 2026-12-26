@@ -13,6 +13,11 @@ const targets = {
     param: 'orderNo',
     perms: ['trade:fulfillment:list', 'trade:fulfillment:query'],
   },
+  orderId: {
+    path: '/trade/order/detail',
+    param: 'orderId',
+    perms: ['trade:fulfillment:list', 'trade:fulfillment:query'],
+  },
   afterSale: {
     path: '/trade/refund/detail',
     param: 'refundNo',
@@ -47,7 +52,13 @@ export type BusinessTarget = keyof typeof targets;
 
 export function validBusinessKey(target: BusinessTarget, value: unknown): value is string {
   if (typeof value !== 'string') return false;
-  if (target === 'member' || target === 'spu' || target === 'wallet' || target === 'couponTemplate')
+  if (
+    target === 'member' ||
+    target === 'spu' ||
+    target === 'wallet' ||
+    target === 'couponTemplate' ||
+    target === 'orderId'
+  )
     return /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n;
   return (
     value.length > 0 &&

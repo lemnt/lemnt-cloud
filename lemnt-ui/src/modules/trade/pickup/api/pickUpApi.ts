@@ -121,17 +121,19 @@ export async function updateStore(storeId: string, value: PickUpStoreSave) {
   });
 }
 export async function bindStore(storeId: string, verifyUserIds: string[]) {
-  await request<unknown>({
+  const r = await request<boolean>({
     url: `/trade/admin/delivery/pick-up-stores/${id(storeId)}/verify-users`,
     method: 'PUT',
     data: { verifyUserIds: verifyUserIds.map((item) => id(item, '店员编号')) },
   });
+  if (r.data !== true) throw Error('核销店员绑定未确认');
 }
 export async function deleteStore(storeId: string) {
-  await request<unknown>({
+  const r = await request<boolean>({
     url: `/trade/admin/delivery/pick-up-stores/${id(storeId)}`,
     method: 'DELETE',
   });
+  if (r.data !== true) throw Error('门店删除未确认');
 }
 export async function previewPickUp(code: string) {
   if (!/^\d{8}$/.test(code)) throw Error('核销码必须是8位数字');

@@ -10,7 +10,7 @@ import {
   discountProductCount,
 } from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { App, Button, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminProTable } from '@/shared/components/AdminProTable';
@@ -174,15 +174,16 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
   if (!can('mall:promotion:list')) return <Result status="403" title="没有活动列表权限" />;
   return (
     <AdminListPage title={label}>
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="活动读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<ActivityListRow>
+        loadError={
+          rows.isError
+            ? {
+                title: '活动读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['remark'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"

@@ -132,3 +132,19 @@ it('拼团记录团长编号0保留为字符串并校验状态', async () => {
   });
   await expect(api.getCombinationRecordPage({ pageNum: 1, pageSize: 20 })).rejects.toThrow('状态');
 });
+
+it('拼团记录按精确会员编号与实际状态在服务端分页筛选', async () => {
+  mockedRequest.mockResolvedValue({ rows: [], total: 0 });
+  const params = {
+    userId: '9223372036854775807',
+    activityId: '1',
+    status: 0 as const,
+    pageNum: 2,
+    pageSize: 20,
+  };
+  expect(await api.getCombinationRecordPage(params)).toEqual({ records: [], total: 0 });
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/mall/promotion/combination-records',
+    params: { ...params, headId: undefined },
+  });
+});

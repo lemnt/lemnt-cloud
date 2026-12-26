@@ -65,6 +65,16 @@ describe('业务关联入口', () => {
       ),
     ).toBeUndefined();
   });
+  it('订单主键关联只使用独立 orderId 深链并受真实菜单及双权限约束', () => {
+    const perms = new Set(['trade:fulfillment:list', 'trade:fulfillment:query']);
+    const can = (permission: string) => perms.has(permission);
+    expect(businessDetailPath('orderId', id, menus, can)).toBe('/trade/order/detail?orderId=' + id);
+    expect(businessDetailPath('orderId', 'TR123', menus, can)).toBeUndefined();
+    expect(businessDetailPath('orderId', '0', menus, can)).toBeUndefined();
+    expect(businessDetailPath('orderId', id, [], can)).toBeUndefined();
+    perms.delete('trade:fulfillment:query');
+    expect(businessDetailPath('orderId', id, menus, can)).toBeUndefined();
+  });
   it('无查询权限、缺少授权菜单或非法编号时呈现原始文字', () => {
     const show = () => {
       const router = createMemoryRouter(

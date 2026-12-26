@@ -49,13 +49,23 @@ export function storeFormValues(store?: PickUpStore): StoreForm {
       };
 }
 
+export function parseClerkIds(value?: string): string[] {
+  const ids = (value ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (ids.some((id) => !/^[1-9]\d{0,18}$/.test(id) || BigInt(id) > 9223372036854775807n)) {
+    throw Error('管理员编号必须为有效的正整数');
+  }
+  if (ids.length > 20) throw Error('核销店员最多20人');
+  if (new Set(ids).size !== ids.length) throw Error('不能重复绑定同一管理员');
+  return ids;
+}
+
 export function storeFormPayload(value: StoreForm): PickUpStoreSave {
   return {
     ...value,
-    verifyUserIds: (value.verifyUserIds ?? '')
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean),
+    verifyUserIds: parseClerkIds(value.verifyUserIds),
   };
 }
 

@@ -101,15 +101,16 @@ export function WalletPage() {
   return (
     <AdminListPage title="会员钱包">
       {invalidLinkedId && <Alert type="warning" title="会员编号不合法，请重置筛选或输入正确编号" />}
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="列表读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable
+        loadError={
+          rows.isError
+            ? {
+                title: '列表读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['createTime'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         key={rawId || 'all-wallets'}
@@ -282,15 +283,16 @@ export function WalletTransferPage() {
   const value = detail.data;
   return (
     <AdminListPage title="钱包转账">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="列表读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable
+        loadError={
+          rows.isError
+            ? {
+                title: '列表读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['remark'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"

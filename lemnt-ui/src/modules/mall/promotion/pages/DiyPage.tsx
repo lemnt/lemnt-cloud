@@ -510,15 +510,16 @@ export function DiyPageView() {
               <Typography.Text type="secondary">当前没有已启用的装修模板</Typography.Text>
             )}
           </Card>
-          {templates.isError && (
-            <Alert
-              type="error"
-              title="模板读取失败"
-              description={String(templates.error)}
-              action={<Button onClick={() => templates.refetch()}>重试</Button>}
-            />
-          )}
           <AdminProTable<DiyTemplate>
+            loadError={
+              templates.isError
+                ? {
+                    title: '模板读取失败',
+                    description: String(templates.error),
+                    retry: () => templates.refetch(),
+                  }
+                : undefined
+            }
             workspaceColumns={{}}
             knownTotal={
               templates.isSuccess && !templates.isFetching ? templates.data?.total : undefined

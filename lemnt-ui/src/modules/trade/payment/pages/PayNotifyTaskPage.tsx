@@ -113,15 +113,16 @@ export function PayNotifyTaskPage() {
   const value = detail.data;
   return (
     <AdminListPage title="支付派发任务">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="列表读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable
+        loadError={
+          rows.isError
+            ? {
+                title: '列表读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['lastResponse', 'createTime', 'orderNo'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"

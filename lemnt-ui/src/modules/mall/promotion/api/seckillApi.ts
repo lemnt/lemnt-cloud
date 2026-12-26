@@ -121,6 +121,13 @@ export async function getSeckillConfigPage(q: {
     config,
   );
 }
+export async function getSeckillConfigDetail(id: string): Promise<SeckillConfig> {
+  const exactId = seckillId(id);
+  const response = await request<unknown>({ url: `/mall/promotion/seckill-configs/${exactId}` });
+  const value = config(response.data);
+  if (value.id !== exactId) throw Error('返回时段编号与查询不一致');
+  return value;
+}
 export async function getSeckillConfigList(): Promise<SeckillConfig[]> {
   const r = await request<unknown[]>({ url: '/mall/promotion/seckill-configs/list' });
   return array(r.data).map(config);

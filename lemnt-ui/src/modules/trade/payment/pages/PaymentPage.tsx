@@ -114,15 +114,16 @@ function TransactionPage({ refund }: { refund: boolean }) {
   if (!can(prefix + ':list')) return <Result status="403" title={`没有${title}列表权限`} />;
   return (
     <AdminListPage title={title}>
-      {rows.isError && (
-        <Alert
-          type="error"
-          title={`${title}读取失败`}
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable
+        loadError={
+          rows.isError
+            ? {
+                title: `${title}读取失败`,
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: refund ? ['orderNo', 'channelTradeNo'] : [] }}
         statusTabs={transactionStatusTabs(states, filters.status, (status) => {
           setFilters((current) => ({ ...current, status }));

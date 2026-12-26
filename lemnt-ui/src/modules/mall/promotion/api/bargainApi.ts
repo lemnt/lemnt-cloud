@@ -177,7 +177,13 @@ export async function getBargainHelpPage(q: {
   pageNum: number;
   pageSize: number;
 }) {
-  return page(await request<unknown>({ url: '/mall/promotion/bargain-helps', params: q }), help);
+  const result = page(
+    await request<unknown>({ url: '/mall/promotion/bargain-helps', params: q }),
+    help,
+  );
+  if (q.recordId && result.records.some((row) => row.recordId !== q.recordId))
+    throw Error('返回的助力记录与当前砍价记录不匹配');
+  return result;
 }
 
 /** 新增和编辑的基础信息步骤共用保存请求的名称与时间校验。 */

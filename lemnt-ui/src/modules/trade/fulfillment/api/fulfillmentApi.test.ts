@@ -291,3 +291,25 @@ it('订单运单过滤与汇总一致，状态计数忽略当前状态和分页'
   mockedRequest.mockResolvedValueOnce({ data: { total: 1, counts: { UNKNOWN: 1 } } });
   await expect(getOrderStatusCounts(q)).rejects.toThrow('未知订单状态');
 });
+
+it('按订单主键解析真实业务订单号且保持精确长编号，错误响应不能导航', async () => {
+  const { getOrderReference } = await import('./fulfillmentApi');
+  const orderId = '9223372036854775807';
+  const data = { orderId, orderNo: 'TR123' };
+  mockedRequest.mockResolvedValue({ data });
+  expect(await getOrderReference(orderId)).toEqual(data);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: `/trade/admin/orders/by-id/${orderId}/reference`,
+  });
+  mockedRequest.mockResolvedValue({ data: { ...data, orderId: '9223372036854775806' } });
+  await expect(getOrderReference(orderId)).rejects.toThrow('不匹配');
+  mockedRequest.mockResolvedValue({ data: { ...data, orderId: Number.MAX_SAFE_INTEGER + 1 } });
+  await expect(getOrderReference(orderId)).rejects.toThrow('精度');
+  mockedRequest.mockResolvedValue({ data: null });
+  await expect(getOrderReference(orderId)).rejects.toThrow();
+  mockedRequest.mockClear();
+  for (const id of ['0', '01', '1e3', '9223372036854775808', '1/2']) {
+    await expect(getOrderReference(id)).rejects.toThrow('编号');
+  }
+  expect(mockedRequest).not.toHaveBeenCalled();
+});

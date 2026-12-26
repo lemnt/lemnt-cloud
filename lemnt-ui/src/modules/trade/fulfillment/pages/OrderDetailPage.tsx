@@ -15,19 +15,40 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { checkoutStatusEnum } from '../../../mall/checkout/constants';
 import { fulfillmentKeys } from '../constants';
-import { getOrder, getOrderPromotions, getRefundableItems } from '../api/fulfillmentApi';
+import {
+  getOrder,
+  getOrderReference,
+  getOrderPromotions,
+  getRefundableItems,
+} from '../api/fulfillmentApi';
 import OrderLogPanel from './OrderLogPanel';
 import OrderRemarkPanel from './OrderRemarkPanel';
 import OrderAfterSalesPanel from './OrderAfterSalesPanel';
 
 export default function OrderDetailPage() {
   const [params] = useSearchParams();
-  const no = params.get('orderNo') ?? '';
+  const no = params.get('orderNo');
+  const id = params.get('orderId');
   const location = useLocation();
   const listPath = useAdminListPath('/trade/order');
   const { can } = usePermission();
   const allowed = can('trade:fulfillment:list') && can('trade:fulfillment:query');
-  const detailNo = validBusinessKey('order', no) ? no : undefined;
+  // 订单数值主键和业务订单号不是同一个字段；只允许一种明确的深链。
+  const unambiguous = params.getAll('orderNo').length + params.getAll('orderId').length === 1;
+  const referenceId =
+    unambiguous && no === null && validBusinessKey('orderId', id) ? id : undefined;
+  const reference = useQuery({
+    queryKey: fulfillmentKeys.orderReference(referenceId),
+    queryFn: () => getOrderReference(referenceId!),
+    enabled: !!referenceId && allowed,
+    gcTime: 0,
+  });
+  const referenceNo =
+    reference.isSuccess && reference.data.orderId === referenceId
+      ? reference.data.orderNo
+      : undefined;
+  const candidate = id === null ? no : referenceNo;
+  const detailNo = unambiguous && validBusinessKey('order', candidate) ? candidate : undefined;
   const tabKeys = [
     'overview',
     'logistics',
@@ -75,6 +96,23 @@ export default function OrderDetailPage() {
     return (
       <AdminEditPage title="订单详情" onBack={back} backText={backText}>
         <Result status="403" title="没有订单详情权限" />
+      </AdminEditPage>
+    );
+  if (referenceId && !detailNo)
+    return (
+      <AdminEditPage title="订单详情" onBack={back} backText={backText}>
+        {reference.isError ? (
+          <Alert
+            type="error"
+            title="关联订单读取失败"
+            description={String(reference.error)}
+            action={<Button onClick={() => void reference.refetch()}>重试</Button>}
+          />
+        ) : reference.isSuccess ? (
+          <Result status="404" title="返回的订单编号不合法" />
+        ) : (
+          <Spin />
+        )}
       </AdminEditPage>
     );
   if (!detailNo)

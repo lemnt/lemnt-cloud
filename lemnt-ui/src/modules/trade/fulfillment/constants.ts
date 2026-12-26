@@ -24,6 +24,7 @@ export const fulfillmentKeys = {
   orderStatusCounts: (filter: OrderListFilter) =>
     ['trade', 'fulfillment', 'order-status-counts', filter] as const,
   orderWorkload: ['trade', 'fulfillment', 'order-workload'] as const,
+  orderReference: (id?: string) => ['trade', 'fulfillment', 'order-reference', id] as const,
   detail: (no?: string) => ['trade', 'fulfillment', 'detail', no] as const,
   refundableItems: (no?: string) => ['trade', 'fulfillment', 'refundable-items', no] as const,
   orderPromotions: (no?: string) => ['trade', 'fulfillment', 'order-promotions', no] as const,
