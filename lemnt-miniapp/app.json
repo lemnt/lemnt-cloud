@@ -39,11 +39,22 @@
     "pages/bargain-detail/index",
     "pages/bargain-records/index",
     "pages/point-mall/index",
-    "pages/point-mall-detail/index"
+    "pages/point-mall-detail/index",
+    "pages/category/index",
+    "pages/search/index",
+    "pages/checkout/index",
+    "pages/profile/index",
+    "pages/password/index",
+    "pages/address-edit/index",
+    "pages/payment-result/index"
   ],
   "window": {
-    "navigationBarTitleText": "lemnt 商城",
+    "navigationBarTitleText": "LEMNT 商城",
     "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#ffffff"
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f5f7fa"
+  },
+  "usingComponents": {
+    "mall-tabbar": "/components/mall-tabbar/index"
   }
 }

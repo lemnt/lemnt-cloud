@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createCombinationClient } = require('../../services/combination');
 
-Page({
+registerPage({
   data: { ready: config.memberApiReady, loading: false, error: '', rows: [], pageNum: 1, total: 0 },
   onLoad() {
     this.client = createCombinationClient({

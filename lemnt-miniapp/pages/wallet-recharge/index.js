@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const runtime = require('../../services/orderRuntime');
 const { decodePrepay, loginCode, requestPayment } = require('../../services/payment');
@@ -10,7 +11,7 @@ const STATUS_LABEL = Object.freeze({
 });
 const MONEY = /^\d+\.\d{2}$/;
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

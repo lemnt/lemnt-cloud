@@ -1,5 +1,6 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/memberRuntime');
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loggedIn: false,

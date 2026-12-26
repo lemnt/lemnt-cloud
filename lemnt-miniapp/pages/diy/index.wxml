@@ -1,9 +1,10 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view class="title">{{template.name || '装修页面'}}</view>
+  <view class="title">{{template.name || '商城专题'}}</view>
   <view wx:if="{{!ready}}" class="notice">商城服务暂未启用。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
-  <diy-renderer items="{{items}}"/>
-  <view wx:if="{{!items.length &amp;&amp; !error &amp;&amp; !loading}}" class="notice">当前装修页面暂无组件。</view>
-  <button bindtap="refresh" disabled="{{loading || !ready}}">刷新</button>
+  <diy-renderer items="{{items}}" theme="{{themeName}}"/>
+  <view wx:if="{{!items.length && !error && !loading}}" class="notice">当前专题暂无可展示内容。</view>
+  <button class="text-button" bindtap="refresh" disabled="{{loading || !ready}}">刷新</button>
   <navigator url="/pages/store/index">返回商城</navigator>
 </view>

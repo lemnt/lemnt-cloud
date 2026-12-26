@@ -1,40 +1,59 @@
-<view wx:for="{{items}}" wx:key="key" class="diy-block">
-  <block wx:if="{{item.type === 'carousel'}}">
-    <swiper wx:if="{{item.items.length}}" class="carousel" autoplay interval="3000" circular>
-      <swiper-item wx:for="{{item.items}}" wx:for-item="img" wx:key="key" data-url="{{img.url}}" bindtap="tap">
-        <image src="{{img.imgUrl}}" mode="aspectFill" class="carousel-img"/>
-      </swiper-item>
-    </swiper>
-    <view wx:if="{{item.message}}" class="notice">{{item.message}}</view>
-  </block>
-  <block wx:elif="{{item.type === 'image'}}">
-    <image wx:if="{{item.imgUrl}}" src="{{item.imgUrl}}" mode="widthFix" class="image" data-url="{{item.url}}" bindtap="tap"/>
-    <view wx:else class="notice">图片地址无效</view>
-  </block>
-  <block wx:elif="{{item.type === 'title'}}">
-    <view class="block-title">{{item.title}}</view>
-    <view class="description">{{item.description}}</view>
-  </block>
-  <block wx:elif="{{item.type === 'notice'}}">
-    <view wx:for="{{item.items}}" wx:for-item="notice" wx:key="key" class="notice-bar" data-url="{{notice.url}}" bindtap="tap">{{notice.text}}</view>
-  </block>
-  <block wx:elif="{{item.type === 'grid'}}">
-    <view class="grid">
-      <view wx:for="{{item.items}}" wx:for-item="cell" wx:key="key" class="grid-cell" data-url="{{cell.url}}" bindtap="tap">
-        <image wx:if="{{cell.iconUrl}}" src="{{cell.iconUrl}}" class="grid-icon"/>
-        <view>{{cell.title}}</view>
+<view class="theme-{{theme}}">
+  <view wx:for="{{items}}" wx:key="key" class="diy-block">
+    <block wx:if="{{item.type === 'carousel'}}">
+      <swiper wx:if="{{item.items.length}}" class="carousel" autoplay interval="3000" circular indicator-dots>
+        <swiper-item wx:for="{{item.items}}" wx:for-item="img" wx:key="key" data-url="{{img.url}}" bindtap="tap">
+          <image src="{{img.imgUrl}}" mode="aspectFill" class="carousel-img"/>
+        </swiper-item>
+      </swiper>
+    </block>
+    <block wx:elif="{{item.type === 'image'}}">
+      <image wx:if="{{item.imgUrl}}" src="{{item.imgUrl}}" mode="widthFix" class="image" data-url="{{item.url}}" bindtap="tap"/>
+    </block>
+    <block wx:elif="{{item.type === 'title'}}">
+      <view class="block-title">{{item.title}}</view>
+      <view class="description">{{item.description}}</view>
+    </block>
+    <block wx:elif="{{item.type === 'notice'}}">
+      <view wx:for="{{item.items}}" wx:for-item="notice" wx:key="key" class="notice-bar" data-url="{{notice.url}}" bindtap="tap">{{notice.text}}</view>
+    </block>
+    <block wx:elif="{{item.type === 'grid'}}">
+      <view class="grid">
+        <view wx:for="{{item.items}}" wx:for-item="cell" wx:key="key" class="grid-cell" data-url="{{cell.url}}" bindtap="tap">
+          <image wx:if="{{cell.iconUrl}}" src="{{cell.iconUrl}}" class="grid-icon" mode="aspectFit"/>
+          <view wx:else class="grid-icon fallback-icon">›</view>
+          <view>{{cell.title}}</view>
+        </view>
       </view>
-    </view>
-  </block>
-  <view wx:elif="{{item.type === 'divider'}}" class="divider"/>
-  <block wx:elif="{{item.type === 'resource'}}">
-    <view class="block-title">{{item.title}}</view>
-    <view wx:for="{{item.rows}}" wx:for-item="resource" wx:key="id" class="resource-row" data-url="{{resource.url}}" bindtap="tap">
-      <image wx:if="{{resource.image}}" src="{{resource.image}}" mode="aspectFill" class="resource-image"/>
-      <view class="resource-text"><view>{{resource.title}}</view><view class="description">{{resource.detail}}</view></view>
-    </view>
-    <view wx:if="{{item.message}}" class="notice">{{item.message}}</view>
-    <view class="link" data-url="{{item.url}}" bindtap="tap">查看更多</view>
-  </block>
-  <view wx:else class="notice">{{item.message}}：{{item.name}}</view>
+    </block>
+    <view wx:elif="{{item.type === 'divider'}}" class="divider"/>
+    <block wx:elif="{{item.type === 'resource'}}">
+      <view class="section-heading">
+        <view class="block-title">{{item.title}}</view>
+        <view class="link" data-url="{{item.url}}" bindtap="tap">查看更多 ›</view>
+      </view>
+      <view class="resource-grid" wx:if="{{item.resourceType === 'ProductList'}}">
+        <view wx:for="{{item.rows}}" wx:for-item="resource" wx:key="id" class="resource-tile" data-url="{{resource.url}}" bindtap="tap">
+          <image wx:if="{{resource.image}}" src="{{resource.image}}" class="tile-image" mode="aspectFill"/>
+          <view wx:else class="tile-image placeholder">暂无商品图</view>
+          <view class="tile-body">
+            <view>{{resource.title}}</view>
+            <view class="price">{{resource.detail}}</view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="resource-list">
+        <view wx:for="{{item.rows}}" wx:for-item="resource" wx:key="id" class="resource-row" data-url="{{resource.url}}" bindtap="tap">
+          <image wx:if="{{resource.image}}" src="{{resource.image}}" class="resource-image" mode="aspectFill"/>
+          <view class="resource-text">
+            <view>{{resource.title}}</view>
+            <view class="description">{{resource.detail}}</view>
+          </view>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+      <view wx:if="{{item.message}}" class="description resource-message">{{item.message}}</view>
+    </block>
+    <!-- 未支持或无效组件仅安全跳过；普通消费者不显示后台配置错误。 -->
+  </view>
 </view>

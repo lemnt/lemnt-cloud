@@ -1,31 +1,53 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view>
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
-  <button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
+  <button wx:if="{{ready && !loggedIn}}" type="primary" bindtap="login">登录后查看订单</button>
   <block wx:if="{{loggedIn}}">
     <scroll-view scroll-x class="tabs">
-      <view wx:for="{{tabs}}" wx:key="label" class="tab {{index === active ? 'active' : ''}}" data-index="{{index}}" bindtap="switchTab">{{item.label}}<text wx:if="{{counts[index]}}">({{counts[index]}})</text></view>
+      <view wx:for="{{tabs}}" wx:key="label" class="tab {{index === active ? 'active' : ''}}" data-index="{{index}}" bindtap="switchTab">{{item.label}}<text wx:if="{{counts[index]}}"> ({{counts[index]}})</text></view>
     </scroll-view>
-    <button bindtap="reload" disabled="{{loading}}">刷新</button>
-    <view wx:if="{{!records.length}}" class="description">暂无订单</view>
+    <view class="section-heading">
+      <text class="description">订单记录</text>
+      <button class="text-button" bindtap="reload" disabled="{{loading}}">刷新</button>
+    </view>
+    <view wx:if="{{loading && !records.length}}" class="loading">正在读取订单…</view>
+    <view wx:elif="{{!records.length && !error}}" class="empty">
+      <view class="section-title">暂无订单</view>
+      <navigator url="/pages/store/index" open-type="reLaunch" class="button primary">去逛逛</navigator>
+    </view>
     <view wx:for="{{records}}" wx:key="orderNo" class="card">
-      <view class="list-row"><text>{{item.orderNo}}</text><text class="status">{{item.statusLabel}}</text></view>
-      <view wx:for="{{item.items}}" wx:for-item="row" wx:key="orderItemId" class="list-row">
-        <image wx:if="{{row.picUrl}}" src="{{row.picUrl}}" class="thumb" mode="aspectFill"/>
-        <text class="item-name">{{row.spuName || row.productName}} ×{{row.quantity}}</text>
-        <text>￥{{row.lineAmount}}</text>
+      <view class="navigator-row" data-order="{{item.orderNo}}" bindtap="goDetail">
+        <text class="grow description">{{item.orderNo}}</text>
+        <text class="tag">{{item.statusLabel}}</text>
+        <text class="chevron">›</text>
       </view>
-      <view class="list-row">实付 ￥{{item.totalAmount}}<text wx:if="{{item.activeRefund}}" class="tag">售后中</text></view>
-      <view class="row">
-        <button size="mini" data-order="{{item.orderNo}}" bindtap="goDetail">详情</button>
-        <button wx:if="{{item.canPay}}" type="primary" size="mini" data-order="{{item.orderNo}}" bindtap="goCashier">去支付</button>
+      <view wx:for="{{item.items}}" wx:for-item="row" wx:key="orderItemId" class="product-line" data-order="{{item.orderNo}}" bindtap="goDetail">
+        <image wx:if="{{row.picUrl}}" src="{{row.picUrl}}" class="thumb" mode="aspectFill"/>
+        <view wx:else class="thumb image-placeholder">商品</view>
+        <view class="grow">
+          <view class="product-name">{{row.spuName || row.productName}}</view>
+          <view class="row between">
+            <text class="price">¥{{row.lineAmount}}</text>
+            <text class="description">×{{row.quantity}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="row between list-row">
+        <text wx:if="{{item.activeRefund}}" class="tag hot">售后中</text>
+        <view class="grow"/>
+        <text class="description">实付</text>
+        <text class="price">¥{{item.totalAmount}}</text>
+      </view>
+      <view class="row order-actions">
         <button wx:if="{{item.canCancel}}" size="mini" data-order="{{item.orderNo}}" bindtap="cancel">取消订单</button>
         <button wx:if="{{item.canReceive}}" size="mini" data-order="{{item.orderNo}}" bindtap="receive">确认收货</button>
-        <button wx:if="{{item.canComment}}" size="mini" data-order="{{item.orderNo}}" bindtap="goComment">去评价</button>
         <button wx:if="{{item.canAfterSale}}" size="mini" data-order="{{item.orderNo}}" bindtap="goAfterSale">申请售后</button>
+        <button wx:if="{{item.canComment}}" size="mini" type="primary" data-order="{{item.orderNo}}" bindtap="goComment">去评价</button>
+        <button wx:if="{{item.canPay}}" size="mini" type="primary" data-order="{{item.orderNo}}" bindtap="goCashier">去支付</button>
       </view>
     </view>
-    <view wx:if="{{hasMore}}" class="description">已显示 {{records.length}} / {{total}}</view>
-    <view class="row"><navigator url="/pages/member/index">会员中心</navigator><navigator url="/pages/index/index" open-type="reLaunch">返回商城</navigator></view>
+    <view wx:if="{{hasMore}}" class="pagination">已显示 {{records.length}} / {{total}} · 上拉加载</view>
+    <navigator url="/pages/after-sale-list/index" class="button secondary">售后中心</navigator>
   </block>
 </view>

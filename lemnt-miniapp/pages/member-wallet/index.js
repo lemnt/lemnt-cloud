@@ -1,6 +1,7 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

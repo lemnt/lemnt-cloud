@@ -1,0 +1,25 @@
+<view class="card">
+  <view class="section-title">收货地址</view>
+  <picker wx:if="{{addresses.length}}" range="{{addresses}}" range-key="label" value="{{addressIndex}}" bindchange="chooseAddress" disabled="{{loading || pendingOrder || order}}">
+    <view class="navigator-row">
+      <text class="grow">{{address.label}}</text>
+      <text class="chevron">›</text>
+    </view>
+  </picker>
+  <view wx:else class="description">请登录并选择本人收货地址。</view>
+  <button size="mini" bindtap="manageAddresses" disabled="{{loading || pendingOrder || order}}">管理收货地址</button>
+</view>
+<view wx:if="{{pendingOrder}}" class="card">
+  <view class="section-title">原活动提单未确认</view>
+  <view class="notice">{{pendingOrder.legacy ? '旧版记录未保存原始内容，请先核验原订单，不可更换载荷。' : '重试沿用原活动、SKU、地址与请求编号。'}}</view>
+  <button wx:if="{{!pendingOrder.legacy}}" type="primary" bindtap="retryOrder" disabled="{{loading}}">重试原请求</button>
+  <navigator url="/pages/order-list/index" class="button">查看我的订单</navigator>
+</view>
+<view wx:if="{{order}}" class="card">
+  <view class="section-title">订单已创建</view>
+  <view class="description">{{order.orderNo}} · {{order.status}}</view>
+  <view class="price big">¥{{order.totalAmount}}</view>
+  <view wx:if="{{order.usePoint}}" class="description">消耗积分 {{order.usePoint}}</view>
+  <button wx:if="{{order.status === 'PENDING_PAYMENT'}}" type="primary" bindtap="goCashier" disabled="{{loading}}">去支付</button>
+  <button bindtap="goOrder" disabled="{{loading}}">查看订单</button>
+</view>

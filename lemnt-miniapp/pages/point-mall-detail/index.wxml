@@ -1,1 +1,38 @@
-<view class="container"><view class="title">积分兑换</view><view wx:if="{{!ready}}" class="notice">营销服务暂未启用。</view><view wx:if="{{error}}" class="error">{{error}}</view><button bindtap="reload" loading="{{loading}}" disabled="{{loading || !ready}}">刷新详情</button><block wx:if="{{activity}}"><view class="card"><view class="subtitle">{{activity.spuName}}</view><view wx:if="{{activity.point != null}}">最低 {{activity.point}} 积分<text wx:if="{{activity.price !== '0.00'}}"> + {{activity.price}} 元</text></view><view class="description">剩余 {{activity.stock}} / {{activity.totalStock}} 件</view></view><view wx:for="{{activity.products}}" wx:key="skuId" class="card"><view>SKU {{item.skuId}}</view><view>{{item.point}} 积分<text wx:if="{{item.price !== '0.00'}}"> + {{item.price}} 元</text></view><view class="description">限兑 {{item.exchangeCount}} 次 · 剩余 {{item.stock}} 件</view></view><view wx:if="{{address}}" class="description">收货地址：{{address.label}}</view><view wx:if="{{order}}" class="success">订单{{order.status === 'PAID' ? '已完成' : '已创建'}}：{{order.orderNo}}，应付 {{order.totalAmount}} 元，消耗积分 {{order.usePoint}}。{{order.status === 'PAID' ? '零元兑换已自动完成。' : ''}}</view><button wx:if="{{order && order.status === 'PENDING_PAYMENT'}}" type="primary" bindtap="goCashier" disabled="{{loading}}">去支付</button><button type="primary" bindtap="exchange" disabled="{{loading || activity.stock === 0}}">{{activity.stock === 0 ? '已兑完' : '立即兑换'}}</button></block><navigator url="/pages/point-mall/index">返回积分商城</navigator></view>
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container has-footer">
+  <view wx:if="{{!ready}}" class="notice">营销服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{loading && !activity}}" class="loading">正在读取活动详情…</view>
+  <block wx:if="{{activity}}">
+    <image wx:if="{{activity.picUrl}}" class="hero-cover activity-cover" src="{{activity.picUrl}}" mode="aspectFit"/>
+    <view class="card">
+      <view class="tag hot">积分兑换</view>
+      <view class="title">{{activity.spuName || activity.name}}</view>
+      <view wx:if="{{selectedSku}}" class="price big">{{selectedSku.point}} 积分<text wx:if="{{selectedSku.price !== '0.00'}}"> + ¥{{selectedSku.price}}</text></view>
+      <view class="description">剩余 {{activity.stock}} / {{activity.totalStock}} 件</view>
+      <view class="description">兑换金额和积分以服务端结果为准</view>
+      <view wx:if="{{activity.startTime}}" class="description">{{activity.startTime}} 至 {{activity.endTime}}</view>
+    </view>
+    <view class="card">
+      <view class="section-title">活动规格</view>
+      <view wx:for="{{activity.products}}" wx:key="skuId" class="navigator-row {{selectedSkuId === item.skuId ? 'selected' : ''}}" data-id="{{item.skuId}}" bindtap="selectSku">
+        <view class="check-indicator {{selectedSkuId === item.skuId ? 'selected' : ''}}">✓</view>
+        <view class="grow">
+          <view class="product-name">{{item.label}}</view>
+          <view class="price">{{item.point}} 积分<text wx:if="{{item.price !== '0.00'}}"> + ¥{{item.price}}</text></view>
+          <view class="description">限兑 {{item.exchangeCount}} 次 · 剩余 {{item.stock}} 件</view>
+        </view>
+      </view>
+    </view>
+    <include src="../../templates/activity-address.wxml"/>
+  </block>
+  <button class="text-button" bindtap="reload" loading="{{loading}}" disabled="{{loading || !ready}}">刷新详情</button>
+</view>
+<view wx:if="{{ready && activity && !pendingOrder && !order}}" class="action-bar">
+  <view class="grow">
+    <view class="description">积分兑换</view>
+    <view wx:if="{{selectedSku}}" class="price">{{selectedSku.point}} 积分<text wx:if="{{selectedSku.price !== '0.00'}}"> + ¥{{selectedSku.price}}</text></view>
+  </view>
+  <button wx:if="{{loggedIn}}" type="primary" bindtap="exchange" disabled="{{loading || !selectedSku || !address || selectedSku.stock === 0}}">立即兑换</button>
+  <button wx:else type="primary" bindtap="login">登录后参与</button>
+</view>

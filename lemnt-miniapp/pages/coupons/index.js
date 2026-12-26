@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createTradeClient } = require('../../services/trade');
 const { decodeOffers, decodeWallet, decodeClaim } = require('../../services/storefront');
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,

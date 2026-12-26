@@ -26,7 +26,11 @@ public final class CartResConverter {
                         value.productCode(),
                         value.unitPrice(),
                         value.availableStock(),
-                        value.sellable());
+                        value.sellable(),
+                        value.spuId(),
+                        value.spuName(),
+                        value.specLabel(),
+                        value.picUrl());
     }
 
     /**

@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 const { afterSalePromotion } = require('../../services/orderPromotion');
 const { decodePaymentStatus } = require('../../services/paymentStatus');
@@ -15,7 +16,7 @@ const STATUS_LABEL = Object.freeze({
 });
 const TYPE_LABEL = Object.freeze({ REFUND_ONLY: '仅退款', RETURN_REFUND: '退货退款' });
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

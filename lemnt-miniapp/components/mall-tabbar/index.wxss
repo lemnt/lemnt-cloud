@@ -1,0 +1,44 @@
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  background: #fff;
+  border-top: 1rpx solid #e5ebf2;
+  padding: 10rpx 16rpx 12rpx;
+  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+}
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5rpx;
+  background: transparent;
+  color: #6a778a;
+  font-size: 22rpx;
+  line-height: 1.35;
+  padding: 7rpx;
+  margin: 0;
+  border-radius: 12rpx;
+  border: 0;
+}
+.tabbar-item::after {
+  border: 0;
+}
+.icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+.active {
+  font-weight: 600;
+  color: #245de7;
+}
+.active.theme-teal {
+  color: #087e70;
+}
+.active.theme-slate {
+  color: #465e91;
+}

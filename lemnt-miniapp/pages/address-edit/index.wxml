@@ -1,0 +1,22 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container has-footer">
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{success}}" class="success">{{success}}</view>
+  <button wx:if="{{ready && !loggedIn}}" bindtap="login">会员登录</button>
+  <view wx:if="{{loading && !editing}}" class="loading">正在读取地址…</view>
+  <view wx:if="{{loggedIn && editing}}" class="card form-card">
+    <view class="section-title">{{editId ? '编辑收货地址' : '新增收货地址'}}</view>
+    <label class="field">收件人<input value="{{form.name}}" maxlength="80" data-field="name" bindinput="input" disabled="{{loading}}" placeholder="姓名"/></label>
+    <label class="field">手机号<input value="{{form.mobile}}" maxlength="21" data-field="mobile" bindinput="input" disabled="{{loading}}" placeholder="联系电话"/></label>
+    <label class="field">区县行政区划代码<input type="number" value="{{form.areaId}}" maxlength="19" data-field="areaId" bindinput="input" placeholder="请输入实际区县代码" disabled="{{loading}}"/></label>
+    <label class="field">详细地址<textarea value="{{form.detailAddress}}" maxlength="500" data-field="detailAddress" bindinput="input" placeholder="街道及门牌号" disabled="{{loading}}"/></label>
+    <view class="switch-row">
+      <text>设为默认地址</text>
+      <switch color="{{themePrimary}}" checked="{{form.defaultStatus}}" bindchange="toggle" disabled="{{loading}}"/>
+    </view>
+  </view>
+</view>
+<view wx:if="{{loggedIn && ready && editing}}" class="action-bar">
+  <button class="grow button" type="primary" bindtap="saveAndBack" loading="{{loading}}" disabled="{{loading}}">保存地址</button>
+</view>

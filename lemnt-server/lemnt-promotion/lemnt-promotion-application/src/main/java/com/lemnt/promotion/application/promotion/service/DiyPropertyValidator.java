@@ -26,6 +26,8 @@ public final class DiyPropertyValidator {
     private static final Set<String> ALLOWED_PAGES =
             Set.of(
                     "store",
+                    "search",
+                    "category",
                     "index",
                     "member",
                     "member-login",

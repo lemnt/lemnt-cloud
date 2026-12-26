@@ -1,0 +1,18 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container has-tabs">
+  <view class="search-box" bindtap="openSearch">搜索商品名称</view>
+  <view wx:if="{{!ready}}" class="notice">商城服务暂未开放。</view>
+  <scroll-view scroll-x class="tabs" enable-flex>
+    <view wx:for="{{categories}}" wx:key="id" class="tab {{categoryIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="selectCategory">{{item.name}}</view>
+  </scroll-view>
+  <view class="filter-bar">
+    <picker range="{{sorts}}" range-key="name" value="{{sortIndex}}" bindchange="sort" disabled="{{loading || !ready}}">
+      <view class="filter-label">{{sorts[sortIndex].name}} ›</view>
+    </picker>
+    <text class="description">共 {{total}} 件</text>
+    <button size="mini" bindtap="search" disabled="{{loading || !ready}}">刷新</button>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <include src="../../templates/product-grid.wxml"/>
+</view>
+<mall-tabbar active="category" theme="{{themeName}}"/>

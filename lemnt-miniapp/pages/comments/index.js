@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createCommentClient } = require('../../services/comments');
 const { id } = require('../../services/storefront');
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,

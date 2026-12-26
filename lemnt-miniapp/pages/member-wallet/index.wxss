@@ -1,0 +1,5 @@
+.balance-card .button {
+  color: var(--mall-primary, #245de7);
+  background: #fff;
+  border-color: #fff;
+}

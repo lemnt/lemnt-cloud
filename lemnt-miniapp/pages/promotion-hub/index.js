@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createPromotionHubClient } = require('../../services/promotionHub');
 
@@ -8,7 +9,7 @@ const DETAIL = {
   POINT: '/pages/point-mall-detail/index?id=',
 };
 
-Page({
+registerPage({
   data: { ready: config.memberApiReady, loading: false, error: '', sections: [] },
   onLoad() {
     this.client = createPromotionHubClient({

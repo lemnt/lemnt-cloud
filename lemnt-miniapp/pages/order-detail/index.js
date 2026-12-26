@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 const { orderPromotion } = require('../../services/orderPromotion');
 
@@ -12,7 +13,7 @@ const STATUS_LABEL = Object.freeze({
   REFUNDED: '已退款',
 });
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

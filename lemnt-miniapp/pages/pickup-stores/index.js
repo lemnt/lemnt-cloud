@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createPickUpClient } = require('../../services/pickup');
 
-Page({
+registerPage({
   data: { ready: config.memberApiReady, loading: false, error: '', stores: [] },
   onLoad() {
     this.client = createPickUpClient({

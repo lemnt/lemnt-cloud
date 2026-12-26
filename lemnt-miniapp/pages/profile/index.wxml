@@ -1,0 +1,46 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container">
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{success}}" class="success">{{success}}</view>
+  <button wx:if="{{ready && !loggedIn}}" type="primary" bindtap="login">会员登录</button>
+  <view wx:if="{{loading && !profile}}" class="loading">正在读取会员资料…</view>
+  <block wx:if="{{loggedIn && profile}}">
+    <view class="card form-card">
+      <view class="row tight">
+        <image wx:if="{{profile.avatar}}" src="{{profile.avatar}}" mode="aspectFill" class="avatar"/>
+        <view wx:else class="avatar">会员</view>
+        <view class="grow">
+          <view class="section-title">个人资料</view>
+          <view class="description">会员编号 {{profile.memberNo}}</view>
+        </view>
+      </view>
+      <label class="field">昵称<input value="{{form.nickname}}" maxlength="80" data-field="nickname" bindinput="input" disabled="{{loading}}"/></label>
+      <label class="field">邮箱<input value="{{form.email}}" maxlength="254" data-field="email" bindinput="input" disabled="{{loading}}" placeholder="选填"/></label>
+      <label class="field">头像 HTTPS 地址<input value="{{form.avatar}}" maxlength="500" data-field="avatar" bindinput="input" disabled="{{loading}}" placeholder="https://"/></label>
+      <picker range="{{['未知','男','女']}}" value="{{form.sex}}" bindchange="sex" disabled="{{loading}}">
+        <view class="navigator-row">
+          <text class="grow">性别</text>
+          <text class="description">{{form.sex === 1 ? '男' : form.sex === 2 ? '女' : '未知'}}</text>
+          <text class="chevron">›</text>
+        </view>
+      </picker>
+      <picker mode="date" value="{{form.birthday}}" bindchange="birthday" disabled="{{loading}}">
+        <view class="navigator-row">
+          <text class="grow">生日</text>
+          <text class="description">{{form.birthday || '选择日期'}}</text>
+          <text class="chevron">›</text>
+        </view>
+      </picker>
+      <button type="primary" bindtap="save" loading="{{loading}}" disabled="{{loading}}">保存资料</button>
+    </view>
+  </block>
+  <view wx:if="{{loggedIn}}" class="card">
+    <navigator url="/pages/password/index" class="navigator-row">
+      <text class="grow">修改密码</text>
+      <text class="chevron">›</text>
+    </navigator>
+    <button bindtap="refresh" disabled="{{loading}}">刷新登录会话</button>
+    <button class="danger" bindtap="logout" disabled="{{loading}}">退出登录</button>
+  </view>
+</view>

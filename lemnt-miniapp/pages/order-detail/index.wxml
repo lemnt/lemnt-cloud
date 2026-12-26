@@ -1,19 +1,32 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
   <view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
   <block wx:if="{{loggedIn}}">
+    <view wx:if="{{loading && !order}}" class="loading">正在读取订单详情…</view>
+    <view wx:if="{{order}}" class="state-header">
+      <view class="title">{{order.statusLabel}}</view>
+      <view class="description">订单 {{order.orderNo}}</view>
+      <view wx:if="{{order.activeRefund}}" class="tag hot">售后中</view>
+    </view>
     <view wx:if="{{order}}" class="card">
-      <view class="title">订单 {{order.orderNo}}</view>
-      <view class="list-row">状态：{{order.statusLabel}}<text wx:if="{{order.activeRefund}}" class="tag">售后中</text></view>
-      <view class="list-row" wx:if="{{order.createTime}}">下单时间：{{order.createTime}}</view>
-      <view class="list-row">实付 ￥{{order.totalAmount}}</view>
-      <view wx:for="{{order.items}}" wx:for-item="row" wx:key="orderItemId" class="list-row">
+      <view class="section-title">订单商品</view>
+      <view wx:for="{{order.items}}" wx:for-item="row" wx:key="orderItemId" class="product-line">
         <image wx:if="{{row.picUrl}}" src="{{row.picUrl}}" class="thumb" mode="aspectFill"/>
-        <text class="item-name">{{row.spuName || row.productName}} ×{{row.quantity}}</text>
-        <text>￥{{row.lineAmount}}</text>
-        <view class="description" wx:if="{{row.refundedQuantity != null}}">已退 {{row.refundedQuantity}} 件，可申请 {{row.refundableQuantity}} 件</view>
-        <view class="description" wx:if="{{row.specs && row.specs.length}}">规格：<text wx:for="{{row.specs}}" wx:for-item="p" wx:key="specValueId">{{p.specName}} {{p.specValueName}} </text></view>
+        <view class="grow">
+          <view class="product-name">{{row.spuName || row.productName}}</view>
+          <view class="row between">
+            <text class="price">¥{{row.lineAmount}}</text>
+            <text class="description">×{{row.quantity}}</text>
+          </view>
+          <view class="description" wx:if="{{row.refundedQuantity != null}}">已退 {{row.refundedQuantity}} 件，可申请 {{row.refundableQuantity}} 件</view>
+          <view class="description" wx:if="{{row.specs && row.specs.length}}">规格：<text wx:for="{{row.specs}}" wx:for-item="p" wx:key="specValueId">{{p.specName}} {{p.specValueName}} </text></view>
+        </view>
+      </view>
+      <view class="row between list-row">
+        <text>实付</text>
+        <text class="price">¥{{order.totalAmount}}</text>
       </view>
       <view class="row">
         <button wx:if="{{order.canPay}}" type="primary" size="mini" bindtap="goCashier">去支付</button>
@@ -28,7 +41,8 @@
       <view class="list-row">门店：{{order.pickUpStoreName}}</view>
       <view class="list-row" wx:if="{{order.pickUpStoreAddress}}">{{order.pickUpStoreAddress}}</view>
       <view class="list-row" wx:if="{{order.pickUpStorePhone}}">电话：{{order.pickUpStorePhone}}</view>
-      <view class="list-row">核销码：{{order.pickUpVerifyCode}}</view>
+      <view class="description">核销码</view>
+      <view class="price big">{{order.pickUpVerifyCode}}</view>
       <view class="description">请到店出示核销码</view>
     </view>
     <view wx:if="{{order && order.shipment}}" class="card">
@@ -44,6 +58,17 @@
         <view wx:for="{{tracks}}" wx:key="time" class="list-row">{{item.time}} {{item.description}}</view>
       </view>
     </view>
+    <view wx:if="{{order}}" class="card">
+      <view class="section-title">订单信息</view>
+      <view class="row between list-row">
+        <text class="description">订单编号</text>
+        <text>{{order.orderNo}}</text>
+      </view>
+      <view wx:if="{{order.createTime}}" class="row between list-row">
+        <text class="description">下单时间</text>
+        <text>{{order.createTime}}</text>
+      </view>
+    </view>
     <view wx:if="{{quotaError}}" class="error">{{quotaError}}</view>
     <view wx:if="{{promotionError}}" class="error">{{promotionError}}，请刷新重试</view>
     <view wx:if="{{promotion}}" class="card">
@@ -54,6 +79,7 @@
       <view class="list-row">调价差额 ￥{{promotion.summary.adjustmentAmount == null ? '未记录' : promotion.summary.adjustmentAmount}}</view>
       <view wx:for="{{promotion.promotions}}" wx:key="viewKey" class="list-row">{{item.promotionName || '名称未记录'}}：￥{{item.discountAmount == null ? '未记录' : item.discountAmount}}<view wx:for="{{item.items}}" wx:for-item="allocation" wx:key="viewKey" class="description">明细 {{allocation.orderItemId}} · 商品优惠 ￥{{allocation.discountAmount}} · 运费优惠 ￥{{allocation.deliveryDiscountPrice}}</view></view>
     </view>
-    <navigator url="/pages/order-list/index">返回订单列表</navigator>
+    <navigator url="/pages/kefu/index" class="button secondary">联系客服</navigator>
+    <navigator url="/pages/order-list/index" class="button">返回订单列表</navigator>
   </block>
 </view>

@@ -1,1 +1,42 @@
-<view class="container"><view class="title">商品收藏</view><view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{!ready}}">服务暂未启用</view><button wx:if="{{!loggedIn}}" bindtap="login">登录后查看</button><block wx:else><button bindtap="load" loading="{{loading}}" disabled="{{loading}}">刷新</button><view wx:if="{{!loading &amp;&amp; !rows.length}}">暂无记录</view><button bindtap="selectAll" disabled="{{loading || !rows.length}}">全选/取消当前页</button><button bindtap="removeSelected" disabled="{{loading || !selected.length}}">批量取消收藏</button><checkbox-group bindchange="selection"><view wx:for="{{rows}}" wx:key="id" class="card"><label><checkbox value="{{item.spuId}}" checked="{{item.checked}}" disabled="{{loading}}"/>选择此商品</label><image wx:if="{{item.picUrl}}" src="{{item.picUrl}}" style="width:120rpx;height:120rpx"/><view>{{item.spuName || '商品资料不可用'}}</view><view wx:if="{{item.price}}">¥{{item.price}}</view><button data-id="{{item.spuId}}" bindtap="product" disabled="{{loading}}">查看商品</button><button data-id="{{item.spuId}}" bindtap="remove" disabled="{{loading}}">取消收藏</button></view></checkbox-group><view class="row"><button data-delta="-1" bindtap="page" disabled="{{loading || pageNum === 1}}">上一页</button><view>{{pageNum}}页 · 共{{total}}条</view><button data-delta="1" bindtap="page" disabled="{{loading || pageNum * 20 >= total}}">下一页</button></view></block></view>
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{!ready}}" class="notice">服务暂未开放。</view>
+  <button wx:if="{{ready && !loggedIn}}" type="primary" bindtap="login">登录后查看</button>
+  <block wx:if="{{loggedIn}}">
+    <view class="section-heading">
+      <text class="description">共 {{total}} 条记录</text>
+      <view class="row">
+        <button class="text-button" bindtap="load" loading="{{loading}}" disabled="{{loading}}">刷新</button>
+        <button class="text-button" bindtap="toggleManage" disabled="{{loading}}">{{managing ? '完成' : '管理'}}</button>
+      </view>
+    </view>
+    <view wx:if="{{managing}}" class="card row">
+      <button size="mini" bindtap="selectAll" disabled="{{loading || !rows.length}}">全选/取消</button>
+      <button size="mini" class="danger" bindtap="confirmRemove" disabled="{{loading || !selected.length}}">批量取消收藏</button>
+    </view>
+    <view wx:if="{{loading && !rows.length}}" class="loading">正在读取记录…</view>
+    <view wx:elif="{{!rows.length && !error}}" class="empty">
+      <view class="section-title">暂无商品收藏</view>
+      <navigator url="/pages/category/index" class="button secondary">去逛逛</navigator>
+    </view>
+    <checkbox-group bindchange="selection">
+      <view wx:for="{{rows}}" wx:key="id" class="card row tight">
+        <checkbox wx:if="{{managing}}" value="{{item.spuId}}" checked="{{item.checked}}" color="{{themePrimary}}" disabled="{{loading}}"/>
+        <image wx:if="{{item.picUrl}}" src="{{item.picUrl}}" class="thumb" mode="aspectFill" data-id="{{item.spuId}}" bindtap="product"/>
+        <view wx:else class="thumb image-placeholder">商品</view>
+        <view class="grow">
+          <view class="product-name" data-id="{{item.spuId}}" bindtap="product">{{item.spuName || '商品资料不可用'}}</view>
+          <view wx:if="{{item.price}}" class="price">¥{{item.price}}</view>
+          <button wx:if="{{managing}}" size="mini" class="danger" data-id="{{item.spuId}}" bindtap="confirmRemove" disabled="{{loading}}">取消收藏</button>
+          <button wx:else size="mini" class="secondary" data-id="{{item.spuId}}" bindtap="product" disabled="{{loading}}">查看商品</button>
+        </view>
+      </view>
+    </checkbox-group>
+    <view wx:if="{{total > 20}}" class="pagination">第 {{pageNum}} 页 · 共 {{total}} 条</view>
+    <view wx:if="{{total > 20}}" class="row">
+      <button size="mini" data-delta="-1" bindtap="page" disabled="{{loading || pageNum === 1}}">上一页</button>
+      <button size="mini" data-delta="1" bindtap="page" disabled="{{loading || pageNum * 20 >= total}}">下一页</button>
+    </view>
+  </block>
+</view>

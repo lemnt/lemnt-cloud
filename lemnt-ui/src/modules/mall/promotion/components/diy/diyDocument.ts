@@ -210,6 +210,8 @@ export function redoDiyHistory(history: DiyHistory): DiyHistory {
 // 与小程序 services/diyRender.js 的可导航页面白名单保持一致。
 const DIY_ALLOWED_PAGES = new Set([
   'store',
+  'search',
+  'category',
   'index',
   'member',
   'member-login',

@@ -1,0 +1,14 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container">
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{success}}" class="success">{{success}}</view>
+  <button wx:if="{{ready && !loggedIn}}" bindtap="login" type="primary">会员登录</button>
+  <view wx:if="{{loggedIn}}" class="card form-card">
+    <view class="section-title">修改密码</view>
+    <label class="field">原密码<input password="{{true}}" value="{{oldPassword}}" data-field="oldPassword" bindinput="input" disabled="{{loading}}" placeholder="请输入原密码"/></label>
+    <label class="field">新密码<input password="{{true}}" value="{{newPassword}}" data-field="newPassword" bindinput="input" disabled="{{loading}}" placeholder="至少10字符，最多72字节"/></label>
+    <view class="notice">密码修改成功后，需要重新登录当前设备。</view>
+    <button type="primary" loading="{{loading}}" bindtap="password" disabled="{{loading}}">修改密码并退出</button>
+  </view>
+</view>

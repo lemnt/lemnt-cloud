@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createSeckillClient } = require('../../services/seckill');
 
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,

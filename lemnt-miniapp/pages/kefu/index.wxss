@@ -1,28 +1,12 @@
-.container {
-  padding: 24rpx;
-}
-.card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 24rpx;
-}
-.title {
-  font-size: 36rpx;
-  font-weight: 600;
-  margin-bottom: 16rpx;
-}
-.description {
-  color: #666;
-  font-size: 26rpx;
-  margin: 8rpx 0;
+.chat-page {
+  padding-bottom: calc(270rpx + env(safe-area-inset-bottom));
 }
 .messages {
-  height: 640rpx;
-  margin-bottom: 24rpx;
+  height: 58vh;
+  margin-bottom: 20rpx;
 }
 .msg {
-  margin-bottom: 20rpx;
+  margin: 16rpx 0;
 }
 .msg.mine {
   text-align: right;
@@ -32,35 +16,47 @@
 }
 .bubble {
   display: inline-block;
-  max-width: 70%;
-  padding: 16rpx 20rpx;
-  border-radius: 12rpx;
-  background: #f0f0f0;
-  word-break: break-all;
+  max-width: 82%;
+  padding: 20rpx 24rpx;
+  border-radius: 24rpx;
+  background: #fff;
+  color: #18263b;
+  text-align: left;
+  overflow-wrap: break-word;
 }
 .msg.mine .bubble {
-  background: #1677ff;
-  color: #fff;
+  background: var(--mall-primary-soft, #edf3ff);
+  color: var(--mall-primary-dark, #1e4ec6);
 }
 .time {
   font-size: 22rpx;
-  color: #999;
+  color: #8995a6;
   margin-top: 6rpx;
 }
-.input {
-  width: 100%;
-  min-height: 160rpx;
-  margin: 16rpx 0;
+.chat-composer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  background: white;
+  padding: 14rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid #e9edf2;
 }
-.row {
-  display: flex;
-  gap: 16rpx;
+.chat-composer .input {
+  min-height: 82rpx;
+  height: 82rpx;
+  margin: 0;
+  flex: 1;
 }
-.error {
-  color: #c62828;
-  margin: 16rpx 0;
+.chat-composer button {
+  margin: 0;
+  flex: none;
+  min-height: 82rpx;
 }
-.notice {
-  color: #999;
-  margin: 16rpx 0;
+.chat-image {
+  display: block;
+  width: 240rpx;
+  height: 200rpx;
+  border-radius: 16rpx;
 }

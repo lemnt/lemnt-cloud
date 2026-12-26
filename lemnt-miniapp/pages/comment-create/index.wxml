@@ -1,13 +1,33 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view class="title">评价订单商品</view><view wx:if="{{!ready}}">服务暂未启用</view><view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{success}}">{{success}}</view>
+  <view class="title">评价订单商品</view>
+  <view wx:if="{{!ready}}" class="notice">服务暂未启用</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{success}}" class="success">{{success}}</view>
   <button bindtap="load" loading="{{loading}}" disabled="{{loading || pending || submitted || !ready}}">核验本人订单</button>
-  <view wx:if="{{eligible}}" class="card"><view>{{productName}}</view>
-    <label>描述评分（1至5）<input type="number" value="{{descriptionScores}}" data-field="descriptionScores" bindinput="input" disabled="{{loading || pending || submitted}}"/></label>
-    <label>服务评分（1至5）<input type="number" value="{{benefitScores}}" data-field="benefitScores" bindinput="input" disabled="{{loading || pending || submitted}}"/></label>
-    <label>评价正文<textarea maxlength="1000" value="{{content}}" data-field="content" bindinput="input" disabled="{{loading || pending || submitted}}"/></label>
-    <button bindtap="uploadImages" disabled="{{loading || pending || submitted}}">相册 / 拍照上传图片</button><view wx:for="{{imageUrls}}" wx:key="index"><image src="{{item}}" mode="aspectFit" data-url="{{item}}" bindtap="previewImages"/><button size="mini" data-url="{{item}}" bindtap="removeImage" disabled="{{loading || pending || submitted}}">移除图片</button></view><label>图片HTTPS地址（可选，每行一个，最多9张）<textarea maxlength="9300" value="{{pictures}}" data-field="pictures" bindinput="input" disabled="{{loading || pending || submitted}}"/></label>
+  <view wx:if="{{eligible}}" class="card">
+    <view>{{productName}}</view>
+    <view class="row between list-row">
+      <text>描述评分</text>
+      <view class="stars">
+        <button wx:for="{{[1,2,3,4,5]}}" wx:for-item="star" wx:for-index="starIndex" wx:key="*this" class="star {{star <= descriptionScores ? 'filled' : ''}}" data-field="descriptionScores" data-value="{{star}}" bindtap="score" disabled="{{loading || pending || submitted}}" aria-label="{{star}} 分">{{star <= descriptionScores ? '★' : '☆'}}</button>
+      </view>
+    </view>
+    <view class="row between list-row">
+      <text>服务评分</text>
+      <view class="stars">
+        <button wx:for="{{[1,2,3,4,5]}}" wx:for-item="star" wx:for-index="starIndex" wx:key="*this" class="star {{star <= benefitScores ? 'filled' : ''}}" data-field="benefitScores" data-value="{{star}}" bindtap="score" disabled="{{loading || pending || submitted}}" aria-label="{{star}} 分">{{star <= benefitScores ? '★' : '☆'}}</button>
+      </view>
+    </view>
+    <label class="field">评价正文<textarea maxlength="1000" value="{{content}}" data-field="content" bindinput="input" disabled="{{loading || pending || submitted}}"/></label>
+    <button class="secondary" bindtap="uploadImages" disabled="{{loading || pending || submitted}}">相册 / 拍照上传图片</button>
+    <view wx:for="{{imageUrls}}" wx:key="index">
+      <image class="rating-image" src="{{item}}" mode="aspectFit" data-url="{{item}}" bindtap="previewImages"/>
+      <button size="mini" data-url="{{item}}" bindtap="removeImage" disabled="{{loading || pending || submitted}}">移除图片</button>
+    </view>
+    <label class="field">图片HTTPS地址（可选，每行一个，最多9张）<textarea maxlength="9300" value="{{pictures}}" data-field="pictures" bindinput="input" disabled="{{loading || pending || submitted}}"/></label>
     <view>匿名评价<switch checked="{{anonymous}}" bindchange="anonymous" disabled="{{loading || pending || submitted}}"/></view>
-    <button bindtap="submit" loading="{{loading}}" disabled="{{loading || submitted}}">{{pending ? '重试原评价核验结果' : '提交评价'}}</button>
+    <button type="primary" bindtap="submit" loading="{{loading}}" disabled="{{loading || submitted}}">{{pending ? '重试原评价核验结果' : '提交评价'}}</button>
     <button wx:if="{{spuId}}" bindtap="comments" disabled="{{loading}}">查看商品公开评价</button>
   </view>
 </view>

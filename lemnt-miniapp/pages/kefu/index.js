@@ -1,8 +1,10 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const runtime = require('../../services/orderRuntime');
 const { createKefuClient } = require('../../services/kefu');
+const { safeLink, goTo } = require('../../services/diyRender');
 
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,
@@ -30,7 +32,12 @@ Page({
     });
   },
   onShow() {
+    const token = runtime.current()?.accessToken;
     const loggedIn = !!runtime.current();
+    if (token !== this.ownerToken) {
+      this.ownerToken = token;
+      this.setData({ conversation: null, messages: [], content: '', imageMode: false, error: '' });
+    }
     this.setData({ loggedIn });
     if (!loggedIn) return;
     if (runtime.requireLogin()) this.reload();
@@ -43,7 +50,10 @@ Page({
     clearInterval(this.timer);
   },
   onSessionLost() {
+    this.ownerToken = null;
     this.setData({
+      content: '',
+      imageMode: false,
       conversation: null,
       messages: [],
       loggedIn: false,
@@ -68,9 +78,19 @@ Page({
     }
   },
   async load() {
+    const token = runtime.current()?.accessToken;
     const conversation = await this.kefu.conversation();
+    if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
     const messages = conversation ? await this.kefu.messages(50) : [];
-    this.setData({ conversation, messages, error: '' });
+    if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
+    this.setData({
+      conversation,
+      messages: messages.map((item) => {
+        const url = item.contentType === 2 ? safeLink(item.content) : '';
+        return { ...item, imageUrl: url.startsWith('https://') ? url : '' };
+      }),
+      error: '',
+    });
   },
   input(event) {
     this.setData({ content: event.detail.value });
@@ -82,8 +102,14 @@ Page({
     return runtime.run(this, async () => {
       const content = this.data.content.trim();
       if (!content) throw new Error('请输入消息内容');
-      await this.kefu.send(content, this.data.imageMode ? 2 : 1);
-      this.setData({ content: '' });
+      const imageMode = this.data.imageMode;
+      if (imageMode && !safeLink(content).startsWith('https://'))
+        throw Error('请输入合法 HTTPS 图片地址');
+      const token = runtime.current()?.accessToken;
+      await this.kefu.send(content, imageMode ? 2 : 1);
+      if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
+      if (this.data.content.trim() === content && this.data.imageMode === imageMode)
+        this.setData({ content: '' });
       await this.load();
     });
   },
@@ -91,11 +117,10 @@ Page({
     return this.reload();
   },
   goImage(event) {
-    const url = event.currentTarget.dataset.url;
-    if (/^\/pages\//.test(url)) {
-      wx.navigateTo({ url });
-      return;
-    }
-    wx.setClipboardData({ data: url, success: () => wx.showToast({ title: '链接已复制' }) });
+    const url = safeLink(event.currentTarget.dataset.url);
+    if (!url) return;
+    if (url.startsWith('https://') && typeof wx.previewImage === 'function') {
+      wx.previewImage({ current: url, urls: [url] });
+    } else goTo(url);
   },
 });

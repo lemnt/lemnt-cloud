@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createArticleClient } = require('../../services/articles');
 
-Page({
+registerPage({
   data: { article: null, loading: false, error: '' },
   onLoad(options) {
     this.key = { id: options.id, title: options.title };

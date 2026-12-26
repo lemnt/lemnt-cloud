@@ -1,0 +1,7 @@
+.order-actions {
+  justify-content: flex-end;
+}
+.order-actions button {
+  flex: none;
+  margin-bottom: 0;
+}

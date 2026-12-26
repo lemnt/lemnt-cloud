@@ -13,6 +13,7 @@ function decodePaymentStatus(value, orderNo) {
       'RESERVING',
       'PENDING_PAYMENT',
       'PAID',
+      'AWAITING_PICKUP',
       'SHIPPED',
       'COMPLETED',
       'CLOSED',

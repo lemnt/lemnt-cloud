@@ -84,3 +84,19 @@ jobs:
 
       - name: 生产构建
         run: yarn build
+
+  miniapp:
+    name: 微信小程序检查
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lemnt-miniapp
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 原生小程序业务与页面契约回归
+        run: npm test
