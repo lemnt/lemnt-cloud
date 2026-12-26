@@ -38,8 +38,6 @@ import {
 import type { Spu, SpuCreateRequest, SpuUpdateRequest } from '../types';
 import { SkuMatrixFields, skuViewFor } from './SkuMatrixFields';
 import { CatalogImageInput } from './CatalogImageInput';
-import { SpuEditorOverview } from './SpuEditorOverview';
-import overviewStyles from './spuEditorOverview.module.css';
 
 export interface SpuFormValues {
   deliveryTypes: number[];
@@ -197,10 +195,6 @@ export function SpuEditor({
   const stepAnchor = useRef<HTMLDivElement>(null);
   const mode = Form.useWatch('specType', form) ?? initial.specType ?? 'single';
   const subCommission = Form.useWatch('subCommissionType', form) ?? initial.subCommissionType;
-  const overviewName = Form.useWatch('name', form) ?? initial.name;
-  const overviewCode = Form.useWatch('code', form) ?? initial.code;
-  const overviewImage = Form.useWatch('image', form) ?? initial.image;
-  const overviewRows = Form.useWatch('skus', form) ?? initial.skus ?? [];
   const categories = useQuery({
     queryKey: catalogKeys.categories(),
     queryFn: getCategoryList,
@@ -394,254 +388,234 @@ export function SpuEditor({
           size="small"
         />
       </div>
-      <div className={step === 1 ? overviewStyles.matrixGrid : overviewStyles.editorGrid}>
-        <AdminEditForm<SpuFormValues>
-          form={form}
-          initialValues={initial}
-          disabled={!canSave || save.isPending || uploadBusy}
-          onValuesChange={guard.markDirty}
-          submitter={{
-            render: () => [
-              step > 0 && (
-                <Button
-                  key="prev"
-                  disabled={save.isPending || uploadBusy}
-                  onClick={() => goToStep(step - 1)}
-                >
-                  上一步
-                </Button>
-              ),
-              step < STEPS.length - 1 ? (
-                <Button
-                  key="next"
-                  type="primary"
-                  disabled={blocked || save.isPending}
-                  onClick={async () => {
-                    if (await validateStep(step)) goToStep(step + 1);
-                  }}
-                >
-                  下一步
-                </Button>
-              ) : (
-                <Button
-                  key="save"
-                  type="primary"
-                  disabled={blocked}
-                  loading={save.isPending}
-                  onClick={saveAll}
-                >
-                  保存商品
-                </Button>
-              ),
-            ],
-          }}
-        >
-          <div hidden={step !== 0}>
-            <FormSection
-              number={1}
-              title="基本信息"
-              description="设置商品名称、分类、品牌与搜索信息"
-            >
-              <div className={formStyles.grid}>
-                <ProFormText
-                  name="code"
-                  label="SPU 编码"
-                  disabled={Boolean(value)}
-                  rules={[{ required: true, whitespace: true, max: 64 }]}
-                />
-                <ProFormText
-                  name="name"
-                  label="商品名称"
-                  rules={[{ required: true, whitespace: true, max: 200 }]}
-                />
-                <ProFormSelect
-                  name="categoryId"
-                  label="分类"
-                  rules={[{ required: true }]}
-                  options={categories.data
-                    ?.filter(
-                      (row) =>
-                        row.status === 'ENABLED' &&
-                        (row.parentId === null ||
-                          categories.data?.some(
-                            (parent) => parent.id === row.parentId && parent.status === 'ENABLED',
-                          )),
-                    )
-                    .map((row) => ({ label: row.name, value: row.id }))}
-                />
-                <ProFormSelect
-                  name="brandId"
-                  label="品牌"
-                  rules={[{ required: true }]}
-                  options={brands.data
-                    ?.filter((row) => row.status === 'ENABLED')
-                    .map((row) => ({ label: row.name, value: row.id }))}
-                />
-                <ProFormText
-                  name="keyword"
-                  label="商品关键字"
-                  rules={[{ required: true, whitespace: true, max: 255 }]}
-                />
-                <ProFormDigit
-                  name="sort"
-                  label="商品排序"
-                  min={0}
-                  max={2147483647}
-                  fieldProps={{ precision: 0 }}
-                  rules={[{ required: true }]}
-                />
-              </div>
-              <ProFormTextArea
-                name="introduction"
-                label="商品简介"
-                rules={[{ required: true, whitespace: true, max: 128 }]}
-              />
-            </FormSection>
-          </div>
-          <div hidden={step !== 1}>
-            <FormSection
-              number={2}
-              title="规格与库存"
-              description="选择规格值后生成 SKU，最多 100 种组合"
-            >
-              <div className={formStyles.grid}>
-                <ProFormSelect
-                  name="specType"
-                  label="规格模式"
-                  options={[
-                    { label: '单规格', value: 'single' },
-                    { label: '多规格', value: 'multiple' },
-                  ]}
-                  rules={[{ required: true }]}
-                />
-                <ProFormSwitch name="subCommissionType" label="按 SKU 固定分佣" />
-              </div>
-              <SkuMatrixFields
-                view={skuView}
-                onViewChange={setSkuView}
-                form={form}
-                groups={groups}
-                onGroupsChange={(next) => {
-                  setGroups(next);
-                  guard.markDirty();
+      <AdminEditForm<SpuFormValues>
+        form={form}
+        initialValues={initial}
+        disabled={!canSave || save.isPending || uploadBusy}
+        onValuesChange={guard.markDirty}
+        submitter={{
+          render: () => [
+            step > 0 && (
+              <Button
+                key="prev"
+                disabled={save.isPending || uploadBusy}
+                onClick={() => goToStep(step - 1)}
+              >
+                上一步
+              </Button>
+            ),
+            step < STEPS.length - 1 ? (
+              <Button
+                key="next"
+                type="primary"
+                disabled={blocked || save.isPending}
+                onClick={async () => {
+                  if (await validateStep(step)) goToStep(step + 1);
                 }}
-                mode={mode}
-                onGenerate={generate}
-                onDirty={guard.markDirty}
+              >
+                下一步
+              </Button>
+            ) : (
+              <Button
+                key="save"
+                type="primary"
+                disabled={blocked}
+                loading={save.isPending}
+                onClick={saveAll}
+              >
+                保存商品
+              </Button>
+            ),
+          ],
+        }}
+      >
+        <div hidden={step !== 0}>
+          <FormSection number={1} title="基本信息" description="设置商品名称、分类、品牌与搜索信息">
+            <div className={formStyles.grid}>
+              <ProFormText
+                name="code"
+                label="SPU 编码"
+                disabled={Boolean(value)}
+                rules={[{ required: true, whitespace: true, max: 64 }]}
+              />
+              <ProFormText
+                name="name"
+                label="商品名称"
+                rules={[{ required: true, whitespace: true, max: 200 }]}
+              />
+              <ProFormSelect
+                name="categoryId"
+                label="分类"
+                rules={[{ required: true }]}
+                options={categories.data
+                  ?.filter(
+                    (row) =>
+                      row.status === 'ENABLED' &&
+                      (row.parentId === null ||
+                        categories.data?.some(
+                          (parent) => parent.id === row.parentId && parent.status === 'ENABLED',
+                        )),
+                  )
+                  .map((row) => ({ label: row.name, value: row.id }))}
+              />
+              <ProFormSelect
+                name="brandId"
+                label="品牌"
+                rules={[{ required: true }]}
+                options={brands.data
+                  ?.filter((row) => row.status === 'ENABLED')
+                  .map((row) => ({ label: row.name, value: row.id }))}
+              />
+              <ProFormText
+                name="keyword"
+                label="商品关键字"
+                rules={[{ required: true, whitespace: true, max: 255 }]}
+              />
+              <ProFormDigit
+                name="sort"
+                label="商品排序"
+                min={0}
+                max={2147483647}
+                fieldProps={{ precision: 0 }}
+                rules={[{ required: true }]}
+              />
+            </div>
+            <ProFormTextArea
+              name="introduction"
+              label="商品简介"
+              rules={[{ required: true, whitespace: true, max: 128 }]}
+            />
+          </FormSection>
+        </div>
+        <div hidden={step !== 1}>
+          <FormSection
+            number={2}
+            title="规格与库存"
+            description="选择规格值后生成 SKU，最多 100 种组合"
+          >
+            <div className={formStyles.grid}>
+              <ProFormSelect
+                name="specType"
+                label="规格模式"
+                options={[
+                  { label: '单规格', value: 'single' },
+                  { label: '多规格', value: 'multiple' },
+                ]}
+                rules={[{ required: true }]}
+              />
+              <ProFormSwitch name="subCommissionType" label="按 SKU 固定分佣" />
+            </div>
+            <SkuMatrixFields
+              view={skuView}
+              onViewChange={setSkuView}
+              form={form}
+              groups={groups}
+              onGroupsChange={(next) => {
+                setGroups(next);
+                guard.markDirty();
+              }}
+              mode={mode}
+              onGenerate={generate}
+              onDirty={guard.markDirty}
+              disabled={!canSave || save.isPending || uploadBusy}
+              subCommission={subCommission === true}
+              onUploadState={uploadState}
+            />
+          </FormSection>
+        </div>
+        <div hidden={step !== 2}>
+          <FormSection
+            number={3}
+            title="图片与详情"
+            description="商品主图、最多五张轮播图和详情描述"
+          >
+            <Form.Item name="image" label="主图 URL" rules={[{ max: 500 }]}>
+              <CatalogImageInput
+                label="主图 URL"
                 disabled={!canSave || save.isPending || uploadBusy}
-                subCommission={subCommission === true}
                 onUploadState={uploadState}
               />
-            </FormSection>
-          </div>
-          <div hidden={step !== 2}>
-            <FormSection
-              number={3}
-              title="图片与详情"
-              description="商品主图、最多五张轮播图和详情描述"
-            >
-              <Form.Item name="image" label="主图 URL" rules={[{ max: 500 }]}>
-                <CatalogImageInput
-                  label="主图 URL"
-                  disabled={!canSave || save.isPending || uploadBusy}
-                  onUploadState={uploadState}
-                />
-              </Form.Item>
-              <Form.List name="sliderPictures">
-                {(fields, { add, remove }) => (
-                  <>
-                    <Typography.Text strong>商品轮播图</Typography.Text>
-                    {fields.map((field) => (
-                      <div key={field.key}>
-                        <Form.Item
-                          name={[field.name, 'url']}
-                          label={`图片 URL ${field.name + 1}`}
-                          rules={[{ required: true, whitespace: true, max: 500 }]}
-                        >
-                          <CatalogImageInput
-                            label={`轮播图 URL ${field.name + 1}`}
-                            disabled={!canSave || save.isPending || uploadBusy}
-                            onUploadState={uploadState}
-                          />
-                        </Form.Item>
-                        <Button
-                          danger
-                          type="link"
+            </Form.Item>
+            <Form.List name="sliderPictures">
+              {(fields, { add, remove }) => (
+                <>
+                  <Typography.Text strong>商品轮播图</Typography.Text>
+                  {fields.map((field) => (
+                    <div key={field.key}>
+                      <Form.Item
+                        name={[field.name, 'url']}
+                        label={`图片 URL ${field.name + 1}`}
+                        rules={[{ required: true, whitespace: true, max: 500 }]}
+                      >
+                        <CatalogImageInput
+                          label={`轮播图 URL ${field.name + 1}`}
                           disabled={!canSave || save.isPending || uploadBusy}
-                          onClick={() => remove(field.name)}
-                        >
-                          移除轮播图
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      block
-                      type="dashed"
-                      disabled={!canSave || save.isPending || uploadBusy || fields.length >= 5}
-                      onClick={() => add({ url: '' })}
-                    >
-                      添加轮播图
-                    </Button>
-                  </>
-                )}
-              </Form.List>
-              <ProFormTextArea
-                name="description"
-                label="商品描述"
-                rules={[{ max: 65535 }]}
-                fieldProps={{ autoSize: { minRows: 6, maxRows: 20 } }}
+                          onUploadState={uploadState}
+                        />
+                      </Form.Item>
+                      <Button
+                        danger
+                        type="link"
+                        disabled={!canSave || save.isPending || uploadBusy}
+                        onClick={() => remove(field.name)}
+                      >
+                        移除轮播图
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    block
+                    type="dashed"
+                    disabled={!canSave || save.isPending || uploadBusy || fields.length >= 5}
+                    onClick={() => add({ url: '' })}
+                  >
+                    添加轮播图
+                  </Button>
+                </>
+              )}
+            </Form.List>
+            <ProFormTextArea
+              name="description"
+              label="商品描述"
+              rules={[{ max: 65535 }]}
+              fieldProps={{ autoSize: { minRows: 6, maxRows: 20 } }}
+            />
+          </FormSection>
+        </div>
+        <div hidden={step !== 3}>
+          <FormSection number={4} title="配送与营销" description="配置配送运费、虚拟销量与赠送积分">
+            <div className={formStyles.grid}>
+              <ProFormSelect
+                name="deliveryTypes"
+                label="配送方式"
+                mode="multiple"
+                options={[{ label: '快递配送', value: 1 }]}
+                rules={[{ required: true }]}
               />
-            </FormSection>
-          </div>
-          <div hidden={step !== 3}>
-            <FormSection
-              number={4}
-              title="配送与营销"
-              description="配置配送运费、虚拟销量与赠送积分"
-            >
-              <div className={formStyles.grid}>
-                <ProFormSelect
-                  name="deliveryTypes"
-                  label="配送方式"
-                  mode="multiple"
-                  options={[{ label: '快递配送', value: 1 }]}
-                  rules={[{ required: true }]}
-                />
-                <ProFormSelect
-                  name="deliveryTemplateId"
-                  label="运费模板"
-                  rules={[{ required: true }]}
-                  options={templates.data?.map((row) => ({ label: row.name, value: row.id }))}
-                />
-                <ProFormDigit
-                  name="virtualSalesCount"
-                  label="虚拟展示销量"
-                  min={0}
-                  max={2147483647}
-                  fieldProps={{ precision: 0 }}
-                />
-                <ProFormDigit
-                  name="giveIntegral"
-                  label="每个订单行赠送积分"
-                  min={0}
-                  max={2147483647}
-                  fieldProps={{ precision: 0 }}
-                />
-              </div>
-            </FormSection>
-          </div>
-        </AdminEditForm>
-        <SpuEditorOverview
-          name={overviewName}
-          code={overviewCode}
-          image={overviewImage}
-          step={step}
-          totalSteps={STEPS.length}
-          mode={mode}
-          groups={groups}
-          rows={overviewRows}
-        />
-      </div>
+              <ProFormSelect
+                name="deliveryTemplateId"
+                label="运费模板"
+                rules={[{ required: true }]}
+                options={templates.data?.map((row) => ({ label: row.name, value: row.id }))}
+              />
+              <ProFormDigit
+                name="virtualSalesCount"
+                label="虚拟展示销量"
+                min={0}
+                max={2147483647}
+                fieldProps={{ precision: 0 }}
+              />
+              <ProFormDigit
+                name="giveIntegral"
+                label="每个订单行赠送积分"
+                min={0}
+                max={2147483647}
+                fieldProps={{ precision: 0 }}
+              />
+            </div>
+          </FormSection>
+        </div>
+      </AdminEditForm>
     </AdminEditPage>
   );
 }
