@@ -5,6 +5,7 @@ import com.lemnt.order.domain.brokerage.gateway.OrderCommissionLineGateway;
 import com.lemnt.order.domain.brokerage.gateway.ProductCommissionGateway;
 import com.lemnt.order.domain.brokerage.model.OrderCommissionLine;
 import com.lemnt.order.domain.order.gateway.TradeOrderItemGateway;
+import com.lemnt.order.domain.order.model.TradeOrder;
 import com.lemnt.order.domain.order.model.TradeOrderItem;
 import com.lemnt.order.domain.settlement.model.SettlementRules;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** 独立分佣订单的建单配置、实际入账值和按行退款口径。 */
+/** 订单的建单计佣单价、实际入账值和按行退款口径。 */
 @Component
 @RequiredArgsConstructor
 public class OrderCommissionService {
@@ -30,21 +31,36 @@ public class OrderCommissionService {
     private final TradeOrderItemGateway orderItems;
     private final OrderCommissionLineGateway snapshots;
 
-    /** 新订单首次建单时冻结固定配置。含固定行的订单保存全部行，支持混合分佣。 */
+    /** 按优惠快照相同的报价行序号归集会员优惠，建单后不再回查商品价格和会员等级。 */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void capture(Long orderId, List<TradeOrderItem> items) {
+    public void capture(Long orderId, TradeOrder order) {
+        var items = order.items();
+        var memberDiscounts = new LinkedHashMap<String, BigDecimal>();
+        for (var promotion : order.promotions()) {
+            if ("MEMBER_LEVEL".equals(promotion.promotionType())) {
+                for (var row : promotion.items()) {
+                    memberDiscounts.merge(row.quoteLineKey(), row.discountAmount(), BigDecimal::add);
+                }
+            }
+        }
         var bySku =
                 products.fixedCommissions(
                         items.stream().map(TradeOrderItem::productId).distinct().toList());
-        if (bySku.isEmpty()) {
-            return;
-        }
         var first = ZERO;
         var second = ZERO;
-        for (var item : orderItems.items(orderId)) {
-            if (item.payAmount() == null) {
-                throw new IllegalStateException("独立分佣订单缺少逐行实付快照");
+        var savedItems = orderItems.items(orderId);
+        if (savedItems.size() != items.size()) {
+            throw new IllegalStateException("计佣商品行数量与报价不一致");
+        }
+        for (int index = 0; index < savedItems.size(); index++) {
+            var item = savedItems.get(index);
+            if (!item.productId().equals(items.get(index).productId()) || item.payAmount() == null) {
+                throw new IllegalStateException("计佣商品行与报价不一致或缺少实付快照");
             }
+            var discount = memberDiscounts.getOrDefault(String.valueOf(index), ZERO);
+            var unitPrice =
+                    item.lineAmount().subtract(discount)
+                            .divide(BigDecimal.valueOf(item.quantity()), 2, RoundingMode.DOWN);
             var fixed = bySku.get(item.productId());
             if (fixed != null) {
                 var quantity = BigDecimal.valueOf(item.quantity());
@@ -52,13 +68,13 @@ public class OrderCommissionService {
                 second = second.add(fixed.second().multiply(quantity));
             }
             snapshots.insert(
-                    new OrderCommissionLine(orderId, item.orderItemId(), fixed, null, null));
+                    new OrderCommissionLine(orderId, item.orderItemId(), unitPrice, fixed, null, null));
         }
         SettlementRules.money(first, true);
         SettlementRules.money(second, true);
     }
 
-    /** 无佣金行快照的历史订单和纯全局订单沿用既有计算。 */
+    /** 无佣金行快照的历史订单沿用整单计算。 */
     public List<OrderCommissionLine> lines(Long orderId) {
         return snapshots.lines(orderId);
     }
@@ -83,11 +99,16 @@ public class OrderCommissionService {
                 throw new IllegalStateException("佣金快照缺少原订单行实付");
             }
             var fixed = line.fixed();
-            var amount =
-                    fixed == null
-                            ? percentage(item.payAmount(), percent)
-                            : (level == 1 ? fixed.first() : fixed.second())
-                                    .multiply(BigDecimal.valueOf(item.quantity()));
+            BigDecimal amount;
+            var quantity = BigDecimal.valueOf(item.quantity());
+            if (fixed != null) {
+                amount = (level == 1 ? fixed.first() : fixed.second()).multiply(quantity);
+            } else if (line.commissionUnitPrice() != null) {
+                // 单件佣金先向下取整到分，再乘件数，不对运费计佣。
+                amount = percentage(line.commissionUnitPrice(), percent).multiply(quantity);
+            } else {
+                amount = percentage(item.payAmount(), percent);
+            }
             result.put(line.orderItemId(), amount);
         }
         return result;
@@ -129,13 +150,14 @@ public class OrderCommissionService {
             if (refunds.isEmpty() || earned.signum() == 0) {
                 continue;
             }
+            boolean byAmount = line.fixed() == null && item.payAmount().signum() > 0;
             var basis =
-                    line.fixed() == null
+                    byAmount
                             ? refunds.stream().map(AfterSale::amount).reduce(ZERO, BigDecimal::add)
                             : BigDecimal.valueOf(
                                     refunds.stream().mapToLong(AfterSale::quantity).sum());
             var total =
-                    line.fixed() == null ? item.payAmount() : BigDecimal.valueOf(item.quantity());
+                    byAmount ? item.payAmount() : BigDecimal.valueOf(item.quantity());
             if (total.signum() <= 0 || basis.signum() < 0 || basis.compareTo(total) > 0) {
                 throw new IllegalStateException("原行佣金退款超出订单范围");
             }

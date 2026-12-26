@@ -27,14 +27,15 @@ public class ProductSpuUpdateCmdExe {
             throw new IllegalArgumentException("商品参数不能为空");
         }
         ProductCatalogValidation.id(cmd.id());
-        catalogValidationService.enabledReferences(cmd.categoryId(), cmd.brandId());
+        Long brandId = catalogValidationService.resolveBrandId(cmd.brandId());
+        catalogValidationService.enabledReferences(cmd.categoryId(), brandId);
         return productCatalogService.updateSpu(
                 new ProductSpu(
                         cmd.id(),
                         null,
                         ProductCatalogValidation.text(cmd.name(), 200, "商品名称"),
                         cmd.categoryId(),
-                        cmd.brandId(),
+                        brandId,
                         ProductCatalogValidation.optional(cmd.description(), 65535),
                         ProductCatalogValidation.optional(cmd.image(), 500),
                         null,

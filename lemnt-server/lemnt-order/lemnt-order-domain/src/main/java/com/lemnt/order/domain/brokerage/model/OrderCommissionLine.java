@@ -2,10 +2,11 @@ package com.lemnt.order.domain.brokerage.model;
 
 import java.math.BigDecimal;
 
-/** 独立分佣订单的行快照。固定配置为空时该行使用全局比例。 */
+/** 订单的计佣单价和固定佣金快照。固定配置为空时该行使用全局比例。 */
 public record OrderCommissionLine(
         Long orderId,
         Long orderItemId,
+        BigDecimal commissionUnitPrice,
         FixedCommission fixed,
         BigDecimal firstEarned,
         BigDecimal secondEarned) {

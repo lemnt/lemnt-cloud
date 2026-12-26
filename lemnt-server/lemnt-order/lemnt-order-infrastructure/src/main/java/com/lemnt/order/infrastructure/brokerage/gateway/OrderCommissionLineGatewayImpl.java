@@ -25,6 +25,7 @@ public class OrderCommissionLineGatewayImpl implements OrderCommissionLineGatewa
                         new OrderCommissionLineDO()
                                 .setOrderItemId(line.orderItemId())
                                 .setOrderId(line.orderId())
+                                .setCommissionUnitPrice(line.commissionUnitPrice())
                                 .setFirstFixed(fixed == null ? null : fixed.first())
                                 .setSecondFixed(fixed == null ? null : fixed.second()))
                 != 1) {
@@ -45,6 +46,7 @@ public class OrderCommissionLineGatewayImpl implements OrderCommissionLineGatewa
                                 new OrderCommissionLine(
                                         row.getOrderId(),
                                         row.getOrderItemId(),
+                                        row.getCommissionUnitPrice(),
                                         row.getFirstFixed() == null
                                                 ? null
                                                 : new FixedCommission(

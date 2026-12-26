@@ -117,8 +117,8 @@ export interface SpuStatusCounts {
 export interface SkuCreateRequest {
   weight?: string;
   volume?: string;
-  code: string;
-  name: string;
+  code?: string;
+  name?: string;
   price: number;
   marketPrice?: string;
   costPrice?: string;
@@ -132,10 +132,10 @@ export interface SkuCreateRequest {
 export interface SpuCreateRequest {
   deliveryTypes: number[];
   deliveryTemplateId?: string;
-  code: string;
+  code?: string;
   name: string;
   keyword: string;
-  introduction: string;
+  introduction?: string;
   sliderPicUrls: string[];
   sort: number;
   virtualSalesCount?: number;
@@ -143,7 +143,7 @@ export interface SpuCreateRequest {
   subCommissionType?: boolean;
   specType?: boolean;
   categoryId: string;
-  brandId: string;
+  brandId?: string;
   description?: string;
   image?: string;
   skus: SkuCreateRequest[];
@@ -154,7 +154,7 @@ export interface SpuUpdateRequest {
   skus: (SkuCreateRequest & { id?: string })[];
   name: string;
   keyword: string;
-  introduction: string;
+  introduction?: string;
   sliderPicUrls: string[];
   sort: number;
   virtualSalesCount?: number;
@@ -162,7 +162,7 @@ export interface SpuUpdateRequest {
   subCommissionType?: boolean;
   specType?: boolean;
   categoryId: string;
-  brandId: string;
+  brandId?: string;
   description?: string;
   image?: string;
 }

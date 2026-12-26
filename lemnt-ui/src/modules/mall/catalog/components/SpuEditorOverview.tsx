@@ -79,7 +79,7 @@ export function SpuEditorOverview({
     <Card size="small" title="编辑概览" className={styles.overview}>
       <AdminEntityCell
         title={name || '未填写商品名称'}
-        description={code || 'SPU 编码待填写'}
+        description={code || '保存时自动生成编码'}
         image={image ?? null}
       />
       <div className={styles.section}>

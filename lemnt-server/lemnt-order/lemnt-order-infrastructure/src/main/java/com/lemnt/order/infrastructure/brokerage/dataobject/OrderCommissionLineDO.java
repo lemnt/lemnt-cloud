@@ -17,6 +17,7 @@ public class OrderCommissionLineDO {
     private Long orderItemId;
 
     private Long orderId;
+    private BigDecimal commissionUnitPrice;
     private BigDecimal firstFixed;
     private BigDecimal secondFixed;
     private BigDecimal firstEarned;

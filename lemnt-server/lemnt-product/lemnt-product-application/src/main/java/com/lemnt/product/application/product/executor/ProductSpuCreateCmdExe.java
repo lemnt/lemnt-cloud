@@ -77,7 +77,7 @@ public class ProductSpuCreateCmdExe {
                         cmd.code(),
                         cmd.name(),
                         cmd.categoryId(),
-                        cmd.brandId(),
+                        catalogValidationService.resolveBrandId(cmd.brandId()),
                         cmd.description(),
                         cmd.image(),
                         null,

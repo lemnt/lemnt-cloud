@@ -139,6 +139,7 @@ public final class ProductCatalogValidation {
         }
         id(input.categoryId());
         id(input.brandId());
+        String productName = text(input.name(), 200, "商品名称");
         Set<String> codes = new HashSet<>();
         Set<String> variants = new HashSet<>();
         Set<String> names = null;
@@ -175,10 +176,14 @@ public final class ProductCatalogValidation {
                             sku.id(),
                             sku.spuId(),
                             code,
-                            text(sku.name(), 200, "SKU名称"),
+                            skuName(sku.name(), productName, props),
                             price(sku.price()),
                             sku.stock(),
-                            optional(sku.image(), 500),
+                            optional(
+                                    sku.image() == null || sku.image().isBlank()
+                                            ? input.image()
+                                            : sku.image(),
+                                    500),
                             props == null
                                     ? null
                                     : props.stream()
@@ -234,7 +239,7 @@ public final class ProductCatalogValidation {
         return new ProductSpu(
                 null,
                 text(input.code(), 64, "SPU编码"),
-                text(input.name(), 200, "商品名称"),
+                productName,
                 input.categoryId(),
                 input.brandId(),
                 optional(input.description(), 65535),
@@ -300,5 +305,16 @@ public final class ProductCatalogValidation {
      */
     public static String variantKey(List<ProductSkuSpec> values) {
         return variantKey(ProductSkuSpec.names(validatedProperties(values)));
+    }
+
+    /** 使用字典解析后的规格值生成名称，超长时保留商品名。 */
+    private static String skuName(String name, String productName, List<ProductSkuSpec> props) {
+        if (name != null && !name.isBlank()) {
+            return text(name, 200, "SKU名称");
+        }
+        String suffix =
+                props.stream().map(ProductSkuSpec::specValueName).collect(Collectors.joining(" / "));
+        String generated = (productName + " " + suffix).trim();
+        return generated.length() <= 200 ? generated : productName;
     }
 }

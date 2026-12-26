@@ -122,5 +122,32 @@ it('规格校验按原始行号定位到对应页和字段组', () => {
   expect(skuViewFor(5, 'stock')).toEqual({ page: 1, group: '价格库存' });
   expect(skuViewFor(6, 'code')).toEqual({ page: 2, group: '编码图片' });
   expect(skuViewFor(9, 'image')).toEqual({ page: 2, group: '编码图片' });
-  expect(skuViewFor(99, 'secondBrokeragePrice')).toEqual({ page: 17, group: '物流佣金' });
+  expect(skuViewFor(99, 'secondBrokeragePrice')).toEqual({ page: 17, group: '固定佣金' });
+});
+
+it('默认按全局比例，自动编码的多个规格不冲突，单独分佣按每件金额提交', () => {
+  const skus = cartesianSpecs('multiple', [group]).map((specSelections) => ({
+    specSelections,
+    price: 10,
+    stock: 1,
+    firstBrokeragePrice: '1.20',
+  }));
+  const values = {
+    ...base,
+    code: undefined,
+    brandId: undefined,
+    keyword: '',
+    specType: 'multiple' as const,
+    skus,
+  };
+  const payload = spuPayload(values, [group], false);
+  expect(payload.keyword).toBe(base.name);
+  expect(payload.subCommissionType).toBe(false);
+  expect(payload.skus[0]).not.toHaveProperty('firstBrokeragePrice');
+  expect(payload.skus[0].code).toBeUndefined();
+  expect(spuPayload({ ...values, subCommissionType: true }, [group], false).skus[0]).toMatchObject({
+    firstBrokeragePrice: '1.20',
+    secondBrokeragePrice: '0.00',
+  });
+  expect(skuViewFor(0, 'weight').group).toBe('物流');
 });

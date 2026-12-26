@@ -10,6 +10,13 @@ import com.lemnt.product.domain.product.model.ProductSkuSpec;
 public final class ProductCatalogReqConverter {
     private ProductCatalogReqConverter() {}
 
+    /** 新商品和新增规格允许省略编码，原有规格仍按原编码校验。 */
+    private static String code(String value, String prefix) {
+        return value == null || value.isBlank()
+                ? prefix + java.util.UUID.randomUUID().toString().replace("-", "")
+                : value;
+    }
+
     /** 分类。 */
     public static ProductCategorySaveCmd category(Long id, ProductCategorySaveReq req) {
         return new ProductCategorySaveCmd(
@@ -25,7 +32,7 @@ public final class ProductCatalogReqConverter {
     /** 创建。 */
     public static ProductSpuCreateCmd create(ProductSpuCreateReq req) {
         return new ProductSpuCreateCmd(
-                req.code(),
+                code(req.code(), "SPU"),
                 req.name(),
                 req.categoryId(),
                 req.brandId(),
@@ -35,7 +42,7 @@ public final class ProductCatalogReqConverter {
                         .map(
                                 s ->
                                         new ProductSpuCreateCmd.ProductSkuDraft(
-                                                s.code(),
+                                                code(s.code(), "SKU"),
                                                 s.name(),
                                                 s.price(),
                                                 s.stock(),
@@ -67,7 +74,7 @@ public final class ProductCatalogReqConverter {
                         .toList(),
                 req.deliveryTypes(),
                 req.deliveryTemplateId(),
-                req.keyword(),
+                req.keyword() == null || req.keyword().isBlank() ? req.name() : req.keyword(),
                 req.introduction(),
                 req.sliderPicUrls(),
                 req.sort(),
@@ -92,7 +99,9 @@ public final class ProductCatalogReqConverter {
                                         new ProductSku(
                                                 sku.id(),
                                                 id,
-                                                sku.code(),
+                                                sku.id() == null
+                                                        ? code(sku.code(), "SKU")
+                                                        : sku.code(),
                                                 sku.name(),
                                                 sku.price(),
                                                 sku.stock(),
@@ -124,7 +133,7 @@ public final class ProductCatalogReqConverter {
                         .toList(),
                 req.deliveryTypes(),
                 req.deliveryTemplateId(),
-                req.keyword(),
+                req.keyword() == null || req.keyword().isBlank() ? req.name() : req.keyword(),
                 req.introduction(),
                 req.sliderPicUrls(),
                 req.sort(),

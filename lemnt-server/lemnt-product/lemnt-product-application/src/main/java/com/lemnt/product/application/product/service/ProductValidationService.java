@@ -15,6 +15,18 @@ public class ProductValidationService {
     private final ProductBrandGateway brandGateway;
     private final ProductCategoryGateway categoryGateway;
 
+    /** 未选品牌时使用预置品牌，保留商品与品牌之间的外键约束。 */
+    public Long resolveBrandId(Long brandId) {
+        if (brandId != null) {
+            return brandId;
+        }
+        return brandGateway.brands().stream()
+                .filter(brand -> "无品牌".equals(brand.name()) && "ENABLED".equals(brand.status()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("请选择品牌或启用默认品牌「无品牌」"))
+                .id();
+    }
+
     /**
      * 已启用引用。
      */

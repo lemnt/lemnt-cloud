@@ -354,7 +354,7 @@ public class BrokerageService {
         return count;
     }
 
-    /** 历史、纯全局比例订单按累计成功退款金额比例扣回佣金。 */
+    /** 无行快照的历史订单按累计成功退款金额比例扣回佣金。 */
     public int recallOrderCommission(
             String orderNo, BigDecimal refundedAmount, BigDecimal orderTotal) {
         if (orderNo == null
@@ -373,7 +373,7 @@ public class BrokerageService {
                                 .divide(orderTotal, 2, RoundingMode.DOWN));
     }
 
-    /** 独立分佣订单按各行的入账与退款快照核算，其他订单沿用历史规则。 */
+    /** 有快照的订单按各行的入账与退款快照核算，其他订单沿用历史规则。 */
     public int recallOrderCommission(
             TradeOrder order, List<AfterSale> history, BigDecimal refundedAmount) {
         var lines = commission.lines(order.id());

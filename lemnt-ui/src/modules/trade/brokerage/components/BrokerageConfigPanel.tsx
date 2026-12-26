@@ -199,7 +199,11 @@ export function BrokerageConfigPanel() {
           extra="每行一个，最多100个；海报生成与分享渠道由客户端实现。"
         />
       </FormSection>
-      <FormSection number={2} title="返佣与冻结">
+      <FormSection
+        number={2}
+        title="返佣与冻结"
+        description="一级为买家绑定的推广员，二级为该推广员的上级。开启单独分佣的商品按每件固定金额结算，不叠加全局比例。"
+      >
         <ProFormDigit
           name="firstPercent"
           label="一级返佣比例（%）"

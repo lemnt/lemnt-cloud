@@ -38,7 +38,7 @@ public class OrderSubmissionService {
             return previous;
         }
         var saved = orders.save(order);
-        commission.capture(saved.id(), order.items());
+        commission.capture(saved.id(), order);
         return saved;
     }
 

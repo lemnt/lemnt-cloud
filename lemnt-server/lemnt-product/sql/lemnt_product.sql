@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS product_brand (
     CONSTRAINT chk_mall_brand_status CHECK(status IN ('ENABLED','DISABLED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '商品品牌';
 
+INSERT INTO product_brand (name, sort, status)
+SELECT '无品牌', 0, 'ENABLED'
+WHERE NOT EXISTS (SELECT 1 FROM product_brand WHERE name = '无品牌');
+
 CREATE TABLE IF NOT EXISTS product_spec (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
     name VARCHAR(64) NOT NULL COMMENT '名称',

@@ -194,6 +194,7 @@ CREATE TABLE IF NOT EXISTS order_item (
 CREATE TABLE IF NOT EXISTS order_brokerage_line (
     order_item_id BIGINT NOT NULL PRIMARY KEY COMMENT '订单明细编号',
     order_id BIGINT NOT NULL COMMENT '订单编号',
+    commission_unit_price DECIMAL(19,2) NULL COMMENT '建单计佣单价，元；历史行为空',
     first_fixed DECIMAL(19,2) NULL COMMENT '建单一级每件固定佣金，元',
     second_fixed DECIMAL(19,2) NULL COMMENT '建单二级每件固定佣金，元',
     first_earned DECIMAL(19,2) NULL COMMENT '一级原行实发佣金，元；NULL未入账',

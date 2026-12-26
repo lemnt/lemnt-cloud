@@ -38,6 +38,9 @@ public class OrderPaidCompletionService {
                 throw new IllegalStateException("拼团参与结果写入冲突");
         }
         lifecycle.inventoryConfirmed(no);
-        brokerage.addOrderCommission(no);
+        // 拼团、秒杀、砍价不参与推广分佣，库存确认仍按原流程完成。
+        if (a == null || !Set.of("COMBINATION", "SECKILL", "BARGAIN").contains(a.activityType())) {
+            brokerage.addOrderCommission(no);
+        }
     }
 }

@@ -14,8 +14,8 @@ import java.util.List;
 @Schema(description = "ProductSkuSaveReq")
 public record ProductSkuSaveReq(
         @Schema(description = "已有SKU编号，新增时为空") Long id,
-        @Schema(description = "SKU编码") @NotBlank @Size(max = 64) String code,
-        @Schema(description = "SKU名称") @NotBlank @Size(max = 200) String name,
+        @Schema(description = "SKU编码") @Size(max = 64) String code,
+        @Schema(description = "SKU名称") @Size(max = 200) String name,
         @Schema(description = "销售价，元，最多两位小数")
                 @NotNull
                 @DecimalMin("0")
