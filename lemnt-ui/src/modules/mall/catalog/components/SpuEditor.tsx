@@ -430,11 +430,7 @@ export function SpuEditor({
         }}
       >
         <div hidden={step !== 0}>
-          <FormSection
-            number={1}
-            title="基本信息"
-            description="设置商品名称、分类、品牌与搜索信息"
-          >
+          <FormSection number={1} title="基本信息" description="设置商品名称、分类、品牌与搜索信息">
             <div className={formStyles.grid}>
               <ProFormText
                 name="code"
@@ -587,11 +583,7 @@ export function SpuEditor({
           </FormSection>
         </div>
         <div hidden={step !== 3}>
-          <FormSection
-            number={4}
-            title="配送与营销"
-            description="配置配送运费、虚拟销量与赠送积分"
-          >
+          <FormSection number={4} title="配送与营销" description="配置配送运费、虚拟销量与赠送积分">
             <div className={formStyles.grid}>
               <ProFormSelect
                 name="deliveryTypes"
