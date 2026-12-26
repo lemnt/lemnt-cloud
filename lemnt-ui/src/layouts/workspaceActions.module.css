@@ -43,3 +43,38 @@
     display: none;
   }
 }
+
+.results {
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+.results :global(.ant-list-item) {
+  padding: 0;
+}
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  color: var(--ant-color-primary);
+  cursor: pointer;
+}
+.result > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.result > span:last-child {
+  flex-shrink: 0;
+}
+.result .meta {
+  display: block;
+}
+.result:hover,
+.result[data-active='true'] {
+  background: var(--ant-color-primary-bg);
+}

@@ -1,6 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Alert, Button, Form, Input, InputNumber, Select, Space, Table, Typography } from 'antd';
-import type { FormInstance, TableColumnsType } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  Button,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Space,
+  Segmented,
+  Pagination,
+  Typography,
+} from 'antd';
+import type { FormInstance } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { getSpecOptions, getSpecValueOptions } from '../api/catalogApi';
 import { MAX_EDITABLE_PRICE, MAX_STOCK } from '../constants';
@@ -17,6 +28,23 @@ import {
 } from '../skuMatrix';
 import styles from './skuMatrix.module.css';
 import { CatalogImageInput } from './CatalogImageInput';
+
+const PAGE_SIZE = 6;
+const GROUPS = ['价格库存', '编码图片', '物流佣金'] as const;
+export interface SkuView {
+  page: number;
+  group: (typeof GROUPS)[number];
+}
+
+/** 分页和字段组仅控制可见性，校验失败时按原始行号定位。 */
+export function skuViewFor(index: number, field: string): SkuView {
+  const group = ['code', 'name', 'image', 'barCode'].includes(field)
+    ? '编码图片'
+    : ['weight', 'volume', 'firstBrokeragePrice', 'secondBrokeragePrice'].includes(field)
+      ? '物流佣金'
+      : '价格库存';
+  return { page: Math.floor(index / PAGE_SIZE) + 1, group };
+}
 
 interface PickerProps {
   value: SpecOption[];
@@ -54,6 +82,7 @@ function SpecPicker({ value, onChange, specId, multiple, disabled, excluded, lab
     <div className={styles.picker}>
       <Select<string | string[]>
         aria-label={label}
+        maxTagCount={multiple ? 4 : undefined}
         mode={multiple ? 'multiple' : undefined}
         showSearch={{ filterOption: false, onSearch: setKeyword, searchValue: keyword }}
         value={multiple ? value.map((entry) => entry.id) : value[0]?.id}
@@ -82,6 +111,8 @@ function SpecPicker({ value, onChange, specId, multiple, disabled, excluded, lab
 
 export function SkuMatrixFields({
   form,
+  view,
+  onViewChange,
   groups,
   onGroupsChange,
   mode,
@@ -92,6 +123,8 @@ export function SkuMatrixFields({
   onUploadState,
 }: {
   form: FormInstance;
+  view: SkuView;
+  onViewChange: (view: SkuView) => void;
   groups: SpecGroup[];
   onGroupsChange: (groups: SpecGroup[]) => void;
   mode: SpecMode;
@@ -104,16 +137,15 @@ export function SkuMatrixFields({
   const rows = (Form.useWatch('skus', { form, preserve: true }) ?? []) as SkuFormValues[];
   const [price, setPrice] = useState<number | null>(null);
   const [stock, setStock] = useState<number | null>(null);
-  let count: number | undefined;
-  let error: string | undefined;
-  let matches = false;
-  try {
-    const combinations = cartesianSpecs(mode, groups);
-    count = combinations.length;
-    matches = matrixMatches(combinations, rows);
-  } catch (reason) {
-    error = reason instanceof Error ? reason.message : String(reason);
-  }
+  // 价格和库存录入不影响规格组合，避免每次输入都重新生成。
+  const { combinations, error } = useMemo(() => {
+    try {
+      return { combinations: cartesianSpecs(mode, groups) };
+    } catch (reason) {
+      return { error: reason instanceof Error ? reason.message : String(reason) };
+    }
+  }, [mode, groups]);
+  const matches = !!combinations && matrixMatches(combinations, rows);
   const setGroup = (index: number, next: SpecGroup) =>
     onGroupsChange(groups.map((group, i) => (i === index ? next : group)));
   const batchSet = (field: 'price' | 'stock', value: number | null) => {
@@ -188,14 +220,16 @@ export function SkuMatrixFields({
           description="请选择对应原规格名称和规格值的字典选项，再生成 SKU。只有唯一匹配的历史组合会保留原 SKU 编号；未匹配的原 SKU 在保存前会单独提示。"
         />
       )}
-      <div className={styles.actions}>
-        <Typography.Text type={error ? 'danger' : undefined}>
-          {error ?? `笛卡尔积共 ${count} 个 SKU，当前表格 ${rows.length} 个`}
-        </Typography.Text>
-        <Button type="primary" disabled={disabled || Boolean(error)} onClick={onGenerate}>
-          {matches ? '重新生成 SKU' : '生成 SKU'}
-        </Button>
-      </div>
+      {(mode === 'multiple' || !matches) && (
+        <div className={styles.actions}>
+          <Typography.Text type={error ? 'danger' : undefined}>
+            {error ?? `共 ${combinations?.length} 种组合，已生成 ${rows.length} 个 SKU`}
+          </Typography.Text>
+          <Button type="primary" disabled={disabled || Boolean(error)} onClick={onGenerate}>
+            {matches ? '重新生成 SKU' : '生成 SKU'}
+          </Button>
+        </div>
+      )}
       {!matches && !error && (
         <Alert
           type="info"
@@ -203,49 +237,54 @@ export function SkuMatrixFields({
           description="相同组合保留价格、库存和 SKU 编码；新增组合需填写销售价、编码等。"
         />
       )}
-      <div className={styles.batch}>
-        <InputNumber
-          aria-label="批量销售价"
-          placeholder="批量销售价（元）"
-          min={0}
-          max={MAX_EDITABLE_PRICE}
-          precision={2}
-          value={price}
-          disabled={disabled || !matches}
-          onChange={setPrice}
-        />
-        <Button
-          disabled={disabled || !matches || price === null}
-          onClick={() => batchSet('price', price)}
-        >
-          批量填价
-        </Button>
-        <InputNumber
-          aria-label="批量可用库存"
-          placeholder="新增SKU批量库存"
-          min={0}
-          max={MAX_STOCK}
-          precision={0}
-          value={stock}
-          disabled={disabled || !matches || rows.every((row) => Boolean(row.id))}
-          onChange={setStock}
-        />
-        <Button
-          disabled={disabled || !matches || stock === null || rows.every((row) => Boolean(row.id))}
-          onClick={() => batchSet('stock', stock)}
-        >
-          批量填库存
-        </Button>
-      </div>
+      {mode === 'multiple' && view.group === '价格库存' && (
+        <div className={styles.batch}>
+          <InputNumber
+            aria-label="批量销售价"
+            placeholder="批量销售价（元）"
+            min={0}
+            max={MAX_EDITABLE_PRICE}
+            precision={2}
+            value={price}
+            disabled={disabled || !matches}
+            onChange={setPrice}
+          />
+          <Button
+            disabled={disabled || !matches || price === null}
+            onClick={() => batchSet('price', price)}
+          >
+            全部填价
+          </Button>
+          <InputNumber
+            aria-label="批量可用库存"
+            placeholder="新增SKU批量库存"
+            min={0}
+            max={MAX_STOCK}
+            precision={0}
+            value={stock}
+            disabled={disabled || !matches || rows.every((row) => Boolean(row.id))}
+            onChange={setStock}
+          />
+          <Button
+            disabled={
+              disabled || !matches || stock === null || rows.every((row) => Boolean(row.id))
+            }
+            onClick={() => batchSet('stock', stock)}
+          >
+            填入新增库存
+          </Button>
+        </div>
+      )}
       <SkuTable
         rows={rows}
+        view={view}
+        onViewChange={onViewChange}
         disabled={disabled}
         subCommission={subCommission}
         onUploadState={onUploadState}
       />
       <Typography.Text type="secondary">
-        既有 SKU
-        编码不可修改，可用库存由商品列表的调整库存入口独立维护（此处仅显示读取时库存）。向右滚动可编辑划线价、成本价、条码、尺寸、图片与佣金。
+        原 SKU 的编码不可修改。要修改已有库存，请在商品列表选择「调整库存」。
       </Typography.Text>
     </>
   );
@@ -253,11 +292,15 @@ export function SkuMatrixFields({
 
 function SkuTable({
   rows,
+  view,
+  onViewChange,
   disabled,
   subCommission,
   onUploadState,
 }: {
   rows: SkuFormValues[];
+  view: SkuView;
+  onViewChange: (view: SkuView) => void;
   disabled: boolean;
   subCommission: boolean;
   onUploadState: (busy: boolean) => void;
@@ -269,14 +312,12 @@ function SkuTable({
         const textColumn = (
           title: string,
           field: 'code' | 'name' | 'barCode' | 'image',
-          width: number,
           max: number,
           required = false,
-        ): TableColumnsType<Row>[number] => ({
+        ) => ({
           title,
-          width,
           key: field,
-          render: (_, row) => (
+          render: (row: Row) => (
             <Form.Item
               name={[row.name, field]}
               rules={[
@@ -315,11 +356,10 @@ function SkuTable({
           max: number | undefined,
           required = false,
           stringMode = false,
-        ): TableColumnsType<Row>[number] => ({
+        ) => ({
           title,
-          width: 156,
           key: field,
-          render: (_, row) => (
+          render: (row: Row) => (
             <Form.Item
               name={[row.name, field]}
               rules={[
@@ -350,32 +390,17 @@ function SkuTable({
             </Form.Item>
           ),
         });
-        const columns: TableColumnsType<Row> = [
-          {
-            title: '规格组合',
-            width: 170,
-            key: 'combination',
-            render: (_, row) => (
-              <div className={styles.combination}>
-                <Typography.Text strong>
-                  {skuLabel(rows[row.name]?.specSelections ?? [])}
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  {rows[row.name]?.id ? '原 SKU' : '新增 SKU'}
-                </Typography.Text>
-              </div>
-            ),
-          },
-          textColumn('SKU 编码 *', 'code', 180, 64, true),
-          textColumn('SKU 名称 *', 'name', 220, 200, true),
-          numberColumn('销售价（元）*', 'price', 2, MAX_EDITABLE_PRICE, true),
-          numberColumn('可用库存 *', 'stock', 0, MAX_STOCK, true),
-          numberColumn('划线价（元）', 'marketPrice', 2, undefined, false, true),
+        const columns = [
+          numberColumn('售价（元）*', 'price', 2, MAX_EDITABLE_PRICE, true),
           numberColumn('成本价（元）', 'costPrice', 2, undefined, false, true),
-          textColumn('商品条码', 'barCode', 180, 64),
+          numberColumn('划线价（元）', 'marketPrice', 2, undefined, false, true),
+          numberColumn('可用库存 *', 'stock', 0, MAX_STOCK, true),
+          textColumn('SKU 编码 *', 'code', 64, true),
+          textColumn('SKU 名称 *', 'name', 200, true),
+          textColumn('商品条码', 'barCode', 64),
           numberColumn('重量（kg）', 'weight', 6, 999999999999, false, true),
           numberColumn('体积（m³）', 'volume', 6, 999999999999, false, true),
-          textColumn('SKU 图片 URL', 'image', 240, 500),
+          textColumn('SKU 图片 URL', 'image', 500),
           ...(subCommission
             ? [
                 numberColumn('一级佣金（元）', 'firstBrokeragePrice', 2, undefined, false, true),
@@ -383,17 +408,68 @@ function SkuTable({
               ]
             : []),
         ];
+        const visible = (field: string) => skuViewFor(0, field).group === view.group;
+        const page = Math.min(view.page, Math.max(1, Math.ceil(fields.length / PAGE_SIZE)));
         return (
-          <Table<Row>
-            className={styles.table}
-            size="middle"
-            rowKey="key"
-            columns={columns}
-            dataSource={fields}
-            pagination={false}
-            scroll={{ x: columns.reduce((sum, column) => sum + Number(column.width ?? 0), 0) }}
-            locale={{ emptyText: '请选择规格并生成 SKU' }}
-          />
+          <>
+            <div className={styles.toolbar}>
+              <Segmented<SkuView['group']>
+                aria-label="SKU 编辑字段"
+                options={GROUPS.map((group) => ({
+                  value: group,
+                  label: group === '物流佣金' && !subCommission ? '物流' : group,
+                }))}
+                value={view.group}
+                onChange={(group) => onViewChange({ page, group })}
+              />
+              <Pagination
+                size="small"
+                simple
+                hideOnSinglePage
+                current={page}
+                total={fields.length}
+                pageSize={PAGE_SIZE}
+                showSizeChanger={false}
+                onChange={(next) => onViewChange({ ...view, page: next })}
+              />
+            </div>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">规格组合</th>
+                  {columns.map(({ key, title }) => (
+                    <th key={key} hidden={!visible(key)} scope="col">
+                      {title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {/* 保持所有字段注册，翻页不会丢失修改或跳过隐藏行校验。 */}
+                {fields.map((row) => (
+                  <tr key={row.key} hidden={Math.floor(row.name / PAGE_SIZE) + 1 !== page}>
+                    <th scope="row">
+                      <div className={styles.combination}>
+                        <Typography.Text strong>
+                          {skuLabel(rows[row.name]?.specSelections ?? [])}
+                        </Typography.Text>
+                        <Typography.Text type="secondary">
+                          {row.name + 1} · {rows[row.name]?.id ? '原 SKU' : '新增 SKU'}
+                        </Typography.Text>
+                      </div>
+                    </th>
+                    {columns.map(({ key, title, render }) => (
+                      <td key={key} hidden={!visible(key)}>
+                        <span className={styles.mobileLabel}>{title}</span>
+                        {render(row)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!fields.length && <Typography.Paragraph>请选择规格并生成 SKU</Typography.Paragraph>}
+          </>
         );
       }}
     </Form.List>

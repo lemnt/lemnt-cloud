@@ -158,7 +158,15 @@ export default function SpuPage() {
       order: 3,
       dataIndex: 'keyword',
       hideInTable: true,
-      fieldProps: { placeholder: '名称 / 编码 / ID', maxLength: 200 },
+      fieldProps: (form) => ({
+        placeholder: '名称 / 编码 / ID',
+        maxLength: 200,
+        onPressEnter: (event: React.KeyboardEvent<HTMLInputElement>) => {
+          if (event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          form.submit();
+        },
+      }),
     },
     {
       title: '品牌',
@@ -166,12 +174,13 @@ export default function SpuPage() {
       dataIndex: 'brandId',
       hideInTable: true,
       valueType: 'select',
-      fieldProps: {
+      fieldProps: (form) => ({
+        onChange: () => form.submit(),
         options: brands.data?.map((v) => ({ value: v.id, label: v.name })),
         disabled: !can('product:brand:list') || !brands.isSuccess,
         showSearch: true,
         optionFilterProp: 'label',
-      },
+      }),
       render: (_, row) =>
         brands.data?.find((v) => v.id === row.brandId)?.name ?? `ID: ${row.brandId}`,
     },
@@ -200,12 +209,13 @@ export default function SpuPage() {
       dataIndex: 'categoryId',
       width: 108,
       valueType: 'select',
-      fieldProps: {
+      fieldProps: (form) => ({
+        onChange: () => form.submit(),
         options: categories.data?.map((v) => ({ value: v.id, label: v.name })),
         disabled: !can('product:category:list') || !categories.isSuccess,
         showSearch: true,
         optionFilterProp: 'label',
-      },
+      }),
       render: (_, row) => (
         <AdminEntityCell
           title={
@@ -271,16 +281,6 @@ export default function SpuPage() {
             {LIST_ACTION.edit}
           </Button>
         ),
-        can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
-          <Button
-            key="stock"
-            type="link"
-            disabled={busy || rows.isFetching || !rows.isSuccess}
-            onClick={() => setBulkOperation({ mode: 'stock', products: [row] })}
-          >
-            调整库存
-          </Button>
-        ),
         can('product:spu:edit') && row.status !== 'RECYCLED' && (
           <Popconfirm
             key="shelf"
@@ -304,6 +304,16 @@ export default function SpuPage() {
               {row.status === 'ON_SHELF' ? '下架' : '上架'}
             </Button>
           </Popconfirm>
+        ),
+        can('product:spu:edit') && can('product:spu:query') && row.status !== 'RECYCLED' && (
+          <Button
+            key="stock"
+            type="link"
+            disabled={busy || rows.isFetching || !rows.isSuccess}
+            onClick={() => setBulkOperation({ mode: 'stock', products: [row] })}
+          >
+            调整库存
+          </Button>
         ),
         can('product:spu:edit') && row.status === 'OFF_SHELF' && (
           <Popconfirm

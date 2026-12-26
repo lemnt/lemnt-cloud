@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ProLayout } from '@ant-design/pro-components';
 import { FullscreenOutlined, LockOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import {
@@ -57,6 +57,16 @@ export default function BasicLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
+  const lastPaths = useRef(new Map<string, string>());
+  const userId = session.user?.user.userId;
+  useEffect(() => {
+    lastPaths.current.clear();
+  }, [userId]);
+  useEffect(() => {
+    // 只记录已完成的菜单导航，跳过编辑、详情及被取消的切换。
+    const domain = findNavigationDomain(buildNavigationDomains(session.menus), location.pathname);
+    if (domain) lastPaths.current.set(domain.key, location.pathname);
+  }, [session.menus, location.pathname]);
   const [mobileCollapsed, setMobileCollapsed] = useState(true);
   const [panelPreference, setPanelPreference] = useState<{ compact: boolean; expanded: boolean }>();
   const settings = useLayoutSettings((state) => state.settings);
@@ -107,7 +117,7 @@ export default function BasicLayout() {
   const domains = buildNavigationDomains(session.menus);
   const activeDomain = findNavigationDomain(domains, menuPath);
   const isMobile = screens.md === false;
-  const isCompact = screens.lg === false;
+  const isCompact = screens.xl === false;
   const secondarySiderWidth = isCompact ? COMPACT_SECONDARY_SIDER_WIDTH : SECONDARY_SIDER_WIDTH;
   const panelExpanded =
     panelPreference?.compact === isCompact ? panelPreference.expanded : !isCompact;
@@ -138,7 +148,12 @@ export default function BasicLayout() {
     <ProLayout
       {...settings}
       className={`app-shell ${styles.shell} ${!isMobile ? styles.desktopShell : ''}`}
-      style={{ '--admin-sider-width': `${siderWidth}px` } as CSSProperties}
+      style={
+        {
+          '--admin-sider-width': `${siderWidth}px`,
+          '--admin-primary-width': `${PRIMARY_SIDER_WIDTH}px`,
+        } as CSSProperties
+      }
       title="lemnt-cloud"
       logo={isMobile ? <BrandLogo /> : false}
       locale="zh-CN"
@@ -161,9 +176,12 @@ export default function BasicLayout() {
             isPanelOpen={isPanelOpen}
             onTogglePanel={() => setPanelExpanded(!isPanelOpen)}
             onSelectDomain={(domain) => {
+              if (domain.key === activeDomain?.key) {
+                setPanelExpanded(!isPanelOpen);
+                return;
+              }
               setPanelExpanded(true);
-              if (domain.key === activeDomain?.key) return;
-              const path = domainEntryPath(domain);
+              const path = domainEntryPath(domain, lastPaths.current.get(domain.key));
               if (path) navigate(path);
             }}
           />
@@ -196,7 +214,7 @@ export default function BasicLayout() {
           colorTextCollapsedButtonHover: token.colorPrimaryHover,
         },
         header: {
-          heightLayoutHeader: 64,
+          heightLayoutHeader: 56,
           colorTextMenuSelected: token.colorPrimary,
           colorBgMenuItemSelected: token.colorPrimaryBg,
         },

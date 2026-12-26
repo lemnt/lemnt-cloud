@@ -10,8 +10,8 @@ import type { MenuRoute } from '@/router/menu';
 import type { NavigationDomain } from './navigationDomains';
 import styles from './dualSidebar.module.css';
 
-export const PRIMARY_SIDER_WIDTH = 76;
-export const SECONDARY_SIDER_WIDTH = 216;
+export const PRIMARY_SIDER_WIDTH = 72;
+export const SECONDARY_SIDER_WIDTH = 192;
 
 interface DualSidebarProps {
   domains: NavigationDomain[];
@@ -54,7 +54,9 @@ function flattenMenu(routes: MenuRoute[]): MenuRoute[] {
 function SecondaryMenu({
   domain,
   selectedPath,
+  onTogglePanel,
 }: {
+  onTogglePanel: () => void;
   domain: NavigationDomain;
   selectedPath?: string;
 }) {
@@ -70,6 +72,13 @@ function SecondaryMenu({
   return (
     <nav aria-label={`${domain.title}二级导航`} className={styles.secondary}>
       <div className={styles.domainTitle}>
+        <Button
+          className={styles.fold}
+          type="text"
+          icon={<MenuFoldOutlined />}
+          aria-label="收起二级菜单"
+          onClick={onTogglePanel}
+        />
         <strong>lemnt-cloud</strong>
         <span>运营管理中心</span>
       </div>
@@ -138,15 +147,15 @@ export function DualSidebar({
             );
           })}
         </div>
-        {activeDomain?.hasPanel && (
+        {activeDomain?.hasPanel && !isPanelOpen && (
           <div className={styles.collapseArea}>
-            <Tooltip title={isPanelOpen ? '收起二级菜单' : '展开二级菜单'} placement="right">
+            <Tooltip title="展开二级菜单" placement="right">
               <Button
                 type="text"
                 className={styles.collapseButton}
-                aria-label={isPanelOpen ? '收起二级菜单' : '展开二级菜单'}
+                aria-label="展开二级菜单"
                 aria-expanded={isPanelOpen}
-                icon={isPanelOpen ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
+                icon={<MenuUnfoldOutlined />}
                 onClick={onTogglePanel}
               />
             </Tooltip>
@@ -154,7 +163,12 @@ export function DualSidebar({
         )}
       </nav>
       {isPanelOpen && activeDomain?.hasPanel && (
-        <SecondaryMenu key={activeDomain.key} domain={activeDomain} selectedPath={selectedPath} />
+        <SecondaryMenu
+          onTogglePanel={onTogglePanel}
+          key={activeDomain.key}
+          domain={activeDomain}
+          selectedPath={selectedPath}
+        />
       )}
     </div>
   );

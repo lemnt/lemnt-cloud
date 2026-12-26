@@ -105,7 +105,6 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
         submitter={
           editable
             ? {
-                searchConfig: { submitText: '保存', resetText: '重置' },
                 submitButtonProps: { loading: save.isPending, disabled: !appsReady },
                 resetButtonProps: { disabled: save.isPending },
               }

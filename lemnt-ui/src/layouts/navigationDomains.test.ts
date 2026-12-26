@@ -123,9 +123,11 @@ describe('双色双栏导航', () => {
     ]);
     const product = buildNavigationDomains(testMenus).find((domain) => domain.key === 'product')!;
     expect(domainEntryPath(product)).toBe('/mall/inventory-alias');
+    expect(domainEntryPath(product, '/mall/category')).toBe('/mall/category');
+    expect(domainEntryPath(product, '/other')).toBe('/mall/inventory-alias');
     testMenus[0].children![1].hidden = true;
     const limited = buildNavigationDomains(testMenus).find((domain) => domain.key === 'product')!;
-    expect(domainEntryPath(limited)).toBe('/mall/category');
+    expect(domainEntryPath(limited, '/mall/inventory-alias')).toBe('/mall/category');
   });
 
   it('兼容平铺菜单和重复工作台，不制造新页面', () => {

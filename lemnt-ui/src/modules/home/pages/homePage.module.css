@@ -75,6 +75,12 @@
   font-weight: 500;
 }
 
+.shortcuts a:hover,
+.shortcuts a:focus-visible {
+  background: var(--ant-color-primary-bg);
+  border-color: var(--ant-color-primary-border);
+}
+
 @media (max-width: 1199px) {
   .dashboardRow {
     grid-template-columns: minmax(0, 1fr);
@@ -112,12 +118,13 @@
   font-size: 18px;
 }
 .workloadCount {
+  color: var(--ant-color-primary);
   font-size: 20px;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
 .workloadRow a {
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (max-width: 500px) {
   .workloadRow {

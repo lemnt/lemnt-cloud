@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { skuViewFor } from './SkuMatrixFields';
 import { initialSpuValues, spuPayload, type SpuFormValues } from './SpuEditor';
 import { cartesianSpecs, reconcileSkus } from '../skuMatrix';
 import type { Spu } from '../types';
@@ -115,4 +116,11 @@ it('未知规格模式按真实 SKU 推断而非默认为单规格，保留历�
       },
     ],
   });
+});
+
+it('规格校验按原始行号定位到对应页和字段组', () => {
+  expect(skuViewFor(5, 'stock')).toEqual({ page: 1, group: '价格库存' });
+  expect(skuViewFor(6, 'code')).toEqual({ page: 2, group: '编码图片' });
+  expect(skuViewFor(9, 'image')).toEqual({ page: 2, group: '编码图片' });
+  expect(skuViewFor(99, 'secondBrokeragePrice')).toEqual({ page: 17, group: '物流佣金' });
 });

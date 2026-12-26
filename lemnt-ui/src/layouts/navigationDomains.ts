@@ -191,8 +191,9 @@ function findComponentPath(routes: MenuRoute[], component: string): string | und
   }
 }
 
-/** 优先进入业务主列表：主列表未获授权时退回第一个可见菜单。 */
-export function domainEntryPath(domain: NavigationDomain): string | undefined {
+/** 仅恢复当前仍可访问的菜单，否则进入业务主列表或首个可见项。 */
+export function domainEntryPath(domain: NavigationDomain, lastPath?: string): string | undefined {
+  if (lastPath && findNavigationTrail(domain.routes, lastPath).length) return lastPath;
   const component = DOMAIN_LANDING_COMPONENTS[domain.key];
   return (
     (component ? findComponentPath(domain.routes, component) : undefined) ??

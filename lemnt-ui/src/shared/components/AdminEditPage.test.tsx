@@ -30,6 +30,7 @@ describe('统一编辑框架', () => {
     expect(html).toMatch(/取\s*消/);
     expect(html).toMatch(/保\s*存/);
     expect(html).toContain('返回列表');
+    expect(html).toContain('恢复初始内容');
     expect(html).toContain('示例');
   });
   it('只读页保留返回，但不渲染提交操作区', () => {

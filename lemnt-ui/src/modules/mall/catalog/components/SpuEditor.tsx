@@ -36,7 +36,7 @@ import {
   type SpecMode,
 } from '../skuMatrix';
 import type { Spu, SpuCreateRequest, SpuUpdateRequest } from '../types';
-import { SkuMatrixFields } from './SkuMatrixFields';
+import { SkuMatrixFields, skuViewFor } from './SkuMatrixFields';
 import { CatalogImageInput } from './CatalogImageInput';
 import { SpuEditorOverview } from './SpuEditorOverview';
 import overviewStyles from './spuEditorOverview.module.css';
@@ -185,6 +185,7 @@ export function SpuEditor({
   const { message, modal } = App.useApp();
   const client = useQueryClient();
   const [form] = Form.useForm<SpuFormValues>();
+  const [skuView, setSkuView] = useState(() => skuViewFor(0, 'price'));
   const [step, setStep] = useState(0);
   const [uploads, setUploads] = useState(0);
   const uploadBusy = uploads > 0;
@@ -243,6 +244,7 @@ export function SpuEditor({
         form.getFieldValue('name') ?? '',
       );
       form.setFieldValue('skus', next);
+      setSkuView(skuViewFor(0, 'price'));
       form.setFields(
         form
           .getFieldsError()
@@ -275,9 +277,17 @@ export function SpuEditor({
         throw new Error('请按所选规格生成完整 SKU 组合');
       await form.validateFields(STEP_FIELDS[index], { recursive: true });
       if (index === 1) {
-        const rows = form.getFieldValue('skus') ?? [];
+        const rows: SkuFormValues[] = form.getFieldValue('skus') ?? [];
         const codes = rows.map((row: SkuFormValues) => row.code?.trim());
-        if (new Set(codes).size !== codes.length) throw new Error('SKU 编码不能重复');
+        const duplicate = codes.findIndex((code, i) => codes.indexOf(code) !== i);
+        if (duplicate >= 0) {
+          const name: ['skus', number, 'code'] = ['skus', duplicate, 'code'];
+          form.setFields([{ name, errors: ['SKU 编码不能重复'] }]);
+          setSkuView(skuViewFor(duplicate, 'code'));
+          goToStep(index);
+          requestAnimationFrame(() => form.scrollToField(name, { focus: true }));
+          return false;
+        }
       }
       return true;
     } catch (reason) {
@@ -287,6 +297,9 @@ export function SpuEditor({
         message.warning('请检查本步骤必填项与填写格式');
         const failure = reason as { errorFields?: { name: (string | number)[] }[] };
         const first = failure.errorFields?.[0]?.name;
+        if (first?.[0] === 'skus' && typeof first[1] === 'number') {
+          setSkuView(skuViewFor(first[1], String(first[2])));
+        }
         if (first) setTimeout(() => form.scrollToField(first, { focus: true }), 50);
       }
       return false;
@@ -381,7 +394,7 @@ export function SpuEditor({
           size="small"
         />
       </div>
-      <div className={overviewStyles.editorGrid}>
+      <div className={step === 1 ? overviewStyles.matrixGrid : overviewStyles.editorGrid}>
         <AdminEditForm<SpuFormValues>
           form={form}
           initialValues={initial}
@@ -489,7 +502,7 @@ export function SpuEditor({
             <FormSection
               number={2}
               title="规格与库存"
-              description="选择规格项及多项规格值，按笛卡尔积生成 SKU 表格，最多 100 个组合"
+              description="选择规格值后生成 SKU，最多 100 种组合"
             >
               <div className={formStyles.grid}>
                 <ProFormSelect
@@ -504,6 +517,8 @@ export function SpuEditor({
                 <ProFormSwitch name="subCommissionType" label="按 SKU 固定分佣" />
               </div>
               <SkuMatrixFields
+                view={skuView}
+                onViewChange={setSkuView}
                 form={form}
                 groups={groups}
                 onGroupsChange={(next) => {

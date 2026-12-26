@@ -114,7 +114,6 @@ function ArticleEditor({ id, viewOnly }: { id?: string; viewOnly: boolean }) {
         submitter={
           editable
             ? {
-                searchConfig: { submitText: '保存', resetText: '重置' },
                 submitButtonProps: { loading: save.isPending, disabled: !categories.isSuccess },
                 resetButtonProps: { disabled: save.isPending },
               }

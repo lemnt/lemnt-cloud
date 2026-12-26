@@ -126,7 +126,6 @@ function MenuEditor({ rawId, rawParent }: { rawId: string | null; rawParent: str
         disabled={save.isPending}
         onValuesChange={guard.markDirty}
         submitter={{
-          searchConfig: { submitText: '保存', resetText: '重置' },
           submitButtonProps: { loading: save.isPending },
           resetButtonProps: { disabled: save.isPending },
         }}

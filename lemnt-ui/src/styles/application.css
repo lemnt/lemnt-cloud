@@ -67,7 +67,7 @@ body {
 }
 
 .app-shell .admin-work-page .ant-pro-page-container-children-container > .ant-alert {
-  margin-bottom: 12px;
+  margin-bottom: var(--ant-margin-md, 16px);
 }
 
 .app-shell .ant-pro-table-search,
@@ -78,14 +78,13 @@ body {
 
 /* 筛选卡片独立在数据卡片前，紧凑显示且保留 ProTable 原生折叠与重置。 */
 .app-shell .admin-pro-table .ant-pro-table-search {
-  margin-bottom: 12px;
+  margin-bottom: var(--ant-margin-md, 16px);
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
   background: var(--ant-color-bg-container, #fff);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
 }
 
 .app-shell .admin-pro-table .ant-pro-table-search .ant-pro-query-filter {
-  padding: 14px 16px 2px;
+  padding: 12px 16px 0;
 }
 
 .app-shell .admin-pro-table .ant-pro-table-search .ant-form-item-label > label {
@@ -102,7 +101,6 @@ body {
   min-width: 0;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
   border-radius: var(--ant-border-radius-lg, 10px);
-  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
 }
 
 .app-shell .admin-pro-table > .ant-pro-card:not(.ant-pro-table-search) > .ant-pro-card-body {
@@ -139,7 +137,7 @@ body {
 /* 文章、分销等不同业务子页签是独立的导航行，不和各自筛选混用。 */
 .app-shell .admin-section-tabs > .ant-tabs-nav {
   padding-inline: 16px;
-  margin-bottom: 12px;
+  margin-bottom: var(--ant-margin-md, 16px);
   background: var(--ant-color-bg-container, #fff);
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
   border-radius: var(--ant-border-radius-lg, 10px);
@@ -166,7 +164,7 @@ body {
 }
 
 .app-shell .admin-pro-table .ant-pro-table-list-toolbar-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -188,7 +186,7 @@ body {
 }
 
 .app-shell .ant-pro-table .ant-pro-table-list-toolbar-right .ant-btn {
-  border-radius: var(--ant-border-radius-lg, 10px);
+  border-radius: var(--ant-border-radius, 6px);
 }
 
 /* CRMEB 风格浅主色表头、白底数据行和细分隔线，继续使用 Ant Design 主题 token。 */
@@ -197,7 +195,7 @@ body {
   border-bottom: 1px solid var(--ant-color-border-secondary, #e8edf4);
   background: var(--ant-color-fill-quaternary, #eef3fb);
   color: var(--ant-color-text-secondary, #586b88);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -209,7 +207,11 @@ body {
 
 .app-shell .admin-work-page .ant-table-tbody > tr > td,
 .app-shell .admin-pro-table .ant-table-tbody > tr > td {
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size, 14px);
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 
 .app-shell .admin-pro-table .ant-table-tbody > tr.ant-table-row:hover > td {
@@ -218,6 +220,8 @@ body {
 
 .app-shell .admin-pro-table .ant-table-tbody .ant-btn-link {
   padding-inline: var(--ant-padding-xxs, 4px);
+  font-size: var(--ant-font-size, 14px);
+  font-weight: 500;
 }
 
 .app-shell .admin-pro-table .ant-pagination-total-text,
@@ -230,8 +234,8 @@ body {
 .app-shell .admin-step-header {
   min-width: 0;
   padding: 8px 16px;
-  margin-bottom: 12px;
-  scroll-margin-top: 88px;
+  margin-bottom: var(--ant-margin-md, 16px);
+  scroll-margin-top: 72px;
   border: 1px solid var(--ant-color-border-secondary, #e8edf4);
   border-radius: var(--ant-border-radius-lg, 10px);
   background: var(--ant-color-bg-container, #fff);
@@ -246,10 +250,6 @@ body {
 @media (max-width: 575px) {
   .app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
     margin-inline: 12px;
-  }
-
-  .app-shell .admin-work-page .ant-pro-page-container-warp-page-header {
-    padding-inline: 12px;
   }
 
   .app-shell .admin-pro-table .ant-pro-table-search .ant-pro-query-filter {
@@ -307,19 +307,8 @@ body {
   }
 }
 
-/* V2：统一视觉层次，数据正文 13px、字段标题 12px、数字等宽，操作区不堆砌按钮。 */
-.app-shell .admin-work-page .ant-table-tbody > tr > td,
-.app-shell .admin-pro-table .ant-table-tbody > tr > td {
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 .app-shell .admin-table-status-tabs .ant-tabs-tab-active {
   font-weight: 600;
-}
-
-.app-shell .admin-pro-table .ant-table-tbody .ant-btn-link {
-  font-size: 13px;
 }
 
 .app-shell .ant-table-tbody .ant-table-row-selected > td {
@@ -347,25 +336,8 @@ body {
   }
 }
 
-/* 全后台统一数据层级：表格标题、行分隔、金额精度与紧凑图标按钮。 */
-.app-shell .admin-pro-table .ant-table-tbody > tr > td {
-  color: var(--ant-color-text);
-  font-size: 13px;
-  line-height: 1.5;
-  border-bottom: 1px solid var(--ant-color-border-secondary);
-}
-.app-shell .admin-pro-table .ant-table-tbody > tr > td .ant-btn-link {
-  font-size: 12px;
-  font-weight: 500;
-}
-.app-shell .admin-pro-table .ant-table-thead > tr > th {
-  background: var(--ant-color-fill-quaternary, #f1f5fa);
-}
 .app-shell .admin-pro-table .ant-pro-table-search .ant-form-item-label {
   padding-block-end: 5px;
-}
-.app-shell .admin-pro-table .ant-pro-table-search .ant-form-item-label > label {
-  font-size: 12px;
 }
 .app-shell .ant-pro-table-search .ant-form-item-control-input-content .ant-input,
 .app-shell .ant-pro-table-search .ant-select-selector {
@@ -373,9 +345,6 @@ body {
 }
 .app-shell .ant-pro-card .ant-pro-card-title {
   font-weight: 600;
-}
-.app-shell .ant-pro-table-list-toolbar-right .ant-btn {
-  border-radius: 7px;
 }
 .app-shell .ant-drawer-title {
   font-weight: 650;
@@ -451,10 +420,10 @@ body {
 }
 .admin-page-context-visible {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: var(--ant-margin-md, 16px);
 }
 .admin-page-context .ant-breadcrumb {
-  font-size: 12px;
+  font-size: 13px;
 }
 .admin-page-tools {
   display: flex;
@@ -462,7 +431,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: var(--ant-margin-md, 16px);
 }
 .admin-page-tools-content {
   flex: 1;
@@ -476,8 +445,8 @@ body {
   align-items: center;
 }
 .app-shell .admin-edit-page .ant-pro-page-container-warp-page-header {
-  margin: 12px 20px 16px;
-  padding: 8px 12px;
+  margin: 16px 20px;
+  padding: 8px 16px;
   border: 1px solid var(--ant-color-border-secondary);
   border-radius: var(--ant-border-radius-lg, 10px);
   background: var(--ant-color-bg-container);
@@ -486,11 +455,15 @@ body {
   font-size: 18px;
   line-height: 28px;
 }
-@media (max-width: 767px) {
+/* 与顶栏面包屑互补，平板宽度下也保留当前位置。 */
+@media (max-width: 991px) {
   .admin-page-context {
     display: block;
-    margin-bottom: 12px;
+    margin-bottom: var(--ant-margin-md, 16px);
   }
+}
+
+@media (max-width: 575px) {
   .app-shell .admin-edit-page .ant-pro-page-container-warp-page-header {
     margin-inline: 12px;
   }
@@ -501,11 +474,12 @@ body {
 .app-shell .admin-operations-table .ant-table.ant-table-middle .ant-table-tbody > tr > td {
   padding-inline: 8px;
 }
-.app-shell .admin-operations-table .admin-column-action .ant-btn-link {
-  font-size: 13px;
-}
 .app-shell .admin-operations-table .admin-column-metric {
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size, 14px);
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 .app-shell .admin-operations-table .admin-column-time {
   word-break: normal;

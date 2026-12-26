@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -68,7 +68,14 @@ export function WorkspaceActions() {
   const { can } = usePermission();
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState<Scope>('menu');
-  const [input, setInput] = useState('');
+  const [inputs, setInputs] = useState({ menu: '', product: '', order: '' });
+  const input = inputs[scope];
+  const [active, setActive] = useState(-1);
+  const results = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (active >= 0)
+      results.current?.querySelectorAll('button')[active]?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
   const [term, setTerm] = useState('');
   const allowedProduct =
     can('product:spu:list') &&
@@ -99,6 +106,7 @@ export function WorkspaceActions() {
     .slice(0, 12);
   const creates = workspaceCreateEntries(menus, can);
   function go(path: string) {
+    setActive(-1);
     setOpen(false);
     navigate(path);
   }
@@ -145,7 +153,12 @@ export function WorkspaceActions() {
         className={styles.searchButton}
       >
         <span className={styles.desktopLabel}>
-          搜索功能、商品、订单 <kbd>⌘ K</kbd>
+          搜索功能、商品、订单{' '}
+          <kbd>
+            {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+              ? '⌘ K'
+              : 'Ctrl K'}
+          </kbd>
         </span>
       </Button>
       {creates.length > 0 && (
@@ -165,7 +178,10 @@ export function WorkspaceActions() {
         open={open}
         title="全局搜索"
         footer={null}
-        onCancel={() => setOpen(false)}
+        onCancel={() => {
+          setOpen(false);
+          setActive(-1);
+        }}
         width={600}
         destroyOnHidden
       >
@@ -180,17 +196,35 @@ export function WorkspaceActions() {
             onChange={(value) => {
               setScope(value);
               setTerm('');
-              setInput('');
+              setActive(-1);
             }}
           />
           <Input.Search
             autoFocus
             value={input}
             onChange={(event) => {
-              setInput(event.target.value);
+              setInputs({ ...inputs, [scope]: event.target.value });
+              setActive(-1);
               setTerm('');
             }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || !searchRows.length) return;
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                setActive(
+                  event.key === 'ArrowDown'
+                    ? (active + 1) % searchRows.length
+                    : active <= 0
+                      ? searchRows.length - 1
+                      : active - 1,
+                );
+              }
+            }}
             onSearch={(value) => {
+              const selected =
+                searchRows[active] ??
+                (scope === 'menu' && value.trim() ? searchRows[0] : undefined);
+              if (selected) return go(selected.path);
               if (scope !== 'menu') setTerm(value.trim());
             }}
             maxLength={scope === 'order' ? 40 : 200}
@@ -210,35 +244,44 @@ export function WorkspaceActions() {
               action={<Button onClick={() => query.refetch()}>重试</Button>}
             />
           )}
-          <Spin spinning={scope !== 'menu' && !!term && query.isFetching}>
-            <List
-              dataSource={searchRows}
-              locale={{
-                emptyText: (
-                  <Empty
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description={
-                      scope === 'menu' || term ? '未找到可访问结果' : '请输入关键词并搜索'
-                    }
-                  />
-                ),
-              }}
-              renderItem={(row) => (
-                <List.Item
-                  actions={[
-                    <Button type="link" key="go" onClick={() => go(row.path)}>
-                      打开
-                    </Button>,
-                  ]}
-                >
-                  <div>
-                    <Typography.Text strong>{row.title}</Typography.Text>
-                    <div className={styles.meta}>{row.subtitle}</div>
-                  </div>
-                </List.Item>
-              )}
-            />
-          </Spin>
+          <div ref={results} className={styles.results}>
+            {!(scope !== 'menu' && term && query.isError) && (
+              <Spin spinning={scope !== 'menu' && !!term && query.isFetching}>
+                <List
+                  dataSource={searchRows}
+                  locale={{
+                    emptyText:
+                      scope !== 'menu' && term && query.isFetching ? (
+                        '搜索中…'
+                      ) : (
+                        <Empty
+                          image={Empty.PRESENTED_IMAGE_SIMPLE}
+                          description={
+                            scope === 'menu' || term ? '未找到可访问结果' : '请输入关键词并搜索'
+                          }
+                        />
+                      ),
+                  }}
+                  renderItem={(row, index) => (
+                    <List.Item>
+                      <button
+                        type="button"
+                        className={styles.result}
+                        data-active={active === index}
+                        onClick={() => go(row.path)}
+                      >
+                        <span>
+                          <Typography.Text strong>{row.title}</Typography.Text>
+                          <span className={styles.meta}>{row.subtitle}</span>
+                        </span>
+                        <span>打开</span>
+                      </button>
+                    </List.Item>
+                  )}
+                />
+              </Spin>
+            )}
+          </div>
         </Space>
       </Modal>
     </Space>

@@ -42,7 +42,7 @@
 }
 
 .headerBreadcrumb {
-  margin-inline-start: 14px;
+  margin-inline-start: 20px;
   line-height: 20px;
   font-size: 13px;
 }
@@ -53,9 +53,9 @@
   z-index: 101 !important;
 }
 .desktopShell:global(.app-shell) :global(.ant-pro-layout-header.ant-pro-layout-header-mix) {
-  inset-inline-start: var(--admin-sider-width, 292px) !important;
+  inset-inline-start: var(--admin-sider-width) !important;
   inset-inline-end: 0 !important;
-  width: calc(100% - var(--admin-sider-width, 292px)) !important;
+  width: calc(100% - var(--admin-sider-width)) !important;
   padding-inline: 0 !important;
   background: var(--ant-color-bg-container, #fff) !important;
   border-bottom: 1px solid var(--ant-color-border-secondary, #e5eaf1);

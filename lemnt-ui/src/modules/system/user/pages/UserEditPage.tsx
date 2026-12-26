@@ -107,7 +107,6 @@ function UserEditor({ rawId }: UserEditorProps) {
         scrollToFirstError
         onValuesChange={guard.markDirty}
         submitter={{
-          searchConfig: { submitText: '保存', resetText: '重置' },
           submitButtonProps: { loading: save.isPending },
           resetButtonProps: { disabled: save.isPending },
         }}

@@ -1,9 +1,9 @@
-import { createContext, useContext } from 'react';
+import { cloneElement, createContext, useContext, useState } from 'react';
 import { FooterToolbar, PageContainer, ProForm } from '@ant-design/pro-components';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { Button } from 'antd';
+import { App, Button } from 'antd';
 import type { ProFormProps } from '@ant-design/pro-components';
-import type { ReactNode } from 'react';
+import type { ReactNode, MouseEvent } from 'react';
 import styles from './adminEditPage.module.css';
 
 interface AdminEditPageProps {
@@ -60,9 +60,16 @@ export function AdminEditForm<Values extends object>({
   ...props
 }: Omit<ProFormProps<Values>, 'children'> & { children?: ReactNode }) {
   const page = useContext(EditPageContext);
+  const { modal } = App.useApp();
+  const [changed, setChanged] = useState(false);
+  const reset = submitter && submitter.resetButtonProps;
   return (
     <ProForm<Values>
       {...props}
+      onValuesChange={(changedValues, values) => {
+        setChanged(true);
+        props.onValuesChange?.(changedValues, values);
+      }}
       scrollToFirstError={scrollToFirstError}
       submitter={
         submitter === false || submitter?.render === false
@@ -71,12 +78,36 @@ export function AdminEditForm<Values extends object>({
               ...submitter,
               searchConfig: {
                 submitText: '保存',
-                resetText: '重置',
+                resetText: '恢复初始内容',
                 ...submitter?.searchConfig,
               },
               render: (config, dom) => {
+                // 确认后再执行 ProForm 原生重置，保留业务回调和字段转换。
+                const actions =
+                  reset === false || reset?.preventDefault || !dom[0]
+                    ? dom
+                    : [
+                        cloneElement(dom[0], {
+                          disabled: !changed || page?.saving || reset?.disabled,
+                          onClick: (event: MouseEvent<HTMLButtonElement>) => {
+                            modal.confirm({
+                              title: '恢复初始内容？',
+                              content: '当前表单的修改将被清除。',
+                              okText: '确认恢复',
+                              cancelText: '继续编辑',
+                              onOk: () => {
+                                dom[0].props.onClick(event);
+                                setChanged(false);
+                              },
+                            });
+                          },
+                        }),
+                        ...dom.slice(1),
+                      ];
                 const buttons =
-                  typeof submitter?.render === 'function' ? submitter.render(config, dom) : dom;
+                  typeof submitter?.render === 'function'
+                    ? submitter.render(config, actions)
+                    : actions;
                 return (
                   <FooterToolbar portalDom={false} className={styles.footer}>
                     {page && (

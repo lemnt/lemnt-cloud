@@ -43,3 +43,13 @@
     position: static;
   }
 }
+
+/* 规格表优先使用完整工作区，概览排到表单下方。 */
+.matrixGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.matrixGrid .overview {
+  position: static;
+}
