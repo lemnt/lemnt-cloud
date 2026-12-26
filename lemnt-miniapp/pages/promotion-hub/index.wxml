@@ -1,15 +1,32 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view class="title">营销活动</view>
-  <view wx:if="{{!ready}}" class="notice">商城服务暂未启用。</view>
+  <view class="hero promo">
+    <view class="hero-label">LEMNT / SPECIAL OFFERS</view>
+    <view class="title">精选活动 · 今日好价</view>
+    <view class="description">优惠范围及活动资格以实际规则和结算为准。</view>
+  </view>
+  <view wx:if="{{!ready}}" class="notice">商城服务暂未开放。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view class="card shortcut-grid">
+    <navigator class="shortcut" url="/pages/seckill/index"><view class="shortcut-icon hot"><image class="shortcut-image" src="/assets/icons/flash-hot.png" mode="aspectFit"/></view>限时秒杀</navigator>
+    <navigator class="shortcut" url="/pages/combination/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/group-{{themeName}}.png" mode="aspectFit"/></view>好友拼团</navigator>
+    <navigator class="shortcut" url="/pages/bargain/index"><view class="shortcut-icon hot"><image class="shortcut-image" src="/assets/icons/cut-hot.png" mode="aspectFit"/></view>好友砍价</navigator>
+    <navigator class="shortcut" url="/pages/point-mall/index"><view class="shortcut-icon ok"><image class="shortcut-image" src="/assets/icons/gift-ok.png" mode="aspectFit"/></view>积分兑换</navigator>
+  </view>
+  <view class="section-heading">
+    <view class="section-title">当前活动</view>
+    <button class="text-button" bindtap="refresh" disabled="{{loading}}">刷新</button>
+  </view>
+  <view wx:if="{{loading && !sections.length}}" class="loading">正在读取活动…</view>
+  <view wx:elif="{{ready && !error && !sections.length}}" class="empty">当前没有进行中的营销活动。</view>
   <view wx:for="{{sections}}" wx:key="type" class="card">
-    <view class="subtitle">{{item.label}}</view>
-    <view wx:for="{{item.items}}" wx:for-item="act" wx:key="id" class="list-row" data-type="{{item.type}}" data-id="{{act.id}}" bindtap="open">
-      <view>{{act.name}}</view>
-      <view class="description">{{act.startTime}} 至 {{act.endTime}}</view>
+    <view class="section-title">{{item.label}}</view>
+    <view wx:for="{{item.items}}" wx:for-item="act" wx:key="id" class="navigator-row" data-type="{{item.type}}" data-id="{{act.id}}" bindtap="open">
+      <view class="grow">
+        <view class="product-name">{{act.name}}</view>
+        <view class="description">{{act.startTime}} 至 {{act.endTime}}</view>
+      </view>
+      <text class="chevron">›</text>
     </view>
   </view>
-  <view wx:if="{{!sections.length && !error}}" class="notice">当前没有进行中的营销活动。</view>
-  <button bindtap="refresh" disabled="{{loading}}">刷新</button>
-  <navigator url="/pages/store/index">返回商城</navigator>
 </view>

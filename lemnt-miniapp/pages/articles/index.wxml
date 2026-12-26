@@ -1,13 +1,18 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <picker range="{{categories}}" range-key="name" value="{{category}}" bindchange="category" disabled="{{loading}}">
-    <view class="field">分类 · {{categories[category].name}}</view>
-  </picker>
-  <picker range="{{filters}}" value="{{filter}}" bindchange="filter" disabled="{{loading}}">
-    <view class="field">展示 · {{filters[filter]}}</view>
-  </picker>
+  <view class="filter-bar">
+    <picker range="{{categories}}" range-key="name" value="{{category}}" bindchange="category" disabled="{{loading}}">
+      <view class="filter-label">分类 · {{categories[category].name}}</view>
+    </picker>
+    <picker range="{{filters}}" value="{{filter}}" bindchange="filter" disabled="{{loading}}">
+      <view class="filter-label">展示 · {{filters[filter]}}</view>
+    </picker>
+  </view>
   <view wx:if="{{error}}" class="error">{{error}}<button size="mini" bindtap="retry">重试</button></view>
-  <view wx:elif="{{!rows.length &amp;&amp; !loading}}" class="card">暂无文章</view>
-  <navigator wx:for="{{rows}}" wx:key="id" url="/pages/article-detail/index?id={{item.id}}" class="card">
+  <view wx:elif="{{loading && !rows.length}}" class="loading">正在读取文章…</view>
+  <view wx:elif="{{!rows.length}}" class="empty">暂无文章</view>
+  <navigator wx:for="{{rows}}" wx:key="id" url="/pages/article-detail/index?id={{item.id}}" class="card article-card">
+    <image wx:if="{{item.picUrl}}" src="{{item.picUrl}}" mode="aspectFill" class="hero-cover"/>
     <view class="subtitle">{{item.title}}</view>
     <view wx:if="{{item.introduction}}" class="description">{{item.introduction}}</view>
   </navigator>

@@ -1,10 +1,81 @@
-<view class="container">
-  <diy-renderer items="{{diyItems}}"/><view wx:if="{{diyError}}" class="notice">装修暂不可用，会员功能仍可使用。</view>
-  <view class="card"><view class="title">会员中心</view><navigator url="/pages/coupons/index?mode=wallet">我的优惠券 / 领券中心</navigator><view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view><view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{success}}" class="success">{{success}}</view><button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
-    <block wx:if="{{loggedIn}}"><button bindtap="reload" loading="{{loading}}" disabled="{{loading}}">刷新资料</button><view wx:if="{{profile}}"><view class="subtitle">{{profile.nickname}}</view><view>会员编号：{{profile.memberNo}}</view><view>积分 {{profile.points}} · 经验 {{profile.experience}}</view></view><view class="row"><button data-page="member-addresses" bindtap="go">地址簿</button><button data-page="member-benefits" bindtap="go">会员权益</button><button data-page="favorites" bindtap="go">商品收藏</button><button data-page="browse-history" bindtap="go">浏览足迹</button></view><view class="row"><navigator url="/pages/order-list/index">我的订单</navigator><navigator url="/pages/after-sale-list/index">售后中心</navigator><navigator url="/pages/member-wallet/index">我的钱包</navigator><navigator url="/pages/kefu/index">联系客服</navigator><navigator url="/pages/brokerage/index">分销中心</navigator></view></block></view>
-  <block wx:if="{{loggedIn &amp;&amp; profile}}">
-    <view class="card"><view class="subtitle">个人资料</view><label class="field">昵称<input value="{{form.nickname}}" maxlength="80" data-field="nickname" bindinput="input" disabled="{{loading}}"/></label><label class="field">邮箱<input value="{{form.email}}" maxlength="254" data-field="email" bindinput="input" disabled="{{loading}}"/></label><label class="field">头像HTTPS地址<input value="{{form.avatar}}" maxlength="500" data-field="avatar" bindinput="input" disabled="{{loading}}"/></label><picker mode="selector" range="{{['未知','男','女']}}" value="{{form.sex}}" bindchange="sex" disabled="{{loading}}"><view class="field">性别：{{form.sex === 1 ? '男' : form.sex === 2 ? '女' : '未知'}}（点击选择）</view></picker><picker mode="date" value="{{form.birthday}}" bindchange="birthday" disabled="{{loading}}"><view class="field">生日：{{form.birthday || '点击选择'}}</view></picker><button type="primary" bindtap="save" disabled="{{loading}}">保存资料</button></view>
-    <view class="card"><view class="subtitle">修改密码</view><view class="description">修改后需要在当前设备重新登录。</view><label class="field">原密码<input password="{{true}}" value="{{oldPassword}}" data-field="oldPassword" bindinput="input" disabled="{{loading}}"/></label><label class="field">新密码<input password="{{true}}" value="{{newPassword}}" data-field="newPassword" bindinput="input" disabled="{{loading}}" placeholder="至少10字符，最多72字节"/></label><button bindtap="password" disabled="{{loading}}">修改密码并退出</button></view>
-    <button bindtap="refresh" disabled="{{loading}}">刷新登录会话</button>
-  </block><button wx:if="{{loggedIn}}" bindtap="logout" disabled="{{loading}}">退出登录</button><navigator url="/pages/index/index" open-type="reLaunch">返回商城购物车</navigator>
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container has-tabs">
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{success}}" class="success">{{success}}</view>
+  <view class="card">
+    <view class="row tight">
+      <image wx:if="{{profile && profile.avatar}}" src="{{profile.avatar}}" mode="aspectFill" class="avatar"/>
+      <view wx:else class="avatar">会员</view>
+      <view class="grow">
+        <view class="title">{{loggedIn && profile ? profile.nickname : '欢迎来到 LEMNT'}}</view>
+        <view class="description">{{loggedIn && profile ? '会员编号 ' + profile.memberNo : '登录后使用会员权益'}}</view>
+      </view>
+      <button wx:if="{{!loggedIn}}" size="mini" type="primary" bindtap="login" disabled="{{!ready || loading}}">登录</button>
+      <navigator wx:else url="/pages/profile/index" class="button small secondary">设置</navigator>
+    </view>
+    <view wx:if="{{loggedIn && profile}}" class="section-divider"/>
+    <view wx:if="{{loggedIn && profile}}" class="stats-grid">
+      <navigator url="/pages/coupons/index?mode=wallet" class="stat">
+        <view class="stat-value">优惠券</view>
+        <view class="description">查看我的券</view>
+      </navigator>
+      <navigator url="/pages/member-benefits/index" class="stat">
+        <view class="stat-value">{{profile.points}}</view>
+        <view class="description">积分</view>
+      </navigator>
+      <navigator url="/pages/member-wallet/index" class="stat">
+        <view class="stat-value">钱包</view>
+        <view class="description">查看余额</view>
+      </navigator>
+    </view>
+  </view>
+  <view wx:if="{{diyError}}" class="notice">部分装修内容暂不可用，会员功能仍可使用。</view>
+  <diy-renderer wx:if="{{diyItems.length}}" items="{{diyItems}}" theme="{{themeName}}"/>
+  <block wx:if="{{loggedIn}}">
+    <view class="card">
+      <view class="section-heading">
+        <view class="section-title">我的订单</view>
+        <navigator class="text-link" url="/pages/order-list/index">全部订单 ›</navigator>
+      </view>
+      <view class="shortcut-grid">
+        <navigator class="shortcut" url="/pages/order-list/index?tab=1"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/wallet-{{themeName}}.png" mode="aspectFit"/></view>待付款</navigator>
+        <navigator class="shortcut" url="/pages/order-list/index?tab=2"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/box-{{themeName}}.png" mode="aspectFit"/></view>待发货</navigator>
+        <navigator class="shortcut" url="/pages/order-list/index?tab=4"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/truck-{{themeName}}.png" mode="aspectFit"/></view>待收货</navigator>
+        <navigator class="shortcut" url="/pages/after-sale-list/index"><view class="shortcut-icon hot"><image class="shortcut-image" src="/assets/icons/shield-hot.png" mode="aspectFit"/></view>售后</navigator>
+      </view>
+    </view>
+    <view class="card row tight">
+      <view class="grow">
+        <view class="section-title">每日签到</view>
+        <view class="description">查看签到规则及会员成长记录</view>
+      </view>
+      <navigator url="/pages/member-benefits/index" class="button small primary">去签到</navigator>
+    </view>
+    <view class="card">
+      <view class="section-title">常用服务</view>
+      <view class="shortcut-grid">
+        <navigator class="shortcut" url="/pages/member-addresses/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/pin-{{themeName}}.png" mode="aspectFit"/></view>收货地址</navigator>
+        <navigator class="shortcut" url="/pages/favorites/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/heart-{{themeName}}.png" mode="aspectFit"/></view>商品收藏</navigator>
+        <navigator class="shortcut" url="/pages/browse-history/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/history-{{themeName}}.png" mode="aspectFit"/></view>浏览足迹</navigator>
+        <navigator class="shortcut" url="/pages/kefu/index"><view class="shortcut-icon ok"><image class="shortcut-image" src="/assets/icons/chat-ok.png" mode="aspectFit"/></view>在线客服</navigator>
+        <navigator class="shortcut" url="/pages/brokerage/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/group-{{themeName}}.png" mode="aspectFit"/></view>分销中心</navigator>
+        <navigator class="shortcut" url="/pages/member-benefits/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/gift-{{themeName}}.png" mode="aspectFit"/></view>会员权益</navigator>
+        <navigator class="shortcut" url="/pages/combination-records/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/group-{{themeName}}.png" mode="aspectFit"/></view>我的拼团</navigator>
+        <navigator class="shortcut" url="/pages/bargain-records/index"><view class="shortcut-icon"><image class="shortcut-image" src="/assets/icons/cut-{{themeName}}.png" mode="aspectFit"/></view>我的砍价</navigator>
+      </view>
+    </view>
+    <view class="card">
+      <navigator url="/pages/profile/index" class="navigator-row">
+        <text class="grow">个人资料与设置</text>
+        <text class="chevron">›</text>
+      </navigator>
+      <navigator url="/pages/pickup-stores/index" class="navigator-row">
+        <text class="grow">自提门店</text>
+        <text class="chevron">›</text>
+      </navigator>
+      <button class="text-button" bindtap="reload" loading="{{loading}}" disabled="{{loading}}">刷新会员资料</button>
+    </view>
+  </block>
 </view>
+<mall-tabbar active="member" theme="{{themeName}}"/>

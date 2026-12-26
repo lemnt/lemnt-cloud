@@ -71,7 +71,7 @@ test('收银台加载渠道、创建支付单并模拟沙箱支付', async () =>
   await page.sandboxPay();
   assert.equal(submitted[1], prepay.paymentNo);
   assert.equal(page.data.paid, true);
-  assert.equal(page.data.message, '支付成功');
+  assert.equal(page.data.message, '本地已确认支付');
 });
 
 const wechatPrepay = {
@@ -125,7 +125,7 @@ test('微信渠道先绑定会员 openid 再唤起收银台，支付结果以服
   assert.equal(payments[0].paySign, 'SIGN');
   assert.equal(payments[0].package, 'prepay_id=wx1');
   assert.equal(page.data.paid, true);
-  assert.equal(page.data.message, '支付成功');
+  assert.equal(page.data.message, '本地已确认支付');
 });
 
 test('钱包支付后直接刷新订单支付状态', async () => {
@@ -141,7 +141,7 @@ test('钱包支付后直接刷新订单支付状态', async () => {
   await page.pay();
   assert.equal(page.data.channel, 'WALLET');
   assert.equal(page.data.paid, true);
-  assert.equal(page.data.message, '支付成功');
+  assert.equal(page.data.message, '本地已确认支付');
 });
 
 test('微信支付取消不当作已支付', async () => {

@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 
 const STATUS_LABEL = Object.freeze({
@@ -12,7 +13,7 @@ const STATUS_LABEL = Object.freeze({
   CANCELLED: '已取消',
 });
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

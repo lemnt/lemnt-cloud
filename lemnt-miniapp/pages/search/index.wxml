@@ -1,0 +1,24 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container">
+  <view class="row tight">
+    <view class="search-box grow">
+      <input value="{{name}}" maxlength="200" bindinput="input" bindconfirm="search" confirm-type="search" placeholder="输入商品名称" disabled="{{loading}}"/>
+    </view>
+    <button class="text-button" bindtap="search" disabled="{{loading || !ready}}">搜索</button>
+  </view>
+  <view wx:if="{{!ready}}" class="notice">商城服务暂未开放。</view>
+  <view class="filter-bar">
+    <picker range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="category" disabled="{{loading || !ready}}">
+      <view class="filter-label">{{categories[categoryIndex].name}} ›</view>
+    </picker>
+    <picker range="{{sorts}}" range-key="name" value="{{sortIndex}}" bindchange="sort" disabled="{{loading || !ready}}">
+      <view class="filter-label">{{sorts[sortIndex].name}} ›</view>
+    </picker>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}<button size="mini" bindtap="search" disabled="{{loading || !ready}}">重试</button></view>
+  <view class="section-heading">
+    <view class="section-title">搜索结果</view>
+    <text class="description">{{total}} 件</text>
+  </view>
+  <include src="../../templates/product-grid.wxml"/>
+</view>

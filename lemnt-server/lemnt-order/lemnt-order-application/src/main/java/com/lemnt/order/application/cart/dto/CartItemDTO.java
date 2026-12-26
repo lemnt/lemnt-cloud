@@ -16,5 +16,9 @@ public record CartItemDTO(
         String productCode,
         BigDecimal unitPrice,
         Integer availableStock,
-        boolean sellable)
+        boolean sellable,
+        Long spuId,
+        String spuName,
+        String specLabel,
+        String picUrl)
         implements Serializable {}

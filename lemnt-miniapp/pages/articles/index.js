@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createArticleClient } = require('../../services/articles');
 
-Page({
+registerPage({
   data: {
     rows: [],
     filters: ['全部', '热门', '推荐轮播'],

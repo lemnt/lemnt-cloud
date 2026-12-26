@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createCombinationClient } = require('../../services/combination');
 
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,
@@ -30,7 +31,13 @@ Page({
     this.setData({ id: options.id || '' });
   },
   onShow() {
-    this.setData({ loggedIn: !!getApp().globalData.memberSession });
+    this.setData({
+      loggedIn: !!getApp().globalData.memberSession,
+      rows: [],
+      total: 0,
+      detail: null,
+      pageNum: 1,
+    });
     if (!this.data.ready) return;
     if (this.data.id) return this.loadDetail();
     return this.reload();
@@ -38,11 +45,20 @@ Page({
   async run(work) {
     if (this.data.loading) return;
     this.setData({ loading: true, error: '' });
+    const token = getApp().globalData.memberSession?.accessToken;
     try {
       await work();
     } catch (e) {
       this.setData({ error: e.message || '拼团记录读取失败' });
     } finally {
+      if (token !== getApp().globalData.memberSession?.accessToken)
+        this.setData({
+          rows: [],
+          total: 0,
+          detail: null,
+          loggedIn: !!getApp().globalData.memberSession,
+          error: '会员已切换，请重新读取',
+        });
       this.setData({ loading: false });
     }
   },
@@ -66,6 +82,12 @@ Page({
       if (next < 1 || (next - 1) * 20 >= this.data.total) return;
       await this.read(next);
     });
+  },
+  open(e) {
+    const row = this.data.rows.find((item) => item.id === e.currentTarget.dataset.id);
+    if (!row) return;
+    const id = row.headId && row.headId !== '0' ? row.headId : row.id;
+    wx.navigateTo({ url: '/pages/combination-records/index?id=' + encodeURIComponent(id) });
   },
   login() {
     wx.navigateTo({ url: '/pages/member-login/index' });

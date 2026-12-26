@@ -1,8 +1,9 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 
 const MONEY = /^\d+\.\d{2}$/;
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

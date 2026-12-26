@@ -1,16 +1,26 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view class="title">自提门店</view>
+  <view class="card">
+    <view class="section-heading">
+      <view class="section-title">自提门店</view>
+      <button size="mini" class="secondary" bindtap="sortByDistance" disabled="{{loading}}">按距离排序</button>
+    </view>
+    <view class="description">距离仅在用户允许定位并实际取得数据后展示。</view>
+  </view>
   <view wx:if="{{!ready}}" class="notice">商城服务暂未启用。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <view wx:for="{{stores}}" wx:key="id" class="card">
-    <view class="subtitle">{{item.name}}</view>
+    <view class="row between">
+      <view class="product-name grow">{{item.name}}</view>
+      <text class="tag">自提</text>
+    </view>
     <view class="description">{{item.openingTime}} - {{item.closingTime}}<text wx:if="{{item.distanceKm}}"> · 距您 {{item.distanceKm}} km</text></view>
     <view class="list-row">{{item.detailAddress}}</view>
     <view class="list-row">电话：{{item.phone}}</view>
     <view class="description" wx:if="{{item.introduction}}">{{item.introduction}}</view>
   </view>
-  <view wx:if="{{!stores.length && !error}}" class="notice">暂无开启的自提门店。</view>
-  <button bindtap="sortByDistance" disabled="{{loading}}">按距离排序</button>
+  <view wx:if="{{loading && !stores.length}}" class="loading">正在读取门店…</view>
+  <view wx:elif="{{ready && !stores.length && !error}}" class="empty">暂无开启的自提门店。</view>
   <button bindtap="refresh" disabled="{{loading}}">刷新</button>
   <navigator url="/pages/store/index">返回商城</navigator>
 </view>

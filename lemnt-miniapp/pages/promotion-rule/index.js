@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createPromotionHubClient } = require('../../services/promotionHub');
 
-Page({
+registerPage({
   data: { ready: config.memberApiReady, loading: false, error: '', type: '', id: '', detail: null },
   onLoad(query) {
     this.client = createPromotionHubClient({

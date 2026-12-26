@@ -1,9 +1,10 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 
 const TYPES = Object.freeze(['REFUND_ONLY', 'RETURN_REFUND']);
 const TYPE_LABELS = Object.freeze(['仅退款', '退货退款']);
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,

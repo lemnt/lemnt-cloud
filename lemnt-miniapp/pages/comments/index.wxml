@@ -1,13 +1,33 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view class="title">商品评价</view><view wx:if="{{!ready}}">服务暂未启用</view><view wx:if="{{error}}" class="error">{{error}}</view>
-  <picker range="{{types}}" value="{{type}}" bindchange="type" disabled="{{loading}}"><view>筛选：{{types[type]}}</view></picker>
-  <button bindtap="load" loading="{{loading}}" disabled="{{loading || !ready}}">刷新</button><view wx:if="{{!rows.length &amp;&amp; !loading}}">暂无可见评价</view>
-  <view wx:for="{{rows}}" wx:key="id" class="card">
-    <image wx:if="{{item.userAvatar}}" src="{{item.userAvatar}}" style="width:60rpx;height:60rpx"/>
-    <view>{{item.userNickname || '昵称未记录'}} · {{item.createTime}}</view><view>综合 {{item.score}}分 · 描述 {{item.descriptionScores == null ? '未记录' : item.descriptionScores}} · 服务 {{item.benefitScores == null ? '未记录' : item.benefitScores}}</view>
-    <view>{{item.spuName || ''}} {{item.skuProperties || ''}}</view><view>{{item.content}}</view>
-    <image wx:for="{{item.picUrls}}" wx:for-item="url" wx:key="*this" src="{{url}}" mode="aspectFit" style="width:180rpx;height:180rpx"/>
-    <view wx:if="{{item.replyStatus}}" class="description">商家回复：{{item.replyContent}} · {{item.replyTime}}</view>
+  <view wx:if="{{!ready}}" class="notice">服务暂未启用</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view class="filter-bar">
+    <picker range="{{types}}" value="{{type}}" bindchange="type" disabled="{{loading}}">
+      <view class="filter-label">{{types[type]}} ›</view>
+    </picker>
+    <button class="text-button" bindtap="load" loading="{{loading}}" disabled="{{loading || !ready}}">刷新</button>
   </view>
-  <view>第{{pageNum}}页 · 共{{total}}条</view><button data-delta="-1" bindtap="page" disabled="{{loading || pageNum === 1}}">上一页</button><button data-delta="1" bindtap="page" disabled="{{loading || pageNum * 20 >= total}}">下一页</button>
+  <view wx:if="{{loading && !rows.length}}" class="loading">正在读取评价…</view>
+  <view wx:elif="{{!error && !rows.length}}" class="empty">暂无可见评价</view>
+  <view wx:for="{{rows}}" wx:key="id" class="card">
+    <view class="row tight">
+      <image wx:if="{{item.userAvatar}}" src="{{item.userAvatar}}" class="review-avatar"/>
+      <view class="grow">
+        <view class="product-name">{{item.userNickname || '昵称未记录'}}</view>
+        <view class="description">{{item.createTime}}</view>
+      </view>
+    </view>
+    <view class="tag hot">综合 {{item.score}} 分</view>
+    <view class="description">描述 {{item.descriptionScores == null ? '未记录' : item.descriptionScores}} · 服务 {{item.benefitScores == null ? '未记录' : item.benefitScores}}</view>
+    <view class="description">{{item.spuName || ''}} {{item.skuProperties || ''}}</view>
+    <view class="review-content">{{item.content}}</view>
+    <image wx:for="{{item.picUrls}}" wx:for-item="url" wx:key="*this" src="{{url}}" mode="aspectFit" style="width:180rpx;height:180rpx"/>
+    <view wx:if="{{item.replyStatus}}" class="notice info">商家回复：{{item.replyContent}} · {{item.replyTime}}</view>
+  </view>
+  <view wx:if="{{total > 20}}" class="pagination">第{{pageNum}}页 · 共{{total}}条</view>
+  <view wx:if="{{total > 20}}" class="row">
+    <button size="mini" data-delta="-1" bindtap="page" disabled="{{loading || pageNum === 1}}">上一页</button>
+    <button size="mini" data-delta="1" bindtap="page" disabled="{{loading || pageNum * 20 >= total}}">下一页</button>
+  </view>
 </view>

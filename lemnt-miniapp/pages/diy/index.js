@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const {
   createDiyRuntime,
@@ -6,7 +7,7 @@ const {
   id,
 } = require('../../services/diyRender');
 
-Page({
+registerPage({
   data: { ready: config.memberApiReady, loading: false, error: '', template: null, items: [] },
   onLoad(options = {}) {
     this.runtime = createDiyRuntime();

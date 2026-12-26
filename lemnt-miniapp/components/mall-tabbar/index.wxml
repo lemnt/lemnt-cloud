@@ -1,0 +1,6 @@
+<view class="tabbar">
+  <button wx:for="{{tabs}}" wx:key="page" class="tabbar-item {{active === item.page ? 'active' : ''}} theme-{{theme}}" data-page="{{item.page}}" bindtap="jump" aria-label="{{item.label}}">
+    <image class="icon" src="/assets/icons/{{item.icon}}-{{active === item.page ? theme : 'muted'}}.png" mode="aspectFit"/>
+    <text>{{item.label}}</text>
+  </button>
+</view>

@@ -1,0 +1,18 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container">
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button wx:if="{{ready && !loggedIn}}" type="primary" bindtap="login">会员登录</button>
+  <block wx:if="{{loggedIn}}">
+    <view class="card result-summary">
+      <view class="result-icon {{paid ? 'confirmed' : ''}}">{{paid ? '✓' : '…'}}</view>
+      <view class="title">{{status ? status.label : '正在核验支付结果'}}</view>
+      <view wx:if="{{status}}" class="price big">¥{{status.payableAmount}}</view>
+      <view class="description">订单 {{orderNo}}</view>
+      <view class="notice info" wx:if="{{status && !status.channelVerified}}">本地支付记录不代表已查询真实支付渠道，请以订单与服务端最终结果为准。</view>
+      <button type="primary" bindtap="refreshStatus" loading="{{loading}}" disabled="{{loading}}">刷新支付状态</button>
+      <button bindtap="goOrder" disabled="{{loading}}">查看订单</button>
+      <navigator url="/pages/store/index" open-type="reLaunch" class="button secondary">返回商城</navigator>
+    </view>
+  </block>
+</view>

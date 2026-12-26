@@ -1,19 +1,40 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view>
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
-  <button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
+  <button wx:if="{{ready && !loggedIn}}" type="primary" bindtap="login">登录后查看售后</button>
   <block wx:if="{{loggedIn}}">
-    <button bindtap="reload" disabled="{{loading}}">刷新</button>
-    <view wx:if="{{!records.length}}" class="description">暂无售后记录</view>
-    <view wx:for="{{records}}" wx:key="refundNo" class="card">
-      <view class="list-row"><text>{{item.refundNo}}</text><text class="status">{{item.statusLabel}}</text></view>
-      <view class="list-row">订单 {{item.orderNo}}</view>
-      <view class="list-row">{{item.spuName || item.productName}} ×{{item.quantity}}</view>
-      <view class="list-row">退款 ￥{{item.amount}}</view>
-      <view class="list-row" wx:if="{{item.reason}}">原因：{{item.reason}}</view>
-      <button size="mini" data-no="{{item.refundNo}}" bindtap="goDetail">查看详情</button>
+    <view class="section-heading">
+      <view class="section-title">售后记录</view>
+      <button class="text-button" bindtap="reload" disabled="{{loading}}">刷新</button>
     </view>
-    <view wx:if="{{hasMore}}" class="description">已显示 {{records.length}} / {{total}}</view>
-    <view class="row"><navigator url="/pages/order-list/index">订单中心</navigator><navigator url="/pages/member/index">会员中心</navigator></view>
+    <view wx:if="{{loading && !records.length}}" class="loading">正在读取售后记录…</view>
+    <view wx:elif="{{!records.length && !error}}" class="empty">
+      <view class="section-title">暂无售后记录</view>
+      <navigator url="/pages/order-list/index" class="button secondary">查看订单</navigator>
+    </view>
+    <view wx:for="{{records}}" wx:key="refundNo" class="card">
+      <view class="navigator-row" data-no="{{item.refundNo}}" bindtap="goDetail">
+        <text class="grow description">{{item.refundNo}}</text>
+        <text class="tag hot">{{item.statusLabel}}</text>
+        <text class="chevron">›</text>
+      </view>
+      <view class="product-line">
+        <image wx:if="{{item.picUrl}}" class="thumb" src="{{item.picUrl}}" mode="aspectFill"/>
+        <view class="grow">
+          <view class="product-name">{{item.spuName || item.productName}} ×{{item.quantity}}</view>
+          <view class="description">订单 {{item.orderNo}}</view>
+          <view wx:if="{{item.reason}}" class="description">原因：{{item.reason}}</view>
+        </view>
+      </view>
+      <view class="row between">
+        <view>
+          <view class="description">申请退款</view>
+          <view class="price">¥{{item.amount}}</view>
+        </view>
+        <button size="mini" type="primary" data-no="{{item.refundNo}}" bindtap="goDetail">查看进度</button>
+      </view>
+    </view>
+    <view wx:if="{{hasMore}}" class="pagination">已显示 {{records.length}} / {{total}} · 上拉加载</view>
   </block>
 </view>

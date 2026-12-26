@@ -1,10 +1,11 @@
-<view class="container">
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container has-footer">
   <view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
   <block wx:if="{{loggedIn}}">
     <view class="card">
-      <view class="title">申请售后</view>
+      <view class="section-title">选择售后商品</view>
       <view class="list-row">订单 {{orderNo}}</view>
       <view wx:if="{{!items.length}}" class="description">该订单暂无可售后商品</view>
       <view wx:for="{{items}}" wx:key="orderItemId" class="list-row {{index === selectedIndex ? 'selected' : ''}}" data-index="{{index}}" bindtap="select">
@@ -16,7 +17,7 @@
     </view>
     <view class="card" wx:if="{{selectedIndex >= 0}}">
       <view class="list-row">售后数量
-        <view class="row">
+        <view class="qty">
           <button size="mini" data-kind="minus" bindtap="changeQuantity">-</button>
           <text>{{quantity}}</text>
           <button size="mini" data-kind="plus" bindtap="changeQuantity">+</button>
@@ -26,8 +27,10 @@
         <view class="field">售后方式：{{typeLabels[typeIndex]}}（点击选择）</view>
       </picker>
       <label class="field">申请原因<textarea value="{{reason}}" maxlength="500" bindinput="inputReason" disabled="{{loading}}" placeholder="请描述售后原因"></textarea></label>
-      <button type="primary" bindtap="submit" disabled="{{loading}}">提交申请</button>
+      <view class="notice info">可退数量与金额来自服务端，实际退款以平台审核确认结果为准。</view>
     </view>
-    <view class="row"><navigator url="/pages/order-list/index">返回订单列表</navigator><navigator url="/pages/after-sale-list/index">售后中心</navigator></view>
   </block>
+</view>
+<view wx:if="{{loggedIn && ready && selectedIndex >= 0}}" class="action-bar">
+  <button class="grow button" type="primary" bindtap="submit" disabled="{{loading}}">提交申请</button>
 </view>

@@ -1,14 +1,22 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
   <view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
   <button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
   <block wx:if="{{loggedIn}}">
+    <view wx:if="{{loading && !sale}}" class="loading">正在读取售后详情…</view>
+    <view wx:if="{{sale}}" class="state-header">
+      <view class="title">{{sale.statusLabel}}</view>
+      <view class="description">售后单 {{sale.refundNo}}</view>
+    </view>
     <view wx:if="{{sale}}" class="card">
-      <view class="title">售后 {{sale.refundNo}}</view>
-      <view class="list-row">状态：<text class="status">{{sale.statusLabel}}</text></view>
+      <view class="section-title">售后信息</view>
       <view class="list-row">订单 {{sale.orderNo}}</view>
       <view class="list-row">{{sale.spuName}} ×{{sale.quantity}}</view>
-      <view class="list-row">方式：{{sale.typeLabel}}　退款 ￥{{sale.amount}}</view>
+      <view class="row between list-row">
+        <text>{{sale.typeLabel}}</text>
+        <text class="price">¥{{sale.amount}}</text>
+      </view>
       <view class="list-row" wx:if="{{sale.reason}}">申请原因：{{sale.reason}}</view>
       <view class="list-row" wx:if="{{sale.decisionReason}}">处理说明：{{sale.decisionReason}}</view>
       <view class="list-row" wx:if="{{sale.requestedAt}}">申请时间：{{sale.requestedAt}}</view>
@@ -23,7 +31,9 @@
         <button wx:if="{{sale.canCancel}}" size="mini" bindtap="cancel">取消售后</button>
       </view>
       <view wx:if="{{showReturn && sale.canReturn}}">
-        <picker mode="selector" range="{{carriers}}" range-key="name" value="{{carrierIndex}}" bindchange="pickCarrier" disabled="{{loading}}"><view class="field">快递公司：{{carriers.length ? carriers[carrierIndex].name : '暂无可用快递公司'}}（点击选择）</view></picker>
+        <picker mode="selector" range="{{carriers}}" range-key="name" value="{{carrierIndex}}" bindchange="pickCarrier" disabled="{{loading}}">
+          <view class="field">快递公司：{{carriers.length ? carriers[carrierIndex].name : '暂无可用快递公司'}}（点击选择）</view>
+        </picker>
         <label class="field">快递单号<input value="{{tracking}}" maxlength="100" bindinput="inputTracking" disabled="{{loading}}"/></label>
         <button type="primary" bindtap="submitReturn" disabled="{{loading}}">提交退货物流</button>
       </view>
@@ -39,6 +49,7 @@
       <view class="description">优惠归因不额外增加现金退款；积分以权益处理结果为准。</view>
       <view wx:for="{{promotion.promotions}}" wx:key="viewKey" class="list-row">{{item.promotionName || '名称未记录'}}：￥{{item.discountAmount == null ? '未记录' : item.discountAmount}}</view>
     </view>
-    <view class="row"><navigator url="/pages/after-sale-list/index">售后中心</navigator><navigator url="/pages/order-list/index">订单中心</navigator></view>
+    <navigator url="/pages/kefu/index" class="button secondary">联系客服</navigator>
+    <navigator url="/pages/after-sale-list/index" class="button">售后中心</navigator>
   </block>
 </view>

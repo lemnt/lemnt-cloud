@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const runtime = require('../../services/orderRuntime');
 
 const STATUS_LABEL = Object.freeze({
@@ -26,7 +27,7 @@ function number(value) {
   return typeof value === 'number' && value >= 0 ? value : 0;
 }
 
-Page({
+registerPage({
   data: {
     ready: runtime.ready,
     loading: false,
@@ -40,8 +41,10 @@ Page({
     pageNum: 0,
     hasMore: false,
   },
-  onLoad() {
+  onLoad(options = {}) {
     runtime.attach(this);
+    const tab = Number(options.tab);
+    if (Number.isInteger(tab) && tab >= 0 && tab < TABS.length) this.setData({ active: tab });
   },
   onShow() {
     const loggedIn = !!runtime.current();
@@ -72,6 +75,7 @@ Page({
     });
   },
   switchTab(event) {
+    if (this.data.loading) return;
     const active = Number(event.currentTarget.dataset.index);
     if (
       !Number.isInteger(active) ||

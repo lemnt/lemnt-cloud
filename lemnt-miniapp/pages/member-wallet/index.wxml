@@ -1,26 +1,48 @@
+<page-meta page-style="{{themeStyle}}"/>
 <view class="container">
-  <view wx:if="{{!ready}}" class="notice">会员服务暂未启用。</view>
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
-  <button wx:if="{{!loggedIn}}" bindtap="login">会员登录</button>
+  <button wx:if="{{ready && !loggedIn}}" bindtap="login" type="primary">会员登录</button>
   <block wx:if="{{loggedIn}}">
-    <view wx:if="{{wallet}}" class="card">
-      <view class="title">我的钱包</view>
-      <view class="list-row">可用余额：￥{{wallet.balance}}</view>
-      <view class="list-row">冻结金额：￥{{wallet.freezePrice}}</view>
-      <view class="list-row">累计充值：￥{{wallet.totalRecharge}}</view>
-      <view class="list-row">累计净消费：￥{{wallet.totalExpense}}</view>
-      <navigator url="/pages/wallet-recharge/index">去充值</navigator>
-      <navigator url="/pages/wallet-transfer/index">钱包转账</navigator>
+    <view wx:if="{{loading && !wallet}}" class="loading">正在读取钱包…</view>
+    <view wx:if="{{wallet}}" class="balance-card">
+      <view class="description">可用余额（元）</view>
+      <view class="balance">{{wallet.balance}}</view>
+      <view class="row between list-row">
+        <text>冻结金额</text>
+        <text>¥{{wallet.freezePrice}}</text>
+      </view>
+      <view class="row between list-row">
+        <text>累计充值</text>
+        <text>¥{{wallet.totalRecharge}}</text>
+      </view>
+      <view class="row between list-row">
+        <text>累计净消费</text>
+        <text>¥{{wallet.totalExpense}}</text>
+      </view>
+      <view class="row">
+        <navigator class="button primary grow" url="/pages/wallet-recharge/index">去充值</navigator>
+        <navigator class="button grow" url="/pages/wallet-transfer/index">钱包转账</navigator>
+      </view>
     </view>
-    <button bindtap="reload" disabled="{{loading}}">刷新</button>
-    <view wx:if="{{!records.length}}" class="description">暂无余额流水</view>
-    <view wx:for="{{records}}" wx:key="transactionNo" class="card">
-      <view class="list-row"><text>{{item.title || item.bizType}}</text><text class="status">{{item.amount}}</text></view>
-      <view class="list-row">业务单号 {{item.bizNo}}</view>
-      <view class="list-row">交易后余额 ￥{{item.balanceAfter}}</view>
-      <view class="list-row" wx:if="{{item.createTime}}">{{item.createTime}}</view>
+    <view class="section-heading">
+      <view class="section-title">余额明细</view>
+      <button class="text-button" bindtap="reload" disabled="{{loading}}">刷新</button>
     </view>
-    <view wx:if="{{hasMore}}" class="description">已显示 {{records.length}} / {{total}}</view>
-    <navigator url="/pages/member/index">返回会员中心</navigator>
+    <view wx:if="{{!records.length && !loading && !error}}" class="empty">暂无余额流水</view>
+    <view wx:if="{{records.length}}" class="card">
+      <view wx:for="{{records}}" wx:key="transactionNo" class="list-row">
+        <view class="row between">
+          <view class="product-name grow">{{item.title || item.bizType}}</view>
+          <text class="price">{{item.amount}}</text>
+        </view>
+        <view class="description">业务单号 {{item.bizNo}}</view>
+        <view class="row between">
+          <text class="description">{{item.createTime || ''}}</text>
+          <text class="description">余额 ¥{{item.balanceAfter}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{hasMore}}" class="pagination">已显示 {{records.length}} / {{total}} · 上拉加载</view>
   </block>
 </view>

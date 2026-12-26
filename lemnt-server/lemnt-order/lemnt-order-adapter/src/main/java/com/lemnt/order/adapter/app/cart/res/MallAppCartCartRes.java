@@ -19,5 +19,9 @@ public record MallAppCartCartRes(
         @Schema(description = "SKU编码，不可售商品可省略") String productCode,
         @Schema(description = "商品单价，元，JSON字符串") BigDecimal unitPrice,
         @Schema(description = "当前可用库存，不保证结算成功") Integer availableStock,
-        @Schema(description = "当前SKU可售标识") boolean sellable)
+        @Schema(description = "当前SKU可售标识") boolean sellable,
+        @Schema(description = "SPU编号，可空") Long spuId,
+        @Schema(description = "商品名称") String spuName,
+        @Schema(description = "真实 SKU 规格摘要") String specLabel,
+        @Schema(description = "商品图片，可空") String picUrl)
         implements Serializable {}

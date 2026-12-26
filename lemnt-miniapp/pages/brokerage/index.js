@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const runtime = require('../../services/orderRuntime');
 const { createBrokerageClient } = require('../../services/brokerage');
@@ -12,7 +13,7 @@ const WITHDRAW_LABEL = {
   21: '提现失败',
 };
 
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,

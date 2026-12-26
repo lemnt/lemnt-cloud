@@ -1,10 +1,11 @@
+const { registerPage } = require('../../services/theme');
 const { createProductInteractionClient } = require('../../services/productInteractions');
 const config = require('../../config');
 const { createStoreClient, id } = require('../../services/storefront');
 const { createTradeClient } = require('../../services/trade');
 const { createCartAddition } = require('../../services/cartAddition');
 const { createBrokerageClient } = require('../../services/brokerage');
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,
@@ -12,6 +13,7 @@ Page({
     success: '',
     product: null,
     skuIndex: 0,
+    skuSheet: false,
     selected: null,
     quantity: '1',
     pending: null,
@@ -129,6 +131,32 @@ Page({
     } finally {
       this.setData({ loading: false });
     }
+  },
+  openSku() {
+    if (!this.data.loading && !this.data.pending && this.data.selected)
+      this.setData({ skuSheet: true });
+  },
+  closeSku() {
+    if (!this.data.loading) this.setData({ skuSheet: false });
+  },
+  selectSku(event) {
+    const index = Number(event.currentTarget.dataset.index);
+    if (!Number.isInteger(index) || !this.data.product?.skus[index]?.stock) return;
+    return this.sku({ detail: { value: index } });
+  },
+  changeQuantity(event) {
+    const delta = Number(event.currentTarget.dataset.delta);
+    if (this.data.loading || this.data.pending || ![-1, 1].includes(delta)) return;
+    const current = Number(this.data.quantity);
+    if (!Number.isSafeInteger(current)) return;
+    const value = current + delta;
+    if (value < 1 || value > 999 || value > this.data.selected?.stock) return;
+    this.setData({ quantity: String(value) });
+  },
+  async confirmSku() {
+    if (this.data.loading) return;
+    await this.add();
+    if (this.data.success && !this.data.pending) this.setData({ skuSheet: false });
   },
   sku(e) {
     if (this.data.loading || this.data.pending) return;

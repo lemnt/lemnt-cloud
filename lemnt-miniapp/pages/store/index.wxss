@@ -1,0 +1,33 @@
+.home-banner {
+  height: 312rpx;
+  margin: 20rpx 0;
+  border-radius: 32rpx;
+  overflow: hidden;
+}
+.hero {
+  margin-top: 20rpx;
+}
+.hero .button {
+  width: fit-content;
+  min-width: 180rpx;
+  margin-bottom: 0;
+}
+
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 280rpx;
+}
+.home-hero-copy {
+  position: relative;
+  z-index: 1;
+  width: 60%;
+}
+.home-hero-graphic {
+  position: absolute;
+  width: 310rpx;
+  height: 270rpx;
+  right: 4rpx;
+  bottom: 0;
+  opacity: 0.92;
+}

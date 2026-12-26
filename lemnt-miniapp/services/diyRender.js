@@ -1,3 +1,4 @@
+const { acceptPublishedTemplate, themeData } = require('./theme');
 const { createDiyClient } = require('./diy');
 const { createStoreClient, decodeOffers } = require('./storefront');
 const { createTradeClient } = require('./trade');
@@ -12,6 +13,8 @@ const MAX_COUPON_PAGES = 5;
 const MAX_REQUESTS = 100;
 const ALLOWED_PAGES = new Set([
   'store',
+  'search',
+  'category',
   'index',
   'member',
   'member-login',
@@ -170,6 +173,7 @@ async function resourceComponent(row, key, clients, token, read) {
   const base = {
     key,
     type: 'resource',
+    resourceType: row.id,
     title: value.title,
     rows: [],
     url: target(value.path),
@@ -346,13 +350,23 @@ async function loadDiy(page, surface) {
   const generation = (page.diyGeneration || 0) + 1;
   page.diyGeneration = generation;
   const token = currentToken();
-  page.setData({ diyItems: [], diyHasHero: false, diyLoading: true, diyError: '' });
+  page.setData({
+    diyItems: [],
+    diyHasHero: false,
+    diyHasGrid: false,
+    diyLoading: true,
+    diyError: '',
+  });
   try {
     const value = await page.diyRuntime.diy.used();
     const rendered = value ? await renderComponents(value[surface], page.diyRuntime, token) : [];
     if (generation === page.diyGeneration && token === currentToken())
       page.setData({
         diyItems: rendered,
+        ...themeData(acceptPublishedTemplate(value)),
+        diyHasGrid: rendered.some(
+          (item) => item.type === 'grid' && item.items?.some((row) => row.url),
+        ),
         diyHasHero: rendered.some(
           (item) =>
             (item.type === 'carousel' && item.items?.length) ||

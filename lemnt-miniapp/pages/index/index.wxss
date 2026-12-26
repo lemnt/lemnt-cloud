@@ -1,0 +1,16 @@
+.check-button {
+  width: 48rpx;
+  min-width: 48rpx;
+  min-height: 76rpx;
+  padding: 0;
+  margin: 0;
+  align-self: center;
+  border: 0;
+  background: transparent;
+}
+.product-line .row button {
+  flex: none;
+}
+.product-line .qty button {
+  margin: 0;
+}

@@ -1,0 +1,21 @@
+.product-gallery,
+.gallery-image {
+  width: 100%;
+  height: 500rpx;
+  background: #eaf0f6;
+  display: block;
+}
+.product-summary {
+  margin-top: -40rpx;
+  position: relative;
+  z-index: 1;
+}
+.product-summary .title {
+  margin: 12rpx 0;
+}
+.product-description {
+  white-space: pre-wrap;
+}
+.sheet .qty button {
+  flex: none;
+}

@@ -1,3 +1,4 @@
+const { registerPage } = require('../../services/theme');
 const {
   createImageClient,
   selectImages,
@@ -9,7 +10,7 @@ const { createCommentClient } = require('../../services/comments');
 const { createTradeClient } = require('../../services/trade');
 const { id } = require('../../services/storefront');
 /** 整单评价逐行提交，保留部分成功和未知结果的原始请求。 */
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,
@@ -99,6 +100,18 @@ Page({
     } finally {
       this.setData({ loading: false });
     }
+  },
+  score(event) {
+    const { field, index, value } = event.currentTarget.dataset;
+    const score = Number(value);
+    if (
+      !['descriptionScores', 'benefitScores'].includes(field) ||
+      !Number.isInteger(score) ||
+      score < 1 ||
+      score > 5
+    )
+      return;
+    this.input({ currentTarget: { dataset: { field, index } }, detail: { value: String(score) } });
   },
   input(event) {
     if (this.data.loading || !this.sameOwner()) return;

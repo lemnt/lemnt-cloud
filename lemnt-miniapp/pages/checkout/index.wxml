@@ -1,0 +1,164 @@
+<page-meta page-style="{{themeStyle}}"/>
+<view class="container has-footer">
+  <view wx:if="{{!ready}}" class="notice">会员服务暂未开放。</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{ready && !loggedIn}}" class="empty">
+    <view class="section-title">请先登录</view>
+    <button type="primary" bindtap="login">会员登录</button>
+  </view>
+  <block wx:if="{{ready && loggedIn}}">
+    <view wx:if="{{loading && !cartLoaded && !pending}}" class="loading">正在读取结算信息…</view>
+    <block wx:if="{{!pending && !receipt}}">
+      <view class="card">
+        <view class="section-title">配送信息</view>
+        <view class="row">
+          <button class="chip {{deliveryType === 1 ? 'active' : ''}}" data-type="1" bindtap="chooseDeliveryType" disabled="{{loading}}">快递配送</button>
+          <button class="chip {{deliveryType === 2 ? 'active' : ''}}" data-type="2" bindtap="chooseDeliveryType" disabled="{{loading}}">到店自提</button>
+        </view>
+        <block wx:if="{{deliveryType === 1}}">
+          <view class="section-heading">
+            <view class="description">收货地址</view>
+            <button size="mini" bindtap="manageAddresses" disabled="{{loading}}">管理地址</button>
+          </view>
+          <view wx:if="{{!addresses.length}}" class="description">请选择或新增收货地址。</view>
+          <view wx:for="{{addresses}}" wx:key="id" class="navigator-row" data-id="{{item.id}}" bindtap="chooseAddress">
+            <view class="check-indicator {{selectedAddress === item.id ? 'selected' : ''}}">✓</view>
+            <view class="grow">
+              <view class="product-name">{{item.name}} · {{item.mobile}}</view>
+              <view class="description">{{item.areaName || '区划 ' + item.areaId}} {{item.detailAddress}}</view>
+            </view>
+          </view>
+          <button class="text-button" bindtap="loadAddresses" disabled="{{loading}}">刷新收货地址</button>
+        </block>
+        <block wx:else>
+          <picker range="{{pickUpStores}}" range-key="name" value="{{pickUpStoreIndex}}" bindchange="choosePickUpStore" disabled="{{loading}}">
+            <view class="navigator-row">
+              <text class="grow">{{pickUpStores.length ? pickUpStores[pickUpStoreIndex].name : '暂无可用门店'}}</text>
+              <text class="chevron">›</text>
+            </view>
+          </picker>
+          <view wx:if="{{pickUpStores.length}}" class="description">{{pickUpStores[pickUpStoreIndex].detailAddress}} · {{pickUpStores[pickUpStoreIndex].phone}}</view>
+        </block>
+      </view>
+      <view class="card">
+        <view class="section-heading">
+          <view class="section-title">订单商品</view>
+          <text class="description">{{selectedCount}} 件</text>
+        </view>
+        <view wx:for="{{rows}}" wx:key="productId" wx:if="{{item.selected && item.sellable}}" class="product-line">
+          <image wx:if="{{item.picUrl}}" src="{{item.picUrl}}" mode="aspectFill" class="thumb"/>
+          <view wx:else class="thumb image-placeholder">商品</view>
+          <view class="grow">
+            <view class="product-name">{{item.spuName || item.name || item.productCode}}</view>
+            <view class="description">{{item.specLabel || item.name || ''}}</view>
+            <view class="row between">
+              <text class="price">¥{{item.unitPrice}}</text>
+              <text>×{{item.quantity}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{cartLoaded && !selectedCount}}" class="description">没有已选且可售的商品，请返回购物车。</view>
+      </view>
+      <view class="card">
+        <view class="navigator-row" bindtap="openCouponSheet">
+          <text>优惠券</text>
+          <text class="grow description">{{selectedCoupon ? '已选择优惠券' : '选择可用优惠券'}}</text>
+          <text class="chevron">›</text>
+        </view>
+        <view class="description">券资格与优惠金额以服务端结算为准。</view>
+        <view class="section-divider"/>
+        <view class="switch-row">
+          <text>积分抵扣</text>
+          <switch color="{{themePrimary}}" checked="{{pointStatus}}" bindchange="choosePoints" disabled="{{loading}}"/>
+        </view>
+      </view>
+      <view wx:if="{{quote}}" class="card">
+        <view class="section-title">金额明细</view>
+        <view class="row between list-row">
+          <text class="description">商品金额</text>
+          <text>¥{{quote.originalAmount}}</text>
+        </view>
+        <view class="row between list-row">
+          <text class="description">优惠</text>
+          <text class="price">−¥{{quote.discountAmount}}</text>
+        </view>
+        <view class="row between list-row">
+          <text class="description">运费</text>
+          <text>¥{{quote.delivery.deliveryPrice}}</text>
+        </view>
+        <view class="row between list-row">
+          <text>应付金额</text>
+          <text class="price">¥{{quote.payableAmount}}</text>
+        </view>
+        <view class="description">抵扣积分 {{quote.usePoint || 0}} · 支付后赠送 {{quote.givePoint || 0}} 积分</view>
+        <view class="description">结算单有效至 {{quote.expiresAt}}</view>
+        <view wx:if="{{deliveryType === 2}}" class="description">到店自提 · 门店编号 {{quote.delivery.pickUpStoreId}}</view>
+        <view wx:else class="description">收件：{{quote.delivery.receiverName}} {{quote.delivery.receiverMobile}} · {{quote.delivery.receiverDetailAddress}}</view>
+        <button class="text-button" bindtap="preview" disabled="{{loading}}">重新报价</button>
+      </view>
+      <view wx:else class="notice info">请先核验结算报价。修改地址、配送、优惠券或积分会使原报价失效。</view>
+    </block>
+    <view wx:if="{{pending}}" class="card">
+      <view class="section-title">上次提单结果未确认</view>
+      <view class="notice">必须复用原请求或找回原订单，不会以新报价替换。</view>
+      <button type="primary" bindtap="recoverPending" disabled="{{loading}}">按原请求找回订单</button>
+      <button bindtap="submit" loading="{{loading}}" disabled="{{loading}}">重试原请求</button>
+      <button class="danger" bindtap="abandonPending" disabled="{{loading}}">终止未完成提单</button>
+      <button size="mini" bindtap="resetPending" disabled="{{loading}}">仅旧版：核验后清除本机记录</button>
+    </view>
+    <view wx:if="{{receipt}}" class="card">
+      <view class="section-title">订单回执</view>
+      <view class="tag">{{receipt.status}}</view>
+      <view class="description">订单 {{receipt.orderNo}}</view>
+      <view class="price big">¥{{receipt.payableAmount}}</view>
+      <button wx:if="{{receipt.status === 'PENDING_PAYMENT'}}" type="primary" bindtap="goCashier" disabled="{{loading}}">去支付</button>
+      <button bindtap="refreshOrder" disabled="{{loading}}">刷新订单状态</button>
+      <button bindtap="refreshLocalPayment" disabled="{{loading}}">查询支付记录</button>
+      <view wx:if="{{payment}}" class="notice info">{{payment.label}} · ¥{{payment.payableAmount}}。未核验真实渠道状态。</view>
+      <button wx:if="{{receipt.status === 'PENDING_PAYMENT' || receipt.status === 'RESERVING'}}" bindtap="cancelOrder" disabled="{{loading}}">取消订单</button>
+      <button wx:if="{{receipt.status === 'SHIPPED'}}" bindtap="receiveOrder" disabled="{{loading}}">确认收货</button>
+      <block wx:if="{{receipt.status === 'COMPLETED'}}">
+        <button bindtap="commentOrder" disabled="{{loading}}">评价本单商品</button>
+        <view wx:for="{{receipt.items}}" wx:key="orderItemId" class="list-row">
+          <text>{{item.productName}}</text>
+          <button wx:if="{{item.commentStatus !== true}}" size="mini" data-id="{{item.productId}}" data-item-id="{{item.orderItemId}}" bindtap="comment" disabled="{{loading || !item.orderItemId}}">评价</button>
+          <text wx:else class="tag ok">已评价</text>
+        </view>
+      </block>
+      <navigator class="button secondary" url="/pages/order-detail/index?orderNo={{receipt.orderNo}}">查看订单详情</navigator>
+    </view>
+    <button wx:if="{{!pending && !receipt}}" class="text-button" bindtap="loadCart" disabled="{{loading}}">刷新购物车商品</button>
+  </block>
+</view>
+<view wx:if="{{ready && loggedIn && !pending && !receipt}}" class="action-bar">
+  <view class="grow">
+    <view class="description">{{quote ? '服务端应付' : '待核验金额'}}</view>
+    <view class="price">{{quote ? '¥' + quote.payableAmount : '—'}}</view>
+  </view>
+  <button wx:if="{{!quote}}" type="primary" bindtap="preview" disabled="{{loading || !selectedCount}}">核验结算</button>
+  <button wx:else type="primary" bindtap="submit" loading="{{loading}}" disabled="{{loading}}">提交订单</button>
+</view>
+<view wx:if="{{couponSheet}}" class="sheet-backdrop" bindtap="closeCouponSheet"/>
+<view wx:if="{{couponSheet}}" class="sheet">
+  <view class="sheet-handle"/>
+  <view class="section-heading">
+    <view class="section-title">选择优惠券</view>
+    <button class="text-button" bindtap="closeCouponSheet">关闭</button>
+  </view>
+  <scroll-view scroll-y class="sheet-scroll">
+    <view wx:for="{{coupons}}" wx:key="id" class="coupon">
+      <view class="coupon-amount">
+        <view class="price">{{item.rule || '优惠券'}}</view>
+        <view wx:if="{{item.threshold}}" class="description">满{{item.threshold}}元</view>
+      </view>
+      <view class="coupon-body">
+        <view class="product-name">{{item.name || '券 ' + item.id}}</view>
+        <view wx:if="{{item.validUntil}}" class="description">{{item.validUntil}}</view>
+        <button size="mini" type="{{selectedCoupon === item.id ? 'primary' : 'default'}}" data-id="{{item.id}}" bindtap="chooseCoupon" disabled="{{loading || item.status !== 'AVAILABLE'}}">{{item.status === 'AVAILABLE' ? (selectedCoupon === item.id ? '已选择' : '选择') : '不可用'}}</button>
+      </view>
+    </view>
+    <view wx:if="{{!coupons.length && !loading}}" class="empty">暂无可展示优惠券</view>
+  </scroll-view>
+  <button class="text-button" bindtap="loadCoupons" disabled="{{loading}}">刷新优惠券</button>
+  <button bindtap="chooseCoupon" data-id="" disabled="{{loading}}">不使用优惠券</button>
+</view>

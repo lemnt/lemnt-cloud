@@ -34,6 +34,12 @@ import { AdminProTable } from '@/shared/components/AdminProTable';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/diyApi';
 import { isDiyId } from '../components/diy/diyDocument';
+import {
+  DIY_THEME_PRESETS,
+  readDiyTheme,
+  setDiyTheme,
+  type DiyThemePreset,
+} from '../components/diy/diyTheme';
 import type { DiyPage, DiyTemplate, DiyReleaseVersion } from '../types';
 import styles from './diyPage.module.css';
 
@@ -858,7 +864,7 @@ export function DiyPageView() {
       </Drawer>
       <Modal
         open={!!property}
-        title="全局属性 · 原始 JSON（兼容配置）"
+        title="全局主题与属性"
         width={800}
         maskClosable={false}
         confirmLoading={write.isPending}
@@ -879,7 +885,46 @@ export function DiyPageView() {
           )
         }
       >
-        <Alert type="info" title="兼容现有模板级配置，页面组件请通过装修工作台编辑。" />
+        <Alert
+          type="info"
+          title="全局主题作用于小程序全部页面；首页、我的、专题布局仍在装修工作台编辑。保存仅修改草稿，重新发布后生效。"
+        />
+        <Typography.Text strong style={{ display: 'block', marginTop: 16, marginBottom: 8 }}>
+          主题预设
+        </Typography.Text>
+        <Segmented
+          block
+          value={readDiyTheme(property?.text ?? '')}
+          disabled={!property || readDiyTheme(property.text) === undefined || write.isPending}
+          options={DIY_THEME_PRESETS.map((entry) => ({
+            value: entry.value,
+            label: (
+              <Space size={8}>
+                <span
+                  aria-hidden
+                  style={{
+                    display: 'inline-block',
+                    width: 14,
+                    height: 14,
+                    borderRadius: 4,
+                    background: entry.color,
+                  }}
+                />
+                {entry.label}
+              </Space>
+            ),
+          }))}
+          onChange={(value) => {
+            if (property)
+              setProperty({
+                ...property,
+                text: setDiyTheme(property.text, value as DiyThemePreset),
+              });
+          }}
+        />
+        <Typography.Text type="secondary" style={{ display: 'block', margin: '16px 0 8px' }}>
+          兼容其他模板属性（JSON）
+        </Typography.Text>
         <Input.TextArea
           rows={14}
           spellCheck={false}

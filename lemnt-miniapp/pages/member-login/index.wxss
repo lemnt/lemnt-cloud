@@ -1,0 +1,17 @@
+.login-wrap {
+  padding-top: 68rpx;
+}
+.login-hero {
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+.login-hero .avatar {
+  margin: 0 auto 22rpx;
+  width: 138rpx;
+  height: 138rpx;
+  border-radius: 38rpx;
+  font-size: 60rpx;
+}
+.login-hero .title {
+  font-size: 48rpx;
+}

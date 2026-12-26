@@ -1,7 +1,8 @@
+const { registerPage } = require('../../services/theme');
 const config = require('../../config');
 const { createBargainClient } = require('../../services/bargain');
 
-Page({
+registerPage({
   data: {
     ready: config.memberApiReady,
     loading: false,
@@ -27,17 +28,25 @@ Page({
     });
   },
   onShow() {
-    this.setData({ loggedIn: !!getApp().globalData.memberSession });
+    this.setData({ loggedIn: !!getApp().globalData.memberSession, rows: [], total: 0, pageNum: 1 });
     if (this.data.ready && this.data.loggedIn) return this.reload();
   },
   async run(work) {
     if (this.data.loading) return;
     this.setData({ loading: true, error: '' });
+    const token = getApp().globalData.memberSession?.accessToken;
     try {
       await work();
     } catch (e) {
       this.setData({ error: e.message || '砍价记录读取失败' });
     } finally {
+      if (token !== getApp().globalData.memberSession?.accessToken)
+        this.setData({
+          rows: [],
+          total: 0,
+          loggedIn: !!getApp().globalData.memberSession,
+          error: '会员已切换，请重新读取',
+        });
       this.setData({ loading: false });
     }
   },
