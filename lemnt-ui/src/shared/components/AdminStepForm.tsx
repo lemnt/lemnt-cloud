@@ -1,8 +1,6 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { App, Button, Card, Form, Steps, Typography } from 'antd';
+import { App, Button, Form, Steps } from 'antd';
 import type { ProFormProps } from '@ant-design/pro-components';
-import { AdminStateTag } from './AdminStateTag';
-import styles from './adminStepForm.module.css';
 import { AdminEditForm } from './AdminEditPage';
 
 export interface AdminStep<Values extends object> {
@@ -186,33 +184,7 @@ export function AdminStepForm<Values extends object>({
           ],
         }}
       >
-        <div className={styles.layout}>
-          <div className={styles.fields}>{children}</div>
-          <aside className={styles.aside}>
-            <Card size="small" title="编辑概览">
-              <Typography.Text strong>
-                步骤 {step + 1} / {steps.length}
-              </Typography.Text>
-              <div className={styles.progress}>
-                {steps.map((definition, index) => (
-                  <div key={definition.title} className={styles.row}>
-                    <span>{definition.title}</span>
-                    {index === step ? (
-                      <AdminStateTag tone="processing">当前</AdminStateTag>
-                    ) : index < step ? (
-                      <AdminStateTag tone="success">已通过</AdminStateTag>
-                    ) : (
-                      <AdminStateTag>待填写</AdminStateTag>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <Typography.Text type="secondary" className={styles.note}>
-                前进时校验当前步骤，最终保存前重新校验全部内容。
-              </Typography.Text>
-            </Card>
-          </aside>
-        </div>
+        {children}
       </AdminEditForm>
     </StepContext.Provider>
   );
