@@ -37,7 +37,7 @@ it('门店分页、保存、绑定与核销走管理端路径', async () => {
     url: '/trade/admin/delivery/pick-up-stores',
     params: { pageNum: 1, pageSize: 20 },
   });
-  mockedRequest.mockResolvedValue({ data: '2' });
+  mockedRequest.mockResolvedValue({ data: true });
   await api.bindStore('1', ['2']);
   expect(mockedRequest).toHaveBeenLastCalledWith({
     url: '/trade/admin/delivery/pick-up-stores/1/verify-users',
@@ -75,4 +75,19 @@ it('门店详情走 GET 路由并保留长整型编号精度', async () => {
     url: `/trade/admin/delivery/pick-up-stores/${id}`,
   });
   await expect(api.getStore('invalid')).rejects.toThrow('编号');
+});
+
+it('绑定保存保留新提交的大编号，并且未确认结果不作成功处理', async () => {
+  const storeId = '9007199254740993';
+  const verifyUserIds = ['9223372036854775807', '2'];
+  mockedRequest.mockResolvedValue({ data: true });
+  await api.bindStore(storeId, verifyUserIds);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: `/trade/admin/delivery/pick-up-stores/${storeId}/verify-users`,
+    method: 'PUT',
+    data: { verifyUserIds },
+  });
+  mockedRequest.mockResolvedValue({ data: false });
+  await expect(api.bindStore(storeId, [])).rejects.toThrow('未确认');
+  await expect(api.deleteStore(storeId)).rejects.toThrow('未确认');
 });

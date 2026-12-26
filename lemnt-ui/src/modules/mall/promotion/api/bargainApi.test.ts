@@ -140,3 +140,20 @@ it('砍价记录状态1至3及订单编号严格解码', async () => {
   });
   await expect(api.getBargainRecordPage({ pageNum: 1, pageSize: 20 })).rejects.toThrow('状态');
 });
+
+it('助力记录使用真实分页总数和精确记录编号，拒绝其他记录的助力数据', async () => {
+  const recordId = '9223372036854775807';
+  const help = {
+    id: '9007199254740993',
+    activityId: '1',
+    recordId,
+    userId: '9007199254740994',
+    reducePrice: '0.01',
+  };
+  mockedRequest.mockResolvedValue({ rows: [help], total: 61 });
+  const params = { recordId, pageNum: 4, pageSize: 20 };
+  expect(await api.getBargainHelpPage(params)).toEqual({ records: [help], total: 61 });
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/mall/promotion/bargain-helps', params });
+  mockedRequest.mockResolvedValue({ rows: [{ ...help, recordId: '2' }], total: 61 });
+  await expect(api.getBargainHelpPage(params)).rejects.toThrow('不匹配');
+});

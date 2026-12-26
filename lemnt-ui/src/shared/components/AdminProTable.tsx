@@ -5,12 +5,13 @@ import {
   isNumericMeasure,
   adminColumnKind,
   adminColumnWidth,
+  formatWorkspaceCell,
 } from './adminTablePresentation';
 import { lastValidPage } from '@/shared/listContext/listContextMemory';
 import { useAdminTableContext } from './useAdminTableContext';
 import { AdminRowActions } from './AdminRowActions';
 import { isValidElement, useEffect, useState } from 'react';
-import { Grid, Tabs } from 'antd';
+import { Alert, Button, Empty, Grid, Tabs } from 'antd';
 import type { ReactNode } from 'react';
 import type {
   ColumnsState,
@@ -39,6 +40,8 @@ type AdminProTableProps<Data extends object, Params extends ParamsType, ValueTyp
   knownTotal?: number;
   /** 运营列表显式开启：尊重业务列宽，低频列可通过原生列设置重新显示。 */
   workspaceColumns?: { defaultHidden?: readonly string[] };
+  /** 受控运营列表读取失败与真实空列表分开显示，保留原筛选和已加载的数据。 */
+  loadError?: { title?: ReactNode; description?: ReactNode; retry: () => unknown };
 };
 
 /**
@@ -64,6 +67,7 @@ export function AdminProTable<
   knownTotal,
   workspaceColumns,
   columnsState,
+  loadError,
   ...props
 }: AdminProTableProps<DataType, Params, ValueType>) {
   const screens = Grid.useBreakpoint();
@@ -163,6 +167,20 @@ export function AdminProTable<
         (kind === 'long' || kind === 'entity')
       )
         column.ellipsis = { showTitle: true };
+      if (
+        workspaceColumns &&
+        !column.render &&
+        !column.renderText &&
+        !column.valueEnum &&
+        (column.valueType === undefined || column.valueType === 'text') &&
+        (typeof column.dataIndex === 'string' || typeof column.dataIndex === 'number') &&
+        typeof column.title === 'string' &&
+        /(?:（元）|\(元\)|时间)$/.test(column.title)
+      ) {
+        const index = column.dataIndex;
+        const title = column.title;
+        column.render = (dom, row) => formatWorkspaceCell(title, Reflect.get(row, index)) ?? dom;
+      }
       if (action && column.render) {
         const render = column.render;
         column.render = (...args) => {
@@ -205,58 +223,97 @@ export function AdminProTable<
         : scroll.x;
   const displayScroll = visible.length >= 2 || scroll ? { ...scroll, x } : undefined;
   return (
-    <ProTable<DataType, Params, ValueType>
-      {...props}
-      actionRef={remembered.actionRef}
-      request={remembered.request}
-      onSubmit={remembered.onSubmit}
-      onReset={remembered.onReset}
-      formRef={remembered.formRef}
-      columns={displayColumns}
-      columnsState={tableColumnsState}
-      className={[
-        'admin-pro-table',
-        statusTabs && 'admin-status-table',
-        workspaceColumns && 'admin-operations-table',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      cardProps={
-        statusTabs && cardProps !== false
-          ? {
-              ...cardProps,
-              title: (
-                <>
-                  {cardProps?.title}
-                  <Tabs {...statusTabs} className="admin-table-status-tabs" />
-                </>
-              ),
-              headerBordered: true,
-            }
-          : cardProps
-      }
-      defaultSize={defaultSize}
-      search={search === false ? false : { labelWidth: 'auto', layout: 'vertical', ...search }}
-      options={
-        options === false
-          ? false
-          : { density: true, reload: !!props.request, setting: true, fullScreen: false, ...options }
-      }
-      pagination={
-        rememberedPagination === false
-          ? false
-          : {
-              defaultCurrent: 1,
-              defaultPageSize: 20,
-              showSizeChanger: true,
-              pageSizeOptions: [10, 20, 50, 100],
-              showTotal: (total) => `共 ${total} 条`,
-              ...rememberedPagination,
-            }
-      }
-      tableLayout={props.tableLayout ?? 'fixed'}
-      scroll={displayScroll}
-    />
+    <>
+      {loadError && (
+        <Alert
+          type="error"
+          showIcon
+          title={loadError.title ?? '列表读取失败'}
+          description={loadError.description}
+          action={
+            <Button size="small" loading={props.loading === true} onClick={() => loadError.retry()}>
+              重试
+            </Button>
+          }
+        />
+      )}
+      <ProTable<DataType, Params, ValueType>
+        {...props}
+        locale={
+          workspaceColumns
+            ? {
+                emptyText:
+                  props.loading === true ? null : loadError ? (
+                    '读取失败，重试后查看'
+                  ) : (
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无可显示记录" />
+                  ),
+                ...props.locale,
+              }
+            : props.locale
+        }
+        actionRef={remembered.actionRef}
+        request={remembered.request}
+        onSubmit={remembered.onSubmit}
+        onReset={remembered.onReset}
+        formRef={remembered.formRef}
+        columns={displayColumns}
+        columnsState={tableColumnsState}
+        className={[
+          'admin-pro-table',
+          statusTabs && 'admin-status-table',
+          workspaceColumns && 'admin-operations-table',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        cardProps={
+          statusTabs && cardProps !== false
+            ? {
+                ...cardProps,
+                title: (
+                  <>
+                    {cardProps?.title}
+                    <Tabs {...statusTabs} className="admin-table-status-tabs" />
+                  </>
+                ),
+                headerBordered: true,
+              }
+            : cardProps
+        }
+        defaultSize={defaultSize}
+        search={search === false ? false : { labelWidth: 'auto', layout: 'vertical', ...search }}
+        options={
+          options === false
+            ? false
+            : {
+                density: true,
+                reload: !!props.request,
+                setting: true,
+                fullScreen: false,
+                ...options,
+              }
+        }
+        pagination={
+          rememberedPagination === false
+            ? false
+            : {
+                defaultCurrent: 1,
+                defaultPageSize: 20,
+                showSizeChanger: true,
+                pageSizeOptions: [10, 20, 50, 100],
+                showTotal: (total) =>
+                  loadError
+                    ? '读取失败'
+                    : workspaceColumns && props.loading === true
+                      ? '加载中'
+                      : `共 ${total} 条`,
+                ...rememberedPagination,
+              }
+        }
+        tableLayout={props.tableLayout ?? 'fixed'}
+        scroll={displayScroll}
+      />
+    </>
   );
 }

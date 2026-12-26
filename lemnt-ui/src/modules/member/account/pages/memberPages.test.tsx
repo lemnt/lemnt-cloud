@@ -72,6 +72,19 @@ describe('会员页面权限和首次加载状态', () => {
     expect(html).not.toContain('调整积分');
     expect(html).not.toContain('经验流水');
   });
+  it('仅显示授权的业务记录页签且默认积分流水', () => {
+    permissions.clear();
+    permissions.add('member:point:query');
+    permissions.add('member:signin:query');
+    const html = render(<MemberRecordPage />);
+    expect(html).toContain('admin-section-tabs');
+    expect(html).toContain('积分流水');
+    expect(html).toContain('签到记录');
+    expect(html).not.toContain('经验流水');
+    expect(html).not.toContain('等级记录');
+    expect(html).toContain('积分标题');
+    expect(html).not.toContain('签到日期');
+  });
   it('签到规则新增权限独立于修改权限', () => {
     permissions.clear();
     permissions.add('member:sign-in-config:query');

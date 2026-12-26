@@ -7,11 +7,12 @@ import {
   ActivityTimeRange,
 } from '../components/activityListPresentation';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result } from 'antd';
+import { Alert, App, Button, Popconfirm, Progress, Result, Space, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/combinationApi';
 import type { CombinationActivity, CombinationActivityFilter, CombinationRecord } from '../types';
@@ -207,18 +208,78 @@ export function CombinationRecordPage() {
     enabled: can('mall:promotion:list'),
   });
   const columns: ProColumns<CombinationRecord>[] = [
-    { title: '记录编号', dataIndex: 'id', search: false },
-    { title: '团长记录编号', dataIndex: 'headId', search: false },
     {
-      title: '参与人数',
-      dataIndex: 'userCount',
+      title: '商品',
+      dataIndex: 'spuName',
+      width: 202,
       search: false,
-      render: (_, row) => `${row.userCount}/${row.userSize}`,
+      render: (_, row) => (
+        <Space orientation="vertical" size={0}>
+          <Typography.Text ellipsis={{ tooltip: row.spuName }}>
+            <BusinessDetailLink target="spu" value={row.spuId}>
+              {row.spuName}
+            </BusinessDetailLink>
+          </Typography.Text>
+          <Typography.Text type="secondary" ellipsis={{ tooltip: row.id }}>
+            记录编号：{row.id}
+          </Typography.Text>
+        </Space>
+      ),
     },
-    { title: '订单编号', dataIndex: 'orderId', search: false },
+    {
+      title: '会员',
+      dataIndex: 'nickname',
+      search: false,
+      width: 172,
+      render: (_, row) => (
+        <Space orientation="vertical" size={0}>
+          <Typography.Text ellipsis={{ tooltip: row.nickname ?? row.userId }}>
+            <BusinessDetailLink target="member" value={row.userId}>
+              {row.nickname || row.userId}
+            </BusinessDetailLink>
+          </Typography.Text>
+          {row.nickname && <Typography.Text type="secondary">{row.userId}</Typography.Text>}
+        </Space>
+      ),
+    },
+    {
+      title: '会员编号',
+      dataIndex: 'userId',
+      hideInTable: true,
+      fieldProps: { maxLength: 19 },
+    },
+    {
+      title: '成团进度',
+      dataIndex: 'userCount',
+      width: 112,
+      search: false,
+      render: (_, row) => (
+        <div>
+          <Typography.Text>
+            {row.userCount}/{row.userSize} 人
+          </Typography.Text>
+          {row.userSize > 0 && (
+            <Progress
+              percent={Math.min(100, Math.max(0, (row.userCount / row.userSize) * 100))}
+              status={row.status === 2 ? 'exception' : row.status === 1 ? 'success' : 'normal'}
+              showInfo={false}
+              size="small"
+            />
+          )}
+        </div>
+      ),
+    },
+    {
+      title: '关联订单',
+      dataIndex: 'orderId',
+      search: false,
+      width: 166,
+      render: (_, row) => <BusinessDetailLink target="orderId" value={row.orderId} />,
+    },
     {
       title: '状态',
       dataIndex: 'status',
+      width: 94,
       valueType: 'select',
       valueEnum: {
         0: { text: '进行中', status: 'Processing' },
@@ -226,33 +287,28 @@ export function CombinationRecordPage() {
         2: { text: '失败', status: 'Error' },
       },
     },
-    { title: '到期时间', dataIndex: 'expireTime', search: false },
-    { title: '活动编号', dataIndex: 'activityId', search: true },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '会员', dataIndex: 'nickname', search: false },
-    { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false },
-    { title: '结束时间', dataIndex: 'endTime', search: false },
+    { title: '到期时间', dataIndex: 'expireTime', search: false, width: 172 },
+    { title: '活动编号', dataIndex: 'activityId', width: 164 },
+    { title: '记录编号', dataIndex: 'id', search: false, width: 168 },
+    { title: '团长记录编号', dataIndex: 'headId', search: false, width: 168 },
+    { title: '拼团价（元）', dataIndex: 'combinationPrice', search: false, width: 106 },
+    { title: '结束时间', dataIndex: 'endTime', search: false, width: 172 },
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有拼团记录列表权限" />;
   return (
     <AdminListPage title="拼团记录">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="记录读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<CombinationRecord>
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1200 }}
+        workspaceColumns={{ defaultHidden: ['id', 'activityId', 'headId', 'endTime'] }}
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={!rows.isError ? (rows.data?.records ?? []) : []}
         loading={rows.isFetching}
+        loadError={
+          rows.isError ? { description: String(rows.error), retry: rows.refetch } : undefined
+        }
         onSubmit={(v) => {
           setFilters({
             userId: typeof v.userId === 'string' ? v.userId : undefined,

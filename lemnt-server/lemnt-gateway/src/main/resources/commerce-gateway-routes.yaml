@@ -85,6 +85,7 @@ spring:
                     _genkey_50: /trade/app/brokerage/product-commission
                     _genkey_51: /trade/admin/orders/workload
                     _genkey_52: /trade/admin/orders/status-counts
+                    _genkey_53: /trade/admin/orders/by-id/{orderId}/reference
             - id: commerce-order-options
               uri: lb://lemnt-order
               order: -8
@@ -180,6 +181,7 @@ spring:
                     _genkey_83: /trade/app/brokerage/product-commission
                     _genkey_84: /trade/admin/orders/workload
                     _genkey_85: /trade/admin/orders/status-counts
+                    _genkey_86: /trade/admin/orders/by-id/{orderId}/reference
             - id: commerce-order-post
               uri: lb://lemnt-order
               order: -8

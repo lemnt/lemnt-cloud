@@ -165,15 +165,16 @@ export function BannerPage() {
     : { title: '', url: '', picUrl: '', sort: 0, status: 0, position: 1, memo: null };
   return (
     <AdminListPage title="Banner 管理">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="Banner 读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<Banner>
+        loadError={
+          rows.isError
+            ? {
+                title: 'Banner 读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['sort'] }}
         statusTabs={{
           ...activityStatusTabs(filters.status, (status) => {

@@ -94,3 +94,17 @@ it('时段时间点格式和金额零值不进入请求', () => {
     api.configPayload({ ...config, name: '  早场  ', sliderPicUrls: undefined as never }).name,
   ).toBe('早场');
 });
+
+it('指定时段详情通过现有单条详情接口读取，拒绝错配编号', async () => {
+  const id = '9223372036854775807';
+  mockedRequest.mockResolvedValue({ data: { ...config, id, activityCount: 0 } });
+  expect(await api.getSeckillConfigDetail(id)).toEqual({
+    ...config,
+    id,
+    activityCount: 0,
+  });
+  expect(mockedRequest).toHaveBeenLastCalledWith({ url: `/mall/promotion/seckill-configs/${id}` });
+  mockedRequest.mockResolvedValue({ data: { ...config, id: '1', activityCount: 0 } });
+  await expect(api.getSeckillConfigDetail(id)).rejects.toThrow('不一致');
+  await expect(api.getSeckillConfigDetail('unsafe')).rejects.toThrow('编号');
+});

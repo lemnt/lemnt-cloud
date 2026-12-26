@@ -8,14 +8,17 @@ import {
 } from '../components/activityListPresentation';
 import { useState } from 'react';
 import type { ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Modal, Popconfirm, Result, Table } from 'antd';
+import { Alert, App, Button, Modal, Popconfirm, Result, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/bargainApi';
-import type { BargainActivity, BargainActivityFilter, BargainHelp, BargainRecord } from '../types';
+import type { BargainActivity, BargainActivityFilter, BargainRecord } from '../types';
+import { BargainHelpRecords } from '../components/BargainHelpRecords';
 
 /** 砍价活动管理。 */
 export function BargainActivityPage() {
@@ -210,20 +213,51 @@ export function BargainRecordPage() {
     queryFn: () => api.getBargainRecordPage({ ...filters, ...page }),
     enabled: can('mall:promotion:list'),
   });
-  const helps = useQuery<{ records: BargainHelp[]; total: number }>({
-    queryKey: ['bargain', 'helps', helpFor?.id],
-    queryFn: () => api.getBargainHelpPage({ recordId: helpFor?.id, pageNum: 1, pageSize: 50 }),
-    enabled: !!helpFor?.id && can('mall:promotion:query'),
-  });
+  const canViewHelps = can('mall:promotion:query');
   const columns: ProColumns<BargainRecord>[] = [
-    { title: '记录编号', dataIndex: 'id', search: false },
-    { title: '发起会员编号', dataIndex: 'userId', search: true },
-    { title: '商品', dataIndex: 'spuName', search: false },
-    { title: '当前价（元）', dataIndex: 'bargainPrice', search: false },
-    { title: '订单编号', dataIndex: 'orderId', search: false },
+    {
+      title: '记录编号',
+      dataIndex: 'id',
+      search: false,
+      width: 168,
+      render: (_, row) => (
+        <AdminDetailLink
+          value={row.id}
+          onDetail={canViewHelps ? () => setHelpFor(row) : undefined}
+        />
+      ),
+    },
+    {
+      title: '发起会员编号',
+      dataIndex: 'userId',
+      width: 164,
+      render: (_, row) => <BusinessDetailLink target="member" value={row.userId} />,
+    },
+    {
+      title: '商品',
+      dataIndex: 'spuName',
+      width: 190,
+      search: false,
+      render: (_, row) => (
+        <Typography.Text ellipsis={{ tooltip: row.spuName ?? row.spuId }}>
+          <BusinessDetailLink target="spu" value={row.spuId}>
+            {row.spuName ?? row.spuId}
+          </BusinessDetailLink>
+        </Typography.Text>
+      ),
+    },
+    { title: '当前价（元）', dataIndex: 'bargainPrice', search: false, width: 106 },
+    {
+      title: '关联订单',
+      dataIndex: 'orderId',
+      search: false,
+      width: 166,
+      render: (_, row) => <BusinessDetailLink target="orderId" value={row.orderId} />,
+    },
     {
       title: '状态',
       dataIndex: 'status',
+      width: 94,
       valueType: 'select',
       valueEnum: {
         1: { text: '砍价中', status: 'Processing' },
@@ -231,42 +265,25 @@ export function BargainRecordPage() {
         3: { text: '失败', status: 'Error' },
       },
     },
-    { title: '活动编号', dataIndex: 'activityId', search: true },
-    { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 108,
-      fixed: 'right',
-      render: (_, row) => [
-        can('mall:promotion:query') && (
-          <Button key="helps" type="link" onClick={() => setHelpFor(row)}>
-            助力记录
-          </Button>
-        ),
-      ],
-    },
+    { title: '活动编号', dataIndex: 'activityId', width: 164 },
+    { title: '起始价（元）', dataIndex: 'bargainFirstPrice', search: false, width: 106 },
+    { title: '结束时间', dataIndex: 'endTime', search: false, width: 172 },
   ];
   if (!can('mall:promotion:list')) return <Result status="403" title="没有砍价记录列表权限" />;
   return (
     <AdminListPage title="砍价记录">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="记录读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<BargainRecord>
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 1100 }}
+        workspaceColumns={{ defaultHidden: ['activityId', 'bargainFirstPrice', 'endTime'] }}
         columns={columns}
-        dataSource={rows.data?.records ?? []}
+        dataSource={!rows.isError ? (rows.data?.records ?? []) : []}
         loading={rows.isFetching}
+        loadError={
+          rows.isError ? { description: String(rows.error), retry: rows.refetch } : undefined
+        }
         onSubmit={(v) => {
           setFilters({
             userId: typeof v.userId === 'string' ? v.userId : undefined,
@@ -298,33 +315,18 @@ export function BargainRecordPage() {
           </Button>,
         ]}
       />
-      <Modal
-        open={!!helpFor}
-        title="砍价助力记录"
-        footer={null}
-        onCancel={() => setHelpFor(undefined)}
-      >
-        {helps.isError ? (
-          <Alert
-            type="error"
-            title="助力读取失败"
-            description={String(helps.error)}
-            action={<Button onClick={() => helps.refetch()}>重试</Button>}
-          />
-        ) : (
-          <Table
-            rowKey="id"
-            loading={helps.isFetching}
-            pagination={false}
-            dataSource={helps.data?.records ?? []}
-            columns={[
-              { title: '助力编号', dataIndex: 'id' },
-              { title: '助力会员编号', dataIndex: 'userId' },
-              { title: '砍掉金额（元）', dataIndex: 'reducePrice' },
-            ]}
-          />
-        )}
-      </Modal>
+      {helpFor && canViewHelps && (
+        <Modal
+          open
+          title="砍价助力记录"
+          width={760}
+          footer={null}
+          onCancel={() => setHelpFor(undefined)}
+        >
+          <Typography.Paragraph type="secondary">砍价记录编号：{helpFor.id}</Typography.Paragraph>
+          <BargainHelpRecords key={helpFor.id} recordId={helpFor.id} />
+        </Modal>
+      )}
     </AdminListPage>
   );
 }

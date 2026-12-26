@@ -31,31 +31,34 @@ export function SeckillConfigPage() {
   });
   const detail = useQuery<SeckillConfig>({
     queryKey: ['seckill', 'config', editor?.id],
-    queryFn: async () => {
-      const list = await api.getSeckillConfigList();
-      const value = list.find((item) => item.id === editor?.id);
-      if (!value) throw Error('秒杀时段不存在');
-      return value;
-    },
+    queryFn: () => api.getSeckillConfigDetail(editor?.id ?? ''),
     enabled: !!editor?.id && can('mall:promotion:query'),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const save = useMutation({
     mutationFn: async (v: SeckillConfigFormValues) => {
       const { sliderPicUrlsText, ...rest } = v;
       const payload = api.configPayload({
         ...rest,
-        sliderPicUrls: sliderPicUrlsText
+        sliderPicUrls: (sliderPicUrlsText ?? '')
           .split('\n')
           .map((url) => url.trim())
           .filter(Boolean),
       });
-      if (editor?.id) await api.updateSeckillConfig(editor.id, payload);
-      else await api.createSeckillConfig(payload);
+      if (editor?.id) {
+        const result = await api.updateSeckillConfig(editor.id, payload);
+        if (result.data !== true) throw Error('时段保存未确认');
+      } else await api.createSeckillConfig(payload);
     },
   });
   const change = useMutation({
-    mutationFn: ({ id, remove }: { id: string; remove: boolean }) =>
-      remove ? api.deleteSeckillConfig(id) : api.updateSeckillConfigStatus(id, 1),
+    mutationFn: async ({ id, remove }: { id: string; remove: boolean }) => {
+      const result = remove
+        ? await api.deleteSeckillConfig(id)
+        : await api.updateSeckillConfigStatus(id, 1);
+      if (result.data !== true) throw Error('时段操作未确认');
+    },
   });
   async function refresh() {
     try {
@@ -65,6 +68,8 @@ export function SeckillConfigPage() {
     }
   }
   async function mutate(id: string, remove: boolean) {
+    if (change.isPending || !can(remove ? 'mall:promotion:delete' : 'mall:promotion:update'))
+      return;
     try {
       await change.mutateAsync({ id, remove });
       message.success(remove ? '已删除' : '已关闭');
@@ -81,7 +86,12 @@ export function SeckillConfigPage() {
   });
   if (!can('mall:promotion:list')) return <Result status="403" title="没有秒杀时段列表权限" />;
   const loaded = editor?.id ? detail.data : undefined;
-  const editable = !editor?.readOnly && (!loaded || loaded.status === 0);
+  const editable =
+    !editor?.readOnly &&
+    (!loaded || loaded.status === 0) &&
+    (editor?.id
+      ? can('mall:promotion:update') && can('mall:promotion:query')
+      : can('mall:promotion:create'));
   const initial: SeckillConfigFormValues = loaded
     ? {
         name: loaded.name,
@@ -93,20 +103,15 @@ export function SeckillConfigPage() {
     : { name: '', startTime: '09:00:00', endTime: '10:00:00', sliderPicUrlsText: '', status: 0 };
   return (
     <AdminListPage title="秒杀时段">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="时段读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<SeckillConfig>
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
+        loadError={
+          rows.isError ? { description: String(rows.error), retry: rows.refetch } : undefined
+        }
         options={{ reload: false }}
         rowKey="id"
-        scroll={{ x: 900 }}
+        workspaceColumns={{ defaultHidden: ['id'] }}
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
@@ -133,9 +138,6 @@ export function SeckillConfigPage() {
           onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
         }}
         toolBarRender={() => [
-          <Button key="refresh" onClick={() => rows.refetch()} loading={rows.isFetching}>
-            刷新
-          </Button>,
           can('mall:promotion:create') && (
             <Button
               key="new"
@@ -145,11 +147,23 @@ export function SeckillConfigPage() {
               新增时段
             </Button>
           ),
+          <Button key="refresh" onClick={() => rows.refetch()} loading={rows.isFetching}>
+            刷新
+          </Button>,
         ]}
       />
-      {editor?.id && (detail.isFetching || detail.isError) && (
-        <Modal open title="秒杀时段" footer={null} onCancel={() => setEditor(undefined)}>
-          {detail.isError ? (
+      {editor?.id && (!can('mall:promotion:query') || detail.isFetching || detail.isError) && (
+        <Modal
+          open
+          title="查看秒杀时段"
+          footer={null}
+          width={640}
+          className="admin-form-modal"
+          onCancel={() => setEditor(undefined)}
+        >
+          {!can('mall:promotion:query') ? (
+            <Result status="403" title="没有秒杀时段详情权限" />
+          ) : detail.isError ? (
             <Alert
               type="error"
               title="详情读取失败"
@@ -161,38 +175,45 @@ export function SeckillConfigPage() {
           )}
         </Modal>
       )}
-      {editor && (!editor.id || (loaded && !detail.isFetching && !detail.isError)) && (
-        <AdminModalForm<SeckillConfigFormValues>
-          key={`${editor.id ?? 'new'}-${detail.dataUpdatedAt}`}
-          open
-          title={`${editable ? (editor.id ? '编辑' : '新增') : '查看'}秒杀时段`}
-          width={720}
-          initialValues={initial}
-          modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !save.isPending }}
-          onOpenChange={(open) => {
-            if (!open && !save.isPending) setEditor(undefined);
-          }}
-          submitter={editable ? { submitButtonProps: { loading: save.isPending } } : false}
-          onFinish={async (values) => {
-            if (!can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create')) {
-              message.error('没有秒杀时段保存权限');
-              return false;
-            }
-            try {
-              await save.mutateAsync(values);
-              message.success('已保存');
-              setEditor(undefined);
-              await refresh();
-              return true;
-            } catch (error) {
-              message.error(String(error));
-              return false;
-            }
-          }}
-        >
-          <SeckillConfigForm readOnly={!editable} value={loaded} />
-        </AdminModalForm>
-      )}
+      {editor &&
+        (!editor.id ||
+          (can('mall:promotion:query') && loaded && !detail.isFetching && !detail.isError)) && (
+          <AdminModalForm<SeckillConfigFormValues>
+            key={`${editor.id ?? 'new'}-${detail.dataUpdatedAt}`}
+            open
+            title={`${editable ? (editor.id ? '编辑' : '新增') : '查看'}秒杀时段`}
+            width={640}
+            description={editable ? '设置每日开放的秒杀时间范围与轮播图' : undefined}
+            initialValues={initial}
+            modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !save.isPending }}
+            onOpenChange={(open) => {
+              if (!open && !save.isPending) setEditor(undefined);
+            }}
+            submitter={editable ? { submitButtonProps: { loading: save.isPending } } : false}
+            onFinish={async (values) => {
+              if (
+                save.isPending ||
+                !editable ||
+                !can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create')
+              ) {
+                message.error('没有秒杀时段保存权限');
+                return false;
+              }
+              try {
+                await save.mutateAsync(values);
+                message.success('已保存');
+                setEditor(undefined);
+                await refresh();
+                return true;
+              } catch (error) {
+                message.error(String(error));
+                return false;
+              }
+            }}
+          >
+            <SeckillConfigForm readOnly={!editable} value={loaded} />
+          </AdminModalForm>
+        )}
     </AdminListPage>
   );
 }

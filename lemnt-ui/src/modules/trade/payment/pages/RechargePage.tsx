@@ -101,15 +101,16 @@ export function RechargePackagePage() {
     : { name: '', payPrice: '100.00', bonusPrice: '0.00', status: 0 };
   return (
     <AdminListPage title="充值套餐">
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="列表读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable
+        loadError={
+          rows.isError
+            ? {
+                title: '列表读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['id'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
@@ -341,15 +342,16 @@ export function WalletRechargePage() {
       ) : (
         <p>累计充值实付（退款前）：{summary.data == null ? '加载中…' : '¥' + summary.data}</p>
       )}
-      {rows.isError && (
-        <Alert
-          type="error"
-          title="列表读取失败"
-          description={String(rows.error)}
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable
+        loadError={
+          rows.isError
+            ? {
+                title: '列表读取失败',
+                description: String(rows.error),
+                retry: () => rows.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['bonusPrice'] }}
         statusTabs={transactionStatusTabs(rechargeStatusEnum, filters.status, (status) => {
           setFilters((current) => ({ ...current, status }));

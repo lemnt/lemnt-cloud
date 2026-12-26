@@ -354,14 +354,6 @@ export default function OrderFulfillmentPage() {
           type="info"
           showIcon
         />
-        {rows.isError && (
-          <Alert
-            type="error"
-            title="订单加载失败"
-            description={String(rows.error)}
-            action={<Button onClick={() => void rows.refetch()}>重试</Button>}
-          />
-        )}
         {counts.isError && (
           <Alert
             type="warning"
@@ -502,6 +494,15 @@ export default function OrderFulfillmentPage() {
                 </Button>
               </Space>
             )}
+            loadError={
+              rows.isError
+                ? {
+                    title: '订单加载失败',
+                    description: String(rows.error),
+                    retry: () => rows.refetch(),
+                  }
+                : undefined
+            }
             workspaceColumns={{
               defaultHidden: ['inventoryConfirmed', 'activeRefund', 'createTime'],
             }}

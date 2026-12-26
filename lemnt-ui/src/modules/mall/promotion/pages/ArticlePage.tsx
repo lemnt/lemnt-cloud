@@ -3,7 +3,7 @@ import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 
 import { ProFormDigit, ProFormSelect, ProFormText } from '@ant-design/pro-components';
-import { Alert, App, Button, Popconfirm, Result, Tabs } from 'antd';
+import { App, Button, Popconfirm, Result, Tabs } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 
@@ -149,15 +149,16 @@ function Articles() {
   ];
   return (
     <>
-      {articles.isError && (
-        <Alert
-          type="error"
-          title="文章列表读取失败"
-          description={String(articles.error)}
-          action={<Button onClick={() => articles.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<Article>
+        loadError={
+          articles.isError
+            ? {
+                title: '文章列表读取失败',
+                description: String(articles.error),
+                retry: () => articles.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{}}
         knownTotal={articles.isSuccess && !articles.isFetching ? articles.data?.total : undefined}
         rememberContext="main"

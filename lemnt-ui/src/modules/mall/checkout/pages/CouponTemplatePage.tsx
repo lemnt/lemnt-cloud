@@ -287,14 +287,6 @@ export default function CouponTemplatePage() {
           action={<Button onClick={() => publicClaims.refetch()}>重试</Button>}
         />
       )}
-      {templates.isError && (
-        <Alert
-          type="error"
-          title="模板读取失败"
-          description={String(templates.error)}
-          action={<Button onClick={() => templates.refetch()}>重试</Button>}
-        />
-      )}
       <Card size="small" style={{ marginBottom: 12 }}>
         <Space wrap>
           <Input.Search
@@ -327,6 +319,15 @@ export default function CouponTemplatePage() {
         </Space>
       </Card>
       <AdminProTable<CouponTemplate>
+        loadError={
+          templates.isError
+            ? {
+                title: '模板读取失败',
+                description: String(templates.error),
+                retry: () => templates.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{ defaultHidden: ['validUntil', 'threshold'] }}
         rememberContext="main"
         rowKey="id"

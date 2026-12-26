@@ -1,0 +1,108 @@
+.cover {
+  display: block;
+  width: min(100%, 280px);
+  max-height: 200px;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 6px;
+}
+
+.body {
+  max-width: 860px;
+  min-width: 0;
+  width: 100%;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.body :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table) {
+  margin: 0 0 1em;
+}
+
+.body :is(ul, ol) {
+  padding-inline-start: 1.65em;
+}
+
+.body li[data-list='bullet'] {
+  list-style-type: disc;
+}
+
+.body li[data-list='ordered'] {
+  list-style-type: decimal;
+}
+
+.body li[data-list='checked'] {
+  list-style-type: '☑ ';
+}
+
+.body li[data-list='unchecked'] {
+  list-style-type: '☐ ';
+}
+
+.body img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+}
+
+.body pre {
+  white-space: pre-wrap;
+}
+
+.body blockquote {
+  border-inline-start: 3px solid var(--ant-color-border, #d9d9d9);
+  padding-inline-start: 1em;
+}
+
+.body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.body :is(td, th) {
+  border: 1px solid var(--ant-color-border, #d9d9d9);
+  padding: 0.35em 0.65em;
+}
+
+.body :global(.ql-align-center) {
+  text-align: center;
+}
+
+.body :global(.ql-align-right) {
+  text-align: right;
+}
+
+.body :global(.ql-align-justify) {
+  text-align: justify;
+}
+
+.body :global(.ql-direction-rtl) {
+  direction: rtl;
+}
+
+.body :global(.ql-indent-1) {
+  padding-inline-start: 1.5em;
+}
+.body :global(.ql-indent-2) {
+  padding-inline-start: 3em;
+}
+.body :global(.ql-indent-3) {
+  padding-inline-start: 4.5em;
+}
+.body :global(.ql-indent-4) {
+  padding-inline-start: 6em;
+}
+.body :global(.ql-indent-5) {
+  padding-inline-start: 7.5em;
+}
+.body :global(.ql-indent-6) {
+  padding-inline-start: 9em;
+}
+.body :global(.ql-indent-7) {
+  padding-inline-start: 10.5em;
+}
+.body :global(.ql-indent-8) {
+  padding-inline-start: 12em;
+}

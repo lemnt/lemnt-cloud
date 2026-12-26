@@ -94,3 +94,32 @@ it('门店名称只在具有查询权限时链接到已有只读详情', () => {
   expect(html).not.toContain('>详情<');
   expect(html).not.toContain('>编辑<');
 });
+
+it('门店列表采用紧凑列布局，独立核销入口受真实业务权限限制', () => {
+  permissions.clear();
+  permissions.add('trade:pick-up-store:list');
+  const html = render(<PickUpStorePage />);
+  expect(html).toContain('admin-operations-table');
+  expect(html).toContain(store.id);
+  expect(html).toContain('2 人');
+  expect(html).not.toContain('确认核销');
+  expect(html).not.toContain('设置自提订单');
+  permissions.add('trade:fulfillment:query');
+  expect(render(<PickUpStorePage />)).toContain('确认核销');
+  permissions.add('trade:fulfillment:update');
+  expect(render(<PickUpStorePage />)).toContain('设置自提订单');
+});
+
+it('核销店员输入保持长整型精度，拒绝重复、超额及无效编号', async () => {
+  const { parseClerkIds } = await import('../components/PickUpStoreForm');
+  expect(parseClerkIds(' 9223372036854775807, 9007199254740993 ')).toEqual([
+    '9223372036854775807',
+    '9007199254740993',
+  ]);
+  expect(() => parseClerkIds('2,2')).toThrow('重复');
+  expect(() => parseClerkIds('9223372036854775808')).toThrow('正整数');
+  expect(() => parseClerkIds(Array.from({ length: 21 }, (_, i) => i + 1).join(','))).toThrow(
+    '20人',
+  );
+  expect(parseClerkIds('')).toEqual([]);
+});

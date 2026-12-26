@@ -322,6 +322,16 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                 List.of());
     }
 
+    @Override
+    public String orderNoById(Long orderId) {
+        var row =
+                tradeOrderMapper.selectOne(
+                        Wrappers.lambdaQuery(TradeOrderDO.class)
+                                .select(TradeOrderDO::getOrderNo)
+                                .eq(TradeOrderDO::getId, orderId));
+        return row == null ? null : row.getOrderNo();
+    }
+
     /** 读取订单主体。 */
     @Override
     public TradeOrder findHeader(String orderNo) {

@@ -79,6 +79,11 @@ function common(r: Record<string, unknown>) {
     activeRefund: bool(r.activeRefund),
   };
 }
+export function decodeOrderReference(v: unknown) {
+  const r = object(v);
+  return { orderId: positiveId(r.orderId), orderNo: text(r.orderNo) };
+}
+
 export function decodeOrder(v: unknown): OrderSummary {
   const r = object(v);
   return {

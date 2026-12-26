@@ -20,6 +20,9 @@ vi.mock('@ant-design/pro-components', () => ({
 vi.mock('antd', () => ({
   Grid: { useBreakpoint: () => screens },
   Tabs: () => <div>状态标签</div>,
+  Empty: () => <div>暂无可显示记录</div>,
+  Alert: () => <div>列表读取失败</div>,
+  Button: () => <button>重试</button>,
 }));
 
 const columns: ProColumns<Row>[] = [
@@ -177,4 +180,18 @@ it('运营工作区仅统计默认可见列且保留原生列设置，普通表�
   );
   renderToStaticMarkup(<AdminProTable<Row> columns={compact} />);
   expect(renderTable).toHaveBeenLastCalledWith(expect.objectContaining({ scroll: { x: 764 } }));
+});
+
+it('运营列表失败和加载态不冒充空结果，普通表保留原行为', () => {
+  const retry = vi.fn();
+  const html = renderToStaticMarkup(
+    <AdminProTable<Row> columns={columns} workspaceColumns={{}} loadError={{ retry }} />,
+  );
+  expect(html).toContain('列表读取失败');
+  const props = renderTable.mock.lastCall?.[0] as ProTableProps<Row, Record<string, unknown>>;
+  expect(props.locale?.emptyText).toBe('读取失败，重试后查看');
+  renderToStaticMarkup(<AdminProTable<Row> columns={columns} workspaceColumns={{}} loading />);
+  expect(renderTable.mock.lastCall?.[0].locale.emptyText).toBeNull();
+  renderToStaticMarkup(<AdminProTable<Row> columns={columns} />);
+  expect(renderTable.mock.lastCall?.[0].locale).toBeUndefined();
 });

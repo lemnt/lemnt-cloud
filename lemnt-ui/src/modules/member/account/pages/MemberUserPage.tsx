@@ -291,14 +291,6 @@ export default function MemberUserPage() {
         areasLoading={areas.isPending}
         onRetryAreas={() => areas.refetch()}
       />
-      {users.isError && (
-        <Alert
-          type="error"
-          title="会员读取失败"
-          description={String(users.error)}
-          action={<Button onClick={() => users.refetch()}>重试</Button>}
-        />
-      )}
       <AdminProTable<MemberProfile>
         knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
         rememberContext="main"
@@ -306,6 +298,15 @@ export default function MemberUserPage() {
         columns={columns}
         dataSource={users.isError ? [] : (users.data?.records ?? [])}
         loading={users.isFetching}
+        loadError={
+          users.isError
+            ? {
+                title: '会员读取失败',
+                description: String(users.error),
+                retry: () => users.refetch(),
+              }
+            : undefined
+        }
         workspaceColumns={{
           defaultHidden: ['name', 'sex', 'email', 'groupId', 'tagNames', 'createTime'],
         }}

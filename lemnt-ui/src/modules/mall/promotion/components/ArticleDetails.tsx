@@ -2,6 +2,7 @@ import { Tag } from 'antd';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { Article, ArticleCategory } from '../api/articleApi';
+import { ArticleContentPreview, ArticleCoverPreview } from './ArticleContentPreview';
 
 export function ArticleDetails({
   value,
@@ -33,7 +34,12 @@ export function ArticleDetails({
                   },
                   { key: 'spu', label: '关联商品编号', children: value.spuId },
                   { key: 'author', label: '作者', children: value.author },
-                  { key: 'pic', label: '封面地址', children: value.picUrl, span: 'filled' },
+                  {
+                    key: 'pic',
+                    label: '封面',
+                    children: <ArticleCoverPreview url={value.picUrl} title={value.title} />,
+                    span: 'filled',
+                  },
                   {
                     key: 'introduction',
                     label: '摘要',
@@ -82,18 +88,9 @@ export function ArticleDetails({
           forceRender: true,
           children: (
             <AdminDetailStack>
-              {/* 小程序富文本标签保留原始文本，避免在后台执行不可信 HTML。 */}
-              <AdminDetailSection
-                title="文章内容"
-                items={[
-                  {
-                    key: 'content',
-                    label: '正文（原始内容）',
-                    children: value.content,
-                    span: 'filled',
-                  },
-                ]}
-              />
+              <AdminDetailSection title="文章内容">
+                <ArticleContentPreview html={value.content} />
+              </AdminDetailSection>
             </AdminDetailStack>
           ),
         },

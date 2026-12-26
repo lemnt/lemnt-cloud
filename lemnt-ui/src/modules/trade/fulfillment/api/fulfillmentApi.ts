@@ -2,6 +2,7 @@ import { request } from '@/api/request';
 import {
   decodePage,
   decodeOrder,
+  decodeOrderReference,
   decodeOrderStatistics,
   decodeOrderStatusCounts,
   decodeOrderWorkload,
@@ -14,6 +15,7 @@ import {
   decodeAfterSalePromotions,
   decodeRefundableItems,
 } from '../fulfillmentDecoders';
+import { positiveId } from '@/modules/mall/checkout/checkoutDecoders';
 import type { OrderAddressRequest, OrderListFilter, PageQuery, ShipmentRequest } from '../types';
 const orderPath = (no: string) => `/trade/admin/orders/${encodeURIComponent(no)}`;
 export async function getOrders(params: PageQuery) {
@@ -63,6 +65,15 @@ export async function getOrderWorkload() {
     (await request<unknown>({ url: '/trade/admin/orders/workload' })).data,
   );
 }
+export async function getOrderReference(id: string) {
+  const orderId = positiveId(id);
+  const reference = decodeOrderReference(
+    (await request<unknown>({ url: `/trade/admin/orders/by-id/${orderId}/reference` })).data,
+  );
+  if (reference.orderId !== orderId) throw Error('返回的订单主键不匹配');
+  return reference;
+}
+
 export async function getOrder(no: string) {
   return decodeDetail((await request<unknown>({ url: orderPath(no) })).data);
 }
