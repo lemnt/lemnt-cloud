@@ -6,6 +6,8 @@ import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
 import com.lemnt.order.domain.aftersale.model.AfterSale;
 import com.lemnt.order.domain.aftersale.model.AfterSaleFilter;
+import com.lemnt.order.domain.aftersale.model.AfterSaleStatusCount;
+import com.lemnt.order.domain.aftersale.model.AfterSaleSummary;
 import com.lemnt.order.infrastructure.aftersale.converter.AfterSaleConverter;
 import com.lemnt.order.infrastructure.aftersale.dataobject.AfterSaleDO;
 import com.lemnt.order.infrastructure.aftersale.mapper.AfterSaleMapper;
@@ -14,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 售后表持久化，不跨表更新订单或支付退款。
@@ -25,25 +26,21 @@ public class AfterSaleGatewayImpl implements AfterSaleGateway {
     private final AfterSaleMapper mapper;
 
     @Override
+    public List<AfterSaleStatusCount> statusCounts(AfterSaleFilter filter) {
+        return mapper.statusCounts(filter);
+    }
+
+    @Override
+    public AfterSaleSummary summary(AfterSaleFilter filter) {
+        return mapper.summary(filter);
+    }
+
+    @Override
     public PageResult<AfterSale> afterSalePage(AfterSaleFilter filter) {
         var page =
-                mapper.selectPage(
+                mapper.pageWithOrder(
                         new Page<>((long) filter.offset() / filter.limit() + 1, filter.limit()),
-                        Wrappers.<AfterSaleDO>lambdaQuery()
-                                .eq(
-                                        filter.orderNo() != null,
-                                        AfterSaleDO::getOrderNo,
-                                        filter.orderNo())
-                                .eq(
-                                        filter.status() != null,
-                                        AfterSaleDO::getStatus,
-                                        filter.status())
-                                .eq(
-                                        filter.memberId() != null,
-                                        AfterSaleDO::getMemberId,
-                                        filter.memberId())
-                                .orderByDesc(AfterSaleDO::getRequestedAt)
-                                .orderByDesc(AfterSaleDO::getId));
+                        filter);
         return PageResult.of(
                 page.getRecords().stream().map(AfterSaleConverter::toModel).toList(),
                 page.getTotal());
@@ -51,9 +48,7 @@ public class AfterSaleGatewayImpl implements AfterSaleGateway {
 
     @Override
     public AfterSale afterSale(String no) {
-        return AfterSaleConverter.toModel(
-                mapper.selectOne(
-                        Wrappers.<AfterSaleDO>lambdaQuery().eq(AfterSaleDO::getRefundNo, no)));
+        return AfterSaleConverter.toModel(mapper.byNo(no));
     }
 
     @Override
@@ -64,10 +59,7 @@ public class AfterSaleGatewayImpl implements AfterSaleGateway {
     @Override
     public List<AfterSale> afterSales(String orderNo) {
         return mapper
-                .selectList(
-                        Wrappers.<AfterSaleDO>lambdaQuery()
-                                .eq(AfterSaleDO::getOrderNo, orderNo)
-                                .orderByAsc(AfterSaleDO::getId))
+                .byOrder(orderNo)
                 .stream()
                 .map(AfterSaleConverter::toModel)
                 .toList();
@@ -87,17 +79,6 @@ public class AfterSaleGatewayImpl implements AfterSaleGateway {
                                 .eq(AfterSaleDO::getStatus, expectedStatus)
                                 .set(AfterSaleDO::getStatus, value.status())
                                 .set(AfterSaleDO::getAuditUserId, value.auditUserId())
-                                .set(
-                                        AfterSaleDO::getActiveOrderNo,
-                                        Set.of(
-                                                                "REQUESTED",
-                                                                "AWAITING_RETURN",
-                                                                "RETURNED",
-                                                                "WAIT_REFUND",
-                                                                "REFUNDING")
-                                                        .contains(value.status())
-                                                ? value.orderNo()
-                                                : null)
                                 .set(AfterSaleDO::getDecisionReason, value.decisionReason())
                                 .set(AfterSaleDO::getDecidedAt, value.decidedAt())
                                 .set(AfterSaleDO::getReturnCarrierCode, value.returnCarrierCode())
@@ -126,32 +107,17 @@ public class AfterSaleGatewayImpl implements AfterSaleGateway {
                                 .eq(AfterSaleDO::getRefundNo, no)
                                 .eq(AfterSaleDO::getStatus, "REFUNDING")
                                 .set(AfterSaleDO::getStatus, "REFUNDED")
-                                .set(AfterSaleDO::getRefundTime, time)
-                                .set(AfterSaleDO::getActiveOrderNo, null))
+                                .set(AfterSaleDO::getRefundTime, time))
                 == 1;
     }
 
     @Override
     public boolean activeRefund(String orderNo) {
-        return mapper.selectCount(
-                        Wrappers.<AfterSaleDO>lambdaQuery()
-                                .eq(AfterSaleDO::getOrderNo, orderNo)
-                                .in(
-                                        AfterSaleDO::getStatus,
-                                        "REQUESTED",
-                                        "AWAITING_RETURN",
-                                        "RETURNED",
-                                        "WAIT_REFUND",
-                                        "REFUNDING"))
-                > 0;
+        return mapper.activeRefund(orderNo);
     }
 
     @Override
     public AfterSale findRequest(String orderNo, String requestNo) {
-        return AfterSaleConverter.toModel(
-                mapper.selectOne(
-                        Wrappers.<AfterSaleDO>lambdaQuery()
-                                .eq(AfterSaleDO::getOrderNo, orderNo)
-                                .eq(AfterSaleDO::getRequestNo, requestNo)));
+        return AfterSaleConverter.toModel(mapper.byRequest(orderNo, requestNo));
     }
 }

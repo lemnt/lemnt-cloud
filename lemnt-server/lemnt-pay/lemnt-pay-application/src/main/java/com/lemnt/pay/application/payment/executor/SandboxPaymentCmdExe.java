@@ -7,6 +7,7 @@ import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.VerifiedPaymentNotification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;
@@ -17,6 +18,7 @@ import java.util.UUID;
  * 沙箱收银台：会员确认后本地模拟渠道成功通知，仅在沙箱开关开启时可用。
  */
 @Component
+@Profile("!prod")
 @ConditionalOnProperty(prefix = "payment.sandbox", name = "enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class SandboxPaymentCmdExe {

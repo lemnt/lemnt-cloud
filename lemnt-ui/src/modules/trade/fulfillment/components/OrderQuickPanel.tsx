@@ -1,40 +1,29 @@
-import { CloseOutlined } from '@ant-design/icons';
+import { MemberQuickLink } from '@/modules/member/account/components/MemberQuickLink';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Alert,
-  Button,
-  Card,
-  Descriptions,
-  Drawer,
-  Empty,
-  Grid,
-  Space,
-  Spin,
-  Timeline,
-  Typography,
-} from 'antd';
+import { Alert, Button, Descriptions, Drawer, Empty, Space, Spin, Typography } from 'antd';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
-import { AdminStateTag } from '@/shared/components/AdminStateTag';
+import { QuickProgress } from './QuickProgress';
+import { FulfillmentStatus } from './FulfillmentStatus';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { checkoutStatusEnum } from '@/modules/mall/checkout/constants';
 import { getOrder, getOrderLogs } from '../api/fulfillmentApi';
-import { canShip, fulfillmentKeys } from '../constants';
+import { canShip, fulfillmentHint, fulfillmentKeys } from '../constants';
 import type { OrderSummary } from '../types';
 import styles from '../fulfillment.module.css';
 
+/** 售后列表只提供订单号，订单列表还可在加载时展示已有摘要。 */
 export function OrderQuickPanel({
   order,
   onClose,
   onDetail,
   onShip,
 }: {
-  order: OrderSummary;
+  order: OrderSummary | Pick<OrderSummary, 'orderNo'>;
   onClose: () => void;
   onDetail: () => void;
-  onShip: (orderNo: string) => void;
+  onShip?: (order: Pick<OrderSummary, 'orderNo' | 'deliveryType'>) => void;
 }) {
   const { can } = usePermission();
-  const screens = Grid.useBreakpoint();
+
   const allowed = can('trade:fulfillment:list') && can('trade:fulfillment:query');
   const detail = useQuery({
     queryKey: fulfillmentKeys.detail(order.orderNo),
@@ -43,20 +32,23 @@ export function OrderQuickPanel({
     gcTime: 0,
   });
   const logs = useQuery({
-    queryKey: [...fulfillmentKeys.detail(order.orderNo), 'quick-logs'],
+    queryKey: fulfillmentKeys.logs(order.orderNo),
     queryFn: () => getOrderLogs(order.orderNo),
     enabled: allowed && detail.isSuccess,
     gcTime: 0,
   });
   if (!allowed) return null;
   const current = detail.isError ? undefined : detail.data;
+  const summary = current ?? ('status' in order ? order : undefined);
   const body = (
     <div className={styles.quickBody}>
       <div>
         <Typography.Title level={5} className={styles.quickNumber}>
           {order.orderNo}
         </Typography.Title>
-        <Typography.Text type="secondary">{order.createTime}</Typography.Text>
+        {'createTime' in order && (
+          <Typography.Text type="secondary">{order.createTime}</Typography.Text>
+        )}
       </div>
       {detail.isError && (
         <Alert
@@ -65,21 +57,26 @@ export function OrderQuickPanel({
           action={<Button onClick={() => detail.refetch()}>重试</Button>}
         />
       )}
-      <div className={styles.quickSummary}>
-        <AdminStateTag
-          tone={(current?.status ?? order.status) === 'PAID' ? 'warning' : 'processing'}
-        >
-          {checkoutStatusEnum[current?.status ?? order.status].text}
-        </AdminStateTag>
-        <Typography.Text strong>¥ {current?.totalAmount ?? order.totalAmount}</Typography.Text>
-      </div>
+      {summary && (
+        <div className={styles.quickSummary}>
+          <FulfillmentStatus status={summary.status} />
+          <Typography.Text strong>¥ {summary.totalAmount}</Typography.Text>
+        </div>
+      )}
       {current ? (
         <>
+          {fulfillmentHint(current) && (
+            <Typography.Text strong>{fulfillmentHint(current)}</Typography.Text>
+          )}
           <Descriptions
             size="small"
             column={1}
             items={[
-              { key: 'member', label: '会员编号', children: current.memberId },
+              {
+                key: 'member',
+                label: '会员编号',
+                children: <MemberQuickLink id={current.memberId} />,
+              },
               {
                 key: 'inventory',
                 label: '库存确认',
@@ -89,7 +86,12 @@ export function OrderQuickPanel({
               {
                 key: 'shipping',
                 label: '物流',
-                children: current.shipment ? current.shipment.trackingNo : '未发货',
+                children:
+                  current.deliveryType === 2
+                    ? '门店自提'
+                    : current.shipment
+                      ? current.shipment.trackingNo
+                      : '暂无运单',
               },
             ]}
           />
@@ -104,10 +106,10 @@ export function OrderQuickPanel({
                   <AdminEntityCell
                     compact
                     title={item.spuName || item.productName}
-                    description={`${item.productCode} · × ${item.quantity}`}
+                    description={`${item.specs?.map((spec) => spec.specValueName).join(' / ') || item.productCode} · × ${item.quantity}`}
                     image={item.picUrl ?? null}
                   />
-                  <Typography.Text strong>¥{item.lineAmount}</Typography.Text>
+                  <Typography.Text strong>原价 ¥{item.lineAmount}</Typography.Text>
                 </div>
               ))
             ) : (
@@ -117,59 +119,28 @@ export function OrderQuickPanel({
               <Typography.Text type="secondary">其余商品请查看完整详情</Typography.Text>
             )}
           </div>
-          <div className={styles.quickDivider}>
-            <Typography.Text strong>处理进度</Typography.Text>
-            <Spin spinning={logs.isLoading}>
-              {logs.isError ? (
-                <Alert
-                  type="warning"
-                  title="操作日志读取失败"
-                  action={<Button onClick={() => logs.refetch()}>重试</Button>}
-                />
-              ) : logs.data?.length ? (
-                <Timeline
-                  items={logs.data.slice(0, 5).map((log) => ({
-                    children: (
-                      <>
-                        <div>{log.content || '订单状态变更'}</div>
-                        <Typography.Text type="secondary">{log.createTime}</Typography.Text>
-                      </>
-                    ),
-                  }))}
-                />
-              ) : (
-                <Typography.Text type="secondary">暂无已记录的处理进度</Typography.Text>
-              )}
-            </Spin>
-          </div>
+          <QuickProgress logs={logs} fallback="订单状态变更" />
         </>
       ) : detail.isLoading ? (
         <Spin />
       ) : null}
       <Space wrap className={styles.quickFooter}>
         <Button onClick={onDetail}>完整详情</Button>
-        {can('trade:fulfillment:ship') && current && canShip(current) && !detail.isFetching && (
-          <Button type="primary" onClick={() => onShip(current.orderNo)}>
-            登记发货
-          </Button>
-        )}
+        {onShip &&
+          can('trade:fulfillment:ship') &&
+          current &&
+          canShip(current) &&
+          !detail.isFetching && (
+            <Button type="primary" onClick={() => onShip(current)}>
+              登记发货
+            </Button>
+          )}
       </Space>
     </div>
   );
-  return screens.lg === false ? (
-    <Drawer open title="订单快捷查看" onClose={onClose} size="default">
+  return (
+    <Drawer open title="订单快捷查看" onClose={onClose} size="min(480px, 100vw)">
       {body}
     </Drawer>
-  ) : (
-    <Card
-      size="small"
-      className={styles.quickPanel}
-      title="订单快捷查看"
-      extra={
-        <Button type="text" aria-label="关闭快捷查看" icon={<CloseOutlined />} onClick={onClose} />
-      }
-    >
-      {body}
-    </Card>
   );
 }

@@ -3,6 +3,8 @@ package com.lemnt.order.domain.aftersale.gateway;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.order.domain.aftersale.model.AfterSale;
 import com.lemnt.order.domain.aftersale.model.AfterSaleFilter;
+import com.lemnt.order.domain.aftersale.model.AfterSaleStatusCount;
+import com.lemnt.order.domain.aftersale.model.AfterSaleSummary;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -60,4 +62,10 @@ public interface AfterSaleGateway {
      * 幂等请求定位完整售后。
      */
     AfterSale findRequest(String orderNo, String requestNo);
+
+    /** 保留单号、会员和申请时间范围，不按当前页签和分页截断。 */
+    List<AfterSaleStatusCount> statusCounts(AfterSaleFilter filter);
+
+    /** 按售后列表条件汇总，不分页。 */
+    AfterSaleSummary summary(AfterSaleFilter filter);
 }

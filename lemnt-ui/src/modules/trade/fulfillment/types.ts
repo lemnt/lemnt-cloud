@@ -11,7 +11,19 @@ export interface OrderListFilter {
   to?: string;
   trackingNo?: string;
 }
-export interface OrderStatusCounts {
+export interface AfterSaleFilter {
+  orderNo?: string;
+  refundNo?: string;
+  memberId?: string;
+  from?: string;
+  to?: string;
+}
+export interface AfterSalePageQuery extends AfterSaleFilter {
+  status?: string;
+  pageNum: number;
+  pageSize: number;
+}
+export interface StatusCounts {
   total: number;
   counts: Record<string, number>;
 }
@@ -25,6 +37,7 @@ export interface OrderSummary {
   totalAmount: string;
   status: CheckoutStatus;
   createTime: string;
+  deliveryType?: 1 | 2 | null;
   inventoryConfirmed: boolean;
   activeRefund: boolean;
   carrierCode: string | null;
@@ -57,7 +70,13 @@ export interface Shipment extends ShipmentRequest {
 }
 export interface OrderDetail extends Pick<
   OrderSummary,
-  'orderNo' | 'memberId' | 'totalAmount' | 'status' | 'inventoryConfirmed' | 'activeRefund'
+  | 'orderNo'
+  | 'memberId'
+  | 'totalAmount'
+  | 'status'
+  | 'deliveryType'
+  | 'inventoryConfirmed'
+  | 'activeRefund'
 > {
   items: CheckoutItem[];
   commentStatus?: boolean | null;

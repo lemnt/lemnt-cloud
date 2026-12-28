@@ -1,13 +1,8 @@
-import { Table } from 'antd';
+import { MODES } from '../chargeModes';
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { areaOptions, type AreaNode } from '@/modules/system/area/api/areaApi';
 import type { Template } from '../api/deliveryApi';
-
-const MODES: Record<number, { label: string; unit: string }> = {
-  1: { label: '按件', unit: '件' },
-  2: { label: '按重量（kg）', unit: 'kg' },
-  3: { label: '按体积（m³）', unit: 'm³' },
-};
 
 export function DeliveryTemplateDetails({ value, areas }: { value: Template; areas: AreaNode[] }) {
   const mode = MODES[value.chargeMode];
@@ -36,7 +31,6 @@ export function DeliveryTemplateDetails({ value, areas }: { value: Template; are
         <Table
           size="small"
           tableLayout="fixed"
-          scroll={{ x: 980 }}
           pagination={false}
           rowKey="key"
           dataSource={value.charges.map((row, index) => ({ ...row, key: row.id ?? String(index) }))}
@@ -60,7 +54,6 @@ export function DeliveryTemplateDetails({ value, areas }: { value: Template; are
         <Table
           size="small"
           tableLayout="fixed"
-          scroll={{ x: 820 }}
           pagination={false}
           rowKey="key"
           dataSource={value.frees.map((row, index) => ({ ...row, key: row.id ?? String(index) }))}

@@ -110,7 +110,9 @@ public final class ProductCatalogConverter {
                 row.getBarCode(),
                 row.getSalesCount(),
                 row.getFirstBrokeragePrice(),
-                row.getSecondBrokeragePrice());
+                row.getSecondBrokeragePrice(),
+                row.getVisible(),
+                row.getDefaultSelected());
     }
 
     /**
@@ -190,6 +192,8 @@ public final class ProductCatalogConverter {
         row.setBarCode(value.barCode());
         row.setFirstBrokeragePrice(value.firstBrokeragePrice());
         row.setSecondBrokeragePrice(value.secondBrokeragePrice());
+        row.setVisible(!Boolean.FALSE.equals(value.visible()));
+        row.setDefaultSelected(Boolean.TRUE.equals(value.defaultSelected()));
         return row;
     }
 

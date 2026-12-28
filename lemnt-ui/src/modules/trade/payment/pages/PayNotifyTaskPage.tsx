@@ -1,9 +1,10 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result, Table } from 'antd';
+import { Alert, App, Button, Descriptions, Drawer, Popconfirm, Result } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -109,11 +110,12 @@ export function PayNotifyTaskPage() {
       ),
     },
   ];
-  if (!can(prefix + ':list')) return <Result status="403" title="没有派发任务列表权限" />;
+  if (!can(prefix + ':list')) return <Result status="403" title="没有支付通知任务列表权限" />;
   const value = detail.data;
   return (
-    <AdminListPage title="支付派发任务">
+    <AdminListPage title="支付通知任务">
       <AdminProTable
+        fitContent
         loadError={
           rows.isError
             ? {
@@ -162,7 +164,7 @@ export function PayNotifyTaskPage() {
       />
       <Drawer
         open={!!selected}
-        title="派发任务详情"
+        title="支付通知任务详情"
         onClose={() => setSelected(undefined)}
         width={720}
       >

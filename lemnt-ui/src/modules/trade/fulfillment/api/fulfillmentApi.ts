@@ -4,6 +4,8 @@ import {
   decodeOrder,
   decodeOrderReference,
   decodeOrderStatistics,
+  decodeAfterSaleSummary,
+  decodeAfterSaleStatusCounts,
   decodeOrderStatusCounts,
   decodeOrderWorkload,
   decodeDetail,
@@ -16,7 +18,14 @@ import {
   decodeRefundableItems,
 } from '../fulfillmentDecoders';
 import { positiveId } from '@/modules/mall/checkout/checkoutDecoders';
-import type { OrderAddressRequest, OrderListFilter, PageQuery, ShipmentRequest } from '../types';
+import type {
+  AfterSaleFilter,
+  AfterSalePageQuery,
+  OrderAddressRequest,
+  OrderListFilter,
+  PageQuery,
+  ShipmentRequest,
+} from '../types';
 const orderPath = (no: string) => `/trade/admin/orders/${encodeURIComponent(no)}`;
 export async function getOrders(params: PageQuery) {
   return decodePage(await request<unknown>({ url: '/trade/admin/orders', params }), decodeOrder);
@@ -75,7 +84,9 @@ export async function getOrderReference(id: string) {
 }
 
 export async function getOrder(no: string) {
-  return decodeDetail((await request<unknown>({ url: orderPath(no) })).data);
+  const detail = decodeDetail((await request<unknown>({ url: orderPath(no) })).data);
+  if (detail.orderNo !== no) throw Error('返回的订单编号不匹配');
+  return detail;
 }
 export async function shipOrder(no: string, data: ShipmentRequest) {
   return decodeShipment(
@@ -99,7 +110,27 @@ export async function adjustOrderAddress(no: string, data: OrderAddressRequest) 
   return result.data === true;
 }
 
-export async function getRefunds(params: PageQuery) {
+/** 售后列表、汇总、页签共享非状态条件；页签不随当前状态或页码变化。 */
+export function afterSaleStatusCountsFilter(query: AfterSaleFilter): AfterSaleFilter {
+  const { orderNo, refundNo, memberId, from, to } = query;
+  return { orderNo, refundNo, memberId, from, to };
+}
+
+export async function getAfterSaleStatusCounts(filter: AfterSaleFilter = {}) {
+  const response = await request<unknown>({
+    url: '/trade/admin/after-sales/status-counts',
+    params: afterSaleStatusCountsFilter(filter),
+  });
+  return decodeAfterSaleStatusCounts(response.data);
+}
+
+/** 售后汇总沿用列表条件，跨页统计。 */
+export async function getAfterSaleSummary(params: AfterSaleFilter & { status?: string }) {
+  return decodeAfterSaleSummary(
+    (await request<unknown>({ url: '/trade/admin/after-sales/summary', params })).data,
+  );
+}
+export async function getRefunds(params: AfterSalePageQuery) {
   return decodePage(
     await request<unknown>({ url: '/trade/admin/after-sales', params }),
     decodeRefund,
@@ -127,7 +158,9 @@ export async function getOrderLogs(no: string) {
 const afterSalePath = (no: string) => `/trade/admin/after-sales/${encodeURIComponent(no)}`;
 /** 售后详情读取持久化事实。 */
 export async function getAfterSale(no: string) {
-  return decodeRefund((await request<unknown>({ url: afterSalePath(no) })).data);
+  const value = decodeRefund((await request<unknown>({ url: afterSalePath(no) })).data);
+  if (value.refundNo !== no) throw Error('返回的售后单号不匹配');
+  return value;
 }
 /** 同意申请由服务端决定等待退货或退款。 */
 export async function agreeAfterSale(no: string) {

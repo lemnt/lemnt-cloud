@@ -19,9 +19,10 @@ export interface SpecSelection {
   specValueName?: string;
 }
 export interface SkuFormValues {
+  visible?: boolean;
+  defaultSelected?: boolean;
   id?: string;
   code?: string;
-  name?: string;
   price?: number;
   marketPrice?: string;
   costPrice?: string;
@@ -38,8 +39,9 @@ export interface SkuFormValues {
 export function skuValues(sku: Sku): SkuFormValues {
   return {
     id: sku.id,
+    visible: sku.visible !== false,
+    defaultSelected: sku.defaultSelected === true,
     code: sku.code,
-    name: sku.name,
     price: editablePrice(sku.price),
     marketPrice: sku.marketPrice ?? undefined,
     costPrice: sku.costPrice ?? undefined,
@@ -149,12 +151,12 @@ export function reconcileSkus(
   combinations: SpecSelection[][],
   current: SkuFormValues[],
   cached: SkuFormValues[],
-  productName: string,
 ): SkuFormValues[] {
   const candidates = [...current, ...cached];
   const consumed = new Set<SkuFormValues>();
   const retainedIds = new Set<string>();
-  return combinations.map((selections) => {
+  let preferred: SkuFormValues | undefined;
+  const result = combinations.map((selections): SkuFormValues => {
     const key = combinationKey(selections);
     const available = candidates.filter(
       (row) => !consumed.has(row) && (!row.id || !retainedIds.has(row.id)),
@@ -170,18 +172,27 @@ export function reconcileSkus(
     if (new Set(legacy.map((row) => row.id)).size > 1)
       throw new Error('历史规格存在歧义，不能自动绑定 SKU');
     const previous = exact ?? legacy[0];
-    const name = selections.length ? `${productName} ${skuLabel(selections)}`.trim() : productName;
     if (previous) {
       consumed.add(previous);
       if (previous.id) retainedIds.add(previous.id);
-      return {
+      const next = {
         ...previous,
-        name: previous.id || previous.name ? previous.name : name.slice(0, 200),
         specSelections: selections,
       };
+      if (
+        next.defaultSelected &&
+        next.visible !== false &&
+        (!preferred || current.includes(previous))
+      )
+        preferred = next;
+      return next;
     }
-    return { name: name.slice(0, 200), stock: 0, specSelections: selections };
+    return { stock: 0, specSelections: selections };
   });
+  // 恢复移除的草稿时，优先保留仍在表内的默认规格。
+  return result.map((row) =>
+    row.defaultSelected && row !== preferred ? { ...row, defaultSelected: false } : row,
+  );
 }
 
 /** Reject stale matrices even if the count is unchanged (e.g. red replaced by blue). */
@@ -190,4 +201,31 @@ export function matrixMatches(combinations: SpecSelection[][], rows: SkuFormValu
   const expected = new Set(combinations.map(combinationKey));
   const actual = new Set(rows.map((row) => combinationKey(row.specSelections ?? [])));
   return actual.size === expected.size && [...actual].every((key) => expected.has(key));
+}
+
+/** 同时满足所有已选规格才写入，空值跳过，零值有效，已有库存通过库存调整维护。 */
+export function batchSkuFields(
+  rows: SkuFormValues[],
+  filters: Record<string, string | undefined>,
+  values: Partial<SkuFormValues>,
+) {
+  const entries = Object.entries(values).filter(([, value]) => value != null && value !== '');
+  return rows.flatMap((row, index) => {
+    if (
+      !Object.entries(filters).every(
+        ([id, value]) =>
+          !value ||
+          row.specSelections.some((item) => item.specId === id && item.specValueId === value),
+      )
+    )
+      return [];
+    return entries
+      .filter(([key]) => key !== 'stock' || !row.id)
+      .map(([key, value]) => ({
+        name: ['skus', index, key],
+        value,
+        errors: [],
+        warnings: [],
+      }));
+  });
 }

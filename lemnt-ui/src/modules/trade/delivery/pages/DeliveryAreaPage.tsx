@@ -1,5 +1,6 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
-import { Alert, Button, Card, Input, Result, Space, Table } from 'antd';
+import { Alert, Button, Card, Input, Result, Space } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminTreePanel, filterAdminTree, mapAdminTree } from '@/shared/components/AdminTreePanel';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -93,7 +94,6 @@ export default function DeliveryAreaPage() {
                 { title: '完整路径', dataIndex: 'path' },
                 { title: '层级', dataIndex: 'level', width: 100 },
               ]}
-              scroll={{ x: 'max-content' }}
               pagination={{
                 defaultPageSize: 50,
                 pageSizeOptions: [20, 50, 100],

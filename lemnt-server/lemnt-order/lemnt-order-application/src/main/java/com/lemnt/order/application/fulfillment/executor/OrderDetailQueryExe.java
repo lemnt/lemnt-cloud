@@ -41,6 +41,7 @@ public class OrderDetailQueryExe {
                         order.status(),
                         inventoryConfirmationGateway.inventoryConfirmed(no),
                         refundRequestGateway.activeRefund(no),
+                        order.delivery() == null ? null : order.delivery().deliveryType(),
                         order.items().stream()
                                 .map(
                                         item ->

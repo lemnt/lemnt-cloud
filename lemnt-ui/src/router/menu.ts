@@ -11,6 +11,12 @@ export interface MenuRoute extends ServerRoute {
   children?: MenuRoute[];
 }
 
+const businessTitles: Record<string, string> = {
+  'trade/payment-channel/index': '支持的支付渠道',
+  'trade/pay-notify/index': '支付通知任务',
+  'mall/promotion/banner/index': '轮播图管理',
+};
+
 /** 将相对路由转换为绝对地址，并移除未启用或已移除的模块。隐藏页面仍保留以支持直接访问。 */
 export function normalizeMenus(routes: ServerRoute[], parent = ''): MenuRoute[] {
   return routes.flatMap((route) => {
@@ -21,7 +27,8 @@ export function normalizeMenus(routes: ServerRoute[], parent = ''): MenuRoute[] 
       return [];
     const children = route.children ? normalizeMenus(route.children, path) : undefined;
     if (route.children?.length && !children?.length) return [];
-    return [{ ...route, path, children }];
+    const title = businessTitles[route.component || ''];
+    return [{ ...route, path, children, ...(title && { meta: { ...route.meta, title } }) }];
   });
 }
 

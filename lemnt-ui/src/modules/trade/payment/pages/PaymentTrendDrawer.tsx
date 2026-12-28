@@ -1,6 +1,7 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Drawer, Result, Table } from 'antd';
+import { Alert, Button, Drawer, Result } from 'antd';
 import {
   AdminDateRangeFilter,
   AdminStatisticsContent,
@@ -49,7 +50,6 @@ export default function PaymentTrendDrawer({ onClose }: { onClose: () => void })
                 loading={trend.isFetching}
                 dataSource={trend.isError ? [] : (trend.data ?? [])}
                 locale={{ emptyText }}
-                scroll={{ x: 660 }}
                 pagination={{ pageSize: 15, showSizeChanger: false }}
                 columns={[
                   { title: '到账日期', dataIndex: 'date', width: 120 },

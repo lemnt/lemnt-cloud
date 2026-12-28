@@ -27,7 +27,9 @@ public record ProductSkuRes(
         @Schema(description = "商品条码，与SKU编码独立") String barCode,
         @Schema(description = "SKU净销量，支付确认件数减已退件数") Long salesCount,
         @Schema(description = "每件一级固定佣金，单位元") BigDecimal firstBrokeragePrice,
-        @Schema(description = "每件二级固定佣金，单位元") BigDecimal secondBrokeragePrice)
+        @Schema(description = "每件二级固定佣金，单位元") BigDecimal secondBrokeragePrice,
+        @Schema(description = "商城显示规格") Boolean visible,
+        @Schema(description = "默认选中规格") Boolean defaultSelected)
         implements Serializable {
     /** 旧调用没有商品补充资料，保留未知值。 */
     public ProductSkuRes(
@@ -44,7 +46,7 @@ public record ProductSkuRes(
             BigDecimal volume) {
         this(
                 id, spuId, code, name, price, stock, image, specs, status, weight, volume, null,
-                null, null, null, null, null);
+                null, null, null, null, null, true, false);
     }
 
     /**

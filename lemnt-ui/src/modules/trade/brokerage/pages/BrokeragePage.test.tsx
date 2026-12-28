@@ -22,7 +22,8 @@ it('没有列表权限时拒绝分销管理', () => {
   expect(html).toContain('没有分销管理权限');
 });
 it('分销页面已注册菜单 component 键', () => {
-  expect(pages['trade/brokerage/index']).toBeDefined();
+  for (const path of ['index', 'records', 'withdraws', 'config'])
+    expect(pages['trade/brokerage/' + path]).toBeDefined();
 });
 
 it('清空分销资格与佣金状态筛选不会误选停用或零状态', () => {

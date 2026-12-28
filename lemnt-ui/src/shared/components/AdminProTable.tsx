@@ -1,3 +1,4 @@
+import './businessTable.css';
 import { ProTable } from '@ant-design/pro-components';
 import { AdminStateTag } from './AdminStateTag';
 import {
@@ -33,6 +34,8 @@ type AdminProTableProps<Data extends object, Params extends ParamsType, ValueTyp
 > & {
   /** 同一批数据的状态筛选，显示在查询卡片之后、表格操作之前。 */
   statusTabs?: AdminTableStatusTabs;
+  /** 业务表格按可用宽度布局，系统列表仍采用原滚动策略。 */
+  fitContent?: boolean;
   /** 主列表显式开启：仅当前登录会话记住已提交筛选与分页。 */
   rememberContext?: string;
   rememberScope?: string;
@@ -54,6 +57,7 @@ export function AdminProTable<
   ValueType = 'text',
 >({
   className,
+  fitContent = false,
   defaultSize = 'middle',
   search,
   options,
@@ -133,7 +137,7 @@ export function AdminProTable<
       ['entity', 'long'].includes(adminColumnKind(column.title)),
   );
   let contentWidth = 0;
-  // 小屏完整保留横向滚动，固定操作列不挤占可读区域。
+  // 先按字段类型计算宽度，业务表格再按可见列换算为比例。
   const displayColumns = columns?.map((source) => {
     const column = { ...source };
     if (!column.hideInTable && !column.children?.length) {
@@ -221,7 +225,24 @@ export function AdminProTable<
       : scroll?.x === undefined || scroll.x === 'max-content'
         ? minScrollWidth || undefined
         : scroll.x;
-  const displayScroll = visible.length >= 2 || scroll ? { ...scroll, x } : undefined;
+  if (fitContent && contentWidth) {
+    for (const column of displayColumns ?? []) {
+      if (column.hideInTable) continue;
+      const title = column.title;
+      const onCell = column.onCell;
+      if (typeof title === 'string') {
+        column.onCell = (row, index) => ({ 'aria-label': title, ...onCell?.(row, index) });
+      }
+      column.fixed = false;
+      column.width = ((Number(column.width ?? column.minWidth) || 128) * 100) / contentWidth + '%';
+      column.minWidth = undefined;
+    }
+  }
+  const displayScroll = fitContent
+    ? undefined
+    : visible.length >= 2 || scroll
+      ? { ...scroll, x }
+      : undefined;
   return (
     <>
       {loadError && (
@@ -261,6 +282,7 @@ export function AdminProTable<
         columnsState={tableColumnsState}
         className={[
           'admin-pro-table',
+          fitContent && 'business-table',
           statusTabs && 'admin-status-table',
           workspaceColumns && 'admin-operations-table',
           className,

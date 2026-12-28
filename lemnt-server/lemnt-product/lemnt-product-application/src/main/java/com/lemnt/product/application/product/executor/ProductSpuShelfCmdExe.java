@@ -39,7 +39,7 @@ public class ProductSpuShelfCmdExe {
         }
         if (cmd.onShelf()) {
             catalogValidationService.enabledReferences(value.categoryId(), value.brandId());
-            if (value.skus().stream().noneMatch(sku -> "ON_SHELF".equals(sku.status()))) {
+            if (value.skus().stream().noneMatch(sku -> "ON_SHELF".equals(sku.status()) && Boolean.TRUE.equals(sku.visible()))) {
                 throw new IllegalStateException("没有SKU不能上架");
             }
         }

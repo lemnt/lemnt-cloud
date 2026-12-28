@@ -17,7 +17,7 @@ public record AppBrokerageRecordRes(
         @Schema(description = "标题") String title,
         @Schema(description = "说明") String description,
         @Schema(description = "佣金金额，元") BigDecimal price,
-        @Schema(description = "当前总佣金，元") BigDecimal totalPrice,
+        @Schema(description = "记账时可用与冻结佣金合计，未扣待追缴，元") BigDecimal totalPrice,
         @Schema(description = "状态") Integer status,
         @Schema(description = "冻结天数") Integer frozenDays,
         @Schema(description = "解冻时间") LocalDateTime unfreezeTime,

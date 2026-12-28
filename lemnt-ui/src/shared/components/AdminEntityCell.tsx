@@ -1,7 +1,7 @@
 import { AdminDetailLink } from './AdminDetailLink';
 import { Image, Tooltip, Typography } from 'antd';
 import { PictureOutlined, UserOutlined } from '@ant-design/icons';
-import type { ReactNode } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 import styles from './adminEntityCell.module.css';
 
 interface AdminEntityCellProps {
@@ -64,7 +64,13 @@ export function AdminEntityCell({
           </Typography.Text>
         )}
         {description != null && (
-          <Tooltip title={description}>
+          <Tooltip
+            title={
+              isValidElement(description) && description.type === AdminDetailLink
+                ? null
+                : description
+            }
+          >
             <Typography.Text type="secondary" className={styles.description}>
               {description}
             </Typography.Text>

@@ -30,6 +30,7 @@ export function BargainHelpRecords({ recordId }: { recordId: string }) {
   if (!allowed) return <Result status="403" title="没有助力记录查询权限" />;
   return (
     <AdminProTable<BargainHelp>
+      fitContent
       rowKey="id"
       columns={columns}
       search={false}

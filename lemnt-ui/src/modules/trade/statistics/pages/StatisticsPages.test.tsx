@@ -1,3 +1,4 @@
+import { recentDateRange } from '@/shared/components/AdminStatisticsPage';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { App } from 'antd';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -47,7 +48,7 @@ function render(node: ReactNode) {
   return renderToStaticMarkup(<App>{node}</App>);
 }
 
-it('交易统计查询前展示标题、四项指标和区间区块，但不假造统计数据', () => {
+it('交易统计默认近七天展示标题、四项指标和区间区块，但不假造统计数据', () => {
   const html = render(<TradeStatisticsPage />);
   for (const label of [
     '交易统计',
@@ -63,12 +64,13 @@ it('交易统计查询前展示标题、四项指标和区间区块，但不假�
   }
   expect(html).toContain('—');
   expect(html).not.toContain('>0.00<');
-  expect(html).toContain('请选择统计日期后查询');
+  expect(html).toContain(recentDateRange(7).from);
+  expect(html).toContain(recentDateRange(7).to);
   expect(query).toHaveBeenCalledTimes(3);
-  for (const [options] of query.mock.calls) expect(options).toMatchObject({ enabled: false });
+  for (const [options] of query.mock.calls) expect(options).toMatchObject({ enabled: true });
 });
 
-it('商品销售查询前仍展示四项指标、按日销售及两种排行方式', () => {
+it('商品销售默认近七天展示四项指标、按日销售及两种排行方式', () => {
   const html = render(<ProductSalesPage />);
   for (const label of [
     '商品销售统计',
@@ -85,14 +87,22 @@ it('商品销售查询前仍展示四项指标、按日销售及两种排行方�
   }
   expect(html).toContain('—');
   expect(html).not.toContain('>0.00<');
-  expect(html).toContain('请选择统计日期后查询');
+  expect(html).toContain(recentDateRange(7).from);
+  expect(html).toContain(recentDateRange(7).to);
   expect(query).toHaveBeenCalledWith(
     expect.objectContaining({
-      queryKey: ['product', 'sales', 'rank', undefined, 'QUANTITY', { pageNum: 1, pageSize: 20 }],
-      enabled: false,
+      queryKey: [
+        'product',
+        'sales',
+        'rank',
+        recentDateRange(7),
+        'QUANTITY',
+        { pageNum: 1, pageSize: 20 },
+      ],
+      enabled: true,
     }),
   );
-  for (const [options] of query.mock.calls) expect(options).toMatchObject({ enabled: false });
+  for (const [options] of query.mock.calls) expect(options).toMatchObject({ enabled: true });
 });
 
 it('无交易统计查询权限时直接访问两种统计页均拒绝', () => {
@@ -166,7 +176,7 @@ it('商品销售统计金额保留精度，排行与按日列都展示真实金�
     },
   ];
   const rows: ProductSalesRank[] = [
-    { spuId: 1, spuName: '测试商品', orderCount: 1, saleQuantity: 1, saleAmount: amount },
+    { spuId: '1', spuName: '测试商品', orderCount: 1, saleQuantity: 1, saleAmount: amount },
   ];
   query
     .mockReturnValueOnce(queryResult(totals))

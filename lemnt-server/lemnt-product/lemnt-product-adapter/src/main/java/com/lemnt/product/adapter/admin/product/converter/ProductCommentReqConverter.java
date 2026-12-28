@@ -42,6 +42,7 @@ public final class ProductCommentReqConverter {
                 req.pageSize() == null ? 20 : req.pageSize(),
                 req.userNickname(),
                 req.orderId(),
+                req.orderNo(),
                 req.spuName(),
                 req.createTimeStart(),
                 req.createTimeEnd());

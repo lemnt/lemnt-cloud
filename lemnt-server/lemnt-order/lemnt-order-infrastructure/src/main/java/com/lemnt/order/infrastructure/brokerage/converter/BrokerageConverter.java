@@ -24,7 +24,8 @@ public final class BrokerageConverter {
                 row.getBrokerageEnabled(),
                 row.getBrokerageTime(),
                 row.getBrokeragePrice(),
-                row.getFrozenPrice());
+                row.getFrozenPrice(),
+                row.getRecoveryPrice());
     }
 
     public static BrokerageUserDO row(BrokerageUser value) {
@@ -36,6 +37,7 @@ public final class BrokerageConverter {
         row.setBrokerageTime(value.brokerageTime());
         row.setBrokeragePrice(value.brokeragePrice());
         row.setFrozenPrice(value.frozenPrice());
+        row.setRecoveryPrice(value.recoveryPrice());
         return row;
     }
 
@@ -85,6 +87,7 @@ public final class BrokerageConverter {
         }
         return new BrokerageWithdraw(
                 row.getId(),
+                row.getRequestNo(),
                 row.getUserId(),
                 row.getPrice(),
                 row.getFeePrice(),
@@ -104,6 +107,7 @@ public final class BrokerageConverter {
 
     public static BrokerageWithdrawDO row(BrokerageWithdraw value) {
         var row = new BrokerageWithdrawDO();
+        row.setRequestNo(value.requestNo());
         row.setId(value.id());
         row.setUserId(value.userId());
         row.setPrice(value.price());

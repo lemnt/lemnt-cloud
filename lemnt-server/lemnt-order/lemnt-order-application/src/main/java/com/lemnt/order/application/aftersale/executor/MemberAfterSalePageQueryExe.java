@@ -59,6 +59,9 @@ public class MemberAfterSalePageQueryExe {
                                 no,
                                 status,
                                 memberId,
+                                null,
+                                null,
+                                null,
                                 (qry.pageNum() - 1) * qry.pageSize(),
                                 qry.pageSize()));
         return PageResult.of(

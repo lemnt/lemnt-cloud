@@ -3,15 +3,43 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 16px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+  padding-bottom: 8px;
 }
 
 .images {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 132px));
   gap: 12px;
   align-items: start;
 }
 
 .images > * {
   min-width: 0;
+}
+
+.tabs :global(.ant-btn[aria-pressed='true']) {
+  color: var(--ant-color-primary);
+  background: var(--ant-color-primary-bg);
+  box-shadow: none;
+  font-weight: 600;
+}
+.images :global(.ant-form-item) {
+  margin-bottom: 4px;
+}
+.slide {
+  position: relative;
+}
+.slide > button {
+  position: absolute;
+  bottom: 90px;
+  left: 84px;
+}
+.detail {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.detail img {
+  max-width: 100%;
+  height: auto;
 }

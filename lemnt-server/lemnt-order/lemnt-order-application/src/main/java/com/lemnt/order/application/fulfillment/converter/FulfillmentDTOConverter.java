@@ -1,10 +1,8 @@
 package com.lemnt.order.application.fulfillment.converter;
 
 import com.lemnt.order.application.fulfillment.dto.OrderSummaryDTO;
-import com.lemnt.order.application.fulfillment.dto.RefundRequestDTO;
 import com.lemnt.order.application.fulfillment.dto.ShipmentDTO;
 import com.lemnt.order.domain.fulfillment.model.OrderSummary;
-import com.lemnt.order.domain.fulfillment.model.RefundRequest;
 import com.lemnt.order.domain.fulfillment.model.Shipment;
 
 /**
@@ -32,26 +30,6 @@ public final class FulfillmentDTOConverter {
     }
 
     /**
-     * 退款。
-     */
-    public static RefundRequestDTO refund(RefundRequest value) {
-        return value == null
-                ? null
-                : new RefundRequestDTO(
-                        value.refundNo(),
-                        value.orderNo(),
-                        value.requestNo(),
-                        value.memberId(),
-                        value.paymentNo(),
-                        value.amount(),
-                        value.reason(),
-                        value.status(),
-                        value.decisionReason(),
-                        value.requestedAt(),
-                        value.decidedAt());
-    }
-
-    /**
      * 汇总。
      */
     public static OrderSummaryDTO summary(OrderSummary value) {
@@ -63,6 +41,7 @@ public final class FulfillmentDTOConverter {
                 value.createTime(),
                 value.inventoryConfirmed(),
                 value.activeRefund(),
+                value.deliveryType(),
                 value.carrierCode(),
                 value.trackingNo(),
                 value.shippedAt(),

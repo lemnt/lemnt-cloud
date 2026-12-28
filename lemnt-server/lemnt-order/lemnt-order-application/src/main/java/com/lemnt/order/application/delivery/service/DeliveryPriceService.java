@@ -102,8 +102,7 @@ public class DeliveryPriceService {
                             .orElse(null);
             require(rule != null, "收件地区未配置运费，不能下单");
             require(
-                    rule.chargeMode() == mode
-                            && rule.startCount().signum() > 0
+                    rule.startCount().signum() > 0
                             && rule.extraCount().signum() > 0
                             && rule.startPrice() >= 0
                             && rule.extraPrice() >= 0,

@@ -11,3 +11,15 @@
   font-size: 12px;
   color: var(--ant-color-text-secondary, #666);
 }
+.editor > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.visual :global(.ql-editor) img {
+  max-width: 100%;
+  height: auto;
+}
+.visual :global(.ql-toolbar) :global(.ql-formats) {
+  margin-right: 4px;
+  white-space: normal;
+}

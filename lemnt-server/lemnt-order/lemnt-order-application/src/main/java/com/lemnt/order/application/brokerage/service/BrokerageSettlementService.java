@@ -2,7 +2,6 @@ package com.lemnt.order.application.brokerage.service;
 
 import com.lemnt.order.domain.brokerage.gateway.BrokerageRecordGateway;
 import com.lemnt.order.domain.brokerage.gateway.BrokerageUserGateway;
-import com.lemnt.order.domain.brokerage.model.BrokerageUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -45,16 +44,7 @@ public class BrokerageSettlementService {
         if (user == null || user.frozenPrice().compareTo(amount) < 0) {
             throw new IllegalStateException("冻结佣金不足，无法解冻");
         }
-        BrokerageUser updated =
-                new BrokerageUser(
-                        user.id(),
-                        user.bindUserId(),
-                        user.bindUserTime(),
-                        user.brokerageEnabled(),
-                        user.brokerageTime(),
-                        user.brokeragePrice().add(amount),
-                        user.frozenPrice().subtract(amount));
-        users.save(updated);
+        users.save(user.adjust(amount, amount.negate()));
         return true;
     }
 }

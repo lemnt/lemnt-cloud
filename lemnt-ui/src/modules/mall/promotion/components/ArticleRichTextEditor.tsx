@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Input, Space } from 'antd';
+import { App, Alert, Button, Input, Space } from 'antd';
 import DOMPurify from 'dompurify';
 import type Quill from 'quill';
 import 'quill/dist/quill.snow.css';
@@ -9,6 +9,8 @@ interface ArticleRichTextEditorProps {
   value?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
+  uploadImage?: (file: File) => Promise<string>;
+  onUploadState?: (busy: boolean) => void;
 }
 
 function safeHtml(value: string) {
@@ -24,7 +26,11 @@ export function ArticleRichTextEditor({
   value = '',
   onChange,
   disabled = false,
+  uploadImage,
+  onUploadState,
 }: ArticleRichTextEditorProps) {
+  const { message } = App.useApp();
+  const chooser = useRef<HTMLInputElement>(null);
   const [sourceMode, setSourceMode] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const host = useRef<HTMLDivElement>(null);
@@ -57,7 +63,7 @@ export function ArticleRichTextEditor({
         const editor = new QuillEditor(container, {
           theme: 'snow',
           readOnly: disabledRef.current,
-          placeholder: '输入商品文章正文',
+          placeholder: uploadImage ? '输入商品详情，可插入商品图片' : '输入商品文章正文',
           modules: {
             history: { userOnly: true },
             toolbar: [
@@ -70,7 +76,9 @@ export function ArticleRichTextEditor({
           },
         });
         quill.current = editor;
-        editor.clipboard.dangerouslyPasteHTML(safeHtml(raw.current), 'silent');
+        if (uploadImage && !/<[a-z][^>]*>/i.test(raw.current))
+          editor.setText(raw.current, 'silent');
+        else editor.clipboard.dangerouslyPasteHTML(safeHtml(raw.current), 'silent');
         editor.on('text-change', () => {
           const html = safeHtml(editor.root.innerHTML);
           raw.current = html;
@@ -86,23 +94,57 @@ export function ArticleRichTextEditor({
       quill.current = null;
       parent.replaceChildren();
     };
-  }, [sourceMode]);
+  }, [sourceMode, uploadImage]);
 
   return (
     <Space orientation="vertical" className={styles.editor}>
-      <Button
-        size="small"
-        onClick={() => setSourceMode((v) => !v)}
-        disabled={disabled && !sourceMode}
-      >
-        {sourceMode ? '切换可视化编辑' : '查看/编辑 HTML 源码'}
-      </Button>
-      {loadFailed && !sourceMode && (
+      {uploadImage && !sourceMode && (
+        <>
+          <Button disabled={disabled || loadFailed} onClick={() => chooser.current?.click()}>
+            插入图片
+          </Button>
+          <input
+            type="file"
+            hidden
+            ref={chooser}
+            accept="image/jpeg,image/png,image/webp"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              const editor = quill.current;
+              if (!file || !editor || disabled) return;
+              const index = editor.getSelection()?.index ?? editor.getLength() - 1;
+              onUploadState?.(true);
+              try {
+                const url = await uploadImage(file);
+                if (editor === quill.current) {
+                  editor.insertEmbed(index, 'image', url);
+                  editor.setSelection(index + 1, 0);
+                }
+              } catch (error) {
+                message.error(error instanceof Error ? error.message : String(error));
+              } finally {
+                onUploadState?.(false);
+              }
+            }}
+          />
+        </>
+      )}
+      {!uploadImage && (
+        <Button
+          size="small"
+          onClick={() => setSourceMode((v) => !v)}
+          disabled={disabled && !sourceMode}
+        >
+          {sourceMode ? '切换可视化编辑' : '查看/编辑 HTML 源码'}
+        </Button>
+      )}
+      {loadFailed && !sourceMode && !uploadImage && (
         <Alert type="warning" title="富文本编辑器加载失败，可切换 HTML 源码继续编辑" />
       )}
-      {sourceMode ? (
+      {sourceMode || (loadFailed && uploadImage) ? (
         <Input.TextArea
-          aria-label="文章正文 HTML"
+          aria-label={uploadImage ? '图文详情 HTML' : '文章正文 HTML'}
           value={value}
           readOnly={disabled}
           autoSize={{ minRows: 12, maxRows: 32 }}
@@ -114,7 +156,11 @@ export function ArticleRichTextEditor({
       ) : (
         <div ref={host} className={styles.visual} />
       )}
-      <span className={styles.count}>{value.length}/60000</span>
+      <span className={styles.count}>
+        {uploadImage
+          ? new TextEncoder().encode(value).length + '/65535 字节'
+          : value.length + '/60000'}
+      </span>
     </Space>
   );
 }

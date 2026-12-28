@@ -236,6 +236,7 @@ export default function CatalogTaxonomyPage({ kind }: { kind: 'category' | 'bran
   if (!permission('list')) return <Result status="403" title={`没有${label}查询权限`} />;
   const list = (
     <AdminProTable<Category | Brand>
+      fitContent
       knownTotal={brands.isSuccess && !brands.isFetching ? brands.data?.total : undefined}
       rememberContext="main"
       rowKey="id"

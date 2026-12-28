@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 public record Shipment(
         String orderNo,
         String requestNo,
-        String fingerprint,
         String carrierCode,
         String trackingNo,
         String recipientName,

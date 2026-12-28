@@ -1,5 +1,6 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
-import { Alert, Button, Select, Table } from 'antd';
+import { Alert, Button, Select } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { BusinessDetailLink, type BusinessTarget } from '@/shared/components/BusinessDetailLink';
@@ -63,7 +64,6 @@ export function WalletTransactions({ memberId }: { memberId: string }) {
         size="small"
         loading={rows.isFetching}
         dataSource={rows.isError ? [] : (rows.data?.records ?? [])}
-        scroll={{ x: 900 }}
         pagination={{
           current: page.pageNum,
           pageSize: page.pageSize,

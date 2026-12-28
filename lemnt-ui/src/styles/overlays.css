@@ -266,3 +266,11 @@
     padding: 14px 16px;
   }
 }
+/* 只切换评价详情的排版，保留关联链接已打开的抽屉。 */
+@media (max-width: 575px) {
+  .comment-detail .ant-descriptions-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+}

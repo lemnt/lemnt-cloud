@@ -27,7 +27,7 @@ const POSITIONS = {
   5: { text: '满减送页' },
 };
 
-/** Banner 按位置管理，点击量只读展示。 */
+/** 轮播图按位置管理，点击量只读展示。 */
 export function BannerPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
@@ -47,7 +47,7 @@ export function BannerPage() {
     queryKey: ['banner', 'detail', editor?.id],
     queryFn: async () => {
       const value = await api.getBanner(editor?.id ?? '');
-      if (value.id !== editor?.id) throw Error('返回的 Banner 编号不匹配');
+      if (value.id !== editor?.id) throw Error('返回的轮播图编号不匹配');
       return value;
     },
     enabled: !!editor?.id && can('mall:promotion:query'),
@@ -79,7 +79,7 @@ export function BannerPage() {
   }
   const columns: ProColumns<Banner>[] = [
     {
-      title: 'Banner标题',
+      title: '轮播图标题',
       width: 260,
       dataIndex: 'title',
       render: (_, row) => (
@@ -141,7 +141,7 @@ export function BannerPage() {
           </Button>
         ),
         can('mall:promotion:delete') && (
-          <Popconfirm key="delete" title="确认删除该 Banner？" onConfirm={() => destroy(row.id)}>
+          <Popconfirm key="delete" title="确认删除该轮播图？" onConfirm={() => destroy(row.id)}>
             <Button type="link" danger disabled={remove.isPending}>
               {LIST_ACTION.remove}
             </Button>
@@ -150,7 +150,7 @@ export function BannerPage() {
       ],
     },
   ];
-  if (!can('mall:promotion:list')) return <Result status="403" title="没有 Banner 列表权限" />;
+  if (!can('mall:promotion:list')) return <Result status="403" title="没有轮播图列表权限" />;
   const loaded = editor?.id ? detail.data : undefined;
   const initial: BannerSave = loaded
     ? {
@@ -164,12 +164,13 @@ export function BannerPage() {
       }
     : { title: '', url: '', picUrl: '', sort: 0, status: 0, position: 1, memo: null };
   return (
-    <AdminListPage title="Banner 管理">
+    <AdminListPage title="轮播图管理">
       <AdminProTable<Banner>
+        fitContent
         loadError={
           rows.isError
             ? {
-                title: 'Banner 读取失败',
+                title: '轮播图读取失败',
                 description: String(rows.error),
                 retry: () => rows.refetch(),
               }
@@ -222,7 +223,7 @@ export function BannerPage() {
               type="primary"
               onClick={() => setEditor({ id: null, readOnly: false })}
             >
-              新增 Banner
+              新增轮播图
             </Button>
           ),
         ]}
@@ -234,13 +235,13 @@ export function BannerPage() {
           (detail.isFetching && !detail.isFetchedAfterMount)) && (
           <Modal
             open
-            title={editor.readOnly ? '查看 Banner' : '编辑 Banner'}
+            title={editor.readOnly ? '查看轮播图' : '编辑轮播图'}
             footer={<Button onClick={() => setEditor(undefined)}>关闭</Button>}
             onCancel={() => setEditor(undefined)}
             maskClosable={false}
           >
             {!can('mall:promotion:query') ? (
-              <Result status="403" title="没有 Banner 查询权限" />
+              <Result status="403" title="没有轮播图查询权限" />
             ) : detail.isError ? (
               <Alert
                 type="error"
@@ -249,7 +250,7 @@ export function BannerPage() {
                 action={<Button onClick={() => detail.refetch()}>重试</Button>}
               />
             ) : (
-              <Spin tip="正在读取 Banner…">
+              <Spin tip="正在读取轮播图…">
                 <div style={{ minHeight: 100 }} />
               </Spin>
             )}
@@ -264,7 +265,7 @@ export function BannerPage() {
           <AdminModalForm<BannerSave>
             key={editor.id ?? 'new'}
             open
-            title={`${editor.readOnly ? '查看' : editor.id ? '编辑' : '新增'} Banner`}
+            title={`${editor.readOnly ? '查看' : editor.id ? '编辑' : '新增'}轮播图`}
             width={720}
             initialValues={initial}
             modalProps={{
@@ -285,7 +286,7 @@ export function BannerPage() {
                 !can(editor.id ? 'mall:promotion:update' : 'mall:promotion:create') ||
                 (editor.id && !can('mall:promotion:query'))
               ) {
-                message.error('没有 Banner 保存权限');
+                message.error('没有轮播图保存权限');
                 return false;
               }
               try {

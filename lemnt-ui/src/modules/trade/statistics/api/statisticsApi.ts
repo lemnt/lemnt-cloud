@@ -1,3 +1,4 @@
+import { decodeId } from '@/modules/mall/catalog/catalogDecoders';
 import { request } from '@/api/request';
 
 /** 统计区间，起止均包含当天，与后端 Request 约定一致。 */
@@ -62,7 +63,7 @@ export interface ProductSalesDay {
 
 /** 商品销售排行行。 */
 export interface ProductSalesRank {
-  spuId: number;
+  spuId: string;
   spuName: string;
   saleQuantity: number;
   saleAmount: string;
@@ -78,12 +79,6 @@ export interface PaySummary {
   walletBalance: string;
   walletRecharge: string;
   walletExpense: string;
-}
-
-/** 后端分页包装：records 与 total 由 R.page 返回。 */
-interface PageData<T> {
-  records: T[];
-  total: number;
 }
 
 function num(value: unknown, label: string): number {
@@ -182,7 +177,7 @@ function decodeProductDay(raw: unknown): ProductSalesDay {
 function decodeRank(raw: unknown): ProductSalesRank {
   const v = asRecord(raw, '商品销售排行行');
   return {
-    spuId: num(v.spuId, 'SPU编号'),
+    spuId: decodeId(v.spuId),
     spuName: typeof v.spuName === 'string' ? v.spuName : '',
     saleQuantity: num(v.saleQuantity, '已售件数'),
     saleAmount: money(v.saleAmount, '已售金额'),
@@ -253,14 +248,14 @@ export async function getProductSalesRank(
   pageNum: number,
   pageSize: number,
 ): Promise<{ rows: ProductSalesRank[]; total: number }> {
-  const res = await request<PageData<unknown>>({
+  const res = await request<unknown[]>({
     url: '/trade/admin/statistics/products/rank-page',
     params: { ...range, sort, pageNum, pageSize },
   });
-  const data = asRecord(res.data, '商品销售排行');
+
   return {
-    rows: list(data.records, '排行列表').map(decodeRank),
-    total: num(data.total, '排行总数'),
+    rows: list(res.rows, '排行列表').map(decodeRank),
+    total: num(res.total, '排行总数'),
   };
 }
 

@@ -42,6 +42,8 @@ public class ProductSkuDO extends BaseDO {
     private String mainImage;
     private BigDecimal price;
     private Integer stock;
+    private Boolean visible;
+    private Boolean defaultSelected;
     private String status;
     private BigDecimal weight;
     private BigDecimal volume;

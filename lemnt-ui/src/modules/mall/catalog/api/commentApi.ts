@@ -84,7 +84,13 @@ export async function getComments(params: ProductCommentQuery) {
     const result = await request<unknown[]>({ url: '/comments', params });
     if (typeof result.total !== 'number' || !Number.isSafeInteger(result.total) || result.total < 0)
       throw Error('评价总数不合法');
-    return { data: list(result.rows, decodeComment), total: result.total, success: true };
+    const data = list(result.rows, decodeComment);
+    if (
+      params.orderNo &&
+      data.some((row) => row.orderNo?.toUpperCase() !== params.orderNo?.toUpperCase())
+    )
+      throw Error('评价订单编号与查询条件不一致');
+    return { data, total: result.total, success: true };
   });
 }
 export async function getComment(id: string) {

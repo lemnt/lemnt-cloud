@@ -207,7 +207,20 @@ public final class ProductCatalogValidation {
                                     : price(sku.firstBrokeragePrice()),
                             sku.secondBrokeragePrice() == null
                                     ? null
-                                    : price(sku.secondBrokeragePrice())));
+                                    : price(sku.secondBrokeragePrice()),
+                            !Boolean.FALSE.equals(sku.visible()),
+                            Boolean.TRUE.equals(sku.defaultSelected())));
+        }
+        // 默认规格可以留空，但只能指向一个可见的 SKU。
+        if (skus.stream().allMatch(sku -> Boolean.FALSE.equals(sku.visible()))) {
+            throw new IllegalArgumentException("至少保留一个显示的规格");
+        }
+        if (skus.stream().anyMatch(sku -> Boolean.FALSE.equals(sku.visible())
+                && Boolean.TRUE.equals(sku.defaultSelected()))) {
+            throw new IllegalArgumentException("隐藏的规格不能设为默认");
+        }
+        if (skus.stream().filter(sku -> Boolean.TRUE.equals(sku.defaultSelected())).count() > 1) {
+            throw new IllegalArgumentException("只能选中一个默认规格");
         }
         // 单规格沿用本系统无规格值的SKU，不创建特殊字典记录。
         if (Boolean.FALSE.equals(input.specType())

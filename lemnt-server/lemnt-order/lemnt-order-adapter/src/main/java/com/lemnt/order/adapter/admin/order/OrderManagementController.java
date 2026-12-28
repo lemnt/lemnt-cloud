@@ -37,7 +37,7 @@ public class OrderManagementController {
     private final OrderAdjustPriceCmdExe adjustPrice;
     private final OrderAdjustAddressCmdExe adjustAddress;
 
-    /** 应付与退款分别展示，避免将待处理售后当作已退款。 */
+    /** 仅统计订单数量和应付金额。 */
     @GetMapping("/summary")
     @Operation(summary = "订单管理统计")
     @RequiresPermissions("trade:order:summary")

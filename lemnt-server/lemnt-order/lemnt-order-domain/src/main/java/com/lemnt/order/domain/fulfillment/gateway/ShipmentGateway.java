@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Shipment 表领域存储接口。
+ * 订单物流存储接口。
  */
 public interface ShipmentGateway {
     /**
@@ -25,11 +25,6 @@ public interface ShipmentGateway {
      * 保存发货。
      */
     void saveShipment(Shipment shipment);
-
-    /**
-     * 接收。
-     */
-    boolean receive(String orderNo, LocalDateTime time);
 
     /**
      * 未收货且发货时间早于截止时间的订单号，供自动收货任务使用。

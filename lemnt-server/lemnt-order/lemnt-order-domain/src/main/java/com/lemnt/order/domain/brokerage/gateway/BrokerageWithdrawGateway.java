@@ -12,6 +12,9 @@ import java.time.LocalDateTime;
 public interface BrokerageWithdrawGateway {
     BrokerageWithdraw find(Long id);
 
+    /** 按会员和请求号恢复同一次提现申请。 */
+    BrokerageWithdraw findRequest(Long userId, String requestNo);
+
     /**
      * 锁定提现单行，调用方持有事务。
      */

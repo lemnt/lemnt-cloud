@@ -52,7 +52,18 @@ public class TradeOrderItemDO extends BaseDO {
     private String productName;
     private BigDecimal unitPrice;
     private Integer quantity;
-    private BigDecimal lineAmount;
+
+    /** 建单计佣单价、固定佣金和支付时实际发放金额，旧订单不补算。 */
+    private BigDecimal commissionUnitPrice;
+    private BigDecimal firstFixed;
+    private BigDecimal secondFixed;
+    private BigDecimal firstEarned;
+    private BigDecimal secondEarned;
+
+    /** 原价小计仅用下单时的单价和件数计算，实际支付及优惠仍读独立快照。 */
+    public BigDecimal getLineAmount() {
+        return unitPrice.multiply(BigDecimal.valueOf(quantity));
+    }
 
     /**
      * 商品行实付，旧数据为空时保留旧分摊规则。

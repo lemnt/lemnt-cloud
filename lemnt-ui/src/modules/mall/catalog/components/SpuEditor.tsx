@@ -7,10 +7,12 @@ import {
   ProFormSwitch,
   ProFormRadio,
 } from '@ant-design/pro-components';
+import { CloseOutlined } from '@ant-design/icons';
 import { Alert, App, Button, Form, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminEditForm, AdminEditPage } from '@/shared/components/AdminEditPage';
-import { FormSection } from '@/shared/components/FormSection';
+import { ArticleRichTextEditor } from '../../promotion/components/ArticleRichTextEditor';
+import { uploadCatalogImage } from '../api/catalogImageApi';
 import formStyles from '@/shared/components/formSection.module.css';
 import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -37,7 +39,7 @@ import {
   type SpecMode,
 } from '../skuMatrix';
 import type { Spu, SpuCreateRequest, SpuUpdateRequest } from '../types';
-import { SkuMatrixFields, skuViewFor } from './SkuMatrixFields';
+import { SkuMatrixFields } from './SkuMatrixFields';
 import { CatalogImageInput } from './CatalogImageInput';
 import styles from './spuEditor.module.css';
 
@@ -61,13 +63,14 @@ export interface SpuFormValues {
   skus: SkuFormValues[];
 }
 
-const STEPS = ['基础信息', '规格库存', '商品详情', '物流设置', '其他设置'];
+const STEPS = ['基础信息', '规格库存', '商品详情', '物流设置', '营销设置', '其他设置'];
 const STEP_FIELDS: (keyof SpuFormValues)[][] = [
   ['name', 'categoryId', 'brandId', 'introduction', 'image', 'sliderPictures'],
-  ['specType', 'subCommissionType', 'skus'],
+  ['specType', 'skus'],
   ['description'],
   ['deliveryTypes', 'deliveryTemplateId'],
-  ['code', 'keyword', 'sort', 'virtualSalesCount', 'giveIntegral'],
+  ['subCommissionType', 'virtualSalesCount', 'giveIntegral'],
+  ['code', 'keyword', 'sort'],
 ];
 
 export function initialSpuValues(value?: Spu): Partial<SpuFormValues> {
@@ -117,7 +120,13 @@ export function spuPayload(
 ): SpuCreateRequest | SpuUpdateRequest {
   if (!matrixMatches(cartesianSpecs(values.specType, groups), values.skus))
     throw new Error('规格组合与 SKU 表格不一致，请重新生成 SKU');
+  if (values.skus.every((row) => row.visible === false)) throw new Error('至少保留一个显示的规格');
+  if (values.skus.some((row) => row.visible === false && row.defaultSelected))
+    throw new Error('隐藏的规格不能设为默认');
+  if (values.skus.filter((row) => row.defaultSelected).length > 1)
+    throw new Error('只能选中一个默认规格');
   const codes = new Set<string>();
+  // SKU 名称由服务端根据保存时的商品名称和规格字典生成。
   const skus = values.skus.map((row) => {
     const code = row.code?.trim() || undefined;
     if (row.price == null) throw new Error('请填写所有规格的售价');
@@ -133,7 +142,6 @@ export function spuPayload(
           }
         : {}),
       code,
-      name: row.name?.trim() || undefined,
       price: row.price,
       ...(editing && id ? { id } : {}),
       specs: selectedSpecs(specSelections),
@@ -191,7 +199,6 @@ export function SpuEditor({
   const { message, modal } = App.useApp();
   const client = useQueryClient();
   const [form] = Form.useForm<SpuFormValues>();
-  const [skuView, setSkuView] = useState(() => skuViewFor(0, 'price'));
   const [step, setStep] = useState(0);
   const [uploads, setUploads] = useState(0);
   const uploadBusy = uploads > 0;
@@ -251,14 +258,8 @@ export function SpuEditor({
       const combinations = cartesianSpecs(nextMode, nextGroups);
       const current = form.getFieldValue('skus') ?? [];
       for (const row of current) drafts.current.set(draftKey(row), row);
-      const next = reconcileSkus(
-        combinations,
-        current,
-        [...drafts.current.values()],
-        form.getFieldValue('name') ?? '',
-      );
+      const next = reconcileSkus(combinations, current, [...drafts.current.values()]);
       form.setFieldValue('skus', next);
-      setSkuView(skuViewFor(0, 'price'));
       form.setFields(
         form
           .getFieldsError()
@@ -296,7 +297,6 @@ export function SpuEditor({
         if (duplicate >= 0) {
           const name: ['skus', number, 'code'] = ['skus', duplicate, 'code'];
           form.setFields([{ name, errors: ['SKU 编码不能重复'] }]);
-          setSkuView(skuViewFor(duplicate, 'code'));
           goToStep(index);
           requestAnimationFrame(() => form.scrollToField(name, { focus: true }));
           return false;
@@ -310,9 +310,6 @@ export function SpuEditor({
         message.warning('请检查本步骤必填项与填写格式');
         const failure = reason as { errorFields?: { name: (string | number)[] }[] };
         const first = failure.errorFields?.[0]?.name;
-        if (first?.[0] === 'skus' && typeof first[1] === 'number') {
-          setSkuView(skuViewFor(first[1], String(first[2])));
-        }
         if (first) setTimeout(() => form.scrollToField(first, { focus: true }), 50);
       }
       return false;
@@ -450,221 +447,235 @@ export function SpuEditor({
           ],
         }}
       >
-        <div hidden={step !== 0}>
-          <FormSection
-            number={1}
-            title="基础信息"
-            description="填写商品名称和分类，未选品牌时使用「无品牌」"
-          >
-            <div className={formStyles.grid}>
-              <ProFormText
-                name="name"
-                label="商品名称"
-                rules={[{ required: true, whitespace: true, max: 200 }]}
-              />
-              <ProFormSelect
-                name="categoryId"
-                label="分类"
-                rules={[{ required: true }]}
-                options={categories.data
-                  ?.filter(
-                    (row) =>
-                      row.status === 'ENABLED' &&
-                      (row.parentId === null ||
-                        categories.data?.some(
-                          (parent) => parent.id === row.parentId && parent.status === 'ENABLED',
-                        )),
-                  )
-                  .map((row) => ({ label: row.name, value: row.id }))}
-              />
-              <ProFormSelect
-                name="brandId"
-                label="品牌"
-                placeholder="无品牌"
-                options={brands.data
-                  ?.filter((row) => row.status === 'ENABLED')
-                  .map((row) => ({ label: row.name, value: row.id }))}
-              />
-            </div>
-            <ProFormTextArea
-              name="introduction"
-              label="商品简介"
-              rules={[{ max: 128 }]}
-              fieldProps={{ rows: 2, showCount: true, maxLength: 128 }}
+        <section className={formStyles.section} aria-label={STEPS[0]} hidden={step !== 0}>
+          <ProFormText
+            name="name"
+            label="商品名称"
+            fieldProps={{ maxLength: 200, showCount: true }}
+            rules={[{ required: true, whitespace: true, max: 200 }]}
+          />
+          <div className={formStyles.grid}>
+            <ProFormSelect
+              name="categoryId"
+              label="分类"
+              rules={[{ required: true }]}
+              options={categories.data
+                ?.filter(
+                  (row) =>
+                    row.status === 'ENABLED' &&
+                    (row.parentId === null ||
+                      categories.data?.some(
+                        (parent) => parent.id === row.parentId && parent.status === 'ENABLED',
+                      )),
+                )
+                .map((row) => ({ label: row.name, value: row.id }))}
             />
-            <div className={styles.images}>
-              <Form.Item name="image" label="商品主图" rules={[{ max: 500 }]}>
-                <CatalogImageInput
-                  label="商品主图"
-                  disabled={!canSave || save.isPending || uploadBusy}
-                  onUploadState={uploadState}
-                />
-              </Form.Item>
-              <Form.List name="sliderPictures">
-                {(fields, { add, remove }) => (
-                  <>
-                    {fields.map((field) => (
-                      <div key={field.key}>
-                        <Form.Item
-                          name={[field.name, 'url']}
+            <ProFormSelect
+              name="brandId"
+              label="品牌"
+              placeholder="无品牌"
+              options={brands.data
+                ?.filter((row) => row.status === 'ENABLED')
+                .map((row) => ({ label: row.name, value: row.id }))}
+            />
+          </div>
+          <ProFormTextArea
+            name="introduction"
+            label="商品简介"
+            rules={[{ max: 128 }]}
+            fieldProps={{ rows: 2, showCount: true, maxLength: 128 }}
+          />
+          <div className={styles.images}>
+            <Form.Item name="image" label="商品主图" rules={[{ max: 500 }]}>
+              <CatalogImageInput
+                label="商品主图"
+                thumbnail
+                disabled={!canSave || save.isPending || uploadBusy}
+                onUploadState={uploadState}
+              />
+            </Form.Item>
+            <Form.List name="sliderPictures">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map((field) => (
+                    <div key={field.key} className={styles.slide}>
+                      <Form.Item
+                        name={[field.name, 'url']}
+                        label={`轮播图 ${field.name + 1}`}
+                        rules={[{ required: true, whitespace: true, max: 500 }]}
+                      >
+                        <CatalogImageInput
+                          thumbnail
                           label={`轮播图 ${field.name + 1}`}
-                          rules={[{ required: true, whitespace: true, max: 500 }]}
-                        >
-                          <CatalogImageInput
-                            label={`轮播图 URL ${field.name + 1}`}
-                            disabled={!canSave || save.isPending || uploadBusy}
-                            onUploadState={uploadState}
-                          />
-                        </Form.Item>
-                        <Button
-                          danger
-                          type="link"
                           disabled={!canSave || save.isPending || uploadBusy}
-                          onClick={() => remove(field.name)}
-                        >
-                          移除轮播图
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      type="dashed"
-                      disabled={!canSave || save.isPending || uploadBusy || fields.length >= 5}
-                      onClick={() => add({ url: '' })}
-                    >
-                      添加轮播图（最多 5 张）
-                    </Button>
-                  </>
-                )}
-              </Form.List>
-            </div>
-          </FormSection>
-        </div>
-        <div hidden={step !== 1}>
-          <FormSection
-            number={2}
-            title="规格与库存"
-            description="自动生成规格组合，最多 100 种。编码、名称和图片可留空，保存时自动补全。"
-          >
-            <div className={formStyles.grid}>
-              <ProFormRadio.Group
-                fieldProps={{
-                  onChange: (event) => {
-                    const next = event.target.value;
-                    if (next === 'multiple' && !groups.length) setGroups([{ values: [] }]);
-                    generate(next, groups);
-                  },
-                }}
-                name="specType"
-                label="规格模式"
-                options={[
-                  { label: '单规格', value: 'single' },
-                  { label: '多规格', value: 'multiple' },
-                ]}
-                rules={[{ required: true }]}
-              />
-              <ProFormSwitch
-                name="subCommissionType"
-                label="单独分佣"
-                extra={
-                  subCommission
-                    ? '在「固定佣金」中设置每件金额，留空按 0 元计算。'
-                    : '按推广关系和全局一、二级比例分佣。'
-                }
-                fieldProps={{
-                  onChange: (checked) =>
-                    setSkuView(skuViewFor(0, checked ? 'firstBrokeragePrice' : 'price')),
-                }}
-              />
-            </div>
-            <SkuMatrixFields
-              view={skuView}
-              onViewChange={setSkuView}
-              form={form}
-              groups={groups}
-              onGroupsChange={(next) => {
-                setGroups(next);
-                generate(mode, next);
-                guard.markDirty();
+                          onUploadState={uploadState}
+                        />
+                      </Form.Item>
+                      <Button
+                        shape="circle"
+                        size="small"
+                        icon={<CloseOutlined />}
+                        aria-label={`移除轮播图 ${field.name + 1}`}
+                        title="移除轮播图"
+                        disabled={!canSave || save.isPending || uploadBusy}
+                        onClick={() => remove(field.name)}
+                      />
+                    </div>
+                  ))}
+                  {fields.length < 5 && (
+                    <Form.Item label={`添加轮播图 (${fields.length}/5)`}>
+                      <CatalogImageInput
+                        thumbnail
+                        label="添加轮播图"
+                        disabled={!canSave || save.isPending || uploadBusy}
+                        onUploadState={uploadState}
+                        onChange={(url) => add({ url })}
+                      />
+                    </Form.Item>
+                  )}
+                </>
+              )}
+            </Form.List>
+          </div>
+        </section>
+        <section className={formStyles.section} aria-label={STEPS[1]} hidden={step !== 1}>
+          <div className={formStyles.grid}>
+            <ProFormRadio.Group
+              fieldProps={{
+                onChange: (event) => {
+                  const next = event.target.value;
+                  if (next === 'multiple' && !groups.length) setGroups([{ values: [] }]);
+                  generate(next, groups);
+                },
               }}
-              mode={mode}
-              onGenerate={() => generate(mode, groups)}
-              onDirty={guard.markDirty}
+              name="specType"
+              label="规格模式"
+              options={[
+                { label: '单规格', value: 'single' },
+                { label: '多规格', value: 'multiple' },
+              ]}
+              rules={[{ required: true }]}
+            />
+          </div>
+          <SkuMatrixFields
+            form={form}
+            groups={groups}
+            onGroupsChange={(next) => {
+              setGroups(next);
+              generate(mode, next);
+              guard.markDirty();
+            }}
+            mode={mode}
+            onGenerate={() => generate(mode, groups)}
+            onDirty={guard.markDirty}
+            disabled={!canSave || save.isPending || uploadBusy}
+            subCommission={subCommission === true}
+            onUploadState={uploadState}
+          />
+        </section>
+        <section className={formStyles.section} aria-label={STEPS[2]} hidden={step !== 2}>
+          <Form.Item
+            name="description"
+            label="图文详情"
+            rules={[
+              {
+                validator: (_, v) =>
+                  new TextEncoder().encode(v ?? '').length > 65535
+                    ? Promise.reject(new Error('详情超过 65535 字节，请精简正文'))
+                    : Promise.resolve(),
+              },
+            ]}
+          >
+            <ArticleRichTextEditor
               disabled={!canSave || save.isPending || uploadBusy}
-              subCommission={subCommission === true}
+              uploadImage={uploadCatalogImage}
               onUploadState={uploadState}
             />
-          </FormSection>
-        </div>
-        <div hidden={step !== 2}>
-          <FormSection number={3} title="商品详情" description="补充商品特点、使用说明和售后须知">
-            <ProFormTextArea
-              name="description"
-              label="商品描述"
-              rules={[{ max: 65535 }]}
-              fieldProps={{ autoSize: { minRows: 12, maxRows: 20 } }}
+          </Form.Item>
+        </section>
+        <section className={formStyles.section} aria-label={STEPS[3]} hidden={step !== 3}>
+          <div className={formStyles.grid}>
+            <ProFormSelect
+              name="deliveryTypes"
+              label="配送方式"
+              mode="multiple"
+              options={[{ label: '快递配送', value: 1 }]}
+              rules={[{ required: true }]}
             />
-          </FormSection>
-        </div>
-        <div hidden={step !== 3}>
-          <FormSection number={4} title="物流设置" description="设置配送方式和运费模板">
-            <div className={formStyles.grid}>
-              <ProFormSelect
-                name="deliveryTypes"
-                label="配送方式"
-                mode="multiple"
-                options={[{ label: '快递配送', value: 1 }]}
-                rules={[{ required: true }]}
-              />
-              <ProFormSelect
-                name="deliveryTemplateId"
-                label="运费模板"
-                rules={[{ required: true }]}
-                options={templates.data?.map((row) => ({ label: row.name, value: row.id }))}
-              />
-            </div>
-          </FormSection>
-        </div>
-        <div hidden={step !== 4}>
-          <FormSection number={5} title="其他设置" description="可选设置，未填写时使用默认值">
-            <div className={formStyles.grid}>
-              <ProFormText
-                name="code"
-                label="SPU 编码"
-                disabled={Boolean(value)}
-                placeholder="留空自动生成"
-                rules={[{ max: 64 }]}
-              />
-              <ProFormText
-                name="keyword"
-                label="商品关键字"
-                placeholder="默认使用商品名称"
-                rules={[{ max: 255 }]}
-              />
-              <ProFormDigit
-                name="sort"
-                label="商品排序"
-                min={0}
-                max={2147483647}
-                fieldProps={{ precision: 0 }}
-                rules={[{ required: true }]}
-              />
-              <ProFormDigit
-                name="virtualSalesCount"
-                label="虚拟展示销量"
-                min={0}
-                max={2147483647}
-                fieldProps={{ precision: 0 }}
-              />
-              <ProFormDigit
-                name="giveIntegral"
-                label="每个订单行赠送积分"
-                min={0}
-                max={2147483647}
-                fieldProps={{ precision: 0 }}
-              />
-            </div>
-          </FormSection>
-        </div>
+            <ProFormSelect
+              name="deliveryTemplateId"
+              label="运费模板"
+              showSearch
+              placeholder="请选择运费模板"
+              rules={[{ required: true }]}
+              options={templates.data?.map((row) => ({ label: row.name, value: row.id }))}
+            />
+          </div>
+        </section>
+        <section className={formStyles.section} aria-label={STEPS[4]} hidden={step !== 4}>
+          <div className={formStyles.grid}>
+            <ProFormSwitch
+              name="subCommissionType"
+              label="单独分佣"
+              extra={
+                subCommission
+                  ? '在规格库存中设置每件固定佣金，留空按 0 元计算。'
+                  : '按推广关系和全局一、二级比例分佣。'
+              }
+            />
+            <ProFormDigit
+              name="virtualSalesCount"
+              label="虚拟展示销量"
+              min={0}
+              max={2147483647}
+              fieldProps={{ precision: 0 }}
+            />
+            <ProFormDigit
+              name="giveIntegral"
+              label="每个订单行赠送积分"
+              min={0}
+              max={2147483647}
+              fieldProps={{ precision: 0 }}
+            />
+          </div>
+          {subCommission && (
+            <Button
+              onClick={() => {
+                goToStep(1);
+                requestAnimationFrame(() =>
+                  form.scrollToField(['skus', 0, 'firstBrokeragePrice'], { focus: true }),
+                );
+              }}
+            >
+              设置各规格佣金
+            </Button>
+          )}
+        </section>
+        <section className={formStyles.section} aria-label={STEPS[5]} hidden={step !== 5}>
+          <div className={formStyles.grid}>
+            <ProFormText
+              name="code"
+              label="SPU 编码"
+              disabled={Boolean(value)}
+              placeholder="留空自动生成"
+              rules={[{ max: 64 }]}
+            />
+            <ProFormText
+              name="keyword"
+              label="商品关键字"
+              placeholder="默认使用商品名称"
+              rules={[{ max: 255 }]}
+            />
+            <ProFormDigit
+              name="sort"
+              label="商品排序"
+              min={0}
+              max={2147483647}
+              fieldProps={{ precision: 0 }}
+              rules={[{ required: true }]}
+            />
+          </div>
+        </section>
       </AdminEditForm>
     </AdminEditPage>
   );

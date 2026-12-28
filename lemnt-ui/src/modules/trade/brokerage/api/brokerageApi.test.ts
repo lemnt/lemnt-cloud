@@ -13,6 +13,7 @@ const user = {
   brokerageEnabled: true,
   brokeragePrice: '10.00',
   frozenPrice: '5.00',
+  recoveryPrice: '0.00',
   firstLevelCount: 1,
   secondLevelCount: 2,
 };
@@ -48,6 +49,15 @@ const withdraw = {
   auditTime: null,
   createTime: '2026-11-01 00:00:00',
 };
+
+it('待追缴佣金与可用余额分别返回', async () => {
+  mockedRequest.mockResolvedValue({
+    rows: [{ ...user, brokeragePrice: '0.00', recoveryPrice: '2.00' }],
+    total: 1,
+  });
+  const result = await api.getUsers({ pageNum: 1, pageSize: 20 });
+  expect(result.records[0]).toMatchObject({ brokeragePrice: '0.00', recoveryPrice: '2.00' });
+});
 
 it('分销用户、佣金与提现走管理端路径并严格解码', async () => {
   mockedRequest.mockResolvedValue({ rows: [user], total: 1 });

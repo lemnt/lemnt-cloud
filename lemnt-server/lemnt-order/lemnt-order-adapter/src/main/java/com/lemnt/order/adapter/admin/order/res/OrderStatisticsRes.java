@@ -11,7 +11,5 @@ import java.math.BigDecimal;
 @Schema(description = "订单统计结果")
 public record OrderStatisticsRes(
         @Schema(description = "订单数量") long orderCount,
-        @Schema(description = "订单应付金额合计，单位元，非净收入") BigDecimal orderPayPrice,
-        @Schema(description = "成功支付退款笔数") long afterSaleCount,
-        @Schema(description = "成功支付退款金额合计，单位元") BigDecimal afterSalePrice)
+        @Schema(description = "订单应付金额合计，单位元，非净收入") BigDecimal orderPayPrice)
         implements Serializable {}

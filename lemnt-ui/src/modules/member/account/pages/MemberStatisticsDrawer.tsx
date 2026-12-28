@@ -1,6 +1,7 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Drawer, Table } from 'antd';
+import { Alert, Button, Drawer } from 'antd';
 import {
   AdminDateRangeFilter,
   AdminStatisticCard,
@@ -123,7 +124,6 @@ export default function MemberStatisticsDrawer({
                 rowKey="date"
                 dataSource={statsData.registrations}
                 loading={stats.isFetching}
-                scroll={{ x: 'max-content' }}
                 pagination={{ pageSize: 10, showSizeChanger: false }}
                 columns={[
                   { title: '注册日期', dataIndex: 'date' },
@@ -137,7 +137,6 @@ export default function MemberStatisticsDrawer({
                 rowKey={(row) => String(row.value)}
                 dataSource={statsData.sexes}
                 loading={stats.isFetching}
-                scroll={{ x: 'max-content' }}
                 pagination={false}
                 columns={[
                   { title: '性别', render: (_, row) => sexLabels[row.value ?? 0] ?? '未知' },
@@ -158,7 +157,6 @@ export default function MemberStatisticsDrawer({
                   rowKey="id"
                   loading={areasLoading || stats.isFetching}
                   dataSource={provinces ? provinceDistribution(statsData.areas, provinces) : []}
-                  scroll={{ x: 'max-content' }}
                   pagination={{ pageSize: 10, showSizeChanger: false }}
                   columns={[
                     { title: '省级行政区', dataIndex: 'name' },

@@ -37,6 +37,9 @@ public class ProductCommentPageQueryExe {
         if (qry.memberId() != null) {
             ProductCatalogValidation.id(qry.memberId());
         }
+        if (qry.orderNo() != null && qry.orderNo().length() > 40) {
+            throw new ServiceException("订单编号不能超过40个字符", 400);
+        }
         if (qry.orderId() != null) {
             ProductCatalogValidation.id(qry.orderId());
         }
@@ -59,6 +62,7 @@ public class ProductCommentPageQueryExe {
                                 qry.pageSize(),
                                 text(qry.userNickname()),
                                 qry.orderId(),
+                                text(qry.orderNo()),
                                 text(qry.spuName()),
                                 qry.createTimeStart(),
                                 qry.createTimeEnd()));

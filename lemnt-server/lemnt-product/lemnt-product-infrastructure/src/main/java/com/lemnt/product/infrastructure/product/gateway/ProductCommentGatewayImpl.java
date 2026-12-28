@@ -107,6 +107,10 @@ public class ProductCommentGatewayImpl implements ProductCommentGateway {
                                         filter.orderId() != null,
                                         ProductCommentDO::getOrderId,
                                         filter.orderId())
+                                .eq(
+                                        filter.orderNo() != null,
+                                        ProductCommentDO::getOrderNo,
+                                        filter.orderNo())
                                 .like(
                                         filter.spuName() != null,
                                         ProductCommentDO::getSpuName,

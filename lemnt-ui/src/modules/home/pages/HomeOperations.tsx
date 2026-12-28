@@ -1,5 +1,6 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
-import { Alert, Button, Spin, Table } from 'antd';
+import { Alert, Button, Spin } from 'antd';
 import {
   DollarOutlined,
   ShoppingCartOutlined,
@@ -204,7 +205,7 @@ export function HomeOperations() {
                     title: '提现待审核',
                     value: workloadValue?.withdrawals,
                     icon: <DollarOutlined />,
-                    action: menuLink('trade/brokerage/index', '分销管理'),
+                    action: menuLink('trade/brokerage/withdraws', '提现审核'),
                   },
                 ].map((item) => (
                   <div key={item.title} className={styles.workloadRow}>
@@ -295,7 +296,6 @@ export function HomeOperations() {
             dataSource={stock.isError ? [] : (stock.data?.data ?? [])}
             pagination={false}
             title={() => '警戒库存商品（前 5 项）'}
-            scroll={{ x: 480 }}
             columns={[
               {
                 title: '商品',

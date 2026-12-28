@@ -5,4 +5,10 @@
             useCache="false" flushCache="true">
         SELECT * FROM order_brokerage_record WHERE id=#{id} FOR UPDATE
     </select>
+    <update id="deferSettlement">
+        UPDATE order_brokerage_record
+        SET retry_after=DATE_ADD(NOW(3), INTERVAL LEAST(60, POW(2, LEAST(settle_failures, 6))) MINUTE),
+            settle_failures=settle_failures+1
+        WHERE id=#{id} AND status=0 AND (retry_after IS NULL OR retry_after &lt;= NOW(3))
+    </update>
 </mapper>

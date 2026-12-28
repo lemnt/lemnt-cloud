@@ -48,6 +48,8 @@ export interface SkuSpec {
   specValueName: string;
 }
 export interface Sku {
+  visible?: boolean;
+  defaultSelected?: boolean;
   weight: string | null;
   volume: string | null;
   id: string;
@@ -115,10 +117,11 @@ export interface SpuStatusCounts {
   lowStock: number;
 }
 export interface SkuCreateRequest {
+  visible?: boolean;
+  defaultSelected?: boolean;
   weight?: string;
   volume?: string;
   code?: string;
-  name?: string;
   price: number;
   marketPrice?: string;
   costPrice?: string;

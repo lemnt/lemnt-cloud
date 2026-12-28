@@ -1,6 +1,7 @@
-import { Alert, Button, Result, Spin, Table, Image } from 'antd';
+import styles from '../fulfillment.module.css';
+import { Alert, Button, Result, Spin, Empty, Image } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
@@ -10,20 +11,15 @@ import {
   useBusinessBack,
   validBusinessKey,
 } from '@/shared/components/BusinessDetailLink';
+import { MemberQuickLink } from '@/modules/member/account/components/MemberQuickLink';
 import { RelatedPayments } from '@/modules/trade/payment/components/PaymentRelations';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
-import { checkoutStatusEnum } from '../../../mall/checkout/constants';
+import { FulfillmentStatus } from '../components/FulfillmentStatus';
 import { fulfillmentKeys } from '../constants';
-import {
-  getOrder,
-  getOrderReference,
-  getOrderPromotions,
-  getRefundableItems,
-} from '../api/fulfillmentApi';
+import { getOrder, getOrderReference, getOrderPromotions } from '../api/fulfillmentApi';
 import OrderLogPanel from './OrderLogPanel';
 import OrderRemarkPanel from './OrderRemarkPanel';
-import OrderAfterSalesPanel from './OrderAfterSalesPanel';
 
 export default function OrderDetailPage() {
   const [params] = useSearchParams();
@@ -54,17 +50,12 @@ export default function OrderDetailPage() {
     'logistics',
     'promotion',
     ...(can('trade:payment:list') ? ['payment'] : []),
-    ...(can('trade:after-sale:list') ? ['afterSale'] : []),
     'logs',
   ];
   const tabs = useAdminDetailTab(tabKeys, 'overview');
   const detail = useQuery({
     queryKey: fulfillmentKeys.detail(detailNo),
-    queryFn: async () => {
-      const value = await getOrder(detailNo!);
-      if (value.orderNo !== detailNo) throw Error('返回的订单编号不匹配');
-      return value;
-    },
+    queryFn: () => getOrder(detailNo!),
     enabled: !!detailNo && allowed,
     gcTime: 0,
   });
@@ -72,17 +63,6 @@ export default function OrderDetailPage() {
     queryKey: fulfillmentKeys.orderPromotions(detailNo),
     queryFn: () => getOrderPromotions(detailNo!),
     enabled: !!detailNo && allowed && detail.isSuccess && tabs.activeKey === 'promotion',
-    gcTime: 0,
-  });
-  const refundable = useQuery({
-    queryKey: fulfillmentKeys.refundableItems(detailNo),
-    queryFn: () => getRefundableItems(detailNo!),
-    enabled:
-      !!detailNo &&
-      allowed &&
-      tabs.activeKey === 'overview' &&
-      can('trade:after-sale:query') &&
-      ['PAID', 'SHIPPED', 'COMPLETED', 'REFUNDED'].includes(detail.data?.status ?? ''),
     gcTime: 0,
   });
   const returnSearch =
@@ -98,6 +78,11 @@ export default function OrderDetailPage() {
         <Result status="403" title="没有订单详情权限" />
       </AdminEditPage>
     );
+  const salePath =
+    detailNo && can('trade:after-sale:list')
+      ? '/trade/refund?orderNo=' + encodeURIComponent(detailNo)
+      : undefined;
+  if (salePath && params.get('tab') === 'afterSale') return <Navigate replace to={salePath} />;
   if (referenceId && !detailNo)
     return (
       <AdminEditPage title="订单详情" onBack={back} backText={backText}>
@@ -124,7 +109,6 @@ export default function OrderDetailPage() {
   return (
     <AdminEditPage title="订单详情" wide onBack={back} backText={backText}>
       <AdminDetailStack>
-        <Alert title="收件信息仅用于履约，订单价格与优惠以历史快照为准。" type="info" showIcon />
         {detail.isFetching && <Spin />}
         {detail.isError && (
           <Alert
@@ -143,12 +127,12 @@ export default function OrderDetailPage() {
                 {
                   key: 'member',
                   label: '会员编号',
-                  children: <BusinessDetailLink target="member" value={detail.data.memberId} />,
+                  children: <MemberQuickLink id={detail.data.memberId} />,
                 },
                 {
                   key: 'state',
                   label: '状态',
-                  children: checkoutStatusEnum[detail.data.status].text,
+                  children: <FulfillmentStatus status={detail.data.status} />,
                 },
                 { key: 'amount', label: '应付金额', children: `${detail.data.totalAmount} 元` },
                 {
@@ -188,88 +172,66 @@ export default function OrderDetailPage() {
                   children: (
                     <AdminDetailStack>
                       <AdminDetailSection title="订单商品">
-                        <Table
-                          size="small"
-                          scroll={{ x: 'max-content' }}
-                          rowKey="rowKey"
-                          pagination={false}
-                          dataSource={detail.data.items.map((row, index) => ({
-                            ...row,
-                            rowKey: row.orderItemId ?? `legacy:${row.productId}:${index}`,
-                          }))}
-                          columns={[
-                            {
-                              title: '下单图片',
-                              render: (_, row) =>
-                                row.picUrl && /^https?:\/\//i.test(row.picUrl) ? (
-                                  <Image width={48} src={row.picUrl} />
-                                ) : (
-                                  '未记录'
-                                ),
-                            },
-                            { title: '订单项编号', dataIndex: 'orderItemId' },
-                            { title: 'SKU 编号', dataIndex: 'productId' },
-                            { title: 'SKU 编码', dataIndex: 'productCode' },
-                            {
-                              title: '评价状态',
-                              render: (_, row) =>
-                                row.commentStatus === true
-                                  ? '已评价'
-                                  : row.commentStatus === false
-                                    ? '未评价'
-                                    : '未记录',
-                            },
-                            { title: '商品', dataIndex: 'productName' },
-                            {
-                              title: 'SPU',
-                              render: (_, row) => (
-                                <BusinessDetailLink target="spu" value={row.spuId}>
-                                  {row.spuName ?? '未记录'}
-                                </BusinessDetailLink>
-                              ),
-                            },
-                            {
-                              title: '下单规格',
-                              render: (_, row) =>
-                                row.specs == null
-                                  ? '未记录'
-                                  : row.specs
-                                      .map(
-                                        (property) =>
-                                          `${property.specName}：${property.specValueName}`,
-                                      )
-                                      .join('；') || '无规格',
-                            },
-                            { title: '单价（元）', dataIndex: 'unitPrice' },
-                            { title: '数量', dataIndex: 'quantity' },
-                            {
-                              title: '已退数量',
-                              render: (_, row) =>
-                                refundable.data?.find(
-                                  (item) => item.orderItemId === row.orderItemId,
-                                )?.refundedQuantity ?? '—',
-                            },
-                            {
-                              title: '可申请数量',
-                              render: (_, row) =>
-                                refundable.data?.find(
-                                  (item) => item.orderItemId === row.orderItemId,
-                                )?.refundableQuantity ?? '—',
-                            },
-                            { title: '原始小计（元）', dataIndex: 'lineAmount' },
-                          ]}
-                        />
+                        <div className={styles.lines}>
+                          {!detail.data.items.length && <Empty description="暂无订单商品" />}
+                          {detail.data.items.map((row, index) => {
+                            return (
+                              <article key={row.orderItemId ?? index} className={styles.item}>
+                                <div className={styles.product}>
+                                  {row.picUrl && /^https?:\/\//i.test(row.picUrl) && (
+                                    <Image
+                                      width={52}
+                                      height={52}
+                                      style={{ objectFit: 'cover' }}
+                                      src={row.picUrl}
+                                      alt={row.productName}
+                                    />
+                                  )}
+                                  <div>
+                                    <strong>
+                                      <BusinessDetailLink target="spu" value={row.spuId}>
+                                        {row.spuName || row.productName}
+                                      </BusinessDetailLink>
+                                    </strong>
+                                    {row.spuName && row.spuName !== row.productName && (
+                                      <div>{row.productName}</div>
+                                    )}
+                                    <div className={styles.secondary}>
+                                      {row.specs == null
+                                        ? '规格未记录'
+                                        : row.specs
+                                            .map((v) => v.specName + '：' + v.specValueName)
+                                            .join(' · ') || '单规格'}
+                                    </div>
+                                    <div className={styles.secondary}>SKU {row.productCode}</div>
+                                  </div>
+                                </div>
+                                <div>
+                                  <strong>
+                                    ¥{row.unitPrice} × {row.quantity}
+                                  </strong>
+                                  <div className={styles.secondary}>原价小计 ¥{row.lineAmount}</div>
+                                </div>
+                                <div>
+                                  {row.commentStatus == null
+                                    ? '评价未记录'
+                                    : row.commentStatus
+                                      ? '已评价'
+                                      : '未评价'}
+                                </div>
+                                <details className={styles.secondary}>
+                                  <summary>查看编号</summary>订单项 {row.orderItemId ?? '未记录'} ·
+                                  SKU {row.productId}
+                                </details>
+                              </article>
+                            );
+                          })}
+                        </div>
                       </AdminDetailSection>
-                      {refundable.isError && (
-                        <Alert
-                          type="error"
-                          title="售后数量读取失败"
-                          action={<Button onClick={() => void refundable.refetch()}>重试</Button>}
-                        />
-                      )}
                       {detail.data.activeRefund && (
                         <Alert type="info" title="该订单有售后处理中，完成后可继续申请剩余商品" />
                       )}
+                      {salePath && <Link to={salePath}>关联售后</Link>}
                       <OrderRemarkPanel orderNo={detail.data.orderNo} />
                     </AdminDetailStack>
                   ),
@@ -284,9 +246,12 @@ export default function OrderDetailPage() {
                         {
                           key: 'shipment',
                           label: '物流信息',
-                          children: detail.data.shipment
-                            ? `${detail.data.shipment.carrierCode} / ${detail.data.shipment.trackingNo}`
-                            : '未发货',
+                          children:
+                            detail.data.deliveryType === 2
+                              ? '门店自提'
+                              : detail.data.shipment
+                                ? `${detail.data.shipment.carrierCode} / ${detail.data.shipment.trackingNo}`
+                                : '暂无运单',
                         },
                         {
                           key: 'recipient',
@@ -371,48 +336,24 @@ export default function OrderDetailPage() {
                               },
                             ]}
                           >
-                            <Table
-                              size="small"
-                              scroll={{ x: 'max-content' }}
-                              pagination={false}
-                              rowKey="key"
-                              title={() => '优惠来源与商品行分摊'}
-                              dataSource={promotions.data.promotions.flatMap((promotion, p) =>
-                                promotion.items.map((item, i) => ({
-                                  ...item,
-                                  key: `${p}:${i}`,
-                                  promotionName: promotion.promotionName,
-                                })),
-                              )}
-                              columns={[
-                                {
-                                  title: '优惠来源',
-                                  dataIndex: 'promotionName',
-                                  render: (value: string | null) => value ?? '未记录',
-                                },
-                                { title: '订单明细', dataIndex: 'orderItemId' },
-                                {
-                                  title: '商品优惠（元）',
-                                  dataIndex: 'discountAmount',
-                                  render: (value: string | null) => value ?? '未记录',
-                                },
-                                {
-                                  title: '运费优惠（元）',
-                                  dataIndex: 'deliveryDiscountPrice',
-                                  render: (value: string | null) => value ?? '未记录',
-                                },
-                                {
-                                  title: '使用积分',
-                                  dataIndex: 'usePoint',
-                                  render: (value: string | null) => value ?? '未记录',
-                                },
-                                {
-                                  title: '赠送积分',
-                                  dataIndex: 'givePoint',
-                                  render: (value: string | null) => value ?? '未记录',
-                                },
-                              ]}
-                            />
+                            <div className={styles.lines}>
+                              {promotions.data.promotions.map((promotion, index) => (
+                                <section key={index} className={styles.promotion}>
+                                  <strong>{promotion.promotionName ?? '优惠来源未记录'}</strong>
+                                  {promotion.items.map((item, i) => (
+                                    <div key={i} className={styles.allocation}>
+                                      <span>订单项 {item.orderItemId ?? '未记录'}</span>
+                                      <span>商品优惠（元） {item.discountAmount ?? '未记录'}</span>
+                                      <span>
+                                        运费优惠（元） {item.deliveryDiscountPrice ?? '未记录'}
+                                      </span>
+                                      <span>使用积分 {item.usePoint ?? '未记录'}</span>
+                                      <span>赠送积分 {item.givePoint ?? '未记录'}</span>
+                                    </div>
+                                  ))}
+                                </section>
+                              ))}
+                            </div>
                           </AdminDetailSection>
                         </>
                       )}
@@ -427,20 +368,6 @@ export default function OrderDetailPage() {
                         children: (
                           <RelatedPayments
                             key={'pay:' + detail.data.orderNo}
-                            orderNo={detail.data.orderNo}
-                          />
-                        ),
-                      },
-                    ]
-                  : []),
-                ...(can('trade:after-sale:list')
-                  ? [
-                      {
-                        key: 'afterSale',
-                        label: '关联售后',
-                        children: (
-                          <OrderAfterSalesPanel
-                            key={'after:' + detail.data.orderNo}
                             orderNo={detail.data.orderNo}
                           />
                         ),

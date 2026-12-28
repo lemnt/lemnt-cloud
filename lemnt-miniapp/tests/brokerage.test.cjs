@@ -25,6 +25,7 @@ test('分销信息、绑定、记录与提现走会员接口', async () => {
       brokerageEnabled: true,
       brokeragePrice: '10.00',
       frozenPrice: '5.00',
+      recoveryPrice: '0.00',
       firstLevelCount: 1,
       secondLevelCount: 2,
     },
@@ -64,8 +65,9 @@ test('分销信息、绑定、记录与提现走会员接口', async () => {
   assert.equal(records[1].price, '-3.25');
   assert.equal(records[1].totalPrice, '6.75');
   x = setup({ data: 4 });
-  assert.equal(await x.client.createWithdraw({ price: '4', type: 1 }), 4);
+  assert.equal(await x.client.createWithdraw({ requestNo: 'WD-4', price: '4', type: 1 }), '4');
   assert.deepEqual(x.calls[0].data, {
+    requestNo: 'WD-4',
     price: '4.00',
     type: 1,
     userName: null,
@@ -100,7 +102,13 @@ function page() {
   global.getApp = () => ({
     globalData: { memberSession: { memberId: '1', accessToken: 'token' } },
   });
-  global.wx = { navigateTo() {} };
+  const storage = new Map();
+  global.wx = {
+    navigateTo() {},
+    getStorageSync: (k) => storage.get(k),
+    setStorageSync: (k, v) => storage.set(k, v),
+    removeStorageSync: (k) => storage.delete(k),
+  };
   require('../pages/brokerage/index');
   const value = { ...definition };
   value.data = JSON.parse(JSON.stringify(value.data));
@@ -115,8 +123,9 @@ test('分销页加载佣金并提交绑定与提现', async () => {
   const calls = [];
   p.brokerage = {
     user: async () => ({
-      brokeragePrice: '10.00',
+      brokeragePrice: '0.00',
       frozenPrice: '0.00',
+      recoveryPrice: '2.00',
       firstLevelCount: 0,
       secondLevelCount: 0,
     }),
@@ -126,7 +135,8 @@ test('分销页加载佣金并提交绑定与提现', async () => {
     createWithdraw: async (input) => calls.push(['withdraw', input]),
   };
   await p.reload();
-  assert.equal(p.data.user.brokeragePrice, '10.00');
+  assert.equal(p.data.user.brokeragePrice, '0.00');
+  assert.equal(p.data.user.recoveryPrice, '2.00');
   p.data.bindId = '2';
   await p.bind();
   p.data.price = '4';
@@ -136,4 +146,51 @@ test('分销页加载佣金并提交绑定与提现', async () => {
     calls.map((item) => item[0]),
     ['bind', 'withdraw'],
   );
+});
+
+test('提现超时复用请求号，查到已受理的原单后停止重提', async () => {
+  const p = page();
+  const keys = [];
+  const records = [];
+  p.brokerage = {
+    user: async () => ({}),
+    records: async () => ({ records: [] }),
+    withdraws: async () => ({ records }),
+    createWithdraw: async ({ requestNo }) => {
+      keys.push(requestNo);
+      throw Error('超时');
+    },
+  };
+  await p.withdraw();
+  await p.withdraw();
+  assert.match(keys[0], /^WD-/);
+  assert.equal(keys[0], keys[1]);
+  records.push({ requestNo: keys[0] });
+  await p.withdraw();
+  assert.equal(keys.length, 2);
+  assert.equal(p.data.withdraws.length, 1);
+  assert.equal(wx.getStorageSync('brokerage.withdraw.1'), undefined);
+});
+
+test('核对上次提现期间切换会员，停止提交并清空收款信息', async () => {
+  const p = page();
+  wx.setStorageSync('brokerage.withdraw.1', 'WD-original');
+  p.data.userAccount = 'sample-account';
+  let posts = 0;
+  p.brokerage = {
+    withdraws: async () => {
+      global.getApp = () => ({
+        globalData: { memberSession: { memberId: '2', accessToken: 'changed' } },
+      });
+      return { records: [] };
+    },
+    createWithdraw: async () => {
+      posts++;
+    },
+  };
+  await p.withdraw();
+  assert.equal(posts, 0);
+  assert.equal(p.data.userAccount, '');
+  assert.equal(wx.getStorageSync('brokerage.withdraw.1'), 'WD-original');
+  assert.equal(wx.getStorageSync('brokerage.withdraw.2'), undefined);
 });

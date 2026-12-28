@@ -89,7 +89,6 @@ public final class DeliveryResConverter {
                 value.id(),
                 value.templateId(),
                 value.areaIds(),
-                value.chargeMode(),
                 value.startCount(),
                 value.startPrice(),
                 value.extraCount(),

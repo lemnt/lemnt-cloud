@@ -150,6 +150,7 @@ function Articles() {
   return (
     <>
       <AdminProTable<Article>
+        fitContent
         loadError={
           articles.isError
             ? {
@@ -269,6 +270,7 @@ function Categories() {
   return (
     <>
       <AdminProTable<ArticleCategory>
+        fitContent
         rememberContext="list-2"
         rowKey="id"
         columns={columns}

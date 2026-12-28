@@ -14,7 +14,6 @@ public record DeliveryChargeRes(
         @Schema(description = "编号") Long id,
         @Schema(description = "模板编号") Long templateId,
         @Schema(description = "配送区域编号集合") List<Integer> areaIds,
-        @Schema(description = "模板计费方式快照") Integer chargeMode,
         @Schema(description = "首量") BigDecimal startCount,
         @Schema(description = "首价，分") Integer startPrice,
         @Schema(description = "续量") BigDecimal extraCount,

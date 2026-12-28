@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  batchSkuFields,
   cartesianSpecs,
   combinationKey,
   groupsFromSkus,
@@ -71,7 +72,6 @@ describe('商品规格笛卡尔积', () => {
     const original: SkuFormValues = {
       id: '9223372036854775806',
       code: 'ORIGINAL',
-      name: '原商品',
       price: 9.99,
       stock: 73,
       marketPrice: '19.90',
@@ -86,10 +86,10 @@ describe('商品规格笛卡尔积', () => {
     };
     const groups = [{ ...color, spec: { ...color.spec, name: '颜色已改名' } }, size];
     const matrix = cartesianSpecs('multiple', [groups[1], groups[0]]);
-    const rows = reconcileSkus(matrix, [original], [], '商品');
+    const rows = reconcileSkus(matrix, [original], []);
     expect(rows).toHaveLength(6);
     expect(rows[0]).toEqual({ ...original, specSelections: matrix[0] });
-    expect(rows[1]).toMatchObject({ stock: 0, name: '商品 S / 蓝' });
+    expect(rows[1]).toMatchObject({ stock: 0, specSelections: matrix[1] });
     expect(rows[1].id).toBeUndefined();
     expect(rows[1].price).toBeUndefined();
     expect(rows[1].code).toBeUndefined();
@@ -97,16 +97,16 @@ describe('商品规格笛卡尔积', () => {
     expect(groupsFromSkus(rows).map((group) => group.values.length)).toEqual([3, 2]);
 
     const reduced = cartesianSpecs('multiple', [{ ...color, values: [color.values[1]] }, size]);
-    const next = reconcileSkus(reduced, rows, [], '商品');
+    const next = reconcileSkus(reduced, rows, []);
     expect(next.some((row) => row.id === original.id)).toBe(false);
     // Re-add a removed combination before saving: original ID and edited values survive.
-    const restored = reconcileSkus(matrix, next, rows, '商品');
+    const restored = reconcileSkus(matrix, next, rows);
     expect(restored.find((row) => row.id === original.id)).toEqual(rows[0]);
   });
 
   it('不把同数量的新组合误认为已生成，也不允许重复 SKU 组合', () => {
     const original = cartesianSpecs('multiple', [color]);
-    const rows = reconcileSkus(original, [], [], '商品');
+    const rows = reconcileSkus(original, [], []);
     const replacement = cartesianSpecs('multiple', [
       { ...color, values: [color.values[0], { id: '103', name: '绿' }] },
     ]);
@@ -118,19 +118,34 @@ describe('商品规格笛卡尔积', () => {
     const old: SkuFormValues = {
       id: '93',
       code: 'OLD',
-      name: '旧商品',
       price: 8,
       stock: 17,
       specSelections: [{ specName: '颜色', specValueName: '红' }],
     };
     const combinations = cartesianSpecs('multiple', [color]);
     expect(matrixMatches(combinations, [old])).toBe(false);
-    const rows = reconcileSkus(combinations, [old], [], '商品');
+    const rows = reconcileSkus(combinations, [old], []);
     expect(rows[0]).toMatchObject({ id: '93', price: 8, stock: 17, code: 'OLD' });
     expect(rows[1].id).toBeUndefined();
-    expect(() => reconcileSkus(combinations, [old, { ...old, id: '94' }], [], '')).toThrow(
+    expect(() => reconcileSkus(combinations, [old, { ...old, id: '94' }], [])).toThrow(
       '历史规格存在歧义',
     );
-    expect(reconcileSkus(cartesianSpecs('single', []), [old], [], '')[0].id).toBeUndefined();
+    expect(reconcileSkus(cartesianSpecs('single', []), [old], [])[0].id).toBeUndefined();
   });
+});
+
+it('按颜色和尺码批量修改，只写入匹配行，支持零值和原库存保护', () => {
+  const rows = cartesianSpecs('multiple', [color, size]).map((specSelections, index) => ({
+    specSelections,
+    stock: 10,
+    id: index === 0 ? '1' : undefined,
+  }));
+  const filters = { [color.spec.id]: '101', [size.spec.id]: '201' };
+  expect(
+    batchSkuFields(rows, filters, { price: 0, costPrice: undefined, image: '', stock: 0 }),
+  ).toEqual([{ name: ['skus', 0, 'price'], value: 0, errors: [], warnings: [] }]);
+  expect(
+    batchSkuFields(rows, { [size.spec.id]: '201' }, { stock: 0 }).map((item) => item.name),
+  ).toEqual([['skus', 3, 'stock']]);
+  expect(batchSkuFields(rows, {}, { marketPrice: '28.50' })).toHaveLength(6);
 });

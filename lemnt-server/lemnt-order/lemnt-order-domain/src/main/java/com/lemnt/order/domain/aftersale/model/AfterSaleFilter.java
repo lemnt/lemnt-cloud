@@ -1,7 +1,14 @@
 package com.lemnt.order.domain.aftersale.model;
 
-/**
- * 售后分页筛选条件。memberId 用于会员本人售后，后台传空。
- */
+import java.time.LocalDateTime;
+
+/** 售后查询范围，会员端的会员编号始终来自当前会话。 */
 public record AfterSaleFilter(
-        String orderNo, String status, Long memberId, int offset, int limit) {}
+        String orderNo,
+        String status,
+        Long memberId,
+        String refundNo,
+        LocalDateTime requestedFrom,
+        LocalDateTime requestedBefore,
+        int offset,
+        int limit) {}

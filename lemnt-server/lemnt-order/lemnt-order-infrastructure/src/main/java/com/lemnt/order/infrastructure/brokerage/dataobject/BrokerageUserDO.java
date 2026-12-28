@@ -23,4 +23,5 @@ public class BrokerageUserDO {
     private LocalDateTime brokerageTime;
     private BigDecimal brokeragePrice;
     private BigDecimal frozenPrice;
+    private BigDecimal recoveryPrice;
 }

@@ -129,6 +129,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
         />
       )}
       <AdminProTable<MemberMetadata>
+        fitContent
         knownTotal={
           rows.isSuccess && !rows.isFetching && !Array.isArray(rows.data)
             ? rows.data?.total
@@ -179,7 +180,6 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
               }
         }
         loading={rows.isFetching}
-        scroll={{ x: 800 }}
         toolBarRender={() => [
           can(prefix + ':create') && (
             <Button key="add" type="primary" onClick={() => setEditing(null)}>

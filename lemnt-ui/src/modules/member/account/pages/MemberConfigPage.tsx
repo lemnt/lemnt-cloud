@@ -115,6 +115,7 @@ export default function MemberConfigPage() {
             />
           )}
           <AdminProTable<MemberSignConfig>
+            fitContent
             rememberContext="main"
             rowKey="id"
             search={false}

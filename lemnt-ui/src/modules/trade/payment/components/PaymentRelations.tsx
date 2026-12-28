@@ -1,5 +1,6 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
-import { Alert, Button, Table } from 'antd';
+import { Alert, Button } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { BusinessDetailLink, paymentAfterSaleTarget } from '@/shared/components/BusinessDetailLink';
@@ -48,7 +49,6 @@ export function RelatedPayments({ orderNo }: { orderNo: string }) {
             { title: '支付渠道', dataIndex: 'channel' },
             { title: '状态', render: (_, row) => paymentStates[row.status] },
           ]}
-          scroll={{ x: 'max-content' }}
           pagination={{
             current: pageNum,
             pageSize: 20,
@@ -124,7 +124,6 @@ export function RelatedPaymentRefunds({ filter }: { filter: RefundRelationFilter
             { title: '退款金额（元）', dataIndex: 'amount' },
             { title: '状态', render: (_, row) => refundStates[row.status] },
           ]}
-          scroll={{ x: 'max-content' }}
           pagination={{
             current: pageNum,
             pageSize: 20,

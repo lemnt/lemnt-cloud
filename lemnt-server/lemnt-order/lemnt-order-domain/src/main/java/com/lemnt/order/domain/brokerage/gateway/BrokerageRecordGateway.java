@@ -25,6 +25,9 @@ public interface BrokerageRecordGateway {
 
     List<BrokerageRecord> byBiz(Integer bizType, String bizId);
 
+    /** 独立保存失败次数及下次重试时间。 */
+    void deferSettlement(Long id);
+
     List<BrokerageRecord> due(Integer status, LocalDateTime now, int limit);
 
     boolean updateStatus(Long id, Integer expected, Integer next);

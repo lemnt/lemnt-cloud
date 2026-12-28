@@ -490,3 +490,39 @@ body {
   font-weight: 600;
   font-size: 14px;
 }
+
+/* 业务页以内容区为准，长编号和操作区在原位置折行。 */
+.business-page {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.business-page
+  :is(
+    .ant-card-body,
+    .ant-descriptions-item-content,
+    .ant-form-item-control,
+    .ant-col,
+    .ant-space-item,
+    .ant-tabs-content-holder
+  ) {
+  min-width: 0;
+}
+.business-page
+  :is(
+    .ant-descriptions-item-content,
+    .ant-picker-range,
+    .ant-image,
+    .ant-form-item-control-input-content img
+  ) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.business-page :is(.ant-card-head-wrapper, .ant-pro-page-container-extraContent, .ant-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.business-page .ant-card-head-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

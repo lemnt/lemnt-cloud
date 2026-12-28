@@ -33,11 +33,17 @@ const BUSINESS_DOMAINS: DomainDefinition[] = [
       ),
   },
   {
+    key: 'brokerage',
+    title: '分销',
+    icon: 'peoples',
+    matches: (component) => component.startsWith('trade/brokerage/'),
+  },
+  {
     key: 'finance',
     title: '财务',
     icon: 'money',
     matches: (component) =>
-      /^trade\/(payment[^/]*|pay-[^/]+|wallet[^/]*|recharge-package|brokerage)\//.test(component),
+      /^trade\/(payment[^/]*|pay-[^/]+|wallet[^/]*|recharge-package)\//.test(component),
   },
   {
     key: 'statistics',
@@ -137,6 +143,7 @@ export function buildNavigationDomains(menus: MenuRoute[]): NavigationDomain[] {
     'order',
     'root:/member',
     'marketing',
+    'brokerage',
     'finance',
     'statistics',
     'decoration',
@@ -183,9 +190,11 @@ const DOMAIN_LANDING_COMPONENTS: Record<string, string> = {
   'root:/system': 'system/user/index',
 };
 
-function findComponentPath(routes: MenuRoute[], component: string): string | undefined {
+/** 根据组件定位已授权的内部菜单，保留隐藏子页面入口。 */
+export function findComponentPath(routes: MenuRoute[], component: string): string | undefined {
   for (const route of routes) {
-    if (!route.children?.length && route.component === component) return route.path;
+    if (!route.meta?.link && !route.children?.length && route.component === component)
+      return route.path;
     const child = findComponentPath(route.children ?? [], component);
     if (child) return child;
   }

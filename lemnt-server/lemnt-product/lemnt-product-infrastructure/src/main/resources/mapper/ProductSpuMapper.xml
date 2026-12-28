@@ -75,7 +75,7 @@
          "至少一个价内SKU"是本库价格聚合的结构必需，不是状态校验。 -->
     <sql id="storeCatalogVisible">
         s.status='ON_SHELF' AND EXISTS(SELECT 1 FROM product_sku p WHERE p.spu_id=s.id AND
-        p.status='ON_SHELF' AND p.price>=0)
+        p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0)
     </sql>
 
     <sql id="storeCatalogFilter">
@@ -101,9 +101,9 @@
 
     <select id="products" resultMap="StoreProductResult">
         SELECT s.id,s.name,s.category_id,s.brand_id,s.image,(SELECT MIN(p.price) FROM product_sku p WHERE
-        p.spu_id=s.id AND p.status='ON_SHELF' AND p.price>=0) AS min_price,(SELECT MAX(p.price) FROM
-        product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.price>=0) AS max_price,EXISTS(SELECT
-        1 FROM product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.price>=0 AND p.stock>0) AS
+        p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0) AS min_price,(SELECT MAX(p.price) FROM
+        product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0) AS max_price,EXISTS(SELECT
+        1 FROM product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0 AND p.stock>0) AS
         available,
         s.sales_count, (s.sales_count + s.virtual_sales_count) AS display_sales_count
         <include refid="storeCatalogJoins"/>

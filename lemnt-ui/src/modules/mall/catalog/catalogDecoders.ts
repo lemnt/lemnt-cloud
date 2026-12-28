@@ -84,6 +84,9 @@ function catalogPrice(value: unknown): string {
 export function decodeSku(value: unknown): Sku {
   const row = record(value);
   const price = catalogPrice(row.price);
+  if (row.visible != null && typeof row.visible !== 'boolean') throw Error('规格显示状态不合法');
+  if (row.defaultSelected != null && typeof row.defaultSelected !== 'boolean')
+    throw Error('默认规格状态不合法');
   const specs = Array.isArray(row.specs)
     ? row.specs.map((item) => {
         const property = record(item);
@@ -105,6 +108,8 @@ export function decodeSku(value: unknown): Sku {
       }));
   return {
     id: decodeId(row.id),
+    visible: row.visible !== false,
+    defaultSelected: row.defaultSelected === true,
     spuId: row.spuId == null ? null : decodeId(row.spuId),
     code: text(row.code),
     name: text(row.name),

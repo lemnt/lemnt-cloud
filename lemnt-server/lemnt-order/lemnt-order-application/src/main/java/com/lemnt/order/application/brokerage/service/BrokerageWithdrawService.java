@@ -13,12 +13,14 @@ import com.lemnt.order.domain.brokerage.model.BrokerageWithdrawFilter;
 import com.lemnt.order.domain.config.gateway.TradeConfigGateway;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * 佣金提现：申请扣除可用佣金，审核通过后钱包或手工到账，驳回返还。
@@ -48,11 +50,29 @@ public class BrokerageWithdrawService {
         }
     }
 
+    /** 先串行锁定会员，再读取已提交的申请。余额变化或配置停用不影响原请求重放。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public Long create(BrokerageWithdrawCreateCmd cmd) {
         require(cmd != null && cmd.memberId() != null && cmd.memberId() > 0, "会员编号不合法");
+        require(cmd.requestNo() != null && cmd.requestNo().matches("[A-Za-z0-9_-]{1,64}"), "提现请求号不合法");
+        BigDecimal price = money(cmd.price());
+        var user = brokerage.lockUser(cmd.memberId());
+        var previous = withdraws.findRequest(cmd.memberId(), cmd.requestNo());
+        if (previous != null) {
+            boolean wallet = previous.type() == TYPE_WALLET;
+            require(
+                    previous.price().compareTo(price) == 0
+                            && previous.type().equals(cmd.type())
+                            && (wallet || (Objects.equals(previous.userName(), cmd.userName())
+                                    && Objects.equals(previous.userAccount(), cmd.userAccount())))
+                            && Objects.equals(previous.qrCodeUrl(), cmd.qrCodeUrl())
+                            && Objects.equals(previous.bankName(), cmd.bankName())
+                            && Objects.equals(previous.bankAddress(), cmd.bankAddress()),
+                    "提现请求号已用于其他申请");
+            return previous.id();
+        }
         var config = configs.get();
         require(config != null && Boolean.TRUE.equals(config.brokerageEnabled()), "分销功能未启用");
-        var user = brokerage.ensure(cmd.memberId());
         require(Boolean.TRUE.equals(user.brokerageEnabled()), "尚未开通分销资格");
         require(
                 cmd.type() != null
@@ -60,7 +80,6 @@ public class BrokerageWithdrawService {
                         && config.brokerageWithdrawTypes().contains(cmd.type()),
                 "提现方式未启用");
         validateFields(cmd);
-        BigDecimal price = money(cmd.price());
         BigDecimal min =
                 config.brokerageWithdrawMinPrice() == null
                         ? BigDecimal.ZERO
@@ -80,6 +99,7 @@ public class BrokerageWithdrawService {
                 withdraws.save(
                         new BrokerageWithdraw(
                                 null,
+                                cmd.requestNo(),
                                 cmd.memberId(),
                                 price,
                                 fee,
@@ -171,6 +191,7 @@ public class BrokerageWithdrawService {
     private BrokerageWithdrawDTO dto(BrokerageWithdraw value) {
         return new BrokerageWithdrawDTO(
                 value.id(),
+                value.requestNo(),
                 value.userId(),
                 value.price(),
                 value.feePrice(),

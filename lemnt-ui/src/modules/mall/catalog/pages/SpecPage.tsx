@@ -1,8 +1,10 @@
+import { findComponentPath } from '@/layouts/navigationDomains';
+import { useSession } from '@/stores/userStore';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
 import { Alert, App, Button, Popconfirm, Result, Space, Tag, Tooltip } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -35,8 +37,10 @@ function SpecManager({ parentId }: { parentId?: string }) {
     title = valueMode ? '规格值' : '商品规格';
   const { can } = usePermission(),
     { message } = App.useApp(),
-    cache = useQueryClient(),
-    navigate = useNavigate();
+    cache = useQueryClient();
+  const menus = useSession((state) => state.menus);
+  const specPath = findComponentPath(menus, 'mall/spec/index');
+  const valuePath = findComponentPath(menus, 'mall/spec-value/index');
   const [filters, setFilters] = useAdminListState<
     Pick<api.SpecFilter, 'name' | 'createTimeStart' | 'createTimeEnd'>
   >('filters', {}, parentId ?? 'specs');
@@ -184,13 +188,10 @@ function SpecManager({ parentId }: { parentId?: string }) {
               {LIST_ACTION.edit}
             </Button>
           )}
-          {!valueMode && can('product:spec-value:list') && (
-            <Button
-              type="link"
-              onClick={() => navigate('/spec-values?specId=' + encodeURIComponent(row.id))}
-            >
+          {!valueMode && valuePath && can('product:spec-value:list') && (
+            <Link to={valuePath + '?specId=' + encodeURIComponent(row.id)}>
               {LIST_ACTION.manageSpecValues}
-            </Button>
+            </Link>
           )}
           {can(prefix + ':remove') && (
             <Popconfirm
@@ -227,7 +228,7 @@ function SpecManager({ parentId }: { parentId?: string }) {
         <Alert
           type="info"
           title={`所属规格：${parent.data?.name ? parent.data.name + '（' + parentId + '）' : parentId}`}
-          action={<Button onClick={() => navigate('/specs')}>返回规格管理</Button>}
+          action={specPath && can('product:spec:list') && <Link to={specPath}>返回规格管理</Link>}
         />
       )}
       {parent.isError && (
@@ -246,6 +247,8 @@ function SpecManager({ parentId }: { parentId?: string }) {
         />
       )}
       <AdminProTable<api.ProductSpec>
+        fitContent
+        workspaceColumns={{ defaultHidden: ['id'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         rememberScope={parentId ?? 'specs'}
@@ -255,7 +258,6 @@ function SpecManager({ parentId }: { parentId?: string }) {
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

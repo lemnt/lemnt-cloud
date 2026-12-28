@@ -34,11 +34,6 @@ public class DeliveryExpressTemplateChargeDO extends BaseDO {
     private String areaIds;
 
     /**
-     * 模板计费方式快照。
-     */
-    private Integer chargeMode;
-
-    /**
      * 首量。
      */
     private BigDecimal startCount;

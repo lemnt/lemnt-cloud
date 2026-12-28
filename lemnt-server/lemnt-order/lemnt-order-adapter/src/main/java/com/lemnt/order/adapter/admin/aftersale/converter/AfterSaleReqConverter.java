@@ -53,6 +53,10 @@ public final class AfterSaleReqConverter {
     public static AfterSalePageQry page(AfterSalePageReq req) {
         return new AfterSalePageQry(
                 req.orderNo(),
+                req.refundNo(),
+                req.memberId(),
+                req.from(),
+                req.to(),
                 req.status(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());

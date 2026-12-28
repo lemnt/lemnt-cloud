@@ -12,15 +12,15 @@ spring:
     active: @profile.active@
   cloud:
     nacos:
-      username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD:123456}
+      username: @nacos.username.default@
+      password: @nacos.password.default@
       discovery:
-        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+        server-addr: @nacos.host.default@:${NACOS_PORT:8848}
         namespace: @profile.active@
         group: DEFAULT_GROUP
         watch-delay: 5000
       config:
-        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+        server-addr: @nacos.host.default@:${NACOS_PORT:8848}
         namespace: @profile.active@
         group: DEFAULT_GROUP
         file-extension: yaml
@@ -33,15 +33,15 @@ spring:
       datasource:
         ds1:
           nacos:
-            server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+            server-addr: @nacos.host.default@:${NACOS_PORT:8848}
             dataId: sentinel-lemnt-gateway
             groupId: DEFAULT_GROUP
             data-type: json
             rule-type: gw-flow
   config:
     import:
-      - optional:nacos:lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
-      - optional:nacos:lemnt-gateway.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
+      - "@nacos.import@lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP"
+      - "@nacos.import@lemnt-gateway.yaml?namespace=@profile.active@&group=DEFAULT_GROUP"
 
   main:
     web-application-type: reactive

@@ -10,7 +10,6 @@ public record DeliveryExpressTemplateCharge(
         Long id,
         Long templateId,
         List<Integer> areaIds,
-        Integer chargeMode,
         BigDecimal startCount,
         Integer startPrice,
         BigDecimal extraCount,

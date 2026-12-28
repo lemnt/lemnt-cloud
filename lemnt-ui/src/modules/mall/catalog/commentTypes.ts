@@ -38,6 +38,7 @@ export interface ProductCommentQuery {
   visible?: boolean;
   replied?: boolean;
   userNickname?: string;
+  orderNo?: string;
   orderId?: string;
   spuName?: string;
   createTimeStart?: string;

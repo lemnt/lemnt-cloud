@@ -6,6 +6,12 @@ import com.lemnt.product.application.product.qry.ProductSpuPageQry;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSkuSpec;
 
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.safety.Safelist;
+
+import java.nio.charset.StandardCharsets;
+
 /** 目录请求转换器。 */
 public final class ProductCatalogReqConverter {
     private ProductCatalogReqConverter() {}
@@ -15,6 +21,24 @@ public final class ProductCatalogReqConverter {
         return value == null || value.isBlank()
                 ? prefix + java.util.UUID.randomUUID().toString().replace("-", "")
                 : value;
+    }
+
+    /** 仅允许图文编辑器需要的标签。保留历史纯文本的换行，按 MySQL TEXT 字节上限校验。 */
+    private static String detail(String value) {
+        if (value == null) {
+            return null;
+        }
+        if (value.matches("(?is).*<[a-z][^>]*>.*")) {
+            Safelist tags = Safelist.basic()
+                    .addTags("img", "h1", "h2", "h3")
+                    .addAttributes("img", "src", "alt")
+                    .addProtocols("img", "src", "http", "https");
+            value = Jsoup.clean(value, "", tags, new Document.OutputSettings().prettyPrint(false));
+        }
+        if (value.getBytes(StandardCharsets.UTF_8).length > 65535) {
+            throw new IllegalArgumentException("商品详情超过 65535 字节，请精简正文");
+        }
+        return value;
     }
 
     /** 分类。 */
@@ -36,7 +60,7 @@ public final class ProductCatalogReqConverter {
                 req.name(),
                 req.categoryId(),
                 req.brandId(),
-                req.description(),
+                detail(req.description()),
                 req.image(),
                 req.skus().stream()
                         .map(
@@ -70,7 +94,9 @@ public final class ProductCatalogReqConverter {
                                                 s.costPrice(),
                                                 s.barCode(),
                                                 s.firstBrokeragePrice(),
-                                                s.secondBrokeragePrice()))
+                                                s.secondBrokeragePrice(),
+                                                s.visible(),
+                                                s.defaultSelected()))
                         .toList(),
                 req.deliveryTypes(),
                 req.deliveryTemplateId(),
@@ -91,7 +117,7 @@ public final class ProductCatalogReqConverter {
                 req.name(),
                 req.categoryId(),
                 req.brandId(),
-                req.description(),
+                detail(req.description()),
                 req.image(),
                 req.skus().stream()
                         .map(
@@ -129,7 +155,9 @@ public final class ProductCatalogReqConverter {
                                                 sku.barCode(),
                                                 null,
                                                 sku.firstBrokeragePrice(),
-                                                sku.secondBrokeragePrice()))
+                                                sku.secondBrokeragePrice(),
+                                                sku.visible(),
+                                                sku.defaultSelected()))
                         .toList(),
                 req.deliveryTypes(),
                 req.deliveryTemplateId(),

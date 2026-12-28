@@ -107,7 +107,7 @@ public class DeliveryManagementService {
                 templates.insert(
                         new DeliveryExpressTemplate(
                                 null, text(cmd.name(), 100), cmd.chargeMode(), cmd.sort()));
-        saveRules(saved.id(), cmd.chargeMode(), cmd.charges(), cmd.frees());
+        saveRules(saved.id(), cmd.charges(), cmd.frees());
         return saved.id();
     }
 
@@ -120,7 +120,7 @@ public class DeliveryManagementService {
         require(templates.lock(cmd.id()) != null, "运费模板不存在");
         validateTemplate(
                 cmd.id(), cmd.name(), cmd.chargeMode(), cmd.sort(), cmd.charges(), cmd.frees());
-        saveRules(cmd.id(), cmd.chargeMode(), cmd.charges(), cmd.frees());
+        saveRules(cmd.id(), cmd.charges(), cmd.frees());
         return templates.update(
                 new DeliveryExpressTemplate(
                         cmd.id(), text(cmd.name(), 100), cmd.chargeMode(), cmd.sort()));
@@ -158,7 +158,6 @@ public class DeliveryManagementService {
 
     private void saveRules(
             Long id,
-            Integer mode,
             List<DeliveryChargeCmd> chargeRows,
             List<DeliveryFreeCmd> freeRows) {
         var oldCharges = charges.byTemplate(id);
@@ -171,7 +170,6 @@ public class DeliveryManagementService {
                             input.id(),
                             id,
                             List.copyOf(input.areaIds()),
-                            mode,
                             input.startCount(),
                             input.startPrice(),
                             input.extraCount(),

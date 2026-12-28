@@ -31,12 +31,19 @@ CREATE TABLE IF NOT EXISTS order_info (
     comment_status BOOLEAN NULL COMMENT '是否已评价，历史未知可为空',
     finish_time DATETIME NULL COMMENT '订单完成时间',
     receive_time DATETIME NULL COMMENT '订单确认收货时间',
+    inventory_confirmed_at DATETIME NULL COMMENT '库存确认时间',
+    shipment_request_no VARCHAR(64) NULL COMMENT '发货请求幂等编号',
+    carrier_code VARCHAR(40) NULL COMMENT '快递公司编码',
+    tracking_no VARCHAR(100) NULL COMMENT '快递运单号',
+    shipped_at DATETIME NULL COMMENT '快递发货时间',
     remark VARCHAR(500) NULL COMMENT '备注说明',
     create_by VARCHAR(64) NULL COMMENT '创建人',
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_by VARCHAR(64) NULL COMMENT '修改人',
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY(id),
+    KEY idx_order_tracking(tracking_no),
+    KEY idx_order_pending_receipt(receive_time,shipped_at),
     UNIQUE KEY uk_trade_order_no(order_no),
     KEY idx_trade_order_member_created(member_id,create_time),
     KEY idx_trade_order_status_created(status,create_time),
@@ -87,6 +94,8 @@ CREATE TABLE IF NOT EXISTS order_brokerage_user (
     brokerage_time DATETIME(3) NULL COMMENT '分销资格开通时间',
     brokerage_price DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '可提现佣金余额，单位元',
     frozen_price DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '冻结佣金余额，单位元',
+    recovery_price DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '待追缴佣金余额，单位元',
+    CONSTRAINT chk_brokerage_recovery CHECK(recovery_price>=0 AND (recovery_price=0 OR brokerage_price=0)),
     KEY idx_brokerage_bind_user(bind_user_id),
     CONSTRAINT chk_brokerage_user_price CHECK(brokerage_price>=0 AND frozen_price>=0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '分销会员及佣金账户';
@@ -99,8 +108,10 @@ CREATE TABLE IF NOT EXISTS order_brokerage_record (
     title VARCHAR(100) NOT NULL COMMENT '标题',
     description VARCHAR(255) NULL COMMENT '描述说明',
     price DECIMAL(19,2) NOT NULL COMMENT '本次佣金变更金额，扣减为负，单位元',
-    total_price DECIMAL(19,2) NOT NULL COMMENT '变更后可用与冻结佣金合计，单位元',
+    total_price DECIMAL(19,2) NOT NULL COMMENT '记账时可用与冻结佣金合计，未扣待追缴，单位元',
     status INT NOT NULL COMMENT '佣金状态：0待结算、1已结算、2已取消',
+    settle_failures INT NOT NULL DEFAULT 0 COMMENT '佣金解冻累计失败次数',
+    retry_after DATETIME(3) NULL COMMENT '失败后下次可重试时间',
     frozen_days INT NULL COMMENT '佣金冻结天数',
     unfreeze_time DATETIME(3) NULL COMMENT '佣金计划解冻时间',
     source_user_level INT NULL COMMENT '来源分销层级，1一级、2二级',
@@ -115,9 +126,10 @@ CREATE TABLE IF NOT EXISTS order_brokerage_record (
 CREATE TABLE IF NOT EXISTS order_brokerage_withdraw (
     id BIGINT NOT NULL PRIMARY KEY COMMENT '主键编号',
     user_id BIGINT NOT NULL COMMENT '会员编号',
+    request_no VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '提现请求号，同一会员重试复用',
     price DECIMAL(19,2) NOT NULL COMMENT '申请提现佣金，单位元',
     fee_price DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '手续费金额，单位元',
-    total_price DECIMAL(19,2) NOT NULL COMMENT '扣除手续费后的实际到账金额，单位元',
+    total_price DECIMAL(19,2) NOT NULL COMMENT '申请时可用佣金，单位元',
     type INT NOT NULL COMMENT '提现方式：1钱包、2银行、3微信收款码、4支付宝收款码',
     user_name VARCHAR(64) NOT NULL COMMENT '提现收款人姓名',
     user_account VARCHAR(128) NOT NULL COMMENT '提现收款账号',
@@ -129,6 +141,7 @@ CREATE TABLE IF NOT EXISTS order_brokerage_withdraw (
     audit_time DATETIME(3) NULL COMMENT '审核时间',
     remark VARCHAR(255) NULL COMMENT '备注说明',
     create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    UNIQUE KEY uk_brokerage_withdraw_request(user_id,request_no),
     KEY idx_brokerage_withdraw_user(user_id,id),
     KEY idx_brokerage_withdraw_status(status,id),
     CONSTRAINT chk_brokerage_withdraw_price CHECK(price>0 AND fee_price>=0 AND fee_price<=price)
@@ -160,7 +173,7 @@ CREATE TABLE IF NOT EXISTS order_item (
     use_point BIGINT NULL COMMENT '分摊至本行的使用积分数量，历史未知为NULL',
     give_point BIGINT NULL COMMENT '分摊至本行的赠送积分数量，历史未知为NULL',
     refunded_quantity INT NULL COMMENT '已成功退款数量，售后首次成功同事务增加，历史未知为NULL',
-    CONSTRAINT chk_trade_item_discount CHECK(discount_amount IS NULL OR (discount_amount>=0 AND discount_amount<=line_amount)),
+    CONSTRAINT chk_order_item_discount_amount CHECK(discount_amount IS NULL OR (discount_amount>=0 AND discount_amount<=unit_price*quantity)),
     CONSTRAINT chk_trade_item_delivery_discount CHECK(delivery_discount_price IS NULL OR
    (delivery_original_price IS NOT NULL AND delivery_discount_price>=0 AND delivery_discount_price<=delivery_original_price)),
     CONSTRAINT chk_trade_item_points CHECK((use_point IS NULL OR use_point>=0) AND (give_point IS NULL OR give_point>=0)),
@@ -178,7 +191,11 @@ CREATE TABLE IF NOT EXISTS order_item (
     product_name VARCHAR(200) NOT NULL COMMENT '商品名称快照',
     unit_price DECIMAL(19,2) NOT NULL COMMENT '商品单价，单位元',
     quantity INT NOT NULL COMMENT '商品数量',
-    line_amount DECIMAL(19,2) NOT NULL COMMENT '商品行原价合计，单位元',
+    commission_unit_price DECIMAL(19,2) NULL COMMENT '建单计佣单价，元；历史行为空',
+    first_fixed DECIMAL(19,2) NULL COMMENT '建单一级每件固定佣金，元',
+    second_fixed DECIMAL(19,2) NULL COMMENT '建单二级每件固定佣金，元',
+    first_earned DECIMAL(19,2) NULL COMMENT '一级原行实发佣金，元；NULL未入账',
+    second_earned DECIMAL(19,2) NULL COMMENT '二级原行实发佣金，元；NULL未入账',
     pay_amount DECIMAL(19,2) NULL COMMENT '商品行实付金额，单位元',
     delivery_price DECIMAL(19,2) NOT NULL DEFAULT 0 COMMENT '分摊至商品行的运费，单位元',
     create_by VARCHAR(64) NULL COMMENT '创建人',
@@ -188,51 +205,17 @@ CREATE TABLE IF NOT EXISTS order_item (
     PRIMARY KEY(id),
     KEY idx_trade_order_item_order(order_id),
     CONSTRAINT fk_trade_order_item_order FOREIGN KEY(order_id) REFERENCES order_info(id),
-    CONSTRAINT chk_trade_order_item_quantity CHECK(quantity>0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='交易订单明细';
-
-CREATE TABLE IF NOT EXISTS order_brokerage_line (
-    order_item_id BIGINT NOT NULL PRIMARY KEY COMMENT '订单明细编号',
-    order_id BIGINT NOT NULL COMMENT '订单编号',
-    commission_unit_price DECIMAL(19,2) NULL COMMENT '建单计佣单价，元；历史行为空',
-    first_fixed DECIMAL(19,2) NULL COMMENT '建单一级每件固定佣金，元',
-    second_fixed DECIMAL(19,2) NULL COMMENT '建单二级每件固定佣金，元',
-    first_earned DECIMAL(19,2) NULL COMMENT '一级原行实发佣金，元；NULL未入账',
-    second_earned DECIMAL(19,2) NULL COMMENT '二级原行实发佣金，元；NULL未入账',
-    KEY idx_brokerage_line_order(order_id),
-    CONSTRAINT fk_brokerage_line_item FOREIGN KEY(order_item_id) REFERENCES order_item(id),
-    CONSTRAINT fk_brokerage_line_order FOREIGN KEY(order_id) REFERENCES order_info(id),
-    CONSTRAINT chk_brokerage_line_fixed CHECK(
+    CONSTRAINT chk_order_item_commission_fixed CHECK(
         (first_fixed IS NULL AND second_fixed IS NULL)
         OR (first_fixed IS NOT NULL AND second_fixed IS NOT NULL AND first_fixed>=0 AND second_fixed>=0)),
-    CONSTRAINT chk_brokerage_line_earned CHECK(first_earned>=0 AND second_earned>=0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单行佣金配置和原入账快照';
-
-CREATE TABLE IF NOT EXISTS order_inventory_confirmation (
-    order_no VARCHAR(40) NOT NULL PRIMARY KEY COMMENT '交易订单业务单号',
-    confirmed_at DATETIME NOT NULL COMMENT '库存确认时间',
-    CONSTRAINT fk_trade_inventory_confirmation_order FOREIGN KEY(order_no) REFERENCES order_info(order_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '交易订单库存确认记录';
-
-CREATE TABLE IF NOT EXISTS order_shipment (
-    order_no VARCHAR(40) NOT NULL PRIMARY KEY COMMENT '交易订单业务单号',
-    request_no VARCHAR(64) NOT NULL COMMENT '请求幂等编号',
-    fingerprint VARCHAR(64) NOT NULL COMMENT '请求内容指纹，用于幂等核对',
-    carrier_code VARCHAR(40) NOT NULL COMMENT '快递公司编码',
-    tracking_no VARCHAR(100) NOT NULL COMMENT '快递运单号',
-    recipient_name VARCHAR(100) NOT NULL COMMENT '收件人姓名',
-    phone VARCHAR(32) NOT NULL COMMENT '联系电话',
-    address VARCHAR(500) NOT NULL COMMENT '收件详细地址快照',
-    shipped_at DATETIME NOT NULL COMMENT '发货时间',
-    received_at DATETIME NULL COMMENT '签收时间',
-    CONSTRAINT fk_trade_shipment_order FOREIGN KEY(order_no) REFERENCES order_info(order_no)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单发货与收件快照';
+    CONSTRAINT chk_order_item_commission_earned CHECK(first_earned>=0 AND second_earned>=0),
+    CONSTRAINT chk_trade_order_item_quantity CHECK(quantity>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='交易订单明细';
 
 CREATE TABLE IF NOT EXISTS order_delivery_express_template_charge (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '编号',
     template_id BIGINT NOT NULL COMMENT '模板编号',
     area_ids LONGTEXT NOT NULL COMMENT '配送区域编号集合',
-    charge_mode INT NOT NULL COMMENT '模板计费方式快照',
     start_count DECIMAL(18,6) NOT NULL COMMENT '首量',
     start_price INT NOT NULL COMMENT '首价，分',
     extra_count DECIMAL(18,6) NOT NULL COMMENT '续量',
@@ -244,7 +227,7 @@ CREATE TABLE IF NOT EXISTS order_delivery_express_template_charge (
     deleted BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否逻辑删除，0否、1是',
     KEY idx_delivery_charge_template(template_id),
     CONSTRAINT fk_delivery_charge_template FOREIGN KEY(template_id) REFERENCES order_delivery_express_template(id),
-    CONSTRAINT chk_delivery_charge_values CHECK(start_count>0 AND extra_count>0 AND start_price>=0 AND extra_price>=0 AND charge_mode IN (1,2,3))
+    CONSTRAINT chk_delivery_charge_values CHECK(start_count>0 AND extra_count>0 AND start_price>=0 AND extra_price>=0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '运费模板区域计费规则';
 
 CREATE TABLE IF NOT EXISTS order_delivery_express_template_free (
@@ -321,12 +304,6 @@ CREATE TABLE IF NOT EXISTS order_after_sale (
    (return_use_point IS NULL OR return_use_point>=0) AND (deduct_give_point IS NULL OR deduct_give_point>=0)),
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
     refund_no VARCHAR(40) NOT NULL COMMENT '售后业务单号',
-    order_id BIGINT NULL COMMENT '交易订单主键编号',
-    sku_id BIGINT NULL COMMENT '商品SKU编号',
-    spu_id BIGINT NULL COMMENT '商品SPU编号',
-    spu_name VARCHAR(200) NULL COMMENT '商品SPU名称快照',
-    specs LONGTEXT NULL COMMENT '申请时原订单规格JSON快照，历史未知为NULL，不读取当前商品回填',
-    pic_url VARCHAR(1024) NULL COMMENT '图片地址',
     refund_time DATETIME NULL COMMENT '退款完成时间',
     audit_user_id BIGINT NULL COMMENT '审核管理员编号',
     create_by VARCHAR(64) NULL COMMENT '创建人',
@@ -337,12 +314,14 @@ CREATE TABLE IF NOT EXISTS order_after_sale (
     UNIQUE KEY uk_after_sale_no(refund_no),
     order_no VARCHAR(40) NOT NULL COMMENT '交易订单业务单号',
     request_no VARCHAR(64) NOT NULL COMMENT '请求幂等编号',
-    member_id BIGINT NOT NULL COMMENT '会员编号',
     payment_no VARCHAR(40) NULL COMMENT '支付业务单号',
     amount DECIMAL(19,2) NOT NULL COMMENT '申请退款金额，单位元',
     reason VARCHAR(500) NOT NULL COMMENT '业务原因说明',
     status VARCHAR(20) NOT NULL DEFAULT 'REQUESTED' COMMENT '售后状态：REQUESTED待审核、REJECTED拒绝、AWAITING_RETURN待寄回、RETURNED已寄回、WAIT_REFUND待退款、RETURN_REJECTED拒收、REFUNDING退款中、REFUNDED已退款、CANCELLED取消',
-    active_order_no VARCHAR(40) NULL COMMENT '处理中售后关联订单号，用于限制同订单活动售后',
+    active_order_no VARCHAR(40) GENERATED ALWAYS AS (
+        CASE WHEN deleted=0 AND status IN ('REQUESTED','AWAITING_RETURN','RETURNED','WAIT_REFUND','REFUNDING')
+             THEN order_no END
+    ) VIRTUAL COMMENT '限制同一订单只能有一笔处理中的售后',
     decision_reason VARCHAR(500) NULL COMMENT '售后处理说明',
     order_item_id BIGINT NULL COMMENT '交易订单明细主键编号',
     quantity INT NULL COMMENT '商品数量',
@@ -363,7 +342,7 @@ CREATE TABLE IF NOT EXISTS order_after_sale (
     CONSTRAINT chk_trade_refund_type CHECK(type IN ('REFUND_ONLY','RETURN_REFUND')),
     CONSTRAINT chk_trade_refund_amount CHECK(amount>=0),
     CONSTRAINT chk_trade_refund_status CHECK(status IN ('REQUESTED','REJECTED','AWAITING_RETURN','RETURNED','WAIT_REFUND','RETURN_REJECTED','REFUNDING','REFUNDED','CANCELLED'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单售后申请及商品快照';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单售后申请及退款信息';
 
 CREATE TABLE IF NOT EXISTS order_item_promotion (
     id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键编号',

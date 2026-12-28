@@ -8,6 +8,7 @@ export interface BrokerageUser {
   brokerageEnabled: boolean;
   brokeragePrice: string;
   frozenPrice: string;
+  recoveryPrice: string;
   firstLevelCount: number;
   secondLevelCount: number;
   nickname: string | null;
@@ -32,6 +33,7 @@ export interface BrokerageRecord {
   createTime: string | null;
 }
 export interface BrokerageWithdraw {
+  requestNo?: string | null;
   id: string;
   userId: string;
   price: string;
@@ -102,6 +104,7 @@ function user(raw: unknown): BrokerageUser {
     brokerageEnabled: v.brokerageEnabled,
     brokeragePrice: money(v.brokeragePrice),
     frozenPrice: money(v.frozenPrice),
+    recoveryPrice: money(v.recoveryPrice),
     firstLevelCount: v.firstLevelCount as number,
     secondLevelCount: v.secondLevelCount as number,
     nickname: optional(v.nickname, '会员昵称'),
@@ -135,6 +138,7 @@ function withdraw(raw: unknown): BrokerageWithdraw {
   if (!Number.isInteger(v.type) || !Number.isInteger(v.status)) throw Error('提现单不合法');
   return {
     id: id(v.id),
+    requestNo: optional(v.requestNo, '提现请求号'),
     userId: id(v.userId, '会员编号'),
     price: money(v.price),
     feePrice: money(v.feePrice),

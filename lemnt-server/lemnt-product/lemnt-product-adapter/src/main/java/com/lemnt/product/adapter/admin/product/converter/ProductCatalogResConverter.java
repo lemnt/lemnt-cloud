@@ -49,7 +49,9 @@ public final class ProductCatalogResConverter {
                         value.barCode(),
                         value.salesCount(),
                         value.firstBrokeragePrice(),
-                        value.secondBrokeragePrice());
+                        value.secondBrokeragePrice(),
+                        value.visible(),
+                        value.defaultSelected());
     }
 
     /**

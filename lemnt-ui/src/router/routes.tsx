@@ -89,6 +89,16 @@ export const pages: Record<string, ComponentType> = {
       default: m.BrokeragePage,
     })),
   ),
+  'trade/brokerage/records': lazy(() =>
+    import('../modules/trade/brokerage/pages/BrokeragePage').then((m) => ({
+      default: m.BrokerageRecordsPage,
+    })),
+  ),
+  'trade/brokerage/withdraws': lazy(() =>
+    import('../modules/trade/brokerage/pages/BrokeragePage').then((m) => ({
+      default: m.BrokerageWithdrawsPage,
+    })),
+  ),
   'trade/payment/index': lazy(() =>
     import('../modules/trade/payment/pages/PaymentPage').then((m) => ({ default: m.PaymentPage })),
   ),

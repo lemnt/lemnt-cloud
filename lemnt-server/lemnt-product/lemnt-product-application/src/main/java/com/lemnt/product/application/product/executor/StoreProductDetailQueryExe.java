@@ -77,7 +77,8 @@ public class StoreProductDetailQueryExe {
                                                 s.volume(),
                                                 s.marketPrice() == null
                                                         ? null
-                                                        : money(s.marketPrice())))
+                                                        : money(s.marketPrice()),
+                                                Boolean.TRUE.equals(s.defaultSelected())))
                         .toList(),
                 sales,
                 v.introduction(),

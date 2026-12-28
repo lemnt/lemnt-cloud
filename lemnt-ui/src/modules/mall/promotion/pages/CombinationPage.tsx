@@ -143,6 +143,7 @@ export function CombinationActivityPage() {
         />
       )}
       <AdminProTable<CombinationActivity>
+        fitContent
         workspaceColumns={{}}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
@@ -298,6 +299,7 @@ export function CombinationRecordPage() {
   return (
     <AdminListPage title="拼团记录">
       <AdminProTable<CombinationRecord>
+        fitContent
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}

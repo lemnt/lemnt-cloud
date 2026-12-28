@@ -1,29 +1,18 @@
+import { MemberQuickLink } from '@/modules/member/account/components/MemberQuickLink';
+import { fulfillmentColumns } from '../components/fulfillmentColumns';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
-import { useSession } from '@/stores/userStore';
 import { getMemberBriefs } from '@/modules/member/account/api/memberApi';
 import { memberKeys } from '@/modules/member/account/types';
-import { businessDetailPath } from '@/shared/components/BusinessDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
 import { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
-import {
-  Alert,
-  App,
-  Button,
-  Card,
-  Descriptions,
-  Result,
-  Space,
-  Spin,
-  Form,
-  AutoComplete,
-} from 'antd';
+import { Alert, App, Button, Result, Space, Form, AutoComplete } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
-import { AdminStateTag } from '@/shared/components/AdminStateTag';
+import { FulfillmentStatus } from '../components/FulfillmentStatus';
 import { OrderQuickPanel } from '../components/OrderQuickPanel';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
@@ -32,14 +21,13 @@ import { fenToYuan, yuanToFen } from '@/shared/money';
 import { getExpressOptions } from '../../delivery/api/deliveryApi';
 import { checkoutStatusEnum } from '../../../mall/checkout/constants';
 import { checkoutKeys } from '../../../mall/checkout/hooks/checkoutKeys';
-import { canShip, fulfillmentKeys } from '../constants';
+import { canShip, fulfillmentHint, fulfillmentKeys, statusTabItems } from '../constants';
 import {
   getOrders,
   getOrderStatistics,
   orderStatisticsFilter,
   getOrderStatusCounts,
   orderStatusCountsFilter,
-  getOrderWorkload,
   shipOrder,
   adjustOrderPrice,
   adjustOrderAddress,
@@ -51,7 +39,8 @@ export function normalizeOrderPrice(value: string) {
   return fenToYuan(fen);
 }
 
-type Operation = { kind: 'ship'; orderNo: string; requestNo: string };
+type ShipmentTarget = Pick<OrderSummary, 'orderNo' | 'deliveryType'>;
+type Operation = ShipmentTarget & { requestNo: string };
 export default function OrderFulfillmentPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
@@ -59,7 +48,6 @@ export default function OrderFulfillmentPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const menus = useSession((state) => state.menus);
   const [trackingState, setTrackingState] = useAdminListState<{ anchor: string; value?: string }>(
     'tracking-filter',
     { anchor: '' },
@@ -118,7 +106,10 @@ export default function OrderFulfillmentPage() {
   const [operation, setOperation] = useState<Operation>();
   const [quickOrder, setQuickOrder] = useState<OrderSummary>();
   const [selected, setSelected] = useState<string[]>([]);
-  const [shipQueue, setShipQueue] = useState<string[]>([]);
+  const [shipQueue, setShipQueue] = useState<ShipmentTarget[]>([]);
+  function beginShipment({ orderNo, deliveryType }: ShipmentTarget) {
+    setOperation({ orderNo, deliveryType, requestNo: crypto.randomUUID() });
+  }
   const [priceOrder, setPriceOrder] = useState<OrderSummary>();
   const [addressOrder, setAddressOrder] = useState<OrderSummary>();
   const rows = useQuery({
@@ -142,12 +133,6 @@ export default function OrderFulfillmentPage() {
     queryFn: () => getOrderStatusCounts(countsFilter),
     enabled: can('trade:fulfillment:list'),
   });
-  const countLabel = (state: string) =>
-    counts.isSuccess
-      ? state === 'all'
-        ? counts.data.total
-        : (counts.data.counts[state] ?? 0)
-      : '—';
   const selectedEligible = (rows.data?.records ?? []).filter(
     (row) => selected.includes(row.orderNo) && canShip(row),
   );
@@ -159,9 +144,9 @@ export default function OrderFulfillmentPage() {
       rows.isFetching
     )
       return;
-    const [first, ...remaining] = selectedEligible.map((row) => row.orderNo);
+    const [first, ...remaining] = selectedEligible;
     setShipQueue(remaining);
-    setOperation({ kind: 'ship', orderNo: first, requestNo: crypto.randomUUID() });
+    beginShipment(first);
   }
   const statisticsFilter = orderStatisticsFilter(query);
   const canSeeStatistics = can('trade:fulfillment:list') && can('trade:order:summary');
@@ -169,13 +154,6 @@ export default function OrderFulfillmentPage() {
     queryKey: fulfillmentKeys.orderStatistics(statisticsFilter),
     queryFn: () => getOrderStatistics(statisticsFilter),
     enabled: canSeeStatistics,
-  });
-  const canSeeWorkload =
-    can('trade:fulfillment:list') && can('trade:after-sale:list') && can('trade:brokerage:list');
-  const workload = useQuery({
-    queryKey: fulfillmentKeys.orderWorkload,
-    queryFn: getOrderWorkload,
-    enabled: canSeeWorkload,
   });
   const carriers = useQuery({
     queryKey: ['delivery', 'expresses', 'shipment-options'],
@@ -231,20 +209,7 @@ export default function OrderFulfillmentPage() {
         const brief = can('member:user:query')
           ? members.data?.find((item) => item.id === row.memberId)
           : undefined;
-        const to = businessDetailPath('member', row.memberId, menus, can);
-        return (
-          <AdminEntityCell
-            title={brief?.nickname || row.memberId}
-            description={brief?.nickname ? row.memberId : undefined}
-            image={brief ? brief.avatar : undefined}
-            compact
-            avatar
-            multiline
-            onDetail={
-              to ? () => navigate(to, { state: { businessOrigin: location.pathname } }) : undefined
-            }
-          />
-        );
+        return <MemberQuickLink id={row.memberId} brief={brief} />;
       },
     },
     {
@@ -270,23 +235,18 @@ export default function OrderFulfillmentPage() {
       width: 126,
       render: (_, row) => (
         <Space orientation="vertical" size={3}>
-          <AdminStateTag
-            tone={
-              row.status === 'COMPLETED'
-                ? 'success'
-                : row.status === 'PAID' || row.status === 'PENDING_PAYMENT'
-                  ? 'warning'
-                  : row.status === 'CLOSED'
-                    ? 'default'
-                    : 'processing'
-            }
-          >
-            {checkoutStatusEnum[row.status].text}
-          </AdminStateTag>
-          <span className={styles.statusNote}>
-            {row.inventoryConfirmed ? '库存已确认' : '库存未确认'}
-          </span>
-          {row.activeRefund && <AdminStateTag tone="error">售后处理中</AdminStateTag>}
+          <FulfillmentStatus status={row.status} />
+          {row.activeRefund && can('trade:after-sale:list') ? (
+            <Button
+              type="link"
+              size="small"
+              onClick={() => navigate('/trade/refund?orderNo=' + encodeURIComponent(row.orderNo))}
+            >
+              查看售后
+            </Button>
+          ) : (
+            <span className={styles.statusNote}>{fulfillmentHint(row)}</span>
+          )}
         </Space>
       ),
     },
@@ -317,17 +277,10 @@ export default function OrderFulfillmentPage() {
     {
       title: '操作',
       valueType: 'option',
-      fixed: 'right',
-      width: 190,
+      width: 154,
       render: (_, row) => [
         can('trade:fulfillment:ship') && canShip(row) && (
-          <Button
-            key="ship"
-            type="link"
-            onClick={() =>
-              setOperation({ kind: 'ship', orderNo: row.orderNo, requestNo: crypto.randomUUID() })
-            }
-          >
+          <Button key="ship" type="link" onClick={() => beginShipment(row)}>
             {LIST_ACTION.ship}
           </Button>
         ),
@@ -337,6 +290,7 @@ export default function OrderFulfillmentPage() {
           </Button>
         ),
         can('trade:order:update') &&
+          row.deliveryType !== 2 &&
           (row.status === 'PENDING_PAYMENT' || row.status === 'PAID') && (
             <Button key="address" type="link" onClick={() => setAddressOrder(row)}>
               {LIST_ACTION.changeAddress}
@@ -348,12 +302,7 @@ export default function OrderFulfillmentPage() {
   if (!can('trade:fulfillment:list')) return <Result status="403" title="无订单列表权限" />;
   return (
     <AdminListPage title="订单管理">
-      <Space orientation="vertical" size="middle" className={styles.stack}>
-        <Alert
-          title="发货前需支付及库存确认完成。待处理退款申请会阻止发货；申请不代表已退款。"
-          type="info"
-          showIcon
-        />
+      <div className={styles.stack}>
         {counts.isError && (
           <Alert
             type="warning"
@@ -368,106 +317,31 @@ export default function OrderFulfillmentPage() {
             action={<Button onClick={() => members.refetch()}>重试</Button>}
           />
         )}
-        {canSeeWorkload &&
-          (workload.isError ? (
+        {canSeeStatistics &&
+          (statistics.isError ? (
             <Alert
-              type="error"
-              title="交易待办读取失败"
-              action={<Button onClick={() => void workload.refetch()}>重试</Button>}
+              type="warning"
+              title="汇总读取失败"
+              action={<Button onClick={() => void statistics.refetch()}>重试</Button>}
             />
           ) : (
-            <Card size="small" title="交易待办（全局）" className={styles.compactSummary}>
-              <Spin spinning={workload.isFetching}>
-                <Descriptions
-                  size="small"
-                  column={{ xs: 2, sm: 2, md: 4 }}
-                  items={[
-                    { key: 'ship', label: '待发货', children: workload.data?.shipments ?? '—' },
-                    { key: 'pickup', label: '待自提', children: workload.data?.pickups ?? '—' },
-                    {
-                      key: 'after',
-                      label: '售后待审核',
-                      children: workload.data?.afterSales ?? '—',
-                    },
-                    {
-                      key: 'withdrawal',
-                      label: '提现待审核',
-                      children: workload.data?.withdrawals ?? '—',
-                    },
-                  ]}
-                />
-              </Spin>
-            </Card>
+            <Space wrap size="large" className={styles.summary}>
+              <span>订单数 {statistics.data?.orderCount ?? '—'} 笔</span>
+              <span>应付金额 ¥{statistics.data?.orderPayPrice ?? '—'}</span>
+            </Space>
           ))}
-        {canSeeStatistics && (
-          <Card
-            size="small"
-            className={styles.compactSummary}
-            title={
-              Object.keys(statisticsFilter).length
-                ? '当前筛选订单汇总（含所有符合条件的订单）'
-                : '全部订单汇总'
-            }
-          >
-            <Spin spinning={statistics.isFetching}>
-              {statistics.isError ? (
-                <Alert
-                  type="error"
-                  title="订单汇总读取失败"
-                  action={<Button onClick={() => void statistics.refetch()}>重试</Button>}
-                />
-              ) : (
-                <Descriptions
-                  size="small"
-                  column={{ xs: 2, md: 4 }}
-                  items={[
-                    {
-                      key: 'orders',
-                      label: '订单数',
-                      children: statistics.data?.orderCount ?? '—',
-                    },
-                    {
-                      key: 'pay',
-                      label: '订单应付（元）',
-                      children: statistics.data?.orderPayPrice ?? '—',
-                    },
-                    {
-                      key: 'refunds',
-                      label: '成功支付退款笔数',
-                      children: statistics.data?.afterSaleCount ?? '—',
-                    },
-                    {
-                      key: 'refund',
-                      label: '成功支付退款（元）',
-                      children: statistics.data?.afterSalePrice ?? '—',
-                    },
-                  ]}
-                />
-              )}
-            </Spin>
-          </Card>
-        )}
-        <div
-          className={
-            quickOrder && can('trade:fulfillment:query') ? styles.orderWorkspace : styles.orderList
-          }
-        >
+        <div className={styles.orderList}>
           <AdminProTable<OrderSummary>
             knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
             statusTabs={{
               activeKey: query.status ?? 'all',
-              items: [
-                { key: 'all', label: `全部（${countLabel('all')}）` },
-                ...Object.entries(checkoutStatusEnum).map(([key, value]) => ({
-                  key,
-                  label: `${value.text}（${countLabel(key)}）`,
-                })),
-              ],
+              items: statusTabItems(checkoutStatusEnum, counts.isSuccess ? counts.data : undefined),
               onChange: (key) =>
                 setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 }),
             }}
+            scroll={{ x: '100%' }}
             rowKey="orderNo"
-            columns={columns}
+            columns={fulfillmentColumns(columns)}
             dataSource={rows.data?.records ?? []}
             loading={rows.isFetching}
             rowSelection={
@@ -504,7 +378,7 @@ export default function OrderFulfillmentPage() {
                 : undefined
             }
             workspaceColumns={{
-              defaultHidden: ['inventoryConfirmed', 'activeRefund', 'createTime'],
+              defaultHidden: ['inventoryConfirmed', 'activeRefund', 'createTime', 'trackingNo'],
             }}
             options={{ reload: false }}
             search={{ span: { xs: 24, sm: 12, md: 12, lg: 8, xl: 6, xxl: 6 } }}
@@ -517,7 +391,6 @@ export default function OrderFulfillmentPage() {
                   void counts.refetch();
                   if (can('member:user:query') && memberIds.length) void members.refetch();
                   if (canSeeStatistics) void statistics.refetch();
-                  if (canSeeWorkload) void workload.refetch();
                 }}
               >
                 刷新
@@ -571,18 +444,16 @@ export default function OrderFulfillmentPage() {
                   state: { returnSearch: location.search },
                 })
               }
-              onShip={(orderNo) =>
-                setOperation({ kind: 'ship', orderNo, requestNo: crypto.randomUUID() })
-              }
+              onShip={beginShipment}
             />
           )}
         </div>
-      </Space>
-      {operation?.kind === 'ship' && (
+      </div>
+      {operation && (
         <AdminModalForm<Omit<ShipmentRequest, 'requestNo'>>
           key={operation.requestNo}
           title={shipQueue.length ? `登记发货 · 剩余 ${shipQueue.length + 1} 单` : '登记发货'}
-          description={`当前订单：${operation.orderNo}。每笔订单必须单独确认物流，不会自动提交下一笔。物流不可改写；若请求失败请先核验结果。`}
+          description={`当前订单：${operation.orderNo}。${operation.deliveryType === 1 ? '将使用订单收件信息。' : '请核对收件信息。'}提交后不能修改物流。`}
           open
           onOpenChange={(open) => {
             if (!open) {
@@ -614,7 +485,7 @@ export default function OrderFulfillmentPage() {
               const [next, ...remaining] = shipQueue;
               if (next && can('trade:fulfillment:ship')) {
                 setShipQueue(remaining);
-                setOperation({ kind: 'ship', orderNo: next, requestNo: crypto.randomUUID() });
+                beginShipment(next);
                 // Change the modal key instead of auto-closing the next independently confirmed order.
                 return false;
               }
@@ -661,24 +532,35 @@ export default function OrderFulfillmentPage() {
             rules={[{ required: true, whitespace: true }]}
             fieldProps={{ maxLength: 100 }}
           />
-          <ProFormText
-            name="recipientName"
-            label="历史订单补填收件人（新订单使用下单快照）"
-            rules={[{ whitespace: true }]}
-            fieldProps={{ maxLength: 100 }}
-          />
-          <ProFormText
-            name="phone"
-            label="联系电话"
-            rules={[{ pattern: /^[+0-9() -]{5,32}$/, message: '请输入合法联系电话' }]}
-            fieldProps={{ maxLength: 32 }}
-          />
-          <ProFormTextArea
-            name="address"
-            label="详细地址"
-            rules={[{ whitespace: true }]}
-            fieldProps={{ maxLength: 500, showCount: true }}
-          />
+          {operation.deliveryType !== 1 && (
+            <>
+              {' '}
+              <ProFormText
+                name="recipientName"
+                label="收件人"
+                rules={[{ required: operation.deliveryType === null, whitespace: true }]}
+                fieldProps={{ maxLength: 100 }}
+              />
+              <ProFormText
+                name="phone"
+                label="联系电话"
+                rules={[
+                  {
+                    required: operation.deliveryType === null,
+                    pattern: /^[+0-9() -]{5,32}$/,
+                    message: '请输入合法联系电话',
+                  },
+                ]}
+                fieldProps={{ maxLength: 32 }}
+              />
+              <ProFormTextArea
+                name="address"
+                label="详细地址"
+                rules={[{ required: operation.deliveryType === null, whitespace: true }]}
+                fieldProps={{ maxLength: 500, showCount: true }}
+              />
+            </>
+          )}
         </AdminModalForm>
       )}
       {priceOrder && (

@@ -15,11 +15,7 @@ public final class OrderManagementResConverter {
      * 统计精度沿用统一金额序列化。
      */
     public static OrderStatisticsRes statistics(OrderStatisticsDTO value) {
-        return new OrderStatisticsRes(
-                value.orderCount(),
-                value.orderPayPrice().setScale(2),
-                value.afterSaleCount(),
-                value.afterSalePrice().setScale(2));
+        return new OrderStatisticsRes(value.orderCount(), value.orderPayPrice().setScale(2));
     }
 
     /**

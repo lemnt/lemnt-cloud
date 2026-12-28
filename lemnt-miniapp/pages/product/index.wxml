@@ -76,7 +76,8 @@
     </view>
     <view class="card">
       <view class="section-title">商品详情</view>
-      <view class="description product-description">{{product.description || '暂无商品描述'}}</view>
+      <rich-text wx:if="{{detailHtml}}" nodes="{{detailHtml}}"/>
+      <view wx:else class="description product-description">{{product.description || '暂无商品描述'}}</view>
     </view>
     <button class="text-button" bindtap="reload" loading="{{loading}}" disabled="{{loading || !ready}}">刷新商品信息</button>
   </view>

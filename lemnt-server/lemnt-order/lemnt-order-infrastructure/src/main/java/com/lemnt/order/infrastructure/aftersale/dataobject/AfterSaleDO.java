@@ -1,6 +1,7 @@
 package com.lemnt.order.infrastructure.aftersale.dataobject;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -35,21 +36,27 @@ public class AfterSaleDO extends BaseDO {
     /**
      * 订单数值主键。
      */
+    @TableField(exist = false)
     private Long orderId;
 
     /**
      * 原订单SKU及SPU快照，不查询当前商品补写。
      */
+    @TableField(exist = false)
     private Long skuId;
 
+    @TableField(exist = false)
     private Long spuId;
+    @TableField(exist = false)
     private String spuName;
 
     /**
      * 原订单规格名称和值JSON。
      */
+    @TableField(exist = false)
     private String specs;
 
+    @TableField(exist = false)
     private String picUrl;
 
     /**
@@ -70,6 +77,7 @@ public class AfterSaleDO extends BaseDO {
 
     private String orderNo;
     private String requestNo;
+    @TableField(exist = false)
     private Long memberId;
     private String paymentNo;
     private BigDecimal amount;
@@ -78,11 +86,6 @@ public class AfterSaleDO extends BaseDO {
     private String decisionReason;
     private LocalDateTime requestedAt;
     private LocalDateTime decidedAt;
-
-    /**
-     * 正在退款的订单号。
-     */
-    private String activeOrderNo;
 
     private Long orderItemId;
     private Integer quantity;

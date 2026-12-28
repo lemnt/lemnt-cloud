@@ -1,26 +1,87 @@
 .stack {
-  width: 100%;
-}
-
-.orderWorkspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
-  align-items: start;
-  gap: 14px;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
-.orderList,
-.orderWorkspace > * {
+.orderList {
   min-width: 0;
+  container-type: inline-size;
 }
 
-.quickPanel {
-  min-width: 0;
-  position: sticky;
-  top: 76px;
+.orderList :global(.ant-table-cell) {
+  overflow-wrap: anywhere;
 }
 
+.orderList :global(.ant-table-cell) a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 1320px) {
+  .orderList :global(col:not(.ant-table-selection-col)) {
+    width: auto !important;
+  }
+}
+
+@container (max-width: 820px) {
+  .orderList :global(.ant-table-content) table,
+  .orderList :global(.ant-table-tbody) {
+    display: block;
+    width: 100%;
+  }
+
+  .orderList :global(.ant-table-content) colgroup,
+  .orderList :global(.ant-table-thead) th:not(:global(.ant-table-selection-column)) {
+    display: none;
+  }
+
+  .orderList :global(.ant-table-tbody) > tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
+    border-bottom: 1px solid var(--ant-color-border-secondary);
+    padding-block: 8px;
+  }
+
+  .orderList :global(.ant-table-tbody) > tr > td:global(.ant-table-cell) {
+    min-width: 0;
+    height: auto;
+    border: 0;
+    text-align: left !important;
+    padding-block: 6px;
+  }
+
+  .orderList :global(.ant-table-selection-column) {
+    grid-column: 1/-1;
+  }
+
+  .orderList td[aria-label]::before {
+    content: attr(aria-label);
+    display: block;
+    font-size: 12px;
+    color: var(--ant-color-text-secondary);
+    margin-bottom: 4px;
+  }
+}
+@container (max-width: 980px) {
+  .orderList
+    :global(.ant-pro-query-filter-row)
+    > :global(.ant-col):has(:global(.ant-pro-query-filter-actions)) {
+    flex: 1 0 240px;
+    max-width: 100%;
+    margin-inline-start: 0;
+  }
+}
+@container (max-width: 560px) {
+  .orderList :global(.ant-pro-query-filter-row) > :global(.ant-col) {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-inline-start: 0;
+  }
+  .orderList :global(.ant-pro-query-filter-actions .ant-space) {
+    flex-wrap: wrap;
+  }
+}
 .quickBody {
   display: flex;
   flex-direction: column;
@@ -70,24 +131,82 @@
   padding-top: 12px;
 }
 
-@media (max-width: 991px) {
-  .orderWorkspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .statusNote {
   color: var(--ant-color-text-secondary);
   line-height: 16px;
   font-size: 12px;
 }
-.compactSummary :global(.ant-card-head) {
-  min-height: 36px;
-}
-.compactSummary :global(.ant-card-body) {
-  padding-block: 10px;
-}
-.compactSummary :global(.ant-descriptions-item-content) {
+.summary {
+  width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  padding: 10px 16px;
+  background: var(--ant-color-bg-container);
+  border-radius: 8px;
+}
+.lines {
+  container-type: inline-size;
+}
+.item,
+.promotion {
+  padding-block: 16px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+.item:last-child,
+.promotion:last-child {
+  border-bottom: 0;
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  font-variant-numeric: tabular-nums;
+}
+.item details {
+  grid-column: 1/-1;
+}
+.item summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.secondary {
+  color: var(--ant-color-text-secondary);
+  font-size: 13px;
+}
+.product {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.product > :global(.ant-image) {
+  flex: none;
+}
+.product > div {
+  min-width: 0;
+}
+.allocation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.log,
+.quickBody {
+  overflow-wrap: anywhere;
+}
+@container (max-width:700px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .item > :first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 640px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

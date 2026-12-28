@@ -29,6 +29,7 @@ export interface AdminDateRange {
 }
 
 interface AdminDateRangeFilterProps {
+  initialRange?: AdminDateRange;
   onFinish: (range: AdminDateRange) => void;
   loading?: boolean;
 }
@@ -46,12 +47,17 @@ export function recentDateRange(days: 1 | 7 | 30, now = new Date()): AdminDateRa
 }
 
 /** 保留 YYYY-MM-DD 传输契约；快捷区间由用户点击确认。 */
-export function AdminDateRangeFilter({ onFinish, loading = false }: AdminDateRangeFilterProps) {
+export function AdminDateRangeFilter({
+  initialRange,
+  onFinish,
+  loading = false,
+}: AdminDateRangeFilterProps) {
   const [form] = Form.useForm<AdminDateRange>();
   return (
     <ProCard size="small" variant="outlined" className={styles.filterCard}>
       <Form<AdminDateRange>
         form={form}
+        initialValues={initialRange}
         layout="vertical"
         className={styles.filter}
         onFinish={onFinish}
@@ -89,6 +95,7 @@ export function AdminDateRangeFilter({ onFinish, loading = false }: AdminDateRan
             {([1, 7, 30] as const).map((days) => (
               <Button
                 key={days}
+                title={days === 1 ? '今天' : '含今天在内的最近' + days + '天'}
                 disabled={loading}
                 onClick={() => {
                   const range = recentDateRange(days);

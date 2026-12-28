@@ -90,13 +90,22 @@ public class BrokerageRecordGatewayImpl implements BrokerageRecordGateway {
     }
 
     @Override
+    public void deferSettlement(Long id) {
+        mapper.deferSettlement(id);
+    }
+
+    @Override
     public List<BrokerageRecord> due(Integer status, LocalDateTime now, int limit) {
         return mapper
                 .selectList(
                         Wrappers.<BrokerageRecordDO>lambdaQuery()
                                 .eq(BrokerageRecordDO::getStatus, status)
                                 .le(BrokerageRecordDO::getUnfreezeTime, now)
+                                .and(q -> q.isNull(BrokerageRecordDO::getRetryAfter)
+                                        .or().le(BrokerageRecordDO::getRetryAfter, now))
+                                .orderByAsc(BrokerageRecordDO::getSettleFailures)
                                 .orderByAsc(BrokerageRecordDO::getUnfreezeTime)
+                                .orderByAsc(BrokerageRecordDO::getId)
                                 .last("LIMIT " + limit))
                 .stream()
                 .map(BrokerageConverter::record)
@@ -110,6 +119,7 @@ public class BrokerageRecordGatewayImpl implements BrokerageRecordGateway {
                         Wrappers.<BrokerageRecordDO>lambdaUpdate()
                                 .eq(BrokerageRecordDO::getId, id)
                                 .eq(BrokerageRecordDO::getStatus, expected)
+                                .set(BrokerageRecordDO::getRetryAfter, null)
                                 .set(BrokerageRecordDO::getStatus, next))
                 == 1;
     }

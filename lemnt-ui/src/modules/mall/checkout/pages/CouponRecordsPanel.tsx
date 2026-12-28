@@ -80,6 +80,7 @@ export default function CouponRecordsPanel() {
   ];
   return (
     <AdminProTable<CouponManagementRecord>
+      fitContent
       workspaceColumns={{ defaultHidden: ['templateId', 'terms-validFrom', 'useTime', 'orderNo'] }}
       rememberContext="main"
       headerTitle="发券记录"

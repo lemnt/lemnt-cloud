@@ -1,5 +1,5 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { ActivityLifecycleTag } from './activityListPresentation';
-import { Table } from 'antd';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { SeckillActivity, SeckillConfig } from '../types';
@@ -67,7 +67,6 @@ export function SeckillActivityDetails({
               <AdminDetailSection title="SKU秒杀规则">
                 <Table
                   size="small"
-                  scroll={{ x: 'max-content' }}
                   rowKey="skuId"
                   pagination={false}
                   dataSource={value.products}

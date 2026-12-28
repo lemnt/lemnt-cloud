@@ -12,6 +12,25 @@
     <packaging>pom</packaging>
     <description>lemnt-cloud微服务与商城业务服务</description>
 
+    <!-- 生产包只引用部署环境变量，不能回退到本地 Nacos 或跳过远程配置。 -->
+    <properties>
+        <nacos.import>optional:nacos:</nacos.import>
+        <nacos.username.default>${NACOS_USERNAME:nacos}</nacos.username.default>
+        <nacos.password.default>${NACOS_PASSWORD:123456}</nacos.password.default>
+        <nacos.host.default>${NACOS_HOST:127.0.0.1}</nacos.host.default>
+    </properties>
+    <profiles>
+        <profile>
+            <id>prod</id>
+            <properties>
+                <nacos.import>nacos:</nacos.import>
+                <nacos.username.default>${NACOS_USERNAME}</nacos.username.default>
+                <nacos.password.default>${NACOS_PASSWORD}</nacos.password.default>
+                <nacos.host.default>${NACOS_HOST}</nacos.host.default>
+            </properties>
+        </profile>
+    </profiles>
+
     <modules>
         <module>lemnt-auth</module>
         <module>lemnt-gateway</module>

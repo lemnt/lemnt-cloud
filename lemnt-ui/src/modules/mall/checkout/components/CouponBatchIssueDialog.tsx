@@ -1,3 +1,5 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -8,7 +10,6 @@ import {
   InputNumber,
   Modal,
   Space,
-  Table,
   Typography,
 } from 'antd';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -468,7 +469,14 @@ export function CouponBatchIssueDialog({
               scroll={{ y: 260 }}
               dataSource={resultRows}
               columns={[
-                { title: '会员编号', dataIndex: 'memberId', width: 200 },
+                {
+                  title: '会员编号',
+                  dataIndex: 'memberId',
+                  render: (_, row) => (
+                    <BusinessDetailLink target="member" value={String(row.memberId)} />
+                  ),
+                  width: 200,
+                },
                 { title: '结果', dataIndex: 'status', width: 90 },
                 {
                   title: '已发券编号 / 原因',

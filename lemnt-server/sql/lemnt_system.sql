@@ -544,3 +544,36 @@ INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES (1, 1);
 COMMIT;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- 分销管理，列表读取与交易配置沿用原有接口权限。
+INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,menu_type,perms,icon,is_cache,create_by,create_time) VALUES
+(2286,'分销',0,17,'commerce/brokerage',NULL,'M','','peoples',0,'admin',CURRENT_TIMESTAMP),
+(2249,'分销员',2286,1,'/trade/brokerage','trade/brokerage/index','C','trade:brokerage:list','user',0,'admin',CURRENT_TIMESTAMP),
+(2287,'佣金记录',2286,2,'/trade/brokerage-records','trade/brokerage/records','C','trade:brokerage:list','list',0,'admin',CURRENT_TIMESTAMP),
+(2288,'提现审核',2286,3,'/trade/brokerage-withdraws','trade/brokerage/withdraws','C','trade:brokerage:list','money',0,'admin',CURRENT_TIMESTAMP),
+(2289,'分销配置',2286,4,'/trade/brokerage-config','trade/brokerage/config','C','trade:config:query','setting',0,'admin',CURRENT_TIMESTAMP),
+(2250,'分销关系修改及解冻',2249,1,'',NULL,'F','trade:brokerage:update','#',0,'admin',CURRENT_TIMESTAMP),
+(2251,'分销提现审核',2288,1,'',NULL,'F','trade:brokerage:audit','#',0,'admin',CURRENT_TIMESTAMP);
+
+-- 订单与售后管理共用一级目录，按钮权限按页面归属。
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `route_name`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
+(2276,'订单',0,11,'commerce/order',NULL,NULL,'',1,0,'M','0','1','','list','migration','2026-12-24 16:40:24','',NULL,''),
+(2257,'订单改价改址',2065,49,'',NULL,NULL,'',1,0,'F','0','1','trade:order:update','shopping','migration','2026-11-01 17:14:51','','2026-11-01 17:44:00',''),
+(2113,'售后退款确认',2070,55,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:refund','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2112,'退货收货拒绝',2070,54,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:refuse','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2111,'退货收货确认',2070,53,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:receive','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2110,'退货物流登记',2070,52,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:return','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2109,'售后申请拒绝',2070,51,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:reject','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2108,'售后申请同意',2070,50,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:agree','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2107,'售后申请查询',2070,49,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:query','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2105,'售后申请新增',2070,47,'',NULL,NULL,'',1,0,'F','0','1','trade:after-sale:create','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2104,'订单查询',2065,46,'',NULL,NULL,'',1,0,'F','0','1','trade:order:query','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2103,'订单备注修改',2065,45,'',NULL,NULL,'',1,0,'F','0','1','trade:order:remark','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2102,'订单统计查询',2065,44,'',NULL,NULL,'',1,0,'F','0','1','trade:order:summary','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2100,'物流轨迹查询',2065,42,'',NULL,NULL,'',1,0,'F','0','1','trade:shipment:track','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2099,'物流单查询',2065,41,'',NULL,NULL,'',1,0,'F','0','1','trade:shipment:query','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2098,'物流单列表',2065,40,'',NULL,NULL,'',1,0,'F','0','1','trade:shipment:list','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2070,'售后管理',2276,4,'/trade/refund','trade/refund/index',NULL,'',1,0,'C','0','1','trade:after-sale:list','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00',''),
+(2067,'订单发货',2065,2,'',NULL,NULL,'',1,0,'F','0','1','trade:fulfillment:ship','shopping','migration','2026-11-01 00:54:30','',NULL,''),
+(2066,'订单履约查询',2065,1,'',NULL,NULL,'',1,0,'F','0','1','trade:fulfillment:query','shopping','migration','2026-11-01 00:54:30','',NULL,''),
+(2065,'订单管理',2276,3,'/trade/order','trade/order/index',NULL,'',1,0,'C','0','1','trade:fulfillment:list','shopping','migration','2026-11-01 00:54:30','','2026-11-01 17:44:00','');

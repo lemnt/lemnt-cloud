@@ -22,7 +22,6 @@
         <result property="decisionReason" column="decision_reason"/>
         <result property="requestedAt" column="requested_at"/>
         <result property="decidedAt" column="decided_at"/>
-        <result property="activeOrderNo" column="active_order_no"/>
         <result property="orderItemId" column="order_item_id"/>
         <result property="quantity" column="quantity"/>
         <result property="type" column="type"/>
@@ -42,7 +41,57 @@
         <result property="deductGivePoint" column="deduct_give_point"/>
         <result property="refundRuleVersion" column="refund_rule_version"/>
     </resultMap>
+    <!-- 商品信息仅取下单快照，整单售后允许没有明细。 -->
+    <sql id="detail">
+        SELECT a.*, o.id AS order_id, o.member_id, i.sku_id, i.spu_id, i.spu_name, i.specs, i.pic_url
+        FROM order_after_sale a JOIN order_info o ON o.order_no=a.order_no
+        LEFT JOIN order_item i ON i.id=a.order_item_id AND i.order_id=o.id
+    </sql>
+    <select id="byNo" resultMap="AfterSaleResult">
+        <include refid="detail"/> WHERE a.refund_no=#{no} AND a.deleted=FALSE
+    </select>
+    <select id="byOrder" resultMap="AfterSaleResult">
+        <include refid="detail"/> WHERE a.order_no=#{orderNo} AND a.deleted=FALSE ORDER BY a.id
+    </select>
+    <select id="byRequest" resultMap="AfterSaleResult">
+        <include refid="detail"/>
+        WHERE a.order_no=#{orderNo} AND a.request_no=#{requestNo} AND a.deleted=FALSE
+    </select>
     <select id="lockByNo" resultMap="AfterSaleResult" flushCache="true" useCache="false">
-        SELECT * FROM order_after_sale WHERE refund_no=#{no} AND deleted=FALSE FOR UPDATE
+        <include refid="detail"/> WHERE a.refund_no=#{no} AND a.deleted=FALSE FOR UPDATE OF a
+    </select>
+    <sql id="scope">
+        WHERE a.deleted=FALSE
+        <if test="filter.orderNo != null">AND a.order_no=#{filter.orderNo}</if>
+        <if test="filter.memberId != null">AND o.member_id=#{filter.memberId}</if>
+        <if test="filter.refundNo != null">AND a.refund_no=#{filter.refundNo}</if>
+        <if test="filter.requestedFrom != null">AND a.requested_at &gt;= #{filter.requestedFrom}</if>
+        <if test="filter.requestedBefore != null">AND a.requested_at &lt; #{filter.requestedBefore}</if>
+    </sql>
+    <select id="pageWithOrder" resultMap="AfterSaleResult">
+        <include refid="detail"/>
+        <include refid="scope"/>
+        <if test="filter.status != null">AND a.status=#{filter.status}</if>
+        ORDER BY a.requested_at DESC, a.id DESC
+    </select>
+    <sql id="summaryScope">
+        FROM order_after_sale a
+        <if test="filter.memberId != null">JOIN order_info o ON o.order_no=a.order_no</if>
+        <include refid="scope"/>
+    </sql>
+    <select id="statusCounts" resultType="com.lemnt.order.domain.aftersale.model.AfterSaleStatusCount">
+        SELECT a.status, COUNT(*) AS count
+        <include refid="summaryScope"/>
+        GROUP BY a.status
+    </select>
+    <select id="summary" resultType="com.lemnt.order.domain.aftersale.model.AfterSaleSummary">
+        SELECT COUNT(*) AS request_count, COALESCE(SUM(amount),0) AS request_amount,
+               COUNT(CASE WHEN a.status='REFUNDED' THEN 1 END) AS refunded_count,
+               COALESCE(SUM(CASE WHEN a.status='REFUNDED' THEN amount END),0) AS refunded_amount
+        <include refid="summaryScope"/>
+        <if test="filter.status != null">AND a.status=#{filter.status}</if>
+    </select>
+    <select id="activeRefund" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM order_after_sale WHERE active_order_no=#{orderNo})
     </select>
 </mapper>

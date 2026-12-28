@@ -66,6 +66,7 @@ public final class BrokerageConverter {
                 value.brokerageEnabled(),
                 value.brokeragePrice(),
                 value.frozenPrice(),
+                value.recoveryPrice(),
                 value.firstLevelCount(),
                 value.secondLevelCount(),
                 value.nickname(),
@@ -95,6 +96,7 @@ public final class BrokerageConverter {
     public static BrokerageWithdrawRes withdraw(BrokerageWithdrawDTO value) {
         return new BrokerageWithdrawRes(
                 value.id(),
+                value.requestNo(),
                 value.userId(),
                 value.price(),
                 value.feePrice(),

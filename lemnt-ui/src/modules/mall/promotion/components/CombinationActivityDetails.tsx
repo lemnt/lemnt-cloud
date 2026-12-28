@@ -1,5 +1,5 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { ActivityLifecycleTag } from './activityListPresentation';
-import { Table } from 'antd';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { CombinationActivity } from '../types';
@@ -56,7 +56,6 @@ export function CombinationActivityDetails({ value }: { value: CombinationActivi
               <AdminDetailSection title="SKU拼团规则">
                 <Table
                   size="small"
-                  scroll={{ x: 'max-content' }}
                   rowKey="skuId"
                   pagination={false}
                   dataSource={value.products}

@@ -2,23 +2,44 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import {
   shipOrder,
   getOrders,
+  getOrder,
   getOrderPromotions,
   getOrderStatistics,
+  getAfterSale,
+  getAfterSaleSummary,
+  getAfterSaleStatusCounts,
   orderStatisticsFilter,
   getOrderWorkload,
   getAfterSalePromotions,
   refundAfterSale,
 } from './fulfillmentApi';
-import { fulfillmentKeys } from '../constants';
+import { fulfillmentKeys, refundStatusEnum, statusTabItems } from '../constants';
 const { mockedRequest } = vi.hoisted(() => ({ mockedRequest: vi.fn() }));
 vi.mock('@/api/request', () => ({ request: mockedRequest }));
 beforeEach(() => mockedRequest.mockReset());
+it('售后汇总按订单和售后状态独立查询', async () => {
+  const data = {
+    requestCount: 2,
+    requestAmount: '10.20',
+    refundedCount: 1,
+    refundedAmount: '4.00',
+  };
+  const params = {
+    orderNo: 'TR1',
+    refundNo: 'RF1',
+    memberId: '91010',
+    from: '2026-12-26',
+    to: '2026-12-27',
+    status: 'REFUNDED',
+  };
+  mockedRequest.mockResolvedValueOnce({ data });
+  expect(await getAfterSaleSummary(params)).toEqual(data);
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/trade/admin/after-sales/summary', params });
+});
 it('订单汇总以精确单号筛选并保留金额原始精度', async () => {
   const data = {
     orderCount: 1,
     orderPayPrice: '9007199254740991.99',
-    afterSaleCount: 0,
-    afterSalePrice: '0.00',
   };
   mockedRequest.mockResolvedValueOnce({ data });
   expect(await getOrderStatistics(' TR1 ')).toEqual(data);
@@ -66,19 +87,25 @@ it('发货重试保留同一请求编号与完整载荷，不发送金额或状�
   });
 });
 
+const sale = {
+  refundNo: 'RF1',
+  orderNo: 'TR1',
+  requestNo: 'REQ1',
+  memberId: '1',
+  paymentNo: 'PAY1',
+  amount: '8.50',
+  reason: '申请',
+  status: 'WAIT_REFUND',
+  requestedAt: '2026-10-28 12:00:00',
+};
+it('售后快捷查看与详情页拒绝单号不匹配的响应', async () => {
+  mockedRequest.mockResolvedValueOnce({ data: sale });
+  await expect(getAfterSale('RF2')).rejects.toThrow('返回的售后单号不匹配');
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/trade/admin/after-sales/RF2' });
+});
+
 it('售后审批不提交金额和状态，原路退款区分受理、成功与失败', async () => {
   const api = await import('./fulfillmentApi');
-  const sale = {
-    refundNo: 'RF1',
-    orderNo: 'TR1',
-    requestNo: 'REQ1',
-    memberId: '1',
-    paymentNo: 'PAY1',
-    amount: '8.50',
-    reason: '申请',
-    status: 'WAIT_REFUND',
-    requestedAt: '2026-10-28 12:00:00',
-  };
   mockedRequest.mockResolvedValueOnce({ data: sale });
   await api.agreeAfterSale('RF1');
   expect(mockedRequest).toHaveBeenLastCalledWith({
@@ -236,15 +263,11 @@ it('订单汇总完整应用列表筛选且分页不改变汇总缓存键或请�
     data: {
       orderCount: 32,
       orderPayPrice: '9007199254740991.99',
-      afterSaleCount: 2,
-      afterSalePrice: '0.03',
     },
   });
   expect(await getOrderStatistics(page)).toEqual({
     orderCount: 32,
     orderPayPrice: '9007199254740991.99',
-    afterSaleCount: 2,
-    afterSalePrice: '0.03',
   });
   expect(mockedRequest).toHaveBeenLastCalledWith({
     url: '/trade/admin/orders/summary',
@@ -312,4 +335,66 @@ it('按订单主键解析真实业务订单号且保持精确长编号，错误�
     await expect(getOrderReference(id)).rejects.toThrow('编号');
   }
   expect(mockedRequest).not.toHaveBeenCalled();
+});
+
+it('快捷查看与详情都拒绝不匹配的订单号', async () => {
+  mockedRequest.mockResolvedValueOnce({
+    data: {
+      orderNo: 'TR2',
+      memberId: '1',
+      totalAmount: '10.00',
+      status: 'PAID',
+      deliveryType: 1,
+      inventoryConfirmed: true,
+      activeRefund: false,
+      items: [],
+      shipment: null,
+    },
+  });
+  await expect(getOrder('TR1')).rejects.toThrow('返回的订单编号不匹配');
+});
+
+it('售后页签按非状态条件取数，零笔与未加载分别展示', async () => {
+  const data = { total: 3, counts: { REQUESTED: 1, REFUNDED: 2 } };
+  mockedRequest.mockResolvedValueOnce({ data });
+  const filter = {
+    orderNo: 'TR1',
+    refundNo: 'RF1',
+    memberId: '9223372036854775807',
+    from: '2026-12-27',
+    to: '2026-12-27',
+  };
+  const query = { ...filter, status: 'REQUESTED', pageNum: 2, pageSize: 20 };
+  const counts = await getAfterSaleStatusCounts(query);
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/trade/admin/after-sales/status-counts',
+    params: filter,
+  });
+  const items = statusTabItems(refundStatusEnum, counts);
+  expect(items).toHaveLength(10);
+  expect(items.map((item) => item.label)).toEqual(
+    expect.arrayContaining(['全部（3）', '待处理（1）', '等待退款（0）', '已退款（2）']),
+  );
+  expect(statusTabItems(refundStatusEnum).every((item) => item.label.endsWith('（—）'))).toBe(true);
+  mockedRequest.mockResolvedValueOnce({ data: { total: 0, counts: {} } });
+  expect(
+    statusTabItems(refundStatusEnum, await getAfterSaleStatusCounts()).every((item) =>
+      item.label.endsWith('（0）'),
+    ),
+  ).toBe(true);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/after-sales/status-counts',
+    params: {},
+  });
+});
+
+it('拒绝错误的售后状态计数和订单专属状态', async () => {
+  for (const data of [
+    { total: 3, counts: { REQUESTED: 2 } },
+    { total: 1, counts: { PAID: 1 } },
+    { total: 0, counts: { REFUNDED: -1, REFUNDING: 1 } },
+  ]) {
+    mockedRequest.mockResolvedValueOnce({ data });
+    await expect(getAfterSaleStatusCounts()).rejects.toThrow();
+  }
 });

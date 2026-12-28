@@ -69,7 +69,9 @@ public class ProductSpuCreateCmdExe {
                                                 s.barCode(),
                                                 null,
                                                 s.firstBrokeragePrice(),
-                                                s.secondBrokeragePrice()))
+                                                s.secondBrokeragePrice(),
+                                                s.visible(),
+                                                s.defaultSelected()))
                         .toList();
         var value =
                 new ProductSpu(

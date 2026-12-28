@@ -37,10 +37,6 @@ function render(search = '?orderNo=TR1', reference?: { orderId: string; orderNo:
     shipment: null,
   });
   cache.setQueryData([...fulfillmentKeys.all, 'remark', 'TR1'], '真实备注');
-  cache.setQueryData(fulfillmentKeys.refunds({ orderNo: 'TR1', pageNum: 1, pageSize: 20 }), {
-    records: [],
-    total: 0,
-  });
   const router = createMemoryRouter([{ path: '/detail', element: <OrderDetailPage /> }], {
     initialEntries: ['/detail' + search],
   });
@@ -67,6 +63,8 @@ it('独立订单详情深链需要列表与查询权限，不能泄露资料', (
     '9007199254740995',
     '9007199254740991.99',
     '操作记录',
+    '查看编号',
+    '原价小计',
   ])
     expect(html).toContain(text);
   expect(html).not.toContain('真实备注');
@@ -75,6 +73,7 @@ it('独立订单详情深链需要列表与查询权限，不能泄露资料', (
   permissions.add('trade:after-sale:list');
   expect(render()).toContain('真实备注');
   expect(render()).toContain('关联售后');
+  expect(render()).toContain('/trade/refund?orderNo=TR1');
   expect(render()).not.toContain('修改备注');
   permissions.add('trade:order:remark');
   expect(render()).toContain('修改备注');

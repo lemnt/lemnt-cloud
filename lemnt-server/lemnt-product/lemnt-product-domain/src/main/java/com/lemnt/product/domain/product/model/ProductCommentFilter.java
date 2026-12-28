@@ -16,6 +16,7 @@ public record ProductCommentFilter(
         int pageSize,
         String userNickname,
         Long orderId,
+        String orderNo,
         String spuName,
         LocalDateTime createTimeStart,
         LocalDateTime createTimeEnd)
@@ -33,6 +34,6 @@ public record ProductCommentFilter(
             int pageSize) {
         this(
                 spuId, memberId, score, visible, replied, pageNum, pageSize, null, null, null, null,
-                null);
+                null, null);
     }
 }

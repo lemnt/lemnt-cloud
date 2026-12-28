@@ -1,0 +1,99 @@
+/* 仅业务表格使用。抽屉和弹窗按自己的可用宽度排版。 */
+.business-table {
+  min-width: 0;
+  max-width: 100%;
+}
+.business-table .ant-table {
+  container: business-grid / inline-size;
+}
+.business-table .ant-table-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.business-table .ant-table-cell :is(a, .ant-tag, .ant-typography, .ant-space-item) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.business-table
+  .ant-table-cell
+  :is(.ant-space, .ant-input-number, .ant-select, .ant-form-item, .ant-btn) {
+  max-width: 100%;
+}
+.business-table .ant-table-cell .ant-space {
+  flex-wrap: wrap;
+}
+.business-table .ant-table-cell .ant-btn {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.business-table
+  :is(
+    .ant-pro-table-list-toolbar-container,
+    .ant-pro-table-list-toolbar-right,
+    .ant-pro-table-list-toolbar-left,
+    .ant-pro-table-list-toolbar-actions,
+    .ant-pagination
+  ) {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+@container business-grid (max-width: 1140px) {
+  .business-table .ant-table-thead > tr > th.ant-table-cell,
+  .business-table .ant-table-tbody > tr > td.ant-table-cell {
+    padding-inline: 8px;
+  }
+}
+/* 窄屏保留整行字段与选择框，长表单仍能定位到对应的字段。 */
+@container business-grid (max-width: 900px) {
+  .business-table .ant-table-container:has(th:nth-child(8)),
+  .business-table .ant-table-container:has(td .ant-form-item) {
+    --business-row: grid;
+    --business-head: none;
+    --business-body: block;
+    --business-label: block;
+  }
+}
+@container business-grid (max-width: 720px) {
+  .business-table .ant-table-container {
+    --business-row: grid;
+    --business-head: none;
+    --business-body: block;
+    --business-label: block;
+  }
+}
+@container business-grid (max-width: 900px) {
+  .business-table .ant-table-container :is(table, tbody) {
+    display: var(--business-body, revert);
+    width: 100%;
+  }
+  .business-table
+    .ant-table-container
+    :is(colgroup, th:not(.ant-table-selection-column), .ant-table-measure-row) {
+    display: var(--business-head, revert);
+  }
+  .business-table .ant-table-tbody > tr.ant-table-row {
+    display: var(--business-row, table-row);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 182px), 1fr));
+    border-bottom: 1px solid var(--ant-color-border-secondary, #e7eaf0);
+  }
+  .business-table tr.ant-table-row > td.ant-table-cell {
+    min-width: 0;
+    height: auto;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  .business-table tr.ant-table-row > td[aria-label]::before {
+    content: attr(aria-label);
+    display: var(--business-label, none);
+    color: var(--ant-color-text-secondary, #596579);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .business-table .ant-table-selection-column {
+    grid-column: 1/-1;
+  }
+}

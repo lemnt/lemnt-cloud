@@ -1,4 +1,5 @@
-import { Table, Tag } from 'antd';
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
+import { Tag } from 'antd';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { PointActivity } from '../types';
@@ -46,7 +47,6 @@ export function PointActivityDetails({ value }: { value: PointActivity }) {
               <AdminDetailSection title="SKU兑换规则">
                 <Table
                   size="small"
-                  scroll={{ x: 'max-content' }}
                   rowKey="skuId"
                   pagination={false}
                   dataSource={value.products}

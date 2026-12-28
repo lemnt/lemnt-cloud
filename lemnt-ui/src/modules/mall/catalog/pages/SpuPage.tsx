@@ -1,3 +1,4 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
@@ -190,17 +191,14 @@ export default function SpuPage() {
       width: 228,
       search: false,
       render: (_, row) => (
-        <AdminEntityCell
-          title={row.name}
-          multiline
-          onDetail={
-            can('product:spu:query')
-              ? () => navigate(`/mall/spu/detail?id=${encodeURIComponent(row.id)}`)
-              : undefined
-          }
-          image={row.image}
-          description={`编码：${row.code} · 编号：${row.id}`}
-        />
+        <BusinessDetailLink target="spu" value={row.id} labelText={row.name}>
+          <AdminEntityCell
+            title={row.name}
+            multiline
+            image={row.image}
+            description={`编码：${row.code} · 编号：${row.id}`}
+          />
+        </BusinessDetailLink>
       ),
     },
     {
@@ -406,6 +404,7 @@ export default function SpuPage() {
         />
       )}
       <AdminProTable<Spu>
+        fitContent
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         statusTabs={{

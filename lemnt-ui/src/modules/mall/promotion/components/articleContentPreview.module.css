@@ -56,8 +56,9 @@
 }
 
 .body table {
-  display: block;
-  overflow-x: auto;
+  table-layout: fixed;
+  width: 100%;
+  overflow-wrap: anywhere;
   border-collapse: collapse;
 }
 

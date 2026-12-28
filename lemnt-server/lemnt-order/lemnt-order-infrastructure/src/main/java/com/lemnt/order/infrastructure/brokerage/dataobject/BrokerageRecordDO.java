@@ -25,6 +25,8 @@ public class BrokerageRecordDO {
     private BigDecimal price;
     private BigDecimal totalPrice;
     private Integer status;
+    private Integer settleFailures;
+    private LocalDateTime retryAfter;
     private Integer frozenDays;
     private LocalDateTime unfreezeTime;
     private Integer sourceUserLevel;

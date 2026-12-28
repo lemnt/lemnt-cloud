@@ -1,11 +1,8 @@
 package com.lemnt.order.infrastructure.aftersale.converter;
 
-import com.alibaba.fastjson2.JSON;
 import com.lemnt.order.domain.aftersale.model.AfterSale;
 import com.lemnt.order.infrastructure.aftersale.dataobject.AfterSaleDO;
 import com.lemnt.order.infrastructure.order.converter.OrderItemConverter;
-
-import java.util.Set;
 
 /**
  * 售后表持久化转换。
@@ -72,18 +69,11 @@ public final class AfterSaleConverter {
     public static AfterSaleDO toDO(AfterSale value) {
         return new AfterSaleDO()
                 .setId(value.id())
-                .setOrderId(value.orderId())
                 .setRefundTime(value.refundTime())
                 .setAuditUserId(value.auditUserId())
-                .setSkuId(value.skuId())
-                .setSpuId(value.spuId())
-                .setSpuName(value.spuName())
-                .setSpecs(value.specs() == null ? null : JSON.toJSONString(value.specs()))
-                .setPicUrl(value.picUrl())
                 .setRefundNo(value.refundNo())
                 .setOrderNo(value.orderNo())
                 .setRequestNo(value.requestNo())
-                .setMemberId(value.memberId())
                 .setPaymentNo(value.paymentNo())
                 .setOrderItemId(value.orderItemId())
                 .setQuantity(value.quantity())
@@ -98,16 +88,6 @@ public final class AfterSaleConverter {
                 .setReturnTrackingNo(value.returnTrackingNo())
                 .setReturnShippedAt(value.returnShippedAt())
                 .setReturnReceivedAt(value.returnReceivedAt())
-                .setActiveOrderNo(
-                        Set.of(
-                                                "REQUESTED",
-                                                "AWAITING_RETURN",
-                                                "RETURNED",
-                                                "WAIT_REFUND",
-                                                "REFUNDING")
-                                        .contains(value.status())
-                                ? value.orderNo()
-                                : null)
                 .setRefundDiscountAmount(value.refundDiscountAmount())
                 .setRefundDeliveryDiscountPrice(value.refundDeliveryDiscountPrice())
                 .setReturnUsePoint(value.returnUsePoint())

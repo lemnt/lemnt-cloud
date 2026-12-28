@@ -163,6 +163,7 @@ export function PickUpStorePage() {
   return (
     <AdminListPage title="自提门店">
       <AdminProTable<PickUpStore>
+        fitContent
         knownTotal={stores.isSuccess && !stores.isFetching ? stores.data?.total : undefined}
         rememberContext="main"
         rowKey="id"

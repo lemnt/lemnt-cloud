@@ -13,6 +13,7 @@ public record BrokerageUserDTO(
         Boolean brokerageEnabled,
         BigDecimal brokeragePrice,
         BigDecimal frozenPrice,
+        BigDecimal recoveryPrice,
         long firstLevelCount,
         long secondLevelCount,
         String nickname,

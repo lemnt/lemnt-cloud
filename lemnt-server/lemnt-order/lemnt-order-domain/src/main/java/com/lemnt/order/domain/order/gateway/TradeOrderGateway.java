@@ -16,12 +16,6 @@ public interface TradeOrderGateway {
     /** 订单列表同口径全量汇总，分页参数不参与统计。 */
     OrderTotal totalFiltered(FulfillmentFilter filter);
 
-    /** 只返回候选订单号与列表筛选条件的交集。 */
-    List<String> matchingOrderNos(FulfillmentFilter filter, List<String> orderNos);
-
-    /** 小范围筛选时只读取有界订单号，避免支付库全量游标扫描。 */
-    List<String> filteredOrderNos(FulfillmentFilter filter, int limit);
-
     /** 同一查询观察当前待发货、待自提和待审核业务状态。 */
     OrderWorkload workload();
 

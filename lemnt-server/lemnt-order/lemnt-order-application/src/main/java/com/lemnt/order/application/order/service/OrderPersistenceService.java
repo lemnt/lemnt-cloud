@@ -61,8 +61,9 @@ public class OrderPersistenceService {
     }
 
     /**
-     * 组合订单主体和明细。
+     * 主体与明细在同一事务读取。无事务的建单编排每次独立读取，避免复用库存预占前的会话缓存。
      */
+    @Transactional(readOnly = true)
     public TradeOrder findByOrderNo(String orderNo) {
         var value = tradeOrderGateway.findHeader(orderNo);
         return value == null

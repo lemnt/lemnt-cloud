@@ -14,6 +14,8 @@
         <result property="mainImage" column="main_image"/>
         <result property="price" column="price"/>
         <result property="stock" column="stock"/>
+        <result property="visible" column="visible"/>
+        <result property="defaultSelected" column="default_selected"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -44,7 +46,7 @@
     </resultMap>
 
     <sql id="baseColumn">
-        id, spu_id, specs, variant_key, product_code, name, description, main_image, price, stock, status, create_by,
+        id, spu_id, specs, variant_key, product_code, name, description, main_image, price, stock, status, visible, default_selected, create_by,
         create_time, update_by, update_time, weight, volume, market_price, cost_price, bar_code, sales_count,
         first_brokerage_price, second_brokerage_price
     </sql>
@@ -64,12 +66,12 @@
         SELECT k.price,
                CASE WHEN s.sub_commission_type=TRUE THEN COALESCE(k.first_brokerage_price, 0.00) END AS first_fixed
         FROM product_sku k JOIN product_spu s ON s.id=k.spu_id
-        WHERE s.id=#{spuId} AND s.status='ON_SHELF' AND k.status='ON_SHELF'
+        WHERE s.id=#{spuId} AND s.status='ON_SHELF' AND k.status='ON_SHELF' AND k.visible=TRUE
     </select>
 
 
     <sql id="productSellable">
-        (spu_id IS NULL OR EXISTS (SELECT 1 FROM product_spu s JOIN product_category c ON c.id=s.category_id JOIN
+        visible=TRUE AND (spu_id IS NULL OR EXISTS (SELECT 1 FROM product_spu s JOIN product_category c ON c.id=s.category_id JOIN
         product_brand b ON b.id=s.brand_id LEFT JOIN product_category parent ON parent.id=c.parent_id WHERE
         s.id=product_sku.spu_id AND s.status='ON_SHELF' AND c.status='ENABLED' AND b.status='ENABLED' AND
         (c.parent_id IS NULL OR parent.status='ENABLED')))

@@ -1,3 +1,4 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -8,7 +9,6 @@ import {
   Modal,
   Select,
   Space,
-  Table,
   Tag,
   Typography,
 } from 'antd';
@@ -397,7 +397,6 @@ export function SpuBulkOperationModal({
             dataSource={stockRows}
             columns={stockColumns}
             pagination={{ pageSize: 10 }}
-            scroll={{ x: 760 }}
             rowSelection={{
               selectedRowKeys: selectedIds,
               preserveSelectedRowKeys: true,

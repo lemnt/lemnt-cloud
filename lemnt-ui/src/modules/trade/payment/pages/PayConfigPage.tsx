@@ -144,6 +144,8 @@ export function PayAppPage() {
         />
       )}
       <AdminProTable
+        fitContent
+        workspaceColumns={{ defaultHidden: ['id'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         options={{ reload: false }}
@@ -151,7 +153,6 @@ export function PayAppPage() {
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 900 }}
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新
@@ -378,6 +379,8 @@ export function PayChannelConfigPage() {
         />
       )}
       <AdminProTable
+        fitContent
+        workspaceColumns={{ defaultHidden: ['id'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}
@@ -385,7 +388,6 @@ export function PayChannelConfigPage() {
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 1000 }}
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

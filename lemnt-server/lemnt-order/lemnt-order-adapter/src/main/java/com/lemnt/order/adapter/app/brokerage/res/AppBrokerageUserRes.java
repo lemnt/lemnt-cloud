@@ -16,6 +16,7 @@ public record AppBrokerageUserRes(
         @Schema(description = "是否有分销资格") Boolean brokerageEnabled,
         @Schema(description = "可用佣金，元") BigDecimal brokeragePrice,
         @Schema(description = "冻结佣金，元") BigDecimal frozenPrice,
+        @Schema(description = "待追缴佣金，元") BigDecimal recoveryPrice,
         @Schema(description = "一级推广人数") Long firstLevelCount,
         @Schema(description = "二级推广人数") Long secondLevelCount)
         implements Serializable {}

@@ -1,8 +1,10 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Descriptions, Result, Spin, Table } from 'antd';
+import { Alert, Button, Descriptions, Result, Spin } from 'antd';
 import {
   AdminDateRangeFilter,
+  recentDateRange,
   AdminStatisticCard,
   AdminStatisticGrid,
   AdminStatisticsPage,
@@ -35,7 +37,7 @@ function growthText(value: number | null | undefined): string {
 export default function TradeStatisticsPage() {
   const { can } = usePermission();
   const allowed = can('trade:statistics:query');
-  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
+  const [range, setRange] = useAdminListState<StatisticsRange>('range', () => recentDateRange(7));
   const enabled = allowed && !!range;
   const summary = useQuery({
     queryKey: ['trade', 'statistics', 'summary', range],
@@ -67,6 +69,7 @@ export default function TradeStatisticsPage() {
   return (
     <AdminStatisticsPage title="交易统计">
       <AdminDateRangeFilter
+        initialRange={range}
         onFinish={setRange}
         loading={summary.isFetching || comparison.isFetching || days.isFetching}
       />
@@ -204,7 +207,6 @@ export default function TradeStatisticsPage() {
                 ? '数据读取失败'
                 : '暂无数据',
           }}
-          scroll={{ x: 820 }}
           pagination={{ pageSize: 10, showSizeChanger: false }}
           columns={[
             { title: '日期', dataIndex: 'day' },

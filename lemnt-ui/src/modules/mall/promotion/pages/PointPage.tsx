@@ -133,6 +133,7 @@ export function PointActivityPage() {
   return (
     <AdminListPage title="积分商城">
       <AdminProTable<PointActivity>
+        fitContent
         loadError={
           rows.isError
             ? {

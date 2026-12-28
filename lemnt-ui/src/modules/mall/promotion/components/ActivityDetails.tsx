@@ -1,5 +1,5 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { ActivityLifecycleTag } from './activityListPresentation';
-import { Table } from 'antd';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { RewardActivity, DiscountActivity } from '../types';
@@ -78,7 +78,6 @@ export function ActivityDetails({ value }: { value: RewardActivity | DiscountAct
                   <AdminDetailSection title="满减规则">
                     <Table
                       size="small"
-                      scroll={{ x: 'max-content' }}
                       rowKey={(_, index) => String(index)}
                       pagination={false}
                       dataSource={value.rules}
@@ -106,7 +105,6 @@ export function ActivityDetails({ value }: { value: RewardActivity | DiscountAct
                 <AdminDetailSection title="商品折扣规则">
                   <Table
                     size="small"
-                    scroll={{ x: 'max-content' }}
                     rowKey="skuId"
                     pagination={false}
                     dataSource={value.products}

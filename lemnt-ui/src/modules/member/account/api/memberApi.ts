@@ -84,7 +84,9 @@ export async function getMembers(q: MemberUserPageQuery) {
 export async function getMember(id: string) {
   const raw = (await request<unknown>({ url: user(id) })).data;
   if (raw == null) throw Error('会员不存在');
-  return decodeProfile(raw);
+  const value = decodeProfile(raw);
+  if (value.id !== id) throw Error('返回的会员编号不匹配');
+  return value;
 }
 function profile(v: MemberProfileValues) {
   return {

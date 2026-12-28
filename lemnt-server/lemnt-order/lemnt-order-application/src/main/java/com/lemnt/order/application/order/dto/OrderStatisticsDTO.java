@@ -6,6 +6,5 @@ import java.math.BigDecimal;
 /**
  * 订单管理统计。
  */
-public record OrderStatisticsDTO(
-        long orderCount, BigDecimal orderPayPrice, long afterSaleCount, BigDecimal afterSalePrice)
+public record OrderStatisticsDTO(long orderCount, BigDecimal orderPayPrice)
         implements Serializable {}

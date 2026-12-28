@@ -1,17 +1,7 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useEffect, useRef, useState } from 'react';
 import { ProFormSelect } from '@ant-design/pro-components';
-import {
-  Alert,
-  App,
-  Button,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Space,
-  Table,
-  Typography,
-} from 'antd';
+import { Alert, App, Button, Form, Input, InputNumber, Select, Space, Typography } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useAdminStepDirty, useAdminStepInitialValues } from '@/shared/components/AdminStepForm';
@@ -337,7 +327,6 @@ export function PromotionSkuSelector({ kind }: { kind: PromotionSkuKind }) {
               ),
             ),
         }}
-        scroll={{ x: 850 }}
         locale={{ emptyText: !spuId ? '请选择商品' : '没有符合条件的 SKU' }}
       />
     </>
@@ -694,9 +683,6 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
                 dataSource={fields}
                 pagination={false}
                 loading={details.some((detail) => detail.isFetching)}
-                scroll={{
-                  x: columns.reduce((total, column) => total + Number(column.width ?? 0), 0),
-                }}
                 locale={{ emptyText: '请返回上一步选择 SKU' }}
               />
               <Form.ErrorList errors={errors} />

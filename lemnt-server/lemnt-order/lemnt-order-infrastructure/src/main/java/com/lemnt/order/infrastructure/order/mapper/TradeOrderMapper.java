@@ -22,12 +22,6 @@ public interface TradeOrderMapper extends BaseMapper<TradeOrderDO> {
 
     OrderTotalDO totalFiltered(FulfillmentFilter filter);
 
-    List<String> matchingOrderNos(
-            @Param("filter") FulfillmentFilter filter, @Param("orderNos") List<String> orderNos);
-
-    List<String> filteredOrderNos(
-            @Param("filter") FulfillmentFilter filter, @Param("limit") int limit);
-
     /** 按领域业务状态聚合当前待办。 */
     OrderWorkload workload();
 

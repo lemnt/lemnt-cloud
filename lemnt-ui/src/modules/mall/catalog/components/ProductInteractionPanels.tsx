@@ -1,3 +1,4 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -12,6 +13,7 @@ export default function ProductInteractionPanels({ spuId }: { spuId: string }) {
     <>
       {can('product:favorite:list') && (
         <AdminProTable<ProductFavoriteRecord>
+          fitContent
           headerTitle="商品收藏记录"
           rowKey="id"
           params={{ spuId }}
@@ -27,13 +29,18 @@ export default function ProductInteractionPanels({ spuId }: { spuId: string }) {
             })
           }
           columns={[
-            { title: '会员编号', dataIndex: 'userId' },
+            {
+              title: '会员编号',
+              dataIndex: 'userId',
+              render: (_, row) => <BusinessDetailLink target="member" value={String(row.userId)} />,
+            },
             { title: '收藏时间', dataIndex: 'createTime', search: false },
           ]}
         />
       )}
       {can('product:browse-history:list') && (
         <AdminProTable<ProductBrowseHistoryRecord>
+          fitContent
           headerTitle="商品浏览足迹"
           rowKey="id"
           params={{ spuId }}
@@ -55,7 +62,11 @@ export default function ProductInteractionPanels({ spuId }: { spuId: string }) {
             })
           }
           columns={[
-            { title: '会员编号', dataIndex: 'userId' },
+            {
+              title: '会员编号',
+              dataIndex: 'userId',
+              render: (_, row) => <BusinessDetailLink target="member" value={String(row.userId)} />,
+            },
             {
               title: '是否隐藏',
               dataIndex: 'userDeleted',

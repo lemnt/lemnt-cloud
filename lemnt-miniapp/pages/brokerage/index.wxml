@@ -9,6 +9,7 @@
       <view class="description">可用佣金（元）</view>
       <view class="balance">{{user.brokeragePrice}}</view>
       <view class="description">冻结佣金 ¥{{user.frozenPrice}}</view>
+      <view wx:if="{{user.recoveryPrice !== '0.00'}}" class="description">待追缴佣金 ¥{{user.recoveryPrice}}，后续到账时自动抵扣</view>
       <view class="row between list-row">
         <text>一级推广 {{user.firstLevelCount}} 人</text>
         <text>二级推广 {{user.secondLevelCount}} 人</text>

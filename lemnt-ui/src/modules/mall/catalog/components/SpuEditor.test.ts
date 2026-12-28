@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest';
-import { skuViewFor } from './SkuMatrixFields';
 import { initialSpuValues, spuPayload, type SpuFormValues } from './SpuEditor';
 import { cartesianSpecs, reconcileSkus } from '../skuMatrix';
 import type { Spu } from '../types';
@@ -25,7 +24,7 @@ const base = {
 
 it('新增商品仅提交服务端字段，单规格不伪造字典值', () => {
   const payload = spuPayload(
-    { ...base, skus: [{ code: 'S1', name: '默认', stock: 0, price: 0, specSelections: [] }] },
+    { ...base, skus: [{ code: 'S1', stock: 0, price: 0, specSelections: [] }] },
     [],
     false,
   );
@@ -38,11 +37,12 @@ it('新增商品仅提交服务端字段，单规格不伪造字典值', () => {
   expect(payload).not.toHaveProperty('sliderPictures');
   expect(payload.skus[0]).not.toHaveProperty('specSelections');
   expect(payload.skus[0]).not.toHaveProperty('id');
+  expect(payload.skus[0]).not.toHaveProperty('name');
 });
 
 it('编辑商品保留旧 SKU 编号及其他属性，新增组合不带旧 ID；拒绝未生成的矩阵和重复编码', () => {
   const combinations = cartesianSpecs('multiple', [group]);
-  const rows = reconcileSkus(combinations, [], [], '商品').map((row, i) => ({
+  const rows = reconcileSkus(combinations, [], []).map((row, i) => ({
     ...row,
     code: ` SKU-${i} `,
     price: 5.29,
@@ -58,7 +58,6 @@ it('编辑商品保留旧 SKU 编号及其他属性，新增组合不带旧 ID�
   expect(payload.skus[0]).toEqual({
     id: '9223372036854775806',
     code: 'SKU-0',
-    name: '商品 红',
     stock: 8,
     price: 5.29,
     marketPrice: '12.34',
@@ -105,6 +104,7 @@ it('未知规格模式按真实 SKU 推断而非默认为单规格，保留历�
       },
     ],
   };
+  expect(initialSpuValues(spu).skus?.[0]).not.toHaveProperty('name');
   expect(initialSpuValues(spu)).toMatchObject({
     specType: 'multiple',
     skus: [
@@ -116,13 +116,6 @@ it('未知规格模式按真实 SKU 推断而非默认为单规格，保留历�
       },
     ],
   });
-});
-
-it('规格校验按原始行号定位到对应页和字段组', () => {
-  expect(skuViewFor(5, 'stock')).toEqual({ page: 1, group: '价格库存' });
-  expect(skuViewFor(6, 'code')).toEqual({ page: 2, group: '编码图片' });
-  expect(skuViewFor(9, 'image')).toEqual({ page: 2, group: '编码图片' });
-  expect(skuViewFor(99, 'secondBrokeragePrice')).toEqual({ page: 17, group: '固定佣金' });
 });
 
 it('默认按全局比例，自动编码的多个规格不冲突，单独分佣按每件金额提交', () => {
@@ -149,5 +142,28 @@ it('默认按全局比例，自动编码的多个规格不冲突，单独分佣�
     firstBrokeragePrice: '1.20',
     secondBrokeragePrice: '0.00',
   });
-  expect(skuViewFor(0, 'weight').group).toBe('物流');
+});
+
+it('商品保存保留显示和默认设置，拒绝全隐藏、隐藏默认和重复默认', () => {
+  const skus = cartesianSpecs('multiple', [group]).map((specSelections, index) => ({
+    specSelections,
+    price: 32,
+    stock: 4,
+    visible: index === 0,
+    defaultSelected: index === 0,
+  }));
+  const values = { ...base, specType: 'multiple' as const, skus };
+  expect(spuPayload(values, [group], false).skus).toMatchObject([
+    { visible: true, defaultSelected: true },
+    { visible: false, defaultSelected: false },
+  ]);
+  skus[0].visible = false;
+  expect(() => spuPayload(values, [group], true)).toThrow('至少保留');
+  skus[1].visible = true;
+  expect(() => spuPayload(values, [group], true)).toThrow('隐藏的规格');
+  skus[0].visible = true;
+  skus[1].defaultSelected = true;
+  expect(() => spuPayload(values, [group], true)).toThrow('一个默认规格');
+  const restored = reconcileSkus(cartesianSpecs('multiple', [group]), [skus[1]], [skus[0]]);
+  expect(restored.map((row) => row.defaultSelected)).toEqual([false, true]);
 });

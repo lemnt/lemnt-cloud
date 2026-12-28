@@ -1,8 +1,15 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
+import { MemberOverview } from '../components/MemberOverview';
 import { useState } from 'react';
-import { Alert, Button, Result, Spin, Table } from 'antd';
+import { Alert, Button, Result, Spin } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getAreas, areaName } from '@/modules/system/area/api/areaApi';
+import { useSession } from '@/stores/userStore';
+import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
+import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { OrderQuickPanel } from '@/modules/trade/fulfillment/components/OrderQuickPanel';
+import type { OrderSummary } from '@/modules/trade/fulfillment/types';
 import { getOrders } from '@/modules/trade/fulfillment/api/fulfillmentApi';
 import { fulfillmentKeys } from '@/modules/trade/fulfillment/constants';
 import { checkoutStatusEnum } from '@/modules/mall/checkout/constants';
@@ -11,7 +18,7 @@ import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { useAdminDetailTab } from '@/shared/hooks/useAdminDetailTab';
 import {
-  BusinessDetailLink,
+  businessDetailPath,
   useBusinessBack,
   validBusinessKey,
 } from '@/shared/components/BusinessDetailLink';
@@ -31,7 +38,13 @@ import {
 
 function MemberOrders({ id }: { id: string }) {
   const { can } = usePermission();
-  const [pageNum, setPageNum] = useState(1);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const menus = useSession((state) => state.menus);
+  const [pageNum, setPageNum] = useAdminListState('pageNum', 1, `member-orders:${id}`);
+  const [quickOrder, setQuickOrder] = useState<OrderSummary>();
+  const detailPath = (no: string) => businessDetailPath('order', no, menus, can);
+  const quickPath = quickOrder && detailPath(quickOrder.orderNo);
   const query = { memberId: id, pageNum, pageSize: 20 };
   const rows = useQuery({
     queryKey: fulfillmentKeys.orders(query),
@@ -55,14 +68,18 @@ function MemberOrders({ id }: { id: string }) {
         <Table
           size="small"
           rowKey="orderNo"
-          scroll={{ x: 'max-content' }}
           dataSource={rows.data?.records ?? []}
           loading={rows.isFetching}
           columns={[
             {
               title: '订单编号',
               dataIndex: 'orderNo',
-              render: (_, row) => <BusinessDetailLink target="order" value={row.orderNo} />,
+              render: (_, row) => (
+                <AdminDetailLink
+                  value={row.orderNo}
+                  onDetail={detailPath(row.orderNo) ? () => setQuickOrder(row) : undefined}
+                />
+              ),
             },
             { title: '应付金额（元）', dataIndex: 'totalAmount' },
             { title: '状态', render: (_, row) => checkoutStatusEnum[row.status].text },
@@ -74,6 +91,17 @@ function MemberOrders({ id }: { id: string }) {
             total: rows.data?.total ?? 0,
             onChange: setPageNum,
             showSizeChanger: false,
+          }}
+        />
+      )}
+      {quickOrder && quickPath && (
+        <OrderQuickPanel
+          key={quickOrder.orderNo}
+          order={quickOrder}
+          onClose={() => setQuickOrder(undefined)}
+          onDetail={() => {
+            setQuickOrder(undefined);
+            navigate(quickPath, { state: { businessOrigin: location.pathname } });
           }}
         />
       )}
@@ -100,7 +128,6 @@ function MemberAddresses({ id }: { id: string }) {
       ) : (
         <Table<MemberAddress>
           size="small"
-          scroll={{ x: 'max-content' }}
           rowKey="id"
           loading={addresses.isFetching}
           dataSource={addresses.data ?? []}
@@ -140,11 +167,7 @@ function MemberDetails({ id }: { id: string }) {
   );
   const profile = useQuery({
     queryKey: memberKeys.detail(id),
-    queryFn: async () => {
-      const value = await api.getMember(id);
-      if (value.id !== id) throw Error('返回的会员编号不匹配');
-      return value;
-    },
+    queryFn: () => api.getMember(id),
     enabled: allowed,
   });
   const areas = useQuery({
@@ -181,21 +204,7 @@ function MemberDetails({ id }: { id: string }) {
   );
   return (
     <AdminDetailStack>
-      <AdminDetailSection
-        title={value.nickname || `会员 ${id}`}
-        items={[
-          { key: 'id', label: '会员编号', children: value.id },
-          { key: 'status', label: '状态', children: value.status === 1 ? '启用' : '停用' },
-          {
-            key: 'level',
-            label: '会员等级',
-            children: value.levelName ?? (value.levelId ? `ID ${value.levelId}` : '未设置'),
-          },
-          { key: 'points', label: '积分', children: value.points },
-          { key: 'experience', label: '经验', children: value.experience },
-          { key: 'mobile', label: '手机号', children: value.mobile },
-        ]}
-      />
+      <MemberOverview value={value} />
       <AdminDetailTabs
         key={id}
         {...tabs}

@@ -75,6 +75,8 @@ function detail(v, key) {
     deliveryTemplateId: v.deliveryTemplateId == null ? null : id(v.deliveryTemplateId),
     skus: list(v.skus, (s) => {
       obj(s);
+      if (s.defaultSelected != null && typeof s.defaultSelected !== 'boolean')
+        throw Error('默认规格标记不合法');
       const sku = id(s.id);
       if (seen.has(sku)) throw Error('规格记录重复');
       seen.add(sku);
@@ -93,6 +95,7 @@ function detail(v, key) {
             .map((k) => text(k) + ':' + text(s.specs[k]));
       return {
         id: sku,
+        defaultSelected: s.defaultSelected === true,
         name: text(s.name),
         price: money(s.price),
         marketPrice: s.marketPrice == null ? null : money(s.marketPrice),

@@ -1,3 +1,4 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import {
   BusinessDetailLink,
@@ -6,7 +7,7 @@ import {
 } from '@/shared/components/BusinessDetailLink';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Card, Result, Table } from 'antd';
+import { Alert, Button, Card, Result } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -115,6 +116,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
   return (
     <AdminListPage title={title}>
       <AdminProTable
+        fitContent
         loadError={
           rows.isError
             ? {

@@ -102,6 +102,7 @@ export function RechargePackagePage() {
   return (
     <AdminListPage title="充值套餐">
       <AdminProTable
+        fitContent
         loadError={
           rows.isError
             ? {
@@ -343,6 +344,7 @@ export function WalletRechargePage() {
         <p>累计充值实付（退款前）：{summary.data == null ? '加载中…' : '¥' + summary.data}</p>
       )}
       <AdminProTable
+        fitContent
         loadError={
           rows.isError
             ? {

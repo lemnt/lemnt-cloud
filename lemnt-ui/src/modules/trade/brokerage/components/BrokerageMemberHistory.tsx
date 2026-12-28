@@ -1,5 +1,6 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
-import { Alert, Button, Empty, Table } from 'antd';
+import { Alert, Button, Empty } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
@@ -93,6 +94,11 @@ export function BrokerageMemberHistory({ memberId }: { memberId: string }) {
                         label: '可用佣金（元）',
                         children: user.data.brokeragePrice,
                       },
+                      {
+                        key: 'recovery',
+                        label: '待追缴佣金（元）',
+                        children: user.data.recoveryPrice,
+                      },
                       { key: 'frozen', label: '冻结佣金（元）', children: user.data.frozenPrice },
                       { key: 'first', label: '一级推广人数', children: user.data.firstLevelCount },
                       {
@@ -140,7 +146,6 @@ export function BrokerageMemberHistory({ memberId }: { memberId: string }) {
                   loading={children.isFetching}
                   dataSource={children.data?.records ?? []}
                   pagination={childrenPage.pagination(children.data?.total ?? 0)}
-                  scroll={{ x: 'max-content' }}
                   columns={[
                     { title: '会员编号', dataIndex: 'id' },
                     { title: '昵称', dataIndex: 'nickname' },
@@ -175,7 +180,6 @@ export function BrokerageMemberHistory({ memberId }: { memberId: string }) {
                   loading={records.isFetching}
                   dataSource={records.data?.records ?? []}
                   pagination={recordsPage.pagination(records.data?.total ?? 0)}
-                  scroll={{ x: 'max-content' }}
                   columns={[
                     { title: '业务编号', dataIndex: 'bizId' },
                     { title: '业务标题', dataIndex: 'title' },

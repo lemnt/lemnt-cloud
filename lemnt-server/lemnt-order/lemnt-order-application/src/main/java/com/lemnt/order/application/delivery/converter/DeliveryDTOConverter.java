@@ -48,7 +48,6 @@ public final class DeliveryDTOConverter {
                 value.id(),
                 value.templateId(),
                 value.areaIds(),
-                value.chargeMode(),
                 value.startCount(),
                 value.startPrice(),
                 value.extraCount(),

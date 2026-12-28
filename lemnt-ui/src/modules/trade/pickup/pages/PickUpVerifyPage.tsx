@@ -77,7 +77,7 @@ export function PickUpVerifyPage() {
           showIcon
         />
         <Card>
-          <Space>
+          <Space wrap style={{ maxWidth: '100%' }}>
             <Input
               value={code}
               onChange={(event) => {
@@ -87,7 +87,7 @@ export function PickUpVerifyPage() {
               disabled={busy}
               placeholder="8位核销码"
               maxLength={8}
-              style={{ width: 220 }}
+              style={{ width: 220, maxWidth: '100%' }}
             />
             <Button
               onClick={handlePreview}

@@ -42,16 +42,6 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     }
 
     @Override
-    public List<String> matchingOrderNos(FulfillmentFilter filter, List<String> orderNos) {
-        return orderNos.isEmpty() ? List.of() : tradeOrderMapper.matchingOrderNos(filter, orderNos);
-    }
-
-    @Override
-    public List<String> filteredOrderNos(FulfillmentFilter filter, int limit) {
-        return tradeOrderMapper.filteredOrderNos(filter, limit);
-    }
-
-    @Override
     public OrderWorkload workload() {
         return tradeOrderMapper.workload();
     }

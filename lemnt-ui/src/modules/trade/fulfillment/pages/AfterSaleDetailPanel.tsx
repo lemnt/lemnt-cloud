@@ -1,13 +1,18 @@
-import { Alert, Button, Image, Spin, Table } from 'antd';
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
+import { FulfillmentStatus } from '../components/FulfillmentStatus';
+import { FulfillmentTimeline } from '../components/FulfillmentTimeline';
+import styles from '../fulfillment.module.css';
+import { Alert, Button, Image, Spin } from 'antd';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
 import { useAdminDetailTab } from '@/shared/hooks/useAdminDetailTab';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useQuery } from '@tanstack/react-query';
 import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
+import { MemberQuickLink } from '@/modules/member/account/components/MemberQuickLink';
 import { RelatedPaymentRefunds } from '@/modules/trade/payment/components/PaymentRelations';
 import { getAfterSale, getAfterSaleLogs, getAfterSalePromotions } from '../api/fulfillmentApi';
-import { fulfillmentKeys, refundStatusEnum, benefitStatusLabels } from '../constants';
+import { fulfillmentKeys, benefitStatusLabels } from '../constants';
 const states: Record<number, string> = {
   10: '申请中',
   20: '同意退货',
@@ -33,16 +38,12 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
     gcTime: 0,
   });
   const detail = useQuery({
-    queryKey: [...fulfillmentKeys.all, 'after-sale', no],
-    queryFn: async () => {
-      const value = await getAfterSale(no);
-      if (value.refundNo !== no) throw Error('返回的售后单号不匹配');
-      return value;
-    },
+    queryKey: fulfillmentKeys.afterSale(no),
+    queryFn: () => getAfterSale(no),
     gcTime: 0,
   });
   const logs = useQuery({
-    queryKey: [...fulfillmentKeys.all, 'after-sale-logs', no],
+    queryKey: fulfillmentKeys.afterSaleLogs(no),
     queryFn: () => getAfterSaleLogs(no),
     enabled: tabs.activeKey === 'logs',
     gcTime: 0,
@@ -62,7 +63,7 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
         <>
           <AdminDetailSection
             compact
-            title="售后单概况"
+            title="售后概况"
             items={[
               { key: 'no', label: '售后单号', children: detail.data.refundNo },
               {
@@ -73,7 +74,7 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
               {
                 key: 'member',
                 label: '会员编号',
-                children: <BusinessDetailLink target="member" value={detail.data.memberId} />,
+                children: <MemberQuickLink id={detail.data.memberId} />,
               },
               {
                 key: 'paymentNo',
@@ -83,8 +84,8 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
               { key: 'amount', label: '退款金额', children: `${detail.data.amount} 元` },
               {
                 key: 'state',
-                label: '当前状态',
-                children: refundStatusEnum[detail.data.status].text,
+                label: '状态',
+                children: <FulfillmentStatus status={detail.data.status} />,
               },
               {
                 key: 'way',
@@ -246,7 +247,8 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
                         >
                           <Table
                             size="small"
-                            scroll={{ x: 'max-content' }}
+                            tableLayout="fixed"
+                            className={styles.log}
                             pagination={false}
                             rowKey="key"
                             dataSource={promotions.data.promotions.map((row, index) => ({
@@ -302,32 +304,11 @@ export default function AfterSaleDetailPanel({ no }: { no: string }) {
                         action={<Button onClick={() => logs.refetch()}>重试</Button>}
                       />
                     ) : (
-                      <AdminDetailSection compact title="操作记录">
-                        <Table
-                          size="small"
-                          scroll={{ x: 'max-content' }}
-                          rowKey="id"
-                          loading={logs.isFetching}
-                          dataSource={logs.data ?? []}
-                          pagination={false}
-                          columns={[
-                            { title: '时间', dataIndex: 'createTime' },
-                            {
-                              title: '操作人',
-                              render: (_, row) =>
-                                row.userType === 0
-                                  ? '系统'
-                                  : `${row.userType === 1 ? '会员' : '后台用户'} ${row.userId}`,
-                            },
-                            { title: '操作', dataIndex: 'content' },
-                            {
-                              title: '状态变化',
-                              render: (_, row) =>
-                                `${row.beforeStatus == null ? '—' : states[row.beforeStatus]} → ${states[row.afterStatus]}`,
-                            },
-                          ]}
-                        />
-                      </AdminDetailSection>
+                      <FulfillmentTimeline
+                        rows={logs.data}
+                        loading={logs.isFetching}
+                        states={states}
+                      />
                     )}
                   </AdminDetailStack>
                 ),

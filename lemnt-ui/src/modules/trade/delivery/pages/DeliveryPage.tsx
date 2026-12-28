@@ -1,3 +1,4 @@
+import { MODES } from '../chargeModes';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState } from 'react';
@@ -17,7 +18,6 @@ import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/deliveryApi';
 
-const modes = { 1: '按件', 2: '按重量（kg）', 3: '按体积（m³）' };
 const TEMPLATE_EDIT_PATH = '/trade/delivery-templates/edit';
 
 export function ExpressPage() {
@@ -92,7 +92,16 @@ function DeliveryPage({ template }: { template: boolean }) {
       ),
     },
     ...(template
-      ? [{ title: '计费方式', dataIndex: 'chargeMode', valueEnum: modes, search: false }]
+      ? [
+          {
+            title: '计费方式',
+            dataIndex: 'chargeMode',
+            valueEnum: Object.fromEntries(
+              Object.entries(MODES).map(([id, mode]) => [id, mode.label]),
+            ),
+            search: false,
+          },
+        ]
       : [
           { title: '快递编码', dataIndex: 'code', search: false },
           { title: '排序', dataIndex: 'sort', search: false },
@@ -167,6 +176,7 @@ function DeliveryPage({ template }: { template: boolean }) {
         />
       )}
       <AdminProTable
+        fitContent
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         options={{ reload: false }}
@@ -174,7 +184,6 @@ function DeliveryPage({ template }: { template: boolean }) {
         columns={columns}
         dataSource={rows.data?.records ?? []}
         loading={rows.isFetching}
-        scroll={{ x: 900 }}
         toolBarRender={() => [
           <Button key="refresh" onClick={() => rows.refetch()}>
             刷新

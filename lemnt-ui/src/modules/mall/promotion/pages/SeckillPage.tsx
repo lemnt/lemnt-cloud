@@ -104,6 +104,7 @@ export function SeckillConfigPage() {
   return (
     <AdminListPage title="秒杀时段">
       <AdminProTable<SeckillConfig>
+        fitContent
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
         loadError={
@@ -284,6 +285,7 @@ export function SeckillActivityPage() {
         />
       )}
       <AdminProTable<SeckillActivity>
+        fitContent
         workspaceColumns={{}}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"

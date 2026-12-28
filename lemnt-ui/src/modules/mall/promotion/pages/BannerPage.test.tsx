@@ -39,8 +39,8 @@ function render(node: ReactNode) {
 it('没有列表权限时拒绝，不暴露新增入口', () => {
   permissions.clear();
   const html = render(<BannerPage />);
-  expect(html).toContain('没有 Banner 列表权限');
-  expect(html).not.toContain('新增 Banner');
+  expect(html).toContain('没有轮播图列表权限');
+  expect(html).not.toContain('新增轮播图');
 });
 
 it('列表、新增、编辑和删除权限相互独立', () => {
@@ -48,9 +48,9 @@ it('列表、新增、编辑和删除权限相互独立', () => {
   permissions.add('mall:promotion:list');
   const html = render(<BannerPage />);
   expect(html).toContain('测试 Banner');
-  expect(html).not.toContain('新增 Banner');
+  expect(html).not.toContain('新增轮播图');
   permissions.add('mall:promotion:create');
-  expect(render(<BannerPage />)).toContain('新增 Banner');
+  expect(render(<BannerPage />)).toContain('新增轮播图');
   permissions.delete('mall:promotion:create');
   expect(render(<BannerPage />)).not.toContain('编辑');
   permissions.add('mall:promotion:update');

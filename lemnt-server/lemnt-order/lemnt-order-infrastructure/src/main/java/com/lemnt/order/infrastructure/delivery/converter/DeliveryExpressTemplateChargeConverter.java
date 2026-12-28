@@ -21,7 +21,6 @@ public final class DeliveryExpressTemplateChargeConverter {
                 row.getId(),
                 row.getTemplateId(),
                 JSON.parseArray(row.getAreaIds(), Integer.class),
-                row.getChargeMode(),
                 row.getStartCount(),
                 row.getStartPrice(),
                 row.getExtraCount(),
@@ -36,7 +35,6 @@ public final class DeliveryExpressTemplateChargeConverter {
         row.setId(value.id());
         row.setTemplateId(value.templateId());
         row.setAreaIds(JSON.toJSONString(value.areaIds()));
-        row.setChargeMode(value.chargeMode());
         row.setStartCount(value.startCount());
         row.setStartPrice(value.startPrice());
         row.setExtraCount(value.extraCount());

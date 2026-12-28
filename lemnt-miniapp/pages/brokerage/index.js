@@ -13,6 +13,17 @@ const WITHDRAW_LABEL = {
   21: '提现失败',
 };
 
+const emptyForm = {
+  bindId: '',
+  price: '',
+  type: 1,
+  userName: '',
+  userAccount: '',
+  qrCodeUrl: '',
+  bankName: '',
+  bankAddress: '',
+};
+
 registerPage({
   data: {
     ready: config.memberApiReady,
@@ -23,14 +34,7 @@ registerPage({
     user: null,
     records: [],
     withdraws: [],
-    bindId: '',
-    price: '',
-    type: 1,
-    userName: '',
-    userAccount: '',
-    qrCodeUrl: '',
-    bankName: '',
-    bankAddress: '',
+    ...emptyForm,
   },
   onLoad() {
     runtime.attach(this);
@@ -49,12 +53,17 @@ registerPage({
     });
   },
   onShow() {
-    const loggedIn = !!runtime.current();
+    const memberId = runtime.current()?.memberId;
+    if (this.lastMemberId && this.lastMemberId !== memberId) this.onSessionLost();
+    this.lastMemberId = memberId;
+    const loggedIn = !!memberId;
     this.setData({ loggedIn });
     if (loggedIn && runtime.requireLogin()) this.reload();
   },
   onSessionLost() {
     this.setData({
+      ...emptyForm,
+      success: '',
       user: null,
       records: [],
       withdraws: [],
@@ -66,22 +75,25 @@ registerPage({
     wx.navigateTo({ url: '/pages/member-login/index' });
   },
   reload() {
-    return runtime.run(this, async () => {
-      const user = await this.brokerage.user();
-      const records = await this.brokerage.records();
-      const withdraws = await this.brokerage.withdraws();
-      this.setData({
-        user,
-        records: records.records.map((row) => ({
-          ...row,
-          statusLabel: STATUS_LABEL[row.status] || row.status,
-        })),
-        withdraws: withdraws.records.map((row) => ({
-          ...row,
-          typeLabel: TYPE_LABEL[row.type] || row.type,
-          statusLabel: WITHDRAW_LABEL[row.status] || row.status,
-        })),
-      });
+    return runtime.run(this, () => this.loadData());
+  },
+  async loadData() {
+    const token = runtime.current()?.accessToken;
+    const user = await this.brokerage.user();
+    const records = await this.brokerage.records();
+    const withdraws = await this.brokerage.withdraws();
+    if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
+    this.setData({
+      user,
+      records: records.records.map((row) => ({
+        ...row,
+        statusLabel: STATUS_LABEL[row.status] || row.status,
+      })),
+      withdraws: withdraws.records.map((row) => ({
+        ...row,
+        typeLabel: TYPE_LABEL[row.type] || row.type,
+        statusLabel: WITHDRAW_LABEL[row.status] || row.status,
+      })),
     });
   },
   input(event) {
@@ -95,12 +107,32 @@ registerPage({
       if (!this.data.bindId.trim()) throw new Error('请输入推广员编号');
       await this.brokerage.bind(this.data.bindId.trim());
       this.setData({ bindId: '', success: '推广员已绑定' });
-      await this.reload();
+      await this.loadData();
     });
   },
   withdraw() {
     return runtime.run(this, async () => {
+      // 只缓存会员自己的请求号。结果不明时先核对原单，避免重复扣款。
+      this.setData({ success: '' });
+      const session = runtime.current();
+      if (!session?.memberId || !session.accessToken) throw Error('请先完成会员登录');
+      const key = 'brokerage.withdraw.' + session.memberId;
+      let requestNo = wx.getStorageSync(key);
+      if (requestNo) {
+        const page = await this.brokerage.withdraws();
+        if (runtime.current()?.accessToken !== session.accessToken) throw Error('会员已切换');
+        if (page.records.some((row) => row.requestNo === requestNo)) {
+          wx.removeStorageSync(key);
+          this.setData({ price: '', success: '上次提现已受理，请核对记录，本次未重复提交' });
+          await this.loadData();
+          return;
+        }
+      } else {
+        requestNo = 'WD-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        wx.setStorageSync(key, requestNo);
+      }
       await this.brokerage.createWithdraw({
+        requestNo,
         price: this.data.price,
         type: this.data.type,
         userName: this.data.userName,
@@ -109,8 +141,9 @@ registerPage({
         bankName: this.data.bankName,
         bankAddress: this.data.bankAddress,
       });
+      wx.removeStorageSync(key);
       this.setData({ price: '', success: '提现申请已提交' });
-      await this.reload();
+      await this.loadData();
     });
   },
   refresh() {

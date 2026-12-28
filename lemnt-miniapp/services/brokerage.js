@@ -28,6 +28,7 @@ function user(value) {
     brokerageEnabled: row.brokerageEnabled === true,
     brokeragePrice: money(row.brokeragePrice),
     frozenPrice: money(row.frozenPrice),
+    recoveryPrice: money(row.recoveryPrice),
     firstLevelCount: Number.isSafeInteger(row.firstLevelCount) ? row.firstLevelCount : 0,
     secondLevelCount: Number.isSafeInteger(row.secondLevelCount) ? row.secondLevelCount : 0,
   };
@@ -51,6 +52,7 @@ function withdraw(value) {
   const row = object(value);
   return {
     id: id(row.id, '提现编号'),
+    requestNo: row.requestNo == null ? null : text(row.requestNo, '请求号'),
     price: money(row.price),
     feePrice: money(row.feePrice),
     totalPrice: money(row.totalPrice),
@@ -112,7 +114,10 @@ function createBrokerageClient({ request, baseUrl, ready = false, getMemberToken
       if (!input || !/^\d{1,9}(\.\d{1,2})?$/.test(String(input.price)) || Number(input.price) <= 0)
         throw new Error('提现金额不合法');
       if (![1, 2, 3, 4].includes(input.type)) throw new Error('提现方式不合法');
+      if (typeof input.requestNo !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(input.requestNo))
+        throw new Error('提现请求号不合法');
       return call('/withdraws', 'POST', {
+        requestNo: input.requestNo,
         price: Number(input.price).toFixed(2),
         type: input.type,
         userName: input.userName || null,
@@ -120,7 +125,7 @@ function createBrokerageClient({ request, baseUrl, ready = false, getMemberToken
         qrCodeUrl: input.qrCodeUrl || null,
         bankName: input.bankName || null,
         bankAddress: input.bankAddress || null,
-      });
+      }).then((value) => id(value, '提现编号'));
     },
   };
 }

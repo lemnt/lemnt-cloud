@@ -8,6 +8,7 @@ import java.math.BigDecimal;
  */
 public record BrokerageWithdrawCreateCmd(
         Long memberId,
+        String requestNo,
         BigDecimal price,
         Integer type,
         String userName,

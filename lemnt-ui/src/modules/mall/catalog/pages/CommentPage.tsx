@@ -1,3 +1,4 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useRef, useState } from 'react';
 import {
@@ -123,14 +124,28 @@ export default function CommentPage() {
           {safeImage(row.skuPicUrl) && (
             <Image width={48} height={48} src={safeImage(row.skuPicUrl)} alt="商品 SKU 图片" />
           )}
-          <Typography.Text>{row.spuName ?? '未记录'}</Typography.Text>
+          <Space orientation="vertical" size={2}>
+            <BusinessDetailLink target="spu" value={row.spuId}>
+              {row.spuName ?? row.spuId}
+            </BusinessDetailLink>
+            {row.orderNo && <BusinessDetailLink target="order" value={row.orderNo} />}
+          </Space>
         </Space>
       ),
     },
     {
       title: '会员昵称快照',
       dataIndex: 'userNickname',
-      renderText: (value) => value ?? '未记录',
+      render: (_, row) => (
+        <Space orientation="vertical" size={2}>
+          {row.userNickname ?? '未记录'}
+          {row.memberId === '0' ? (
+            '后台自评'
+          ) : (
+            <BusinessDetailLink target="member" value={row.memberId} />
+          )}
+        </Space>
+      ),
     },
     {
       title: '综合评分',
@@ -147,42 +162,38 @@ export default function CommentPage() {
     {
       title: '可见',
       dataIndex: 'visible',
+      render: (_, row) => (
+        <Space orientation="vertical" size={2}>
+          {row.visible ? '显示' : '隐藏'}
+          {row.replyStatus ? '已回复' : '未回复'}
+        </Space>
+      ),
       valueType: 'select',
       valueEnum: { true: { text: '显示' }, false: { text: '隐藏' } },
     },
     {
       title: '回复状态',
       dataIndex: 'replied',
+      hideInTable: true,
       valueType: 'select',
       valueEnum: { true: { text: '已回复' }, false: { text: '未回复' } },
       render: (_, row) => (row.replyStatus ? '已回复' : '未回复'),
     },
     { title: '评价时间', dataIndex: 'createTime', search: false },
-    { title: '评价编号', dataIndex: 'id', search: false },
-    { title: '商品编号', dataIndex: 'spuId' },
     {
-      title: '会员编号',
-      dataIndex: 'memberId',
-      renderText: (value) => (value === '0' ? '后台自评' : value),
+      title: '订单编号',
+      dataIndex: 'orderNo',
+      hideInTable: true,
+      order: 100,
+      fieldProps: { maxLength: 40 },
     },
-    { title: '订单编号', dataIndex: 'orderId' },
-    {
-      title: '描述/服务',
-      search: false,
-      render: (_, row) => `${row.descriptionScores ?? '未记录'} / ${row.benefitScores ?? '未记录'}`,
-    },
-    {
-      title: '商家回复',
-      dataIndex: 'replyContent',
-      search: false,
-      width: 200,
-      ellipsis: true,
-      renderText: (value) => value ?? '—',
-    },
+    { title: '商品编号', dataIndex: 'spuId', hideInTable: true },
+    { title: '会员编号', dataIndex: 'memberId', hideInTable: true },
+    { title: '订单 ID', dataIndex: 'orderId', hideInTable: true },
     {
       title: '操作',
       valueType: 'option',
-      width: 210,
+      width: 145,
       fixed: 'right',
       render: (_, row) => [
         can('product:comment:query') && can('product:comment:reply') ? (
@@ -225,6 +236,7 @@ export default function CommentPage() {
     <AdminListPage title="商品评价">
       {error ? <Alert type="error" showIcon message={error} /> : null}
       <AdminProTable<ProductCommentRecord>
+        fitContent
         rememberContext="main"
         toolBarRender={() =>
           can('product:comment:create')
@@ -245,11 +257,11 @@ export default function CommentPage() {
         columns={columns}
         actionRef={action}
         rowKey="id"
-        scroll={{ x: 1700 }}
         pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100] }}
         request={async (params) => {
           const query: ProductCommentQuery = {
             userNickname: params.userNickname?.trim() || undefined,
+            orderNo: params.orderNo?.trim() || undefined,
             orderId: params.orderId || undefined,
             spuName: params.spuName?.trim() || undefined,
             createTimeStart: params.createTimeStart,
@@ -367,16 +379,39 @@ export default function CommentPage() {
         />
         <ProFormTextArea name="pictures" label="图片HTTPS地址（每行一项，最多9张）" />
       </AdminModalForm>
-      <Drawer title="评价详情" open={!!detail} onClose={() => setDetail(undefined)} width={760}>
+      <Drawer
+        title="评价详情"
+        open={!!detail}
+        onClose={() => setDetail(undefined)}
+        size="min(760px, 100vw)"
+      >
         {detail ? (
           <>
             <ProDescriptions
               dataSource={detail}
+              className="comment-detail"
               column={2}
               columns={[
-                { title: '订单号', dataIndex: 'orderNo' },
+                { title: '评价编号', dataIndex: 'id' },
+                {
+                  title: '商品编号',
+                  render: () => <BusinessDetailLink target="spu" value={detail.spuId} />,
+                },
+                { title: '订单 ID', dataIndex: 'orderId' },
+                {
+                  title: '订单编号',
+                  render: () => <BusinessDetailLink target="order" value={detail.orderNo} />,
+                },
                 { title: '订单项编号', dataIndex: 'orderItemId' },
-                { title: '会员编号', dataIndex: 'memberId' },
+                {
+                  title: '会员编号',
+                  render: () =>
+                    detail.memberId === '0' ? (
+                      '后台自评'
+                    ) : (
+                      <BusinessDetailLink target="member" value={detail.memberId} />
+                    ),
+                },
                 { title: '昵称快照', dataIndex: 'userNickname' },
                 {
                   title: '会员头像',

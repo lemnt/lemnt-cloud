@@ -89,6 +89,26 @@ public class AfterSaleController {
                 result.getTotal());
     }
 
+    /** 页签使用列表权限，按非状态筛选条件统计所有售后状态。 */
+    @GetMapping("/after-sales/status-counts")
+    @Operation(summary = "售后状态数量")
+    @RequiresPermissions("trade:after-sale:list")
+    public R<AfterSaleStatusCountsRes> statusCounts(@Valid @ModelAttribute AfterSalePageReq req) {
+        var value = page.statusCounts(AfterSaleReqConverter.page(req));
+        return R.ok(new AfterSaleStatusCountsRes(value.total(), value.counts()));
+    }
+
+    /** 售后统计沿用列表权限与筛选条件。 */
+    @GetMapping("/after-sales/summary")
+    @Operation(summary = "售后单统计")
+    @RequiresPermissions("trade:after-sale:list")
+    public R<AfterSaleSummaryRes> summary(@Valid @ModelAttribute AfterSalePageReq req) {
+        var value = page.summary(AfterSaleReqConverter.page(req));
+        return R.ok(new AfterSaleSummaryRes(
+                value.requestCount(), value.requestAmount(),
+                value.refundedCount(), value.refundedAmount()));
+    }
+
     /**
      * 查询售后详情。
      */

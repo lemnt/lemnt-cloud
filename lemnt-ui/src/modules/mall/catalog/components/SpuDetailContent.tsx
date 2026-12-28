@@ -1,3 +1,5 @@
+import DOMPurify from 'dompurify';
+import editorStyles from './spuEditor.module.css';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { ProDescriptions, type ProColumns } from '@ant-design/pro-components';
 import { Alert, Button, Empty, Image, Space } from 'antd';
@@ -129,6 +131,7 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
             children: (
               <AdminDetailSection title="SKU 明细">
                 <AdminProTable<Sku>
+                  fitContent
                   rowKey="id"
                   search={false}
                   options={false}
@@ -137,7 +140,6 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
                   dataSource={value.skus}
                   columns={columns}
                   pagination={false}
-                  scroll={{ x: 850 }}
                 />
               </AdminDetailSection>
             ),
@@ -171,7 +173,37 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
                     {
                       key: 'description',
                       label: '详情描述',
-                      children: value.description,
+                      children:
+                        value.description && /<[a-z][^>]*>/i.test(value.description) ? (
+                          <div
+                            className={editorStyles.detail}
+                            dangerouslySetInnerHTML={{
+                              __html: DOMPurify.sanitize(value.description, {
+                                ALLOWED_TAGS: [
+                                  'p',
+                                  'br',
+                                  'img',
+                                  'strong',
+                                  'em',
+                                  's',
+                                  'u',
+                                  'ol',
+                                  'ul',
+                                  'li',
+                                  'h1',
+                                  'h2',
+                                  'h3',
+                                  'blockquote',
+                                  'a',
+                                  'span',
+                                ],
+                                ALLOWED_ATTR: ['src', 'href', 'alt'],
+                              }),
+                            }}
+                          />
+                        ) : (
+                          value.description
+                        ),
                       span: 'filled',
                     },
                   ]}

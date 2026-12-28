@@ -1,3 +1,4 @@
+import { recentDateRange } from '@/shared/components/AdminStatisticsPage';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { App, type DrawerProps } from 'antd';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -68,7 +69,7 @@ function renderTrend() {
   );
 }
 
-it('支付概览权限独立，未查询先显示四项指标与全量钱包快照但不填假零', () => {
+it('支付概览权限独立，默认近七天显示四项指标与全量钱包快照但不填假零', () => {
   permissions.add('trade:statistics:query');
   expect(renderOverview()).toContain('没有支付概览查询权限');
   permissions.add('trade:payment-statistics:query');
@@ -80,8 +81,8 @@ it('支付概览权限独立，未查询先显示四项指标与全量钱包快�
   expect(html).not.toContain('>0.00<');
   expect(query).toHaveBeenLastCalledWith(
     expect.objectContaining({
-      queryKey: ['pay', 'statistics', undefined],
-      enabled: false,
+      queryKey: ['pay', 'statistics', recentDateRange(7)],
+      enabled: true,
     }),
   );
 });

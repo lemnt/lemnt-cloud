@@ -59,7 +59,8 @@ public final class ProductCategoryResConverter {
                                         .toList(),
                         v.weight(),
                         v.volume(),
-                        v.marketPrice());
+                        v.marketPrice(),
+                        v.defaultSelected());
     }
 
     /**

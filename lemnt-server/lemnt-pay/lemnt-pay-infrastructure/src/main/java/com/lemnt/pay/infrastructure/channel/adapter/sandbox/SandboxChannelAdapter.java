@@ -12,6 +12,7 @@ import com.lemnt.pay.domain.paymentrefund.model.PaymentRefund;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefundResult;
 import com.lemnt.pay.infrastructure.channel.adapter.AbstractChannelAdapter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;
@@ -28,6 +29,7 @@ import java.util.Map;
  * 仅在显式开启时注册，生产环境不接入。
  */
 @Component
+@Profile("!prod")
 @ConditionalOnProperty(prefix = "payment.sandbox", name = "enabled", havingValue = "true")
 public class SandboxChannelAdapter implements AbstractChannelAdapter {
     private static final long MAX_SKEW_MILLIS = 5 * 60_000L;

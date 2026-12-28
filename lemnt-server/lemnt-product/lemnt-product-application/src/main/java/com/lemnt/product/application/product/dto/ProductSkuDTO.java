@@ -24,7 +24,9 @@ public record ProductSkuDTO(
         String barCode,
         Long salesCount,
         BigDecimal firstBrokeragePrice,
-        BigDecimal secondBrokeragePrice)
+        BigDecimal secondBrokeragePrice,
+        Boolean visible,
+        Boolean defaultSelected)
         implements Serializable {
     /** 旧调用没有商品补充资料，保留未知值。 */
     public ProductSkuDTO(
@@ -41,7 +43,7 @@ public record ProductSkuDTO(
             BigDecimal volume) {
         this(
                 id, spuId, code, name, price, stock, image, specs, status, weight, volume, null,
-                null, null, null, null, null);
+                null, null, null, null, null, true, false);
     }
 
     /**

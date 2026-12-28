@@ -77,7 +77,9 @@ public record ProductSpuCreateCmd(
             BigDecimal costPrice,
             String barCode,
             BigDecimal firstBrokeragePrice,
-            BigDecimal secondBrokeragePrice) {
+            BigDecimal secondBrokeragePrice,
+            Boolean visible,
+            Boolean defaultSelected) {
         /** 旧调用没有商品补充资料，保留未知值。 */
         public ProductSkuDraft(
                 String code,
@@ -90,7 +92,7 @@ public record ProductSpuCreateCmd(
                 BigDecimal volume) {
             this(
                     code, name, price, stock, image, specs, weight, volume, null, null, null, null,
-                    null);
+                    null, true, false);
         }
 
         /**

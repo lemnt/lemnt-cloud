@@ -37,6 +37,18 @@ it('元和分精确换算，拒绝负数、多余小数、指数和溢出', () =
   for (const value of ['-1', '0.001', '1e2', '21474836.48', ''])
     expect(() => yuanToFen(value)).toThrow();
 });
+it('计费区域只读取模板的计费方式，重量允许小数，按件必须为整数', async () => {
+  const data = {
+    ...template,
+    charges: [{ ...charge, startCount: '0.5', extraCount: 1, startPrice: 29, extraPrice: 101 }],
+    frees: [],
+  };
+  mockedRequest.mockResolvedValueOnce({ data: { ...data, chargeMode: 2 } });
+  expect((await api.getTemplate('9')).charges[0].startCount).toBe('0.5');
+  mockedRequest.mockResolvedValueOnce({ data });
+  await expect(api.getTemplate('9')).rejects.toThrow('整数');
+});
+
 it('模板详情保留子规则大ID，编辑以分提交并且不混入主表ID', async () => {
   mockedRequest.mockResolvedValueOnce({
     data: {

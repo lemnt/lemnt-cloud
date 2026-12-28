@@ -1,4 +1,4 @@
-import { useContext, type ReactNode } from 'react';
+import { lazy, Suspense, useState, useContext, type ReactNode } from 'react';
 import { Link, UNSAFE_LocationContext, useLocation, useNavigate } from 'react-router-dom';
 import { findRoute } from '@/router/menu';
 import { resolvePageTrail } from '@/router/pageTrail';
@@ -101,33 +101,74 @@ export function paymentAfterSaleTarget(value: string): BusinessTarget | undefine
   return undefined;
 }
 
+const QuickPanel = lazy(() => import('@/modules/BusinessQuickPanel'));
 interface BusinessDetailLinkProps {
   target?: BusinessTarget;
   value: string | null | undefined;
   children?: ReactNode;
+  labelText?: string;
 }
 
 /** 只对有真实编号、读权限且已授权菜单的对象生成站内链接。 */
-export function BusinessDetailLink({ target, value, children }: BusinessDetailLinkProps) {
+export function BusinessDetailLink({
+  target,
+  value,
+  children,
+  labelText,
+}: BusinessDetailLinkProps) {
   const menus = useSession((state) => state.menus);
   const { can } = usePermission();
   const location = useContext(UNSAFE_LocationContext)?.location;
   const to = target && businessDetailPath(target, value, menus, can);
   const label = children ?? (value || '—');
-  const accessibleLabel = typeof label === 'string' ? label : value;
+  const [opened, setOpened] = useState<string>();
+  const preview =
+    target === 'member' ||
+    target === 'order' ||
+    target === 'orderId' ||
+    target === 'spu' ||
+    target === 'recharge' ||
+    target === 'payment' ||
+    target === 'paymentRefund';
+  const accessibleLabel = labelText ?? (typeof label === 'string' ? label : value);
   if (!to || !location) return <>{label}</>;
-  // Link 以 push 打开真实详情；浏览器返回可恢复来源 URL 及原来的历史 state。
+  // 普通点击就地预览，组合键和新标签页保留原详情链接。
   return (
-    <Link
-      className={styles.link}
-      to={to}
-      title={accessibleLabel ?? undefined}
-      aria-label={`查看关联详情：${accessibleLabel}`}
-      state={{ businessOrigin: location.pathname }}
-      onClick={(event) => event.stopPropagation()}
-    >
-      {label}
-    </Link>
+    <>
+      <Link
+        className={styles.link}
+        to={to}
+        title={accessibleLabel ?? undefined}
+        aria-label={`查看关联详情：${accessibleLabel}`}
+        state={{ businessOrigin: location.pathname }}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (
+            preview &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey &&
+            !event.shiftKey &&
+            event.button === 0
+          ) {
+            event.preventDefault();
+            setOpened(to);
+          }
+        }}
+      >
+        {label}
+      </Link>
+      {preview && opened === to && value && (
+        <Suspense fallback="加载中…">
+          <QuickPanel
+            target={target}
+            value={value}
+            path={to}
+            onClose={() => setOpened(undefined)}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }
 

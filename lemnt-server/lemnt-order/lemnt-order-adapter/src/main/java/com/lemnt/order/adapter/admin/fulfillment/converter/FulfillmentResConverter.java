@@ -3,16 +3,11 @@ package com.lemnt.order.adapter.admin.fulfillment.converter;
 import com.lemnt.order.adapter.admin.fulfillment.res.OrderDetailRes;
 import com.lemnt.order.adapter.admin.fulfillment.res.OrderItemRes;
 import com.lemnt.order.adapter.admin.fulfillment.res.OrderSummaryRes;
-import com.lemnt.order.adapter.admin.fulfillment.res.RefundRequestRes;
 import com.lemnt.order.adapter.admin.fulfillment.res.ShipmentRes;
-import com.lemnt.order.adapter.admin.fulfillment.res.TradeOrderRefundRequestRefundRes;
-import com.lemnt.order.adapter.admin.fulfillment.res.TradeRefundRequestDetailRes;
-import com.lemnt.order.adapter.admin.fulfillment.res.TradeRefundRequestRejectRes;
 import com.lemnt.order.adapter.admin.fulfillment.res.TradeShipmentReceiveRes;
 import com.lemnt.order.adapter.admin.fulfillment.res.TradeShipmentShipRes;
 import com.lemnt.order.application.fulfillment.dto.OrderDetailDTO;
 import com.lemnt.order.application.fulfillment.dto.OrderSummaryDTO;
-import com.lemnt.order.application.fulfillment.dto.RefundRequestDTO;
 import com.lemnt.order.application.fulfillment.dto.ShipmentDTO;
 
 /**
@@ -40,26 +35,6 @@ public final class FulfillmentResConverter {
     }
 
     /**
-     * 退款。
-     */
-    public static RefundRequestRes refund(RefundRequestDTO v) {
-        return v == null
-                ? null
-                : new RefundRequestRes(
-                        v.refundNo(),
-                        v.orderNo(),
-                        v.requestNo(),
-                        v.memberId(),
-                        v.paymentNo(),
-                        v.amount(),
-                        v.reason(),
-                        v.status(),
-                        v.decisionReason(),
-                        v.requestedAt(),
-                        v.decidedAt());
-    }
-
-    /**
      * 汇总。
      */
     public static OrderSummaryRes summary(OrderSummaryDTO v) {
@@ -73,6 +48,7 @@ public final class FulfillmentResConverter {
                         v.createTime(),
                         v.inventoryConfirmed(),
                         v.activeRefund(),
+                        v.deliveryType(),
                         v.carrierCode(),
                         v.trackingNo(),
                         v.shippedAt(),
@@ -92,6 +68,7 @@ public final class FulfillmentResConverter {
                         v.status(),
                         v.inventoryConfirmed(),
                         v.activeRefund(),
+                        v.deliveryType(),
                         v.items().stream()
                                 .map(
                                         item ->
@@ -127,69 +104,6 @@ public final class FulfillmentResConverter {
                         shipment(v.shipment()),
                         v.commentStatus(),
                         v.finishTime());
-    }
-
-    /**
-     * 退款。
-     */
-    public static TradeRefundRequestDetailRes refundToTradeRefundRequestDetailRes(
-            RefundRequestDTO v) {
-        return v == null
-                ? null
-                : new TradeRefundRequestDetailRes(
-                        v.refundNo(),
-                        v.orderNo(),
-                        v.requestNo(),
-                        v.memberId(),
-                        v.paymentNo(),
-                        v.amount(),
-                        v.reason(),
-                        v.status(),
-                        v.decisionReason(),
-                        v.requestedAt(),
-                        v.decidedAt());
-    }
-
-    /**
-     * 退款。
-     */
-    public static TradeRefundRequestRejectRes refundToTradeRefundRequestRejectRes(
-            RefundRequestDTO v) {
-        return v == null
-                ? null
-                : new TradeRefundRequestRejectRes(
-                        v.refundNo(),
-                        v.orderNo(),
-                        v.requestNo(),
-                        v.memberId(),
-                        v.paymentNo(),
-                        v.amount(),
-                        v.reason(),
-                        v.status(),
-                        v.decisionReason(),
-                        v.requestedAt(),
-                        v.decidedAt());
-    }
-
-    /**
-     * 退款。
-     */
-    public static TradeOrderRefundRequestRefundRes refundToTradeOrderRefundRequestRefundRes(
-            RefundRequestDTO v) {
-        return v == null
-                ? null
-                : new TradeOrderRefundRequestRefundRes(
-                        v.refundNo(),
-                        v.orderNo(),
-                        v.requestNo(),
-                        v.memberId(),
-                        v.paymentNo(),
-                        v.amount(),
-                        v.reason(),
-                        v.status(),
-                        v.decisionReason(),
-                        v.requestedAt(),
-                        v.decidedAt());
     }
 
     /**

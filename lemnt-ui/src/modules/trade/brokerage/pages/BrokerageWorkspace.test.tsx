@@ -10,7 +10,6 @@ import { BrokeragePage } from './BrokeragePage';
 type BrokerageRow = BrokerageRecord | BrokerageUser | BrokerageWithdraw;
 
 const state = vi.hoisted(() => ({
-  selectedTab: 'users',
   permissions: new Set<string>(),
   table: vi.fn(),
 }));
@@ -18,15 +17,6 @@ const state = vi.hoisted(() => ({
 vi.mock('@/shared/hooks/usePermission', () => ({
   usePermission: () => ({ can: (key: string) => state.permissions.has(key) }),
 }));
-
-vi.mock('@/shared/hooks/useAdminListState', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/shared/hooks/useAdminListState')>();
-  return {
-    ...actual,
-    useAdminListState: <T,>(slot: string, initial: T | (() => T)) =>
-      actual.useAdminListState(slot, slot === 'tab' ? (state.selectedTab as T) : initial),
-  };
-});
 
 vi.mock('@ant-design/pro-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@ant-design/pro-components')>();
@@ -39,8 +29,7 @@ vi.mock('@ant-design/pro-components', async (importOriginal) => {
   };
 });
 
-function getTable(tab: string, ...permissions: string[]) {
-  state.selectedTab = tab;
+function getTable(tab: 'users' | 'records' | 'withdraws', ...permissions: string[]) {
   state.permissions.clear();
   state.permissions.add('trade:brokerage:list');
   permissions.forEach((permission) => state.permissions.add(permission));
@@ -48,7 +37,7 @@ function getTable(tab: string, ...permissions: string[]) {
   renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
       <App>
-        <BrokeragePage />
+        <BrokeragePage tab={tab} />
       </App>
     </QueryClientProvider>,
   );
@@ -57,10 +46,11 @@ function getTable(tab: string, ...permissions: string[]) {
 }
 
 it('三个分销列表按默认可见列计算宽度，低频列可恢复且筛选保留', () => {
-  for (const tab of ['users', 'records', 'withdraws']) {
+  for (const tab of ['users', 'records', 'withdraws'] as const) {
     const table = getTable(tab);
     expect(table.className).toContain('admin-operations-table');
-    expect(typeof table.scroll?.x === 'number' && table.scroll.x <= 1074).toBe(true);
+    expect(table.scroll?.x).toBeUndefined();
+    expect(table.className).toContain('business-table');
     expect(table.options).toMatchObject({ setting: true });
     expect(table.columnsState?.value).toMatchObject(
       tab === 'users'
@@ -107,7 +97,8 @@ it('提现保留准确的长编号和金额，只有审核权限才能显示原�
   const id = table.columns?.find((column) => column.dataIndex === 'id');
   const amount = table.columns?.find((column) => column.key === 'netPrice');
   const action = table.columns?.find((column) => column.valueType === 'option');
-  expect(action?.width).toBe(170);
+  expect(action?.width).toMatch(/%$/);
+  expect(parseFloat(String(action?.width))).toBeGreaterThan(10);
   if (!id?.render || !amount?.render || !action?.render) throw Error('缺少业务列');
   const nameHtml = renderToStaticMarkup(
     <>{id.render(undefined, row, 0, undefined, { ...id, type: 'table' }) as ReactNode}</>,

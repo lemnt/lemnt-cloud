@@ -17,6 +17,7 @@ import com.lemnt.order.domain.config.model.TradeConfig;
 import com.lemnt.order.domain.order.model.TradeOrder;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -86,7 +88,14 @@ public class BrokerageService {
                         enabled,
                         enabled ? LocalDateTime.now() : null,
                         ZERO,
+                        ZERO,
                         ZERO));
+    }
+
+    /** 修改资格和关系前读取并锁定最新账户，避免覆盖并发佣金变动。 */
+    public BrokerageUser lockUser(Long memberId) {
+        ensure(memberId);
+        return users.lock(memberId);
     }
 
     public BrokerageUserDTO appUser(Long memberId) {
@@ -96,7 +105,7 @@ public class BrokerageService {
     public Boolean bind(Long memberId, Long bindUserId) {
         var config = config();
         require(bindUserId != null && bindUserId > 0 && !bindUserId.equals(memberId), "不能绑定自己为推广员");
-        var user = ensure(memberId);
+        var user = lockUser(memberId);
         if (user.bindUserId() != null) {
             if (user.bindUserId().equals(bindUserId)) {
                 return true;
@@ -105,7 +114,7 @@ public class BrokerageService {
                     Integer.valueOf(BIND_OVERRIDE).equals(config.brokerageBindMode()),
                     "已绑定推广员，不能重复绑定");
         }
-        var target = users.find(bindUserId);
+        var target = users.lock(bindUserId);
         require(target != null && Boolean.TRUE.equals(target.brokerageEnabled()), "推广员不存在或未开通分销资格");
         validateNoCycle(memberId, target);
         users.save(
@@ -116,19 +125,20 @@ public class BrokerageService {
                         user.brokerageEnabled(),
                         user.brokerageTime(),
                         user.brokeragePrice(),
-                        user.frozenPrice()));
+                        user.frozenPrice(),
+                        user.recoveryPrice()));
         return true;
     }
 
     /** 管理端修改推广员，不受绑定模式限制，但仍禁止自绑和环。 */
     public Boolean adminBind(Long memberId, Long bindUserId) {
-        var user = ensure(memberId);
+        var user = lockUser(memberId);
         if (bindUserId == null) {
             require(users.clearBind(user.id()), "清除推广员失败");
             return true;
         }
         require(!bindUserId.equals(memberId), "不能绑定自己为推广员");
-        var target = users.find(bindUserId);
+        var target = users.lock(bindUserId);
         require(target != null && Boolean.TRUE.equals(target.brokerageEnabled()), "推广员不存在或未开通分销资格");
         validateNoCycle(memberId, target);
         users.save(
@@ -139,22 +149,24 @@ public class BrokerageService {
                         user.brokerageEnabled(),
                         user.brokerageTime(),
                         user.brokeragePrice(),
-                        user.frozenPrice()));
+                        user.frozenPrice(),
+                        user.recoveryPrice()));
         return true;
     }
 
     private void validateNoCycle(Long memberId, BrokerageUser target) {
-        Long cursor = target.bindUserId();
-        for (int depth = 0; cursor != null && depth < 10; depth++) {
-            require(!cursor.equals(memberId), "推广关系不能形成环");
-            var next = users.find(cursor);
-            cursor = next == null ? null : next.bindUserId();
+        var visited = new HashSet<Long>();
+        visited.add(memberId);
+        // 持有整条上级链的行锁至事务结束，同时拒绝接入已存在的环。
+        for (var cursor = target; cursor != null; ) {
+            require(visited.add(cursor.id()), "推广关系不能形成环");
+            cursor = cursor.bindUserId() == null ? null : users.lock(cursor.bindUserId());
         }
     }
 
     public Boolean setEnabled(Long memberId, Boolean enabled) {
         require(enabled != null, "分销资格状态不能为空");
-        var user = ensure(memberId);
+        var user = lockUser(memberId);
         users.save(
                 new BrokerageUser(
                         user.id(),
@@ -163,7 +175,8 @@ public class BrokerageService {
                         enabled,
                         enabled ? LocalDateTime.now() : null,
                         user.brokeragePrice(),
-                        user.frozenPrice()));
+                        user.frozenPrice(),
+                        user.recoveryPrice()));
         return true;
     }
 
@@ -290,22 +303,8 @@ public class BrokerageService {
         if (records.findByBiz(user.id(), BIZ_ORDER, orderNo) != null) {
             return 0;
         }
-        BigDecimal frozen = locked.frozenPrice();
-        BigDecimal available = locked.brokeragePrice();
-        if (days > 0) {
-            frozen = frozen.add(price);
-        } else {
-            available = available.add(price);
-        }
-        users.save(
-                new BrokerageUser(
-                        locked.id(),
-                        locked.bindUserId(),
-                        locked.bindUserTime(),
-                        locked.brokerageEnabled(),
-                        locked.brokerageTime(),
-                        available,
-                        frozen));
+        var updated = days > 0 ? locked.adjust(ZERO, price) : locked.adjust(price, ZERO);
+        users.save(updated);
         records.save(
                 new BrokerageRecord(
                         null,
@@ -315,7 +314,7 @@ public class BrokerageService {
                         title,
                         orderNo,
                         price,
-                        available.add(frozen),
+                        updated.brokeragePrice().add(updated.frozenPrice()),
                         days > 0 ? STATUS_WAIT : STATUS_SETTLED,
                         days,
                         days > 0 ? now.plusDays(days) : null,
@@ -341,14 +340,7 @@ public class BrokerageService {
             var reversal = records.findByBiz(record.userId(), BIZ_ORDER_REFUND, orderNo);
             BigDecimal recalled = reversal == null ? ZERO : reversal.price().negate();
             BigDecimal remaining = record.price().subtract(recalled).max(ZERO);
-            var deducted = deduct(user, record.status() == STATUS_WAIT, remaining);
-            if (deducted.remainder().signum() != 0) {
-                log.warn(
-                        "整单退款佣金余额不足, orderNo={}, userId={}, missing={}",
-                        orderNo,
-                        record.userId(),
-                        deducted.remainder());
-            }
+            deduct(user, record.status() == STATUS_WAIT, remaining);
             count++;
         }
         return count;
@@ -407,19 +399,9 @@ public class BrokerageService {
             }
             var user = users.lock(record.userId());
             require(user != null, "分销用户不存在");
-            var deducted = deduct(user, record.status() == STATUS_WAIT, delta);
-            if (deducted.remainder().signum() != 0) {
-                log.warn(
-                        "部分退款佣金余额不足, orderNo={}, userId={}, missing={}",
-                        orderNo,
-                        record.userId(),
-                        deducted.remainder());
-            }
-            if (deducted.actual().signum() <= 0) {
-                continue;
-            }
-            BigDecimal next = recalled.add(deducted.actual());
-            var target = deducted.user();
+            var target = deduct(user, record.status() == STATUS_WAIT, delta);
+            // 按累计应扣金额记账，包含已转为待追缴的差额，避免退款重放重复挂账。
+            BigDecimal next = expected;
             if (reversal == null) {
                 records.save(
                         new BrokerageRecord(
@@ -449,32 +431,10 @@ public class BrokerageService {
         return count;
     }
 
-    private record Deduction(BrokerageUser user, BigDecimal actual, BigDecimal remainder) {}
-
-    /** 待结算佣金优先扣冻结，已结算扣可用；余额不足时只扣实际可用部分并返回差额。 */
-    private Deduction deduct(BrokerageUser user, boolean fromFrozen, BigDecimal amount) {
-        BigDecimal frozen = user.frozenPrice();
-        BigDecimal available = user.brokeragePrice();
-        BigDecimal remaining = amount.max(ZERO);
-        if (fromFrozen) {
-            BigDecimal value = remaining.min(frozen);
-            frozen = frozen.subtract(value);
-            remaining = remaining.subtract(value);
-        }
-        BigDecimal value = remaining.min(available);
-        available = available.subtract(value);
-        remaining = remaining.subtract(value);
-        var updated =
-                new BrokerageUser(
-                        user.id(),
-                        user.bindUserId(),
-                        user.bindUserTime(),
-                        user.brokerageEnabled(),
-                        user.brokerageTime(),
-                        available,
-                        frozen);
-        users.save(updated);
-        return new Deduction(updated, amount.subtract(remaining), remaining);
+    /** 冻结期退款扣原冻结额，已解冻的退款从可用余额扣除，不足部分挂账。 */
+    private BrokerageUser deduct(BrokerageUser user, boolean fromFrozen, BigDecimal amount) {
+        var frozen = fromFrozen ? amount.min(user.frozenPrice()) : ZERO;
+        return users.save(user.adjust(frozen.subtract(amount), frozen.negate()));
     }
 
     /** 提现申请成功后扣减可用佣金，并写负值佣金记录。 */
@@ -482,16 +442,7 @@ public class BrokerageService {
         var user = users.lock(userId);
         require(user != null && Boolean.TRUE.equals(user.brokerageEnabled()), "分销用户不存在或未开通");
         require(user.brokeragePrice().compareTo(price) >= 0, "可用佣金不足");
-        BigDecimal available = user.brokeragePrice().subtract(price);
-        users.save(
-                new BrokerageUser(
-                        user.id(),
-                        user.bindUserId(),
-                        user.bindUserTime(),
-                        user.brokerageEnabled(),
-                        user.brokerageTime(),
-                        available,
-                        user.frozenPrice()));
+        var updated = users.save(user.adjust(price.negate(), ZERO));
         records.save(
                 new BrokerageRecord(
                         null,
@@ -501,7 +452,7 @@ public class BrokerageService {
                         "提现申请",
                         "提现申请扣除佣金 " + price.toPlainString(),
                         price.negate(),
-                        available.add(user.frozenPrice()),
+                        updated.brokeragePrice().add(updated.frozenPrice()),
                         STATUS_SETTLED,
                         0,
                         null,
@@ -514,16 +465,7 @@ public class BrokerageService {
     public void returnRejectedWithdraw(Long userId, Long withdrawId, BigDecimal price) {
         var user = users.lock(userId);
         require(user != null, "分销用户不存在");
-        BigDecimal available = user.brokeragePrice().add(price);
-        users.save(
-                new BrokerageUser(
-                        user.id(),
-                        user.bindUserId(),
-                        user.bindUserTime(),
-                        user.brokerageEnabled(),
-                        user.brokerageTime(),
-                        available,
-                        user.frozenPrice()));
+        var updated = users.save(user.adjust(price, ZERO));
         records.save(
                 new BrokerageRecord(
                         null,
@@ -533,7 +475,7 @@ public class BrokerageService {
                         "提现申请驳回",
                         "提现申请驳回，返还佣金 " + price.toPlainString(),
                         price,
-                        available.add(user.frozenPrice()),
+                        updated.brokeragePrice().add(updated.frozenPrice()),
                         STATUS_SETTLED,
                         0,
                         null,
@@ -543,16 +485,23 @@ public class BrokerageService {
     }
 
     /** 解冻到期佣金，单条失败不影响其余记录。 */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public int unfreezeDue(int limit) {
+        int failed = 0;
         int processed = 0;
         for (var record : records.due(STATUS_WAIT, LocalDateTime.now(), Math.max(limit, 1))) {
             try {
                 if (settlement.unfreeze(record.id())) {
                     processed++;
                 }
-            } catch (RuntimeException ignored) {
-                // 单条异常保留待结算状态，下次任务继续重试。
+            } catch (RuntimeException error) {
+                failed++;
+                log.error("佣金解冻失败，记录编号={}", record.id(), error);
+                records.deferSettlement(record.id());
             }
+        }
+        if (failed > 0) {
+            throw new ServiceException("佣金已结算 " + processed + " 笔，失败待重试 " + failed + " 笔", 500);
         }
         return processed;
     }
@@ -573,6 +522,7 @@ public class BrokerageService {
                 value.brokerageEnabled(),
                 value.brokeragePrice(),
                 value.frozenPrice(),
+                value.recoveryPrice(),
                 first,
                 second,
                 profile == null ? null : profile.nickname(),

@@ -48,7 +48,9 @@ public class ProductCatalogService {
                             sku.barCode(),
                             null,
                             sku.firstBrokeragePrice(),
-                            sku.secondBrokeragePrice()));
+                            sku.secondBrokeragePrice(),
+                            sku.visible(),
+                            sku.defaultSelected()));
         }
         return spu(saved.id());
     }
@@ -63,6 +65,9 @@ public class ProductCatalogService {
         if (original == null || "DELETED".equals(original.status())) {
             throw new IllegalArgumentException("商品不存在");
         }
+        var existing = productSkuGateway.catalogSkus(value.id());
+        var previous = existing.stream().collect(Collectors.toMap(ProductSku::id, sku -> sku));
+        var rows = value.skus().stream().map(sku -> sku.resolveDisplay(previous.get(sku.id()))).toList();
         // 内部历史调用未携带经营字段时保留原配置；HTTP编辑请求要求显式填写。
         value =
                 new ProductSpu(
@@ -74,7 +79,7 @@ public class ProductCatalogService {
                         value.description(),
                         value.image(),
                         value.status(),
-                        value.skus(),
+                        rows,
                         value.deliveryTypes(),
                         value.deliveryTemplateId(),
                         value.keyword() == null ? original.keyword() : value.keyword(),
@@ -117,8 +122,7 @@ public class ProductCatalogService {
                                 value.specType(),
                                 value.giveIntegral(),
                                 value.subCommissionType()));
-        var existing = productSkuGateway.catalogSkus(value.id());
-        // 整体保存时先锁定旧 SKU 并释放规格键，允许交换规格及替换旧规格。
+        // 先释放原组合键和默认项，允许同一事务内交换规格及默认选中项。
         existing.stream().map(ProductSku::id).sorted().forEach(productSkuGateway::lockById);
         productSkuGateway.clearVariantKeys(value.id());
         var retained = new HashSet<Long>();
@@ -143,7 +147,9 @@ public class ProductCatalogService {
                                         sku.barCode(),
                                         null,
                                         sku.firstBrokeragePrice(),
-                                        sku.secondBrokeragePrice()));
+                                        sku.secondBrokeragePrice(),
+                                        sku.visible(),
+                                        sku.defaultSelected()));
             } else {
                 var old =
                         existing.stream()
@@ -176,7 +182,9 @@ public class ProductCatalogService {
                                         : sku.firstBrokeragePrice(),
                                 sku.secondBrokeragePrice() == null
                                         ? old.secondBrokeragePrice()
-                                        : sku.secondBrokeragePrice()))) {
+                                        : sku.secondBrokeragePrice(),
+                                sku.visible(),
+                                sku.defaultSelected()))) {
                     throw new IllegalStateException("SKU 保存失败");
                 }
             }
@@ -230,6 +238,7 @@ public class ProductCatalogService {
                                 .filter(
                                         sku ->
                                                 "ON_SHELF".equals(sku.status())
+                                                        && Boolean.TRUE.equals(sku.visible())
                                                         && sku.price() != null
                                                         && sku.price().signum() >= 0)
                                 .toList());
@@ -286,7 +295,9 @@ public class ProductCatalogService {
                 value.barCode(),
                 value.salesCount(),
                 value.firstBrokeragePrice(),
-                value.secondBrokeragePrice());
+                value.secondBrokeragePrice(),
+                value.visible(),
+                value.defaultSelected());
     }
 
     /**

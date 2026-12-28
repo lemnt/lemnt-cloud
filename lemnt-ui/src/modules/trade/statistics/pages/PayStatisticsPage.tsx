@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Result, Spin } from 'antd';
 import {
   AdminDateRangeFilter,
+  recentDateRange,
   AdminStatisticCard,
   AdminStatisticGrid,
   AdminStatisticsPage,
@@ -22,7 +23,7 @@ import { getPaySummary, type StatisticsRange } from '../api/statisticsApi';
 export default function PayStatisticsPage() {
   const { can } = usePermission();
   const canView = can('trade:payment-statistics:query');
-  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
+  const [range, setRange] = useAdminListState<StatisticsRange>('range', () => recentDateRange(7));
   const stats = useQuery({
     queryKey: ['pay', 'statistics', range],
     queryFn: () => getPaySummary(range!),
@@ -37,7 +38,11 @@ export default function PayStatisticsPage() {
         <Result status="403" title="没有支付概览查询权限" />
       ) : (
         <>
-          <AdminDateRangeFilter onFinish={setRange} loading={stats.isFetching} />
+          <AdminDateRangeFilter
+            initialRange={range}
+            onFinish={setRange}
+            loading={stats.isFetching}
+          />
           {stats.isError && (
             <Alert
               type="error"

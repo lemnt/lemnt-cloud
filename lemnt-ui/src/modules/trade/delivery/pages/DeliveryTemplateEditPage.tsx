@@ -1,3 +1,4 @@
+import { MODES } from '../chargeModes';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import {
   ProFormDependency,
@@ -181,11 +182,10 @@ function DeliveryTemplateEditor({ id, viewOnly }: DeliveryTemplateEditorProps) {
               <ProFormSelect
                 name="chargeMode"
                 label="计费方式"
-                options={[
-                  { value: 1, label: '按件' },
-                  { value: 2, label: '按重量（kg）' },
-                  { value: 3, label: '按体积（m³）' },
-                ]}
+                options={Object.entries(MODES).map(([id, mode]) => ({
+                  value: Number(id),
+                  label: mode.label,
+                }))}
                 rules={[{ required: true }]}
               />
             </div>
@@ -193,7 +193,7 @@ function DeliveryTemplateEditor({ id, viewOnly }: DeliveryTemplateEditorProps) {
               {({ chargeMode }) => (
                 <Alert
                   type="info"
-                  title={`数量单位：${chargeMode === 1 ? '件（整数）' : chargeMode === 2 ? 'kg' : 'm³'}；金额单位为元。切换计费方式不会自动换算原规则数量，请在下一步逐条核对。`}
+                  title={`数量单位：${chargeMode === 1 ? '件（整数）' : MODES[chargeMode]?.unit}；金额单位为元。切换计费方式不会自动换算原规则数量，请在下一步逐条核对。`}
                 />
               )}
             </ProFormDependency>

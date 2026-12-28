@@ -29,7 +29,12 @@ interface CachedPageViewProps {
 
 interface UncachedPageViewProps {
   children: ReactNode;
+  component?: string;
   scrollScope?: ListContextScope;
+}
+
+function businessClass(component?: string) {
+  return /^(home|mall|trade|member)\//.test(component ?? '') ? 'business-page' : undefined;
 }
 
 function CachedPageView({ entry, isVisible, userId }: CachedPageViewProps) {
@@ -43,7 +48,7 @@ function CachedPageView({ entry, isVisible, userId }: CachedPageViewProps) {
   usePageScroll(container, isVisible, scrollScope);
   const Page = pages[entry.component];
   return (
-    <div ref={setContainer} hidden={!isVisible}>
+    <div ref={setContainer} className={businessClass(entry.component)} hidden={!isVisible}>
       {container ? (
         <Activity mode={isVisible ? 'visible' : 'hidden'}>
           {/* 弹窗和下拉框随页面容器隐藏，避免保活页面的 Portal 留在 body 上。 */}
@@ -65,11 +70,11 @@ function CachedPageView({ entry, isVisible, userId }: CachedPageViewProps) {
   );
 }
 
-function UncachedPageView({ children, scrollScope }: UncachedPageViewProps) {
+function UncachedPageView({ children, scrollScope, component }: UncachedPageViewProps) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   usePageScroll(container, true, scrollScope);
   return (
-    <div ref={setContainer}>
+    <div ref={setContainer} className={businessClass(component)}>
       <Suspense fallback={<Spin />}>{children}</Suspense>
     </div>
   );
@@ -123,7 +128,15 @@ export function PageCache({ menus, userId, children }: PageCacheProps) {
         />
       ))}
       {!current && (
-        <UncachedPageView key={location.pathname} scrollScope={uncachedScrollScope}>
+        <UncachedPageView
+          component={
+            standalonePages[location.pathname] ??
+            route?.component ??
+            (location.pathname === '/index' ? 'home/index' : undefined)
+          }
+          key={location.pathname}
+          scrollScope={uncachedScrollScope}
+        >
           {children}
         </UncachedPageView>
       )}

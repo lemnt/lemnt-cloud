@@ -8,7 +8,7 @@ import java.time.LocalDate;
  *
  * <p>销售事实取自 {@code order_item}（含 spu/sku 快照列，本库无独立商品快照表），口径为
  * 订单已支付（{@code PAID}、{@code SHIPPED}、{@code COMPLETED}、{@code REFUNDED}），按订单创建时间归期。
- * 销售额用 {@code pay_amount} 即实付分摊金额，不是 {@code line_amount} 原价小计；
+ * 销售额用 {@code pay_amount} 即实付分摊金额，不是 商品原价小计；
  * 退货件数取 {@code refunded_quantity} 实时值，退货金额按售后完成时间单独统计，
  * 因此「销售额 − 退货金额」不等于净销售，仅各自表达含义，避免重复扣减。
  * 金额单位为元。

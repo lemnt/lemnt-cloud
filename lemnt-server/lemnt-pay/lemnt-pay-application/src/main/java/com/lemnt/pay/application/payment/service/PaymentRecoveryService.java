@@ -33,21 +33,25 @@ public class PaymentRecoveryService {
 
     /** 每轮最多查一批，失败项在下次遍历时重试。 */
     public void syncPayments() {
+        int failures = 0;
         var batch = payments.waitingForQuery(paymentCursor, BATCH);
         for (var payment : batch) {
             try {
                 var result = paymentChannels.query(payment);
                 if (result != null) paymentResults.execute(result);
             } catch (RuntimeException error) {
+                failures++;
                 log.warn("渠道支付查单失败，支付单 {}", payment.paymentNo(), error);
             }
             paymentCursor = payment.id();
         }
         if (batch.size() < BATCH) paymentCursor = 0;
+        if (failures > 0) throw new IllegalStateException("资金核对失败，待重试笔数：" + failures);
     }
 
     /** 到期先查成功事实，查单异常保留待确认，渠道确认关单后才结束尝试。 */
     public void expirePayments() {
+        int failures = 0;
         var batch = payments.expiredWaiting(expiryCursor, BATCH);
         for (var payment : batch) {
             try {
@@ -55,15 +59,18 @@ public class PaymentRecoveryService {
                 if (result != null) paymentResults.execute(result);
                 else attempts.closeExpired(payment.paymentNo());
             } catch (RuntimeException error) {
+                failures++;
                 log.warn("到期支付尝试核对失败，支付单 {}", payment.paymentNo(), error);
             }
             expiryCursor = payment.id();
         }
         if (batch.size() < BATCH) expiryCursor = 0;
+        if (failures > 0) throw new IllegalStateException("资金核对失败，待重试笔数：" + failures);
     }
 
     /** 查询原退款单，查询不可见时保留原状态。 */
     public void syncRefunds() {
+        int failures = 0;
         var batch = refunds.waitingForQuery(refundCursor, BATCH);
         for (var refund : batch) {
             try {
@@ -76,11 +83,13 @@ public class PaymentRecoveryService {
                     refundResults.complete(refund, result);
                 }
             } catch (RuntimeException error) {
+                failures++;
                 log.warn("渠道退款查单失败，退款单 {}", refund.refundNo(), error);
             }
             refundCursor = refund.refundNo();
         }
         if (batch.size() < BATCH) refundCursor = "";
+        if (failures > 0) throw new IllegalStateException("资金核对失败，待重试笔数：" + failures);
     }
 
     /** 验签后以原应用和支付单核对退款归属，资金事务完成才应答。 */

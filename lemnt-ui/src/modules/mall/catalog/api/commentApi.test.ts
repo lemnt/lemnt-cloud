@@ -75,6 +75,7 @@ it('组合评价筛选保留真实订单长ID、时间边界与未回复false', 
   const query = {
     pageNum: 1,
     pageSize: 20,
+    orderNo: 'ORD1',
     orderId: '9223372036854775807',
     userNickname: '会员',
     spuName: '购买商品',
@@ -105,4 +106,11 @@ it('后台自评没有订单号，会员0保持源语义', () => {
   const result = api.decodeComment({ ...row, orderNo: null, memberId: 0 });
   expect(result.orderNo).toBeNull();
   expect(result.memberId).toBe('0');
+});
+
+it('按业务订单号查询时拒绝与筛选不符的评价', async () => {
+  mockedRequest.mockResolvedValue({ rows: [row], total: 1 });
+  await expect(api.getComments({ pageNum: 1, pageSize: 20, orderNo: 'ORD2' })).rejects.toThrow(
+    '订单编号',
+  );
 });

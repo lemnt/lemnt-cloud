@@ -17,6 +17,7 @@ public class BrokerageWithdrawDO {
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
+    private String requestNo;
     private Long userId;
     private BigDecimal price;
     private BigDecimal feePrice;

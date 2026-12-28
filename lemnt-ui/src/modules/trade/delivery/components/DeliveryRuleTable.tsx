@@ -1,4 +1,6 @@
-import { Button, Form, Input, InputNumber, Space, Table, TreeSelect } from 'antd';
+import { MODES } from '../chargeModes';
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
+import { Button, Form, Input, InputNumber, Space, TreeSelect } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useAdminStepDirty } from '@/shared/components/AdminStepForm';
 import { areaOptions, type AreaNode } from '@/modules/system/area/api/areaApi';
@@ -28,7 +30,7 @@ export function DeliveryRuleTable({ kind, areas, disabled = false }: DeliveryRul
   const mode =
     Form.useWatch('chargeMode', { form, preserve: true }) ?? form.getFieldValue('chargeMode');
   const charge = kind === 'charges';
-  const unit = mode === 2 ? 'kg' : mode === 3 ? 'm³' : '件';
+  const unit = MODES[mode]?.unit ?? '件';
   const title = charge ? '计费区域' : '包邮区域';
   const options = areaOptions(areas);
   return (
@@ -133,7 +135,6 @@ export function DeliveryRuleTable({ kind, areas, disabled = false }: DeliveryRul
               columns={columns}
               dataSource={fields}
               pagination={false}
-              scroll={{ x: columns.reduce((sum, column) => sum + Number(column.width ?? 0), 0) }}
               locale={{
                 emptyText: charge ? '请至少添加一条计费规则' : '暂未配置包邮规则（可留空）',
               }}

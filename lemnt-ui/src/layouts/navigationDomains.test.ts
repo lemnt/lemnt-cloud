@@ -65,6 +65,7 @@ describe('双色双栏导航', () => {
       'order',
       'root:/member',
       'marketing',
+      'brokerage',
       'finance',
       'statistics',
       'decoration',
@@ -79,7 +80,7 @@ describe('双色双栏导航', () => {
     expect(findNavigationDomain(result, '/mall/promotion/article')?.key).toBe('content');
     expect(findNavigationDomain(result, '/mall/promotion/diy')?.key).toBe('decoration');
     expect(findNavigationDomain(result, '/trade/wallet')?.key).toBe('finance');
-    expect(findNavigationDomain(result, '/trade/brokerage')?.key).toBe('finance');
+    expect(findNavigationDomain(result, '/trade/brokerage')?.key).toBe('brokerage');
     expect(findNavigationDomain(result, '/mall/future')?.key).toBe('root:/mall');
     const custom = result.find((domain) => domain.key === 'root:/custom')!;
     expect(

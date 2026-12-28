@@ -32,7 +32,9 @@ public record ProductSkuCreateReq(
         @Schema(description = "每件一级固定佣金，元") @DecimalMin("0") @Digits(integer = 17, fraction = 2)
                 BigDecimal firstBrokeragePrice,
         @Schema(description = "每件二级固定佣金，元") @DecimalMin("0") @Digits(integer = 17, fraction = 2)
-                BigDecimal secondBrokeragePrice)
+                BigDecimal secondBrokeragePrice,
+        @Schema(description = "商城显示规格") Boolean visible,
+        @Schema(description = "默认选中规格") Boolean defaultSelected)
         implements Serializable {
     /**
      * 编号与名称保持一一对应。

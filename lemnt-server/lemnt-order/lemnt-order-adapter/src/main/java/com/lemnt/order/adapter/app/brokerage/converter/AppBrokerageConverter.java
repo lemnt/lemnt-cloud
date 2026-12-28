@@ -28,6 +28,7 @@ public final class AppBrokerageConverter {
             Long memberId, AppBrokerageWithdrawCreateReq req) {
         return new BrokerageWithdrawCreateCmd(
                 memberId,
+                req.requestNo(),
                 req.price(),
                 req.type(),
                 req.userName(),
@@ -62,6 +63,7 @@ public final class AppBrokerageConverter {
                 value.brokerageEnabled(),
                 value.brokeragePrice(),
                 value.frozenPrice(),
+                value.recoveryPrice(),
                 value.firstLevelCount(),
                 value.secondLevelCount());
     }
@@ -84,6 +86,7 @@ public final class AppBrokerageConverter {
     public static AppBrokerageWithdrawRes withdraw(BrokerageWithdrawDTO value) {
         return new AppBrokerageWithdrawRes(
                 value.id(),
+                value.requestNo(),
                 value.price(),
                 value.feePrice(),
                 value.totalPrice(),

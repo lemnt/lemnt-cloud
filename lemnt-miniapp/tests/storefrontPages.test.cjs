@@ -327,5 +327,11 @@ test('详情加载直接承接展示资料，选择有货规格且保留未知�
   assert.equal(page.data.skuIndex, 1);
   assert.equal(page.data.selected.weight, null);
   assert.equal(page.data.selected.volume, '0.125');
+  product.skus.push({ id: '9', stock: 1, defaultSelected: true });
+  await page.reload();
+  assert.equal(page.data.selected.id, '9');
+  product.skus[2].stock = 0;
+  await page.reload();
+  assert.equal(page.data.selected.id, '8');
   delete global.Page;
 });

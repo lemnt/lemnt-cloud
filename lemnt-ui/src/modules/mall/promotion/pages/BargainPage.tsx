@@ -149,6 +149,7 @@ export function BargainActivityPage() {
         />
       )}
       <AdminProTable<BargainActivity>
+        fitContent
         workspaceColumns={{ defaultHidden: ['successCount'] }}
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="main"
@@ -273,6 +274,7 @@ export function BargainRecordPage() {
   return (
     <AdminListPage title="砍价记录">
       <AdminProTable<BargainRecord>
+        fitContent
         knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
         rememberContext="list-2"
         options={{ reload: false }}

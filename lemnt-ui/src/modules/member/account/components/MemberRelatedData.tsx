@@ -1,5 +1,6 @@
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
-import { Alert, Button, Table } from 'antd';
+import { Alert, Button } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
@@ -116,7 +117,6 @@ function MemberLedgerPanel({ memberId, kind }: { memberId: string; kind: RecordK
           loading={result.isFetching}
           dataSource={result.data?.records ?? []}
           columns={columns}
-          scroll={{ x: 'max-content' }}
           pagination={pagination(result.data?.total ?? 0)}
         />
       )}
@@ -153,7 +153,6 @@ function MemberCouponPanel({ memberId }: { memberId: string }) {
           loading={result.isFetching}
           dataSource={result.data?.data ?? []}
           pagination={pagination(result.data?.total ?? 0)}
-          scroll={{ x: 'max-content' }}
           columns={[
             { title: '券编号', dataIndex: 'id' },
             {

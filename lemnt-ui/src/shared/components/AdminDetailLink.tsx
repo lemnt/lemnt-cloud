@@ -8,6 +8,8 @@ interface AdminDetailLinkProps {
   onDetail?: () => void;
   disabled?: boolean;
   multiline?: boolean;
+  /** 需要完整核对的业务编号允许自然换行。 */
+  wrap?: boolean;
   children?: ReactNode;
 }
 
@@ -17,6 +19,7 @@ export function AdminDetailLink({
   onDetail,
   disabled,
   multiline,
+  wrap,
   children,
 }: AdminDetailLinkProps) {
   const label = value == null || value === '' ? '—' : String(value);
@@ -25,7 +28,9 @@ export function AdminDetailLink({
   return (
     <button
       type="button"
-      className={[styles.link, multiline && styles.multiline].filter(Boolean).join(' ')}
+      className={[styles.link, multiline && styles.multiline, wrap && styles.wrap]
+        .filter(Boolean)
+        .join(' ')}
       title={label}
       aria-label={`查看详情：${label}`}
       disabled={disabled}

@@ -15,6 +15,7 @@ public record OrderSummaryDTO(
         LocalDateTime createTime,
         boolean inventoryConfirmed,
         boolean activeRefund,
+        Integer deliveryType,
         String carrierCode,
         String trackingNo,
         LocalDateTime shippedAt,

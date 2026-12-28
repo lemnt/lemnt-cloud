@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
  */
 public record BrokerageWithdraw(
         Long id,
+        String requestNo,
         Long userId,
         BigDecimal price,
         BigDecimal feePrice,

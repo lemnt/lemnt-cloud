@@ -28,6 +28,15 @@ public class BrokerageWithdrawGatewayImpl implements BrokerageWithdrawGateway {
     }
 
     @Override
+    public BrokerageWithdraw findRequest(Long userId, String requestNo) {
+        return BrokerageConverter.withdraw(
+                mapper.selectOne(
+                        Wrappers.<BrokerageWithdrawDO>lambdaQuery()
+                                .eq(BrokerageWithdrawDO::getUserId, userId)
+                                .eq(BrokerageWithdrawDO::getRequestNo, requestNo)));
+    }
+
+    @Override
     public BrokerageWithdraw lock(Long id) {
         return BrokerageConverter.withdraw(mapper.lock(id));
     }

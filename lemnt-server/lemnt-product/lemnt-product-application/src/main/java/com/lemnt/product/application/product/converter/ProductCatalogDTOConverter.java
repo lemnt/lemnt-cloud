@@ -78,7 +78,9 @@ public final class ProductCatalogDTOConverter {
                         value.barCode(),
                         value.salesCount(),
                         value.firstBrokeragePrice(),
-                        value.secondBrokeragePrice());
+                        value.secondBrokeragePrice(),
+                        value.visible(),
+                        value.defaultSelected());
     }
 
     /**

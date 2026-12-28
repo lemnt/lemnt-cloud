@@ -2,6 +2,7 @@ import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useSession } from '@/stores/userStore';
 import { homeShortcuts } from '@/modules/home/homeNavigation';
+import { MemberQuickLink } from '../components/MemberQuickLink';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
@@ -167,22 +168,17 @@ export default function MemberUserPage() {
       dataIndex: 'nickname',
       width: 222,
       search: false,
-      render: (_, row) => {
-        const to = businessDetailPath('member', row.id, menus, can);
-        return (
-          <AdminEntityCell
-            title={row.nickname || row.name || `会员 ${row.id}`}
-            onDetail={
-              to ? () => navigate(to, { state: { businessOrigin: location.pathname } }) : undefined
-            }
-            description={`会员编号：${row.id}`}
-            image={row.avatar ?? null}
-            compact
-            avatar
-            multiline
-          />
-        );
-      },
+      render: (_, row) => (
+        <MemberQuickLink
+          id={row.id}
+          brief={{
+            id: row.id,
+            nickname: row.nickname || row.name || `会员 ${row.id}`,
+            avatar: row.avatar,
+          }}
+          showIdLabel
+        />
+      ),
     },
     { title: '手机号', dataIndex: 'mobile', order: 4, width: 116 },
     {
@@ -292,6 +288,7 @@ export default function MemberUserPage() {
         onRetryAreas={() => areas.refetch()}
       />
       <AdminProTable<MemberProfile>
+        fitContent
         knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
         rememberContext="main"
         rowKey="id"

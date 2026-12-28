@@ -183,6 +183,7 @@ function MemberRecordList({ kind }: { kind: RecordKind }) {
   ];
   return (
     <AdminProTable<MemberRecord>
+      fitContent
       knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
       rememberContext="main"
       rememberScope={kind}

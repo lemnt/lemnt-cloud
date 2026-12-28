@@ -109,12 +109,20 @@ registerPage({
     this.setData({ loading: true, error: '', commission: null, commissionError: '' });
     try {
       const product = await this.store.product(this.productId);
-      const index = Math.max(
-        0,
-        product.skus.findIndex((v) => v.stock > 0),
-      );
+      // 默认规格缺货时优先选其他有货规格，全部缺货时保留商品展示。
+      const preferred = product.skus.findIndex((sku) => sku.defaultSelected);
+      const available = product.skus.findIndex((sku) => sku.stock > 0);
+      const index =
+        preferred >= 0 && product.skus[preferred].stock > 0
+          ? preferred
+          : available >= 0
+            ? available
+            : Math.max(0, preferred);
       this.setData({
         product,
+        detailHtml: /<[a-z][^>]*>/i.test(product.description || '')
+          ? product.description.replace(/<img\b/gi, '<img style="max-width:100%;height:auto"')
+          : '',
         skuIndex: index,
         selected: product.skus[index] || null,
         quantity: '1',

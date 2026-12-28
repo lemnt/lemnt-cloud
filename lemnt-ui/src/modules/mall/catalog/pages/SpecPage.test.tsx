@@ -5,6 +5,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
 import SpecPage, { SpecValuePage } from './SpecPage';
 import { pages } from '@/router/routes';
+import type { MenuRoute } from '@/router/menu';
+const session = vi.hoisted(() => ({ menus: [] as MenuRoute[] }));
+vi.mock('@/stores/userStore', () => ({
+  useSession: (select: (state: typeof session) => unknown) => select(session),
+}));
 import type { ReactNode } from 'react';
 const { permissions } = vi.hoisted(() => ({ permissions: new Set<string>() }));
 vi.mock('@/shared/hooks/usePermission', () => ({
@@ -41,4 +46,23 @@ it('新增和值入口按操作权限显示，非法归属参数不发请求，�
   expect(html).not.toContain('创建时间范围');
   expect(pages['mall/spec/index']).toBeDefined();
   expect(pages['mall/spec-value/index']).toBeDefined();
+});
+
+it('规格值返回入口跟随授权菜单，支持自定义分组地址', () => {
+  permissions.clear();
+  permissions.add('product:spec-value:list');
+  permissions.add('product:spec:list');
+  try {
+    session.menus = [
+      { path: '/goods', children: [{ path: '/goods/attributes', component: 'mall/spec/index' }] },
+    ];
+    expect(render(<SpecValuePage />, '/goods/options?specId=1')).toContain(
+      'href="/goods/attributes"',
+    );
+    session.menus = [];
+    expect(render(<SpecValuePage />, '/goods/options?specId=1')).not.toContain('返回规格管理');
+  } finally {
+    session.menus = [];
+    permissions.clear();
+  }
 });

@@ -16,6 +16,10 @@ public final class OrderItemConverter {
      * JSON在持久化边界编码，未知快照不替换成空规格。
      */
     public static TradeOrderItemDO toDO(Long orderId, TradeOrderItem value) {
+        if (value.unitPrice().multiply(java.math.BigDecimal.valueOf(value.quantity()))
+                        .compareTo(value.lineAmount()) != 0) {
+            throw new IllegalArgumentException("订单行原价与单价、数量不一致");
+        }
         return new TradeOrderItemDO()
                 .setOrderId(orderId)
                 .setCommentStatus(false)
@@ -24,7 +28,6 @@ public final class OrderItemConverter {
                 .setProductName(value.productName())
                 .setUnitPrice(value.unitPrice())
                 .setQuantity(value.quantity())
-                .setLineAmount(value.lineAmount())
                 .setPayAmount(value.payAmount())
                 .setDeliveryPrice(value.deliveryPrice())
                 .setSpuId(value.spuId())

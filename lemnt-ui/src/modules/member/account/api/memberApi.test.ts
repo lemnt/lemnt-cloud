@@ -482,6 +482,8 @@ it('会员详情解码关联返显，资料编辑不提交显示名称和关系�
   expect(data).not.toHaveProperty('groupId');
   expect(data).not.toHaveProperty('levelName');
   expect(data).not.toHaveProperty('groupName');
+  mockedRequest.mockResolvedValueOnce({ data: row });
+  await expect(api.getMember('2')).rejects.toThrow('返回的会员编号不匹配');
 });
 
 it('后台手机号按字符串发送，省略或null不提交，空串交由后端拒绝', async () => {

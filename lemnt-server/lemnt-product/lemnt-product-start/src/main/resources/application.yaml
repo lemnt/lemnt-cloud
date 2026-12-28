@@ -8,24 +8,24 @@ spring:
     active: @profile.active@
   cloud:
     nacos:
-      username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD:123456}
+      username: @nacos.username.default@
+      password: @nacos.password.default@
       discovery:
-        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+        server-addr: @nacos.host.default@:${NACOS_PORT:8848}
         namespace: @profile.active@
         group: DEFAULT_GROUP
       config:
-        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+        server-addr: @nacos.host.default@:${NACOS_PORT:8848}
         namespace: @profile.active@
         group: DEFAULT_GROUP
         file-extension: yaml
         refresh-enabled: true
   config:
     import:
-      - optional:nacos:lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
-      - optional:nacos:lemnt-product.yaml?namespace=@profile.active@&group=DEFAULT_GROUP
+      - "@nacos.import@lemnt-common.yaml?namespace=@profile.active@&group=DEFAULT_GROUP"
+      - "@nacos.import@lemnt-product.yaml?namespace=@profile.active@&group=DEFAULT_GROUP"
 dubbo:
   application:
     name: ${spring.application.name}-provider
   registry:
-    address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=${NACOS_USERNAME:nacos}&password=${NACOS_PASSWORD:123456}
+    address: nacos://@nacos.host.default@:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=@nacos.username.default@&password=@nacos.password.default@

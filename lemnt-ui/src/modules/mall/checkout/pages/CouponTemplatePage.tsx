@@ -319,6 +319,7 @@ export default function CouponTemplatePage() {
         </Space>
       </Card>
       <AdminProTable<CouponTemplate>
+        fitContent
         loadError={
           templates.isError
             ? {

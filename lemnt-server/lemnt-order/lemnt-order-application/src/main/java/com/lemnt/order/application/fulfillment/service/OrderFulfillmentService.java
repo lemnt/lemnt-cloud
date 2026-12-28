@@ -32,14 +32,6 @@ public class OrderFulfillmentService {
     private final DeliveryExpressGateway deliveryExpressGateway;
     private final OrderLogService logs;
 
-    private String fingerprint(String... values) {
-        StringBuilder canonical = new StringBuilder();
-        for (var value : values) {
-            canonical.append(value.length()).append(':').append(value);
-        }
-        return OrderRules.fingerprint(canonical.toString());
-    }
-
     /**
      * 发货。
      */
@@ -57,6 +49,10 @@ public class OrderFulfillmentService {
             throw new IllegalArgumentException("订单不存在");
         }
         var delivery = order.delivery();
+        // 门店自提只能走核销流程，禁止通过快递接口变更订单状态。
+        if (delivery != null && Integer.valueOf(2).equals(delivery.deliveryType())) {
+            throw new IllegalStateException("自提订单请到自提核销台办理核销");
+        }
         String name =
                 OrderRules.text(
                         delivery == null ? cmd.recipientName() : delivery.receiverName(), 100);
@@ -68,13 +64,17 @@ public class OrderFulfillmentService {
         String address =
                 OrderRules.text(
                         delivery == null ? cmd.address() : delivery.receiverDetailAddress(), 500);
-        String hash = fingerprint(carrier, tracking, name, phone, address);
         var previous = shipmentGateway.shipment(orderNo);
         if (previous != null) {
             if (!Set.of("SHIPPED", "COMPLETED").contains(order.status())) {
                 throw new IllegalStateException("物流记录与订单状态不一致");
             }
-            if (!requestNo.equals(previous.requestNo()) || !hash.equals(previous.fingerprint())) {
+            if (!requestNo.equals(previous.requestNo())
+                    || !carrier.equals(previous.carrierCode())
+                    || !tracking.equals(previous.trackingNo())
+                    || !name.equals(previous.recipientName())
+                    || !phone.equals(previous.phone())
+                    || !address.equals(previous.address())) {
                 throw new IllegalStateException("订单已发货，请查询原记录，不能重复或更改物流");
             }
             return previous;
@@ -94,7 +94,6 @@ public class OrderFulfillmentService {
                 new Shipment(
                         orderNo,
                         requestNo,
-                        hash,
                         carrier,
                         tracking,
                         name,
@@ -102,9 +101,6 @@ public class OrderFulfillmentService {
                         address,
                         tradeOrderGateway.databaseNow(),
                         null));
-        if (!tradeOrderGateway.transitionStatus(orderNo, "PAID", "SHIPPED")) {
-            throw new IllegalStateException("订单状态冲突");
-        }
         logs.record(
                 order,
                 "PAID",
@@ -147,8 +143,7 @@ public class OrderFulfillmentService {
             throw new IllegalStateException("订单状态不允许确认收货");
         }
         var receivedAt = tradeOrderGateway.databaseNow();
-        if (!shipmentGateway.receive(orderNo, receivedAt)
-                || !tradeOrderGateway.completeReceipt(orderNo, receivedAt)) {
+        if (!tradeOrderGateway.completeReceipt(orderNo, receivedAt)) {
             throw new IllegalStateException("收货状态冲突");
         }
         logs.record(

@@ -1,3 +1,4 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useState, useSyncExternalStore } from 'react';
 
@@ -253,7 +254,7 @@ export function KefuPage() {
                     </Avatar>
                   }
                   title={
-                    <Space>
+                    <Space wrap>
                       {row.nickname || `会员 ${row.userId}`}
                       {row.adminPinned && <Tag color="gold">置顶</Tag>}
                       {composition.sending.has(row.id) ? (
@@ -353,7 +354,11 @@ export function KefuPage() {
                 column={1}
                 size="small"
                 items={[
-                  { key: 'id', label: '会员编号', children: current.userId },
+                  {
+                    key: 'id',
+                    label: '会员编号',
+                    children: <BusinessDetailLink target="member" value={current.userId} />,
+                  },
                   { key: 'conversation', label: '会话编号', children: current.id },
                   { key: 'last', label: '最近消息', children: current.lastMessageTime ?? '—' },
                   { key: 'unread', label: '未读', children: current.adminUnreadMessageCount },

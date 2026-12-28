@@ -120,6 +120,10 @@ test('规格展示完整键值组合，商品描述保持纯文本', async () =>
   assert.match(r.skus[0].label, /颜色:红/);
   assert.match(r.skus[0].label, /尺寸:M/);
   assert.equal(r.skus[0].stock, 0);
+  data.skus[0].defaultSelected = true;
+  assert.equal((await store(data).client.product('1')).skus[0].defaultSelected, true);
+  data.skus[0].defaultSelected = 'false';
+  await assert.rejects(store(data).client.product('1'), /默认规格/);
   assert.equal(r.description, data.description);
 });
 function flow() {

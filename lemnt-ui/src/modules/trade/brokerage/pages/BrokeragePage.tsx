@@ -1,3 +1,4 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
@@ -17,7 +18,6 @@ import {
   Popconfirm,
   Result,
   Space,
-  Tabs,
 } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
@@ -26,7 +26,7 @@ import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/brokerageApi';
 import type { BrokerageRecord, BrokerageUser, BrokerageWithdraw } from '../api/brokerageApi';
-import { BrokerageConfigPanel } from '../components/BrokerageConfigPanel';
+
 import { BrokerageMemberHistory } from '../components/BrokerageMemberHistory';
 
 const BIZ = { 1: '推广佣金', 2: '提现扣减', 3: '提现驳回', 4: '退款扣回' };
@@ -100,6 +100,7 @@ function WithdrawDetails({ value }: { value: BrokerageWithdraw }) {
         title="提现概况"
         items={[
           { key: 'id', label: '提现单号', children: value.id },
+          { key: 'requestNo', label: '提现请求号', children: value.requestNo || '—' },
           { key: 'member', label: '会员编号', children: value.userId },
           {
             key: 'amount',
@@ -118,9 +119,9 @@ function WithdrawDetails({ value }: { value: BrokerageWithdraw }) {
           },
           {
             key: 'total',
-            label: '申请时总佣金（元）',
+            label: '申请时可用佣金（元）',
             children:
-              formatWorkspaceCell('申请时总佣金（元）', value.totalPrice) ?? value.totalPrice,
+              formatWorkspaceCell('申请时可用佣金（元）', value.totalPrice) ?? value.totalPrice,
           },
           {
             key: 'status',
@@ -179,12 +180,12 @@ function WithdrawDetails({ value }: { value: BrokerageWithdraw }) {
 }
 
 /** 后台分销用户、实际佣金流水、提现审核及已存在的分销配置。 */
-export function BrokeragePage() {
+export function BrokeragePage({ tab = 'users' }: { tab?: 'users' | 'records' | 'withdraws' } = {}) {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
   const allowed = can('trade:brokerage:list');
-  const [tab, setTab] = useAdminListState('tab', 'users');
+
   const [userPage, setUserPage] = useAdminListState('userPage', DEFAULT_PAGE);
   const [userFilter, setUserFilter] = useAdminListState<{
     userId?: string;
@@ -286,7 +287,11 @@ export function BrokeragePage() {
       render: (_, row) => (
         <AdminEntityCell
           title={row.nickname || row.id}
-          description={`会员编号：${row.id}`}
+          description={
+            <BusinessDetailLink target="member" value={row.id}>
+              会员编号：{row.id}
+            </BusinessDetailLink>
+          }
           image={row.avatar && /^https:\/\//i.test(row.avatar) ? row.avatar : null}
           compact
           avatar
@@ -310,6 +315,12 @@ export function BrokeragePage() {
       title: '可用佣金（元）',
       dataIndex: 'brokeragePrice',
       search: false,
+      render: (_, row) => (
+        <>
+          {row.brokeragePrice}
+          {row.recoveryPrice !== '0.00' && <div>待追缴 ¥{row.recoveryPrice}</div>}
+        </>
+      ),
       align: 'right',
       width: 132,
       ellipsis: true,
@@ -402,7 +413,13 @@ export function BrokeragePage() {
         />
       ),
     },
-    { title: '会员编号', dataIndex: 'userId', fieldProps: { maxLength: 19 }, width: 150 },
+    {
+      title: '会员编号',
+      dataIndex: 'userId',
+      render: (_, row) => <BusinessDetailLink target="member" value={row.userId} />,
+      fieldProps: { maxLength: 19 },
+      width: 150,
+    },
     { title: '业务', dataIndex: 'bizType', valueType: 'select', valueEnum: BIZ, width: 102 },
     { title: '业务编号', dataIndex: 'bizId', search: false, width: 164 },
     { title: '说明', dataIndex: 'description', search: false, width: 220, ellipsis: true },
@@ -417,7 +434,8 @@ export function BrokeragePage() {
       ellipsis: true,
     },
     {
-      title: '当前总佣金（元）',
+      title: '记账时总佣金（元）',
+      tooltip: '该笔记录生成时的可用与冻结佣金合计，未扣除待追缴金额',
       dataIndex: 'totalPrice',
       search: false,
       align: 'right',
@@ -451,12 +469,22 @@ export function BrokeragePage() {
       render: (_, row) => (
         <AdminEntityCell
           title={row.id}
-          description={`会员编号：${row.userId}`}
+          description={
+            <BusinessDetailLink target="member" value={row.userId}>
+              会员编号：{row.userId}
+            </BusinessDetailLink>
+          }
           onDetail={() => setWithdrawDetail(row)}
         />
       ),
     },
-    { title: '会员编号', dataIndex: 'userId', fieldProps: { maxLength: 19 }, width: 162 },
+    {
+      title: '会员编号',
+      dataIndex: 'userId',
+      render: (_, row) => <BusinessDetailLink target="member" value={row.userId} />,
+      fieldProps: { maxLength: 19 },
+      width: 162,
+    },
     {
       title: '申请金额（元）',
       dataIndex: 'price',
@@ -543,11 +571,12 @@ export function BrokeragePage() {
       ],
     },
   ];
-  const configAllowed = can('trade:config:query');
+
   return (
     <AdminListPage
-      title="分销管理"
+      title={{ users: '分销员', records: '佣金记录', withdraws: '提现审核' }[tab]}
       extra={
+        tab === 'records' &&
         can('trade:brokerage:update') && (
           <Popconfirm
             title="确认处理到期佣金？"
@@ -568,151 +597,128 @@ export function BrokeragePage() {
         )
       }
     >
-      <Tabs
-        className="admin-section-tabs"
-        activeKey={tab}
-        onChange={setTab}
-        items={[
-          {
-            key: 'users',
-            label: '分销员管理',
-            children: (
-              <>
-                <AdminProTable<BrokerageUser>
-                  knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
-                  rememberContext="main"
-                  rowKey="id"
-                  options={{ reload: false }}
-                  columns={userColumns}
-                  loadError={
-                    users.isError
-                      ? { description: String(users.error), retry: () => users.refetch() }
-                      : undefined
+      {tab === 'users' && (
+        <>
+          <AdminProTable<BrokerageUser>
+            fitContent
+            knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
+            rememberContext="main"
+            rowKey="id"
+            options={{ reload: false }}
+            columns={userColumns}
+            loadError={
+              users.isError
+                ? { description: String(users.error), retry: () => users.refetch() }
+                : undefined
+            }
+            dataSource={users.isError ? [] : (users.data?.records ?? [])}
+            loading={users.isFetching}
+            workspaceColumns={{ defaultHidden: BROKERAGE_HIDDEN_COLUMNS.users }}
+            onSubmit={(value) => {
+              setUserFilter({
+                userId: optionalText(value.id),
+                bindUserId: optionalText(value.bindUserId),
+                brokerageEnabled: eligibilityFilter(value.brokerageEnabled),
+              });
+              setUserPage((p) => ({ ...p, pageNum: 1 }));
+            }}
+            onReset={() => {
+              setUserFilter({});
+              setUserPage((p) => ({ ...p, pageNum: 1 }));
+            }}
+            pagination={{
+              current: userPage.pageNum,
+              pageSize: userPage.pageSize,
+              total: users.isError ? 0 : (users.data?.total ?? 0),
+              onChange: (pageNum, pageSize) => setUserPage({ pageNum, pageSize }),
+            }}
+          />
+        </>
+      )}
+      {tab === 'records' && (
+        <>
+          <AdminProTable<BrokerageRecord>
+            fitContent
+            knownTotal={records.isSuccess && !records.isFetching ? records.data?.total : undefined}
+            rememberContext="list-2"
+            rowKey="id"
+            options={{ reload: false }}
+            columns={recordColumns}
+            loadError={
+              records.isError
+                ? { description: String(records.error), retry: () => records.refetch() }
+                : undefined
+            }
+            dataSource={records.isError ? [] : (records.data?.records ?? [])}
+            loading={records.isFetching}
+            workspaceColumns={{ defaultHidden: BROKERAGE_HIDDEN_COLUMNS.records }}
+            onSubmit={(value) => {
+              setRecordFilter({
+                userId: optionalText(value.userId),
+                bizType: enumFilter(value.bizType, BIZ),
+                status: enumFilter(value.status, STATUS),
+              });
+              setRecordPage((p) => ({ ...p, pageNum: 1 }));
+            }}
+            onReset={() => {
+              setRecordFilter({});
+              setRecordPage((p) => ({ ...p, pageNum: 1 }));
+            }}
+            pagination={{
+              current: recordPage.pageNum,
+              pageSize: recordPage.pageSize,
+              total: records.isError ? 0 : (records.data?.total ?? 0),
+              onChange: (pageNum, pageSize) => setRecordPage({ pageNum, pageSize }),
+            }}
+          />
+        </>
+      )}
+      {tab === 'withdraws' && (
+        <>
+          <Alert
+            type="info"
+            title="钱包审核通过调用钱包入账；银行卡、微信/支付宝收款码须先线下核实打款，不会自动代付。待完成的非钱包提现需人工核验。"
+          />
+          <AdminProTable<BrokerageWithdraw>
+            fitContent
+            knownTotal={
+              withdrawals.isSuccess && !withdrawals.isFetching ? withdrawals.data?.total : undefined
+            }
+            rememberContext="list-3"
+            rowKey="id"
+            options={{ reload: false }}
+            columns={withdrawColumns}
+            loadError={
+              withdrawals.isError
+                ? {
+                    description: String(withdrawals.error),
+                    retry: () => withdrawals.refetch(),
                   }
-                  dataSource={users.isError ? [] : (users.data?.records ?? [])}
-                  loading={users.isFetching}
-                  workspaceColumns={{ defaultHidden: BROKERAGE_HIDDEN_COLUMNS.users }}
-                  onSubmit={(value) => {
-                    setUserFilter({
-                      userId: optionalText(value.id),
-                      bindUserId: optionalText(value.bindUserId),
-                      brokerageEnabled: eligibilityFilter(value.brokerageEnabled),
-                    });
-                    setUserPage((p) => ({ ...p, pageNum: 1 }));
-                  }}
-                  onReset={() => {
-                    setUserFilter({});
-                    setUserPage((p) => ({ ...p, pageNum: 1 }));
-                  }}
-                  pagination={{
-                    current: userPage.pageNum,
-                    pageSize: userPage.pageSize,
-                    total: users.isError ? 0 : (users.data?.total ?? 0),
-                    onChange: (pageNum, pageSize) => setUserPage({ pageNum, pageSize }),
-                  }}
-                />
-              </>
-            ),
-          },
-          {
-            key: 'records',
-            label: '佣金记录',
-            children: (
-              <>
-                <AdminProTable<BrokerageRecord>
-                  knownTotal={
-                    records.isSuccess && !records.isFetching ? records.data?.total : undefined
-                  }
-                  rememberContext="list-2"
-                  rowKey="id"
-                  options={{ reload: false }}
-                  columns={recordColumns}
-                  loadError={
-                    records.isError
-                      ? { description: String(records.error), retry: () => records.refetch() }
-                      : undefined
-                  }
-                  dataSource={records.isError ? [] : (records.data?.records ?? [])}
-                  loading={records.isFetching}
-                  workspaceColumns={{ defaultHidden: BROKERAGE_HIDDEN_COLUMNS.records }}
-                  onSubmit={(value) => {
-                    setRecordFilter({
-                      userId: optionalText(value.userId),
-                      bizType: enumFilter(value.bizType, BIZ),
-                      status: enumFilter(value.status, STATUS),
-                    });
-                    setRecordPage((p) => ({ ...p, pageNum: 1 }));
-                  }}
-                  onReset={() => {
-                    setRecordFilter({});
-                    setRecordPage((p) => ({ ...p, pageNum: 1 }));
-                  }}
-                  pagination={{
-                    current: recordPage.pageNum,
-                    pageSize: recordPage.pageSize,
-                    total: records.isError ? 0 : (records.data?.total ?? 0),
-                    onChange: (pageNum, pageSize) => setRecordPage({ pageNum, pageSize }),
-                  }}
-                />
-              </>
-            ),
-          },
-          {
-            key: 'withdraws',
-            label: '提现记录与审核',
-            children: (
-              <>
-                <Alert
-                  type="info"
-                  title="钱包审核通过调用钱包入账；银行卡、微信/支付宝收款码须先线下核实打款，不会自动代付。待完成的非钱包提现需人工核验。"
-                />
-                <AdminProTable<BrokerageWithdraw>
-                  knownTotal={
-                    withdrawals.isSuccess && !withdrawals.isFetching
-                      ? withdrawals.data?.total
-                      : undefined
-                  }
-                  rememberContext="list-3"
-                  rowKey="id"
-                  options={{ reload: false }}
-                  columns={withdrawColumns}
-                  loadError={
-                    withdrawals.isError
-                      ? {
-                          description: String(withdrawals.error),
-                          retry: () => withdrawals.refetch(),
-                        }
-                      : undefined
-                  }
-                  dataSource={withdrawals.isError ? [] : (withdrawals.data?.records ?? [])}
-                  loading={withdrawals.isFetching}
-                  workspaceColumns={{ defaultHidden: BROKERAGE_HIDDEN_COLUMNS.withdraws }}
-                  onSubmit={(value) => {
-                    setWithdrawFilter({
-                      userId: optionalText(value.userId),
-                      status: enumFilter(value.status, WITHDRAW_STATUS),
-                    });
-                    setWithdrawPage((p) => ({ ...p, pageNum: 1 }));
-                  }}
-                  onReset={() => {
-                    setWithdrawFilter({});
-                    setWithdrawPage((p) => ({ ...p, pageNum: 1 }));
-                  }}
-                  pagination={{
-                    current: withdrawPage.pageNum,
-                    pageSize: withdrawPage.pageSize,
-                    total: withdrawals.isError ? 0 : (withdrawals.data?.total ?? 0),
-                    onChange: (pageNum, pageSize) => setWithdrawPage({ pageNum, pageSize }),
-                  }}
-                />
-              </>
-            ),
-          },
-          ...(configAllowed
-            ? [{ key: 'config', label: '分销配置', children: <BrokerageConfigPanel /> }]
-            : []),
-        ]}
-      />
+                : undefined
+            }
+            dataSource={withdrawals.isError ? [] : (withdrawals.data?.records ?? [])}
+            loading={withdrawals.isFetching}
+            workspaceColumns={{ defaultHidden: BROKERAGE_HIDDEN_COLUMNS.withdraws }}
+            onSubmit={(value) => {
+              setWithdrawFilter({
+                userId: optionalText(value.userId),
+                status: enumFilter(value.status, WITHDRAW_STATUS),
+              });
+              setWithdrawPage((p) => ({ ...p, pageNum: 1 }));
+            }}
+            onReset={() => {
+              setWithdrawFilter({});
+              setWithdrawPage((p) => ({ ...p, pageNum: 1 }));
+            }}
+            pagination={{
+              current: withdrawPage.pageNum,
+              pageSize: withdrawPage.pageSize,
+              total: withdrawals.isError ? 0 : (withdrawals.data?.total ?? 0),
+              onChange: (pageNum, pageSize) => setWithdrawPage({ pageNum, pageSize }),
+            }}
+          />
+        </>
+      )}
       <Drawer
         title="推广明细"
         open={!!userDetail}
@@ -746,9 +752,9 @@ export function BrokeragePage() {
                 },
                 {
                   key: 'total',
-                  label: '当前总佣金（元）',
+                  label: '记账时可用与冻结合计（元）',
                   children:
-                    formatWorkspaceCell('当前总佣金（元）', recordDetail.totalPrice) ??
+                    formatWorkspaceCell('记账时总佣金（元）', recordDetail.totalPrice) ??
                     recordDetail.totalPrice,
                 },
                 {
@@ -918,4 +924,11 @@ export function BrokeragePage() {
       </Modal>
     </AdminListPage>
   );
+}
+
+export function BrokerageRecordsPage() {
+  return <BrokeragePage tab="records" />;
+}
+export function BrokerageWithdrawsPage() {
+  return <BrokeragePage tab="withdraws" />;
 }

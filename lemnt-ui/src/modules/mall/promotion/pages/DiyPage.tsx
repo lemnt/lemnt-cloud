@@ -517,6 +517,7 @@ export function DiyPageView() {
             )}
           </Card>
           <AdminProTable<DiyTemplate>
+            fitContent
             loadError={
               templates.isError
                 ? {
@@ -660,6 +661,7 @@ export function DiyPageView() {
               </Card>
               {pageView === 'table' ? (
                 <AdminProTable<DiyPage>
+                  fitContent
                   workspaceColumns={{}}
                   knownTotal={pages.isSuccess && !pages.isFetching ? pages.data?.total : undefined}
                   rememberContext="list-2"
@@ -853,6 +855,7 @@ export function DiyPageView() {
           />
         )}
         <AdminProTable<DiyReleaseVersion>
+          fitContent
           rowKey="id"
           columns={versionColumns}
           dataSource={versions.data ?? []}

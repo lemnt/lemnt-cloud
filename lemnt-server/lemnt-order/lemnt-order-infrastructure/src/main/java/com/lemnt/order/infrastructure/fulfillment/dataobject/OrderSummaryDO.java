@@ -26,6 +26,7 @@ public class OrderSummaryDO implements Serializable {
     private LocalDateTime createTime;
     private Boolean inventoryConfirmed;
     private Boolean activeRefund;
+    private Integer deliveryType;
     private String carrierCode;
     private String trackingNo;
     private LocalDateTime shippedAt;

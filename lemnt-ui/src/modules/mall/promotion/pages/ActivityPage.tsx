@@ -175,6 +175,7 @@ export function ActivityPage({ kind }: { kind: ActivityKind }) {
   return (
     <AdminListPage title={label}>
       <AdminProTable<ActivityListRow>
+        fitContent
         loadError={
           rows.isError
             ? {

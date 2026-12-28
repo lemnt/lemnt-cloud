@@ -102,6 +102,7 @@ export function WalletPage() {
     <AdminListPage title="会员钱包">
       {invalidLinkedId && <Alert type="warning" title="会员编号不合法，请重置筛选或输入正确编号" />}
       <AdminProTable
+        fitContent
         loadError={
           rows.isError
             ? {
@@ -258,6 +259,7 @@ export function WalletTransferPage() {
       render: (_, row) => (
         <AdminDetailLink
           value={row.transferNo}
+          wrap
           onDetail={can(prefix + ':query') ? () => setSelected(row.transferNo) : undefined}
         />
       ),
@@ -284,6 +286,7 @@ export function WalletTransferPage() {
   return (
     <AdminListPage title="钱包转账">
       <AdminProTable
+        fitContent
         loadError={
           rows.isError
             ? {
@@ -341,8 +344,16 @@ export function WalletTransferPage() {
               column={1}
               items={[
                 { key: 'no', label: '转账单号', children: value.transferNo },
-                { key: 'from', label: '转出会员', children: value.fromMemberId },
-                { key: 'to', label: '转入会员', children: value.toMemberId },
+                {
+                  key: 'from',
+                  label: '转出会员',
+                  children: <BusinessDetailLink target="member" value={value.fromMemberId} />,
+                },
+                {
+                  key: 'to',
+                  label: '转入会员',
+                  children: <BusinessDetailLink target="member" value={value.toMemberId} />,
+                },
                 { key: 'amount', label: '金额（元）', children: value.amount },
                 { key: 'remark', label: '备注', children: value.remark || '—' },
                 { key: 'status', label: '状态', children: '成功' },

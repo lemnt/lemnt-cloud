@@ -8,7 +8,7 @@ import {
   decodeAfterSalePromotions,
   decodeRefundableItems,
 } from './fulfillmentDecoders';
-import { canShip, canRequestRefund } from './constants';
+import { canShip, canRequestRefund, fulfillmentHint } from './constants';
 const order = {
   orderNo: 'TR1',
   memberId: '9223372036854775807',
@@ -298,4 +298,16 @@ it('已退数量与可申请额度来自服务端，处理中时额度为零且�
       },
     ]),
   ).toThrow();
+});
+
+it('快递与自提按配送方式分流，售后和库存阻塞优先于履约提示', () => {
+  const pickup = decodeOrder({ ...order, deliveryType: 2, inventoryConfirmed: true });
+  expect(canShip(pickup)).toBe(false);
+  expect(fulfillmentHint(pickup)).toBe('待到店核销');
+  expect(fulfillmentHint({ ...pickup, activeRefund: true })).toBe('售后处理中');
+  expect(fulfillmentHint({ ...pickup, inventoryConfirmed: false })).toBe('待确认库存');
+  expect(canShip({ ...pickup, deliveryType: 1 })).toBe(true);
+  expect(canShip({ ...pickup, deliveryType: null })).toBe(true);
+  expect(() => decodeOrder({ ...order, deliveryType: 3 })).toThrow('未知配送方式');
+  expect(canShip(decodeDetail({ ...pickup, items: [], shipment: null }))).toBe(false);
 });

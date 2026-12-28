@@ -15,8 +15,8 @@
     </select>
     <select id="pendingPaid" resultMap="RecoveryCandidate">
         SELECT o.id, o.order_no AS biz_no
-        FROM order_info o LEFT JOIN order_inventory_confirmation i ON o.order_no=i.order_no
-        WHERE o.status='PAID' AND i.order_no IS NULL AND o.id &gt; #{afterId}
+        FROM order_info o
+        WHERE o.status='PAID' AND o.inventory_confirmed_at IS NULL AND o.id &gt; #{afterId}
         ORDER BY o.id LIMIT #{size}
     </select>
     <select id="pendingRefunds" resultMap="RecoveryCandidate">

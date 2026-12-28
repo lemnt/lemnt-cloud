@@ -1,8 +1,11 @@
+import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
+import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Radio, Result, Table } from 'antd';
+import { Alert, Button, Radio, Result } from 'antd';
 import {
   AdminDateRangeFilter,
+  recentDateRange,
   AdminStatisticCard,
   AdminStatisticGrid,
   AdminStatisticsPage,
@@ -28,7 +31,7 @@ import {
 export default function ProductSalesPage() {
   const { can } = usePermission();
   const allowed = can('trade:statistics:query');
-  const [range, setRange] = useAdminListState<StatisticsRange | undefined>('range', undefined);
+  const [range, setRange] = useAdminListState<StatisticsRange>('range', () => recentDateRange(7));
   const [sort, setSort] = useAdminListState<'QUANTITY' | 'AMOUNT'>('sort', 'QUANTITY');
   const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const enabled = allowed && !!range;
@@ -63,6 +66,7 @@ export default function ProductSalesPage() {
   return (
     <AdminStatisticsPage title="商品销售统计">
       <AdminDateRangeFilter
+        initialRange={range}
         onFinish={(values) => {
           setRange(values);
           setPage({ ...page, pageNum: 1 });
@@ -134,7 +138,6 @@ export default function ProductSalesPage() {
                 ? '数据读取失败'
                 : '暂无数据',
           }}
-          scroll={{ x: 680 }}
           pagination={{ pageSize: 10, showSizeChanger: false }}
           columns={[
             { title: '日期', dataIndex: 'day' },
@@ -181,7 +184,6 @@ export default function ProductSalesPage() {
                 ? '数据读取失败'
                 : '暂无数据',
           }}
-          scroll={{ x: 820 }}
           pagination={{
             current: page.pageNum,
             pageSize: page.pageSize,
@@ -191,7 +193,16 @@ export default function ProductSalesPage() {
           }}
           columns={[
             { title: 'SPU编号', dataIndex: 'spuId', align: 'right' },
-            { title: '商品名称', dataIndex: 'spuName', width: 240, ellipsis: true },
+            {
+              title: '商品名称',
+              dataIndex: 'spuName',
+              width: 240,
+              render: (_, row) => (
+                <BusinessDetailLink target="spu" value={row.spuId}>
+                  {row.spuName}
+                </BusinessDetailLink>
+              ),
+            },
             { title: '售出件数', dataIndex: 'saleQuantity', align: 'right' },
             {
               title: '销售额（元）',

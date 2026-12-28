@@ -70,14 +70,17 @@ export function decodePage<T>(v: unknown, decode: (v: unknown) => T): Page<T> {
   return { records: r.rows.map(decode), total: integer(r.total) };
 }
 function common(r: Record<string, unknown>) {
+  const deliveryType = r.deliveryType;
+  if (deliveryType != null && deliveryType !== 1 && deliveryType !== 2) throw Error('未知配送方式');
   return {
     orderNo: text(r.orderNo),
     memberId: positiveId(r.memberId),
     totalAmount: money(r.totalAmount),
     status: state(r.status),
+    deliveryType,
     inventoryConfirmed: bool(r.inventoryConfirmed),
     activeRefund: bool(r.activeRefund),
-  };
+  } as const;
 }
 export function decodeOrderReference(v: unknown) {
   const r = object(v);
@@ -95,29 +98,45 @@ export function decodeOrder(v: unknown): OrderSummary {
     receivedAt: optional(r.receivedAt),
   };
 }
-/** 订单与成功支付退款分别计数，人民币元按字符串展示。 */
-export function decodeOrderStatusCounts(v: unknown): import('./types').OrderStatusCounts {
+/** 订单和售后分别校验状态范围，拒绝负数或与合计不符的统计。 */
+function decodeStatusCounts(
+  v: unknown,
+  parseState: (key: string) => string,
+): import('./types').StatusCounts {
   const row = object(v),
     raw = object(row.counts),
     counts: Record<string, number> = {};
   let total = 0;
   for (const [key, value] of Object.entries(raw)) {
-    const valid = state(key);
+    const valid = parseState(key);
     const count = integer(value);
     counts[valid] = count;
     total += count;
   }
   if (!Number.isSafeInteger(total) || total !== integer(row.total))
-    throw Error('订单状态数量汇总不一致');
+    throw Error('状态数量汇总不一致');
   return { total, counts };
+}
+export function decodeOrderStatusCounts(v: unknown) {
+  return decodeStatusCounts(v, state);
+}
+export function decodeAfterSaleStatusCounts(v: unknown) {
+  return decodeStatusCounts(v, refundState);
 }
 export function decodeOrderStatistics(v: unknown) {
   const row = object(v);
   return {
     orderCount: integer(row.orderCount),
     orderPayPrice: money(row.orderPayPrice),
-    afterSaleCount: integer(row.afterSaleCount),
-    afterSalePrice: money(row.afterSalePrice),
+  };
+}
+export function decodeAfterSaleSummary(v: unknown) {
+  const row = object(v);
+  return {
+    requestCount: integer(row.requestCount),
+    requestAmount: money(row.requestAmount),
+    refundedCount: integer(row.refundedCount),
+    refundedAmount: money(row.refundedAmount),
   };
 }
 export function decodeShipment(v: unknown): Shipment {
@@ -159,20 +178,23 @@ export function decodeDetail(v: unknown): OrderDetail {
     shipment: r.shipment == null ? null : decodeShipment(r.shipment),
   };
 }
-export function decodeRefund(v: unknown): RefundRequest {
-  const r = object(v);
+function refundState(value: unknown): RefundRequest['status'] {
   if (
-    r.status !== 'REQUESTED' &&
-    r.status !== 'REJECTED' &&
-    r.status !== 'AWAITING_RETURN' &&
-    r.status !== 'RETURNED' &&
-    r.status !== 'WAIT_REFUND' &&
-    r.status !== 'RETURN_REJECTED' &&
-    r.status !== 'REFUNDING' &&
-    r.status !== 'REFUNDED' &&
-    r.status !== 'CANCELLED'
+    value !== 'REQUESTED' &&
+    value !== 'REJECTED' &&
+    value !== 'AWAITING_RETURN' &&
+    value !== 'RETURNED' &&
+    value !== 'WAIT_REFUND' &&
+    value !== 'RETURN_REJECTED' &&
+    value !== 'REFUNDING' &&
+    value !== 'REFUNDED' &&
+    value !== 'CANCELLED'
   )
     throw new Error('未知退款申请状态');
+  return value;
+}
+export function decodeRefund(v: unknown): RefundRequest {
+  const r = object(v);
   return {
     ...productSnapshot(r),
     skuId: r.skuId == null ? null : positiveId(r.skuId),
@@ -183,7 +205,7 @@ export function decodeRefund(v: unknown): RefundRequest {
     paymentNo: optional(r.paymentNo),
     amount: money(r.amount),
     reason: text(r.reason),
-    status: r.status,
+    status: refundState(r.status),
     decisionReason: optional(r.decisionReason),
     requestedAt: text(r.requestedAt),
     decidedAt: optional(r.decidedAt),

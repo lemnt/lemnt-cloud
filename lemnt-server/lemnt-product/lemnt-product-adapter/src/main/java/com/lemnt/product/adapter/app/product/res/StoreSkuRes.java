@@ -19,7 +19,8 @@ public record StoreSkuRes(
         @Schema(description = "规格对象列表") List<Spec> specs,
         @Schema(description = "重量（千克），历史未知为null") BigDecimal weight,
         @Schema(description = "体积（立方米），历史未知为null") BigDecimal volume,
-        @Schema(description = "划线价，两位小数的人民币元文本，未知为null") String marketPrice)
+        @Schema(description = "划线价，两位小数的人民币元文本，未知为null") String marketPrice,
+        @Schema(description = "默认选中规格") boolean defaultSelected)
         implements Serializable {
     /** 旧调用没有商品补充资料，保留未知值。 */
     public StoreSkuRes(
@@ -31,7 +32,7 @@ public record StoreSkuRes(
             List<Spec> specs,
             BigDecimal weight,
             BigDecimal volume) {
-        this(id, name, price, stock, image, specs, weight, volume, null);
+        this(id, name, price, stock, image, specs, weight, volume, null, false);
     }
 
     /**

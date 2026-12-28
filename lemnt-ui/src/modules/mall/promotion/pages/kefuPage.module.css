@@ -24,15 +24,16 @@
 .conversation.active {
   background: var(--ant-color-primary-bg);
 }
-.conversation :global(.ant-list-item-meta) {
+.conversations .conversation :global(.ant-list-item-meta) {
+  flex: 0 0 100%;
   min-width: 0;
 }
 .conversation :global(.ant-list-item-meta-description) {
   overflow-wrap: anywhere;
   font-size: 12px;
 }
-.conversation :global(.ant-list-item-action) {
-  margin-inline-start: 0;
+.conversations .conversation :global(.ant-list-item-action) {
+  margin-inline-start: auto;
 }
 .messages {
   min-height: 520px;

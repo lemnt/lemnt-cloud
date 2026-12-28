@@ -24,6 +24,7 @@ public record ProductCommentPageReq(
         @Schema(description = "每页数量，默认20，最多100") @Min(1) @Max(100) Integer pageSize,
         @Schema(description = "评价人昵称快照，模糊查询") @Size(max = 255) String userNickname,
         @Schema(description = "交易订单ID") @Positive Long orderId,
+        @Schema(description = "业务订单号，精确查询") @Size(max = 40) String orderNo,
         @Schema(description = "商品名称快照，模糊查询") @Size(max = 255) String spuName,
         @Schema(description = "创建时间起，包含边界，ISO本地时间")
                 @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)

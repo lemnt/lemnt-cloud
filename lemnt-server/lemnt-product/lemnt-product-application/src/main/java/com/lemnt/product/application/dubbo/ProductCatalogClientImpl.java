@@ -35,17 +35,18 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
 
     @Override
     public ProductSkuBriefDTO catalogSku(Long id) {
-        return sku(skuGateway.catalogSku(id));
+        var value = skuGateway.catalogSku(id);
+        return value == null || !Boolean.TRUE.equals(value.visible()) ? null : sku(value);
     }
 
     @Override
     public List<ProductSkuBriefDTO> catalogSkus(Long spuId) {
-        return skuGateway.catalogSkus(spuId).stream().map(this::sku).toList();
+        return skuGateway.catalogSkus(spuId).stream().filter(item -> Boolean.TRUE.equals(item.visible())).map(this::sku).toList();
     }
 
     @Override
     public List<ProductSkuBriefDTO> skusBySpuIds(List<Long> ids) {
-        return skuGateway.skusBySpuIds(ids).stream().map(this::sku).toList();
+        return skuGateway.skusBySpuIds(ids).stream().filter(item -> Boolean.TRUE.equals(item.visible())).map(this::sku).toList();
     }
 
     @Override

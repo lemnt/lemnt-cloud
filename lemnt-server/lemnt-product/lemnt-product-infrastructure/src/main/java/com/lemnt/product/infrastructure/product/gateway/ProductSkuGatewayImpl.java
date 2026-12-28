@@ -93,6 +93,7 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
                                 .eq(ProductSkuDO::getId, id)
                                 .ne(ProductSkuDO::getStatus, "DELETED")
                                 .set(ProductSkuDO::getStatus, "DELETED")
+                                .set(ProductSkuDO::getDefaultSelected, false)
                                 .set(ProductSkuDO::getVariantKey, null))
                 == 1;
     }
@@ -104,6 +105,7 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
                 Wrappers.<ProductSkuDO>lambdaUpdate()
                         .eq(ProductSkuDO::getSpuId, spuId)
                         .ne(ProductSkuDO::getStatus, "DELETED")
+                        .set(ProductSkuDO::getDefaultSelected, false)
                         .set(ProductSkuDO::getVariantKey, null));
     }
 
@@ -128,6 +130,8 @@ public class ProductSkuGatewayImpl implements ProductSkuGateway {
                                 .set(
                                         ProductSkuDO::getSecondBrokeragePrice,
                                         row.getSecondBrokeragePrice())
+                                .set(ProductSkuDO::getVisible, row.getVisible())
+                                .set(ProductSkuDO::getDefaultSelected, row.getDefaultSelected())
                                 .set(ProductSkuDO::getStatus, "ON_SHELF")
                                 .set(ProductSkuDO::getVariantKey, row.getVariantKey())
                                 .eq(ProductSkuDO::getId, row.getId())
