@@ -44,8 +44,9 @@ public class OrderRemoteService {
         if ("CLOSED".equals(order.status())) {
             throw new IllegalStateException("订单已关闭，请查询原订单结果");
         }
-        benefits.verify(orderNo);
         if ("RESERVING".equals(order.status())) {
+            // 已进入待支付说明权益冻结和扣减均成功，重试只需补齐购物车处理。
+            benefits.verify(orderNo);
             var quantities = new TreeMap<Long, Integer>();
             order.items()
                     .forEach(

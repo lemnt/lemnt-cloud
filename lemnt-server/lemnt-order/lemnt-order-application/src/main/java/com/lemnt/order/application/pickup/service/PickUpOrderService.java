@@ -58,6 +58,18 @@ public class PickUpOrderService {
         require(!afterSales.activeRefund(order.orderNo()), "订单有处理中售后，不能设置为自提");
         var store = stores.find(cmd.storeId());
         require(store != null && Integer.valueOf(0).equals(store.status()), "自提门店不存在或已关闭");
+        require(cmd.operatorId() != null && store.verifyUserIds().contains(cmd.operatorId()),
+                "当前账号不是目标门店核销店员");
+        // 改派必须同时拥有原门店权限，禁止借改派绕过核销权限或重试刷新核销码。
+        var delivery = order.delivery();
+        if (delivery != null && Integer.valueOf(2).equals(delivery.deliveryType())) {
+            if (store.id().equals(delivery.pickUpStoreId())) {
+                return dto(order, store);
+            }
+            var original = stores.find(delivery.pickUpStoreId());
+            require(original != null && original.verifyUserIds().contains(cmd.operatorId()),
+                    "当前账号不是原门店核销店员");
+        }
         String code = code();
         require(orderGateway.assignPickUp(order.orderNo(), store.id(), code), "订单状态已变化，请重试");
         logs.record(

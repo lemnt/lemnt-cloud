@@ -9,6 +9,7 @@ import com.lemnt.order.client.bo.OrderCreateBo;
 import com.lemnt.order.client.dto.OrderDTO;
 import com.lemnt.order.client.dto.OrderDeliveryDTO;
 import com.lemnt.order.client.dto.OrderItemDTO;
+import com.lemnt.order.domain.order.gateway.OrderSubmissionLock;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOrder;
 import com.lemnt.order.domain.order.model.TradeOrderDelivery;
@@ -30,6 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @DubboService
 @RequiredArgsConstructor
 public class TradeOrderClientImpl implements TradeOrderClient {
+    private final OrderSubmissionLock submissionLock;
     private final OrderSubmissionService submissions;
     private final OrderPersistenceService orders;
     private final OrderRemoteService remotes;
@@ -273,6 +275,11 @@ public class TradeOrderClientImpl implements TradeOrderClient {
                         value.pricingSnapshotStatus(),
                         value.pricingSnapshotVersion(),
                         value.promotions().stream().map(PromotionClientConverter::from).toList());
+        return submissionLock.execute(order.orderNo(), () -> submit(order));
+    }
+
+    /** 提交冲突时仍按原始快照校验，不能复用其他内容的订单。 */
+    private OrderDTO submit(TradeOrder order) {
         try {
             submissions.create(order);
         } catch (DuplicateKeyException exception) {
