@@ -34,6 +34,15 @@ public final class FulfillmentResConverter {
                         v.receivedAt());
     }
 
+    /** 展示状态只用于运营筛选和展示，写操作仍使用订单主状态。 */
+    private static String displayStatus(String status, Integer deliveryType, Boolean commented) {
+        return switch (status) {
+            case "PAID" -> Integer.valueOf(2).equals(deliveryType) ? "AWAITING_PICKUP" : "AWAITING_SHIPMENT";
+            case "COMPLETED" -> Boolean.TRUE.equals(commented) ? "FINISHED" : "AWAITING_COMMENT";
+            default -> status;
+        };
+    }
+
     /**
      * 汇总。
      */
@@ -45,9 +54,11 @@ public final class FulfillmentResConverter {
                         v.memberId(),
                         v.totalAmount(),
                         v.status(),
+                        displayStatus(v.status(), v.deliveryType(), v.commentStatus()),
                         v.createTime(),
-                        v.inventoryConfirmed(),
                         v.activeRefund(),
+                        v.partialRefund(),
+                        v.commentStatus(),
                         v.deliveryType(),
                         v.carrierCode(),
                         v.trackingNo(),
@@ -66,8 +77,9 @@ public final class FulfillmentResConverter {
                         v.memberId(),
                         v.totalAmount(),
                         v.status(),
-                        v.inventoryConfirmed(),
+                        displayStatus(v.status(), v.deliveryType(), v.commentStatus()),
                         v.activeRefund(),
+                        v.partialRefund(),
                         v.deliveryType(),
                         v.items().stream()
                                 .map(

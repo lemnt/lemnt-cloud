@@ -62,6 +62,15 @@ SELECT 'refund_amount', p.payment_no FROM lemnt_pay.pay_payment p
 JOIN lemnt_pay.pay_payment_refund r ON r.payment_no=p.payment_no AND r.status='SUCCESS'
 GROUP BY p.payment_no,p.amount,p.status HAVING SUM(r.amount)>p.amount OR p.status<>'SUCCESS'
 UNION ALL
+-- 仅核对已有下单扣减台账的订单，历史导入单没有原始库存流水。
+SELECT 'refund_stock', a.refund_no FROM lemnt_order.order_after_sale a
+JOIN lemnt_order.order_item i ON i.id=a.order_item_id
+JOIN lemnt_product.product_stock_reservation s ON s.reservation_no=a.order_no AND s.product_id=i.sku_id
+LEFT JOIN lemnt_product.product_stock_reservation r ON r.reservation_no=a.refund_no AND r.product_id=i.sku_id
+WHERE a.status='REFUNDED' AND a.refund_time<@cutoff AND a.deleted=0
+  AND (r.id IS NULL OR NOT (r.source_no <=> a.order_no) OR r.quantity<>a.quantity
+       OR r.status<>IF(a.restock,'RETURNED','SALES_REVERSED'))
+UNION ALL
 SELECT 'refund_review', refund_no FROM lemnt_pay.pay_payment_refund
 WHERE status='FAILED' OR (status='WAITING' AND create_time<@cutoff)
 UNION ALL

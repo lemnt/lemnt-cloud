@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS product_stock_reservation (
     source_no VARCHAR(40) NULL COMMENT '库存预占来源业务单号',
     product_id BIGINT NOT NULL COMMENT '商品SKU编号',
     quantity INT NOT NULL COMMENT '商品数量',
-    status VARCHAR(20) NOT NULL DEFAULT 'RESERVED' COMMENT '库存状态：RESERVED预占、CONFIRMED确认、CANCELLED先取消、RELEASED_RESERVED实际释放、RELEASED旧释放、RETURNED售后回补',
+    status VARCHAR(20) NOT NULL DEFAULT 'DEDUCTED' COMMENT '库存状态：DEDUCTED已扣减、CANCELLED先取消、RELEASED_RESERVED实际释放、RELEASED旧释放、RETURNED售后回补、SALES_REVERSED仅冲销量',
     sales_recorded BOOLEAN NULL COMMENT '本次支付销量已入账为1，历史与未入账记录为空',
     create_by VARCHAR(64) NULL COMMENT '创建人',
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS product_stock_reservation (
     KEY idx_product_reservation_sku_status(product_id, status),
     CONSTRAINT chk_mall_stock_reservation_quantity CHECK(quantity>0),
     CONSTRAINT chk_stock_reservation_recorded_sales CHECK (
-        sales_recorded IS NULL OR (sales_recorded=TRUE AND status='CONFIRMED'))
+        sales_recorded IS NULL OR (sales_recorded=TRUE AND status='DEDUCTED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='库存预占幂等台账';
 
 CREATE TABLE IF NOT EXISTS product_category (

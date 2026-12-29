@@ -1,3 +1,4 @@
+import { orderTabs } from './constants';
 import type { OrderRefundableItem } from './types';
 import { decodeSpecs, positiveId } from '../../mall/checkout/checkoutDecoders';
 import type { CheckoutStatus, CheckoutItem } from '../../mall/checkout/types';
@@ -69,6 +70,11 @@ export function decodePage<T>(v: unknown, decode: (v: unknown) => T): Page<T> {
   if (!Array.isArray(r.rows)) throw new Error('缺少分页列表');
   return { records: r.rows.map(decode), total: integer(r.total) };
 }
+function displayState(v: unknown) {
+  return typeof v === 'string' && Object.hasOwn(orderTabs, v)
+    ? (v as keyof typeof orderTabs)
+    : state(v);
+}
 function common(r: Record<string, unknown>) {
   const deliveryType = r.deliveryType;
   if (deliveryType != null && deliveryType !== 1 && deliveryType !== 2) throw Error('未知配送方式');
@@ -77,8 +83,9 @@ function common(r: Record<string, unknown>) {
     memberId: positiveId(r.memberId),
     totalAmount: money(r.totalAmount),
     status: state(r.status),
+    ...(r.displayStatus == null ? {} : { displayStatus: displayState(r.displayStatus) }),
+    ...(r.partialRefund == null ? {} : { partialRefund: bool(r.partialRefund) }),
     deliveryType,
-    inventoryConfirmed: bool(r.inventoryConfirmed),
     activeRefund: bool(r.activeRefund),
   } as const;
 }
@@ -118,7 +125,7 @@ function decodeStatusCounts(
   return { total, counts };
 }
 export function decodeOrderStatusCounts(v: unknown) {
-  return decodeStatusCounts(v, state);
+  return decodeStatusCounts(v, displayState);
 }
 export function decodeAfterSaleStatusCounts(v: unknown) {
   return decodeStatusCounts(v, refundState);

@@ -40,7 +40,8 @@ public record AfterSale(
         BigDecimal refundDeliveryDiscountPrice,
         Long returnUsePoint,
         Long deductGivePoint,
-        Integer refundRuleVersion)
+        Integer refundRuleVersion,
+        boolean restock)
         implements Serializable {
     /**
      * 兼容未记录本批优惠与退款元数据的历史快照。
@@ -105,7 +106,8 @@ public record AfterSale(
                 null,
                 null,
                 null,
-                null);
+                null,
+                true);
     }
 
     public AfterSale {

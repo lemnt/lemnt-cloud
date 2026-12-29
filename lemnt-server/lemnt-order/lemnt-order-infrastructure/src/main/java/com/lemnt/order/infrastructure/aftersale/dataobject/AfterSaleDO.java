@@ -120,4 +120,7 @@ public class AfterSaleDO extends BaseDO {
      * 退单生成时的分摊规则版本，历史未记录为NULL。
      */
     private Integer refundRuleVersion;
+
+    /** 售后完成时是否回补可售库存。 */
+    private Boolean restock;
 }

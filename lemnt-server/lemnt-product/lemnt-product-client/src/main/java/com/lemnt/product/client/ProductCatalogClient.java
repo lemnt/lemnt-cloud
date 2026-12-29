@@ -28,9 +28,12 @@ public interface ProductCatalogClient {
     StockReservationDTO reservationStatus(StockReservationQueryBo query);
 
     /**
-     * 按冻结售后数量回补原已确认库存，原售后号保证幂等。
+     * 按冻结售后数量回补原扣减库存，原售后号保证幂等。
      */
     void returnStock(String orderNo, String afterSaleNo, Long skuId, Integer quantity);
+
+    /** 已交付仅退款，只冲减销量，不回补可售库存。 */
+    void reverseSales(String orderNo, String afterSaleNo, Long skuId, Integer quantity);
 
     /**
      * 查找上架状态。
@@ -54,7 +57,7 @@ public interface ProductCatalogClient {
     void cancelReservation(String reservationNo, Long productId, Integer quantity);
 
     /**
-     * 预留库存。
+     * 下单时按业务编号幂等扣减可售库存。
      */
     boolean reserveStock(String reservationNo, Long productId, Integer quantity);
 
@@ -64,16 +67,11 @@ public interface ProductCatalogClient {
     void releaseStock(String reservationNo, Long productId);
 
     /**
-     * 确认库存。
-     */
-    void confirmStock(String reservationNo, Long productId);
-
-    /**
      * 支付成功后确认销量：按 SKU 计入扣除已退件数后的净销量并归集到所属 SPU。
      *
      * <p>幂等：以预占行的 {@code sales_recorded} 标记为去重键，重复调用不会重复计数；
      * 调用方必须传原订单号作为预占键，与 {@link #reserveStock} 使用同一编号。
-     * 历史无 SPU 归属的独立 SKU 只确认库存不补造销量主体。
+     * 历史无 SPU 归属的独立 SKU 不补造销量主体。
      *
      * @param orderNo 订单业务编号，同时作为预占键
      * @param lines 支付事实中的商品行

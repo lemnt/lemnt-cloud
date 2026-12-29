@@ -6,7 +6,6 @@ import com.lemnt.order.application.order.service.OrderLogService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
 import com.lemnt.order.domain.delivery.gateway.DeliveryExpressGateway;
-import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
 import com.lemnt.order.domain.fulfillment.gateway.ShipmentGateway;
 import com.lemnt.order.domain.fulfillment.model.Shipment;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
@@ -24,7 +23,6 @@ import java.util.Set;
 @Component
 @RequiredArgsConstructor
 public class OrderFulfillmentService {
-    private final InventoryConfirmationGateway inventoryConfirmationGateway;
     private final OrderPersistenceService orderPersistenceService;
     private final AfterSaleGateway refundRequestGateway;
     private final ShipmentGateway shipmentGateway;
@@ -79,9 +77,11 @@ public class OrderFulfillmentService {
             }
             return previous;
         }
-        if (!"PAID".equals(order.status())
-                || !inventoryConfirmationGateway.inventoryConfirmed(orderNo)) {
-            throw new IllegalStateException("仅已支付且库存确认完成的订单可以发货");
+        if (!"PAID".equals(order.status())) {
+            throw new IllegalStateException("仅已支付的订单可以发货");
+        }
+        if (!tradeOrderGateway.paidEffectsApplied(orderNo)) {
+            throw new IllegalStateException("支付后处理尚未完成，请稍后发货");
         }
         if (refundRequestGateway.activeRefund(orderNo)) {
             throw new IllegalStateException("订单有待处理退款申请，不能发货");

@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lemnt.order.infrastructure.order.mapper.TradeOrderMapper">
+    <!-- 待办页签、数量和首页共用履约条件，进行中售后仅在全部订单中展示。 -->
+    <sql id="readyForDelivery">
+        o.status='PAID' AND NOT EXISTS(SELECT 1 FROM order_after_sale r WHERE r.active_order_no=o.order_no)
+    </sql>
     <sql id="fulfillmentPredicates">
         <if test="${prefix}orderNo != null">AND o.order_no=#{${prefix}orderNo}</if>
-        <if test="${prefix}status != null">AND o.status=#{${prefix}status}</if>
-        <if test="${prefix}commentStatus != null">AND o.comment_status=#{${prefix}commentStatus}</if>
+        <choose>
+            <when test="status == 'AWAITING_SHIPMENT'">AND <include refid="readyForDelivery"/> AND COALESCE(o.delivery_type,1)=1</when>
+            <when test="status == 'AWAITING_PICKUP'">AND <include refid="readyForDelivery"/> AND o.delivery_type=2</when>
+            <when test="status == 'AWAITING_COMMENT'">AND o.status='COMPLETED' AND COALESCE(o.comment_status,0)=0</when>
+            <when test="status == 'FINISHED'">AND o.status='COMPLETED' AND COALESCE(o.comment_status,0)=1</when>
+            <when test="status != null">AND o.status=#{status}</when>
+        </choose>
+        <if test="${prefix}commentStatus != null">AND COALESCE(o.comment_status,0)=#{${prefix}commentStatus}</if>
         <if test="${prefix}memberId != null">AND o.member_id=#{${prefix}memberId}</if>
         <if test="${prefix}deliveryType != null">AND COALESCE(o.delivery_type,1)=#{${prefix}deliveryType}</if>
         <if test="${prefix}createdFrom != null">AND o.create_time &gt;= #{${prefix}createdFrom}</if>
@@ -40,12 +50,13 @@
                COUNT(CASE WHEN delivery_type=2 THEN 1 END) AS pickups,
                (SELECT COUNT(*) FROM order_after_sale WHERE status='REQUESTED' AND deleted=FALSE) AS after_sales,
                (SELECT COUNT(*) FROM order_brokerage_withdraw WHERE status=0) AS withdrawals
-        FROM order_info WHERE status='PAID'
+        FROM order_info o WHERE <include refid="readyForDelivery"/>
     </select>
 
     <select id="orders" resultType="com.lemnt.order.infrastructure.fulfillment.dataobject.OrderSummaryDO">
-        SELECT o.order_no,o.member_id,o.total_amount,o.status,o.create_time,o.delivery_type,
-        CASE WHEN o.inventory_confirmed_at IS NULL THEN FALSE ELSE TRUE END AS inventory_confirmed,
+        SELECT o.order_no,o.member_id,o.total_amount,o.status,o.create_time,o.delivery_type,o.comment_status,
+        (o.status &lt;&gt; 'REFUNDED' AND EXISTS(SELECT 1 FROM order_after_sale a
+            WHERE a.order_no=o.order_no AND a.status='REFUNDED' AND a.deleted=FALSE)) AS partial_refund,
         EXISTS(SELECT 1 FROM order_after_sale r WHERE r.active_order_no=o.order_no) AS active_refund,
         o.carrier_code,o.tracking_no,o.shipped_at,
         CASE WHEN o.shipped_at IS NOT NULL THEN o.receive_time END AS received_at
@@ -63,18 +74,24 @@
         </where>
     </select>
 
+    <!-- 订单中心与后台待办共用分组。创建中和售后暂停交付的订单仍计入全部。 -->
+    <sql id="queueCounts">
+        SELECT CASE
+            WHEN <include refid="readyForDelivery"/> THEN IF(o.delivery_type=2,'AWAITING_PICKUP','AWAITING_SHIPMENT')
+            WHEN o.status='COMPLETED' THEN IF(o.comment_status=1,'FINISHED','AWAITING_COMMENT')
+            ELSE o.status END AS status, COUNT(*) AS cnt FROM order_info o
+    </sql>
     <select id="adminStatusCounts" resultType="com.lemnt.order.infrastructure.order.dataobject.OrderStatusCountDO">
-        SELECT o.status, COUNT(*) AS cnt FROM order_info o
+        <include refid="queueCounts"/>
         <where>
             <include refid="fulfillmentPredicates"><property name="prefix" value=""/></include>
         </where>
-        GROUP BY o.status
+        GROUP BY 1
     </select>
 
     <select id="memberStatusCounts" resultType="com.lemnt.order.infrastructure.order.dataobject.OrderStatusCountDO">
-        SELECT status, comment_status, COALESCE(delivery_type,1) AS delivery_type, COUNT(*) AS cnt
-        FROM order_info WHERE member_id=#{memberId}
-        GROUP BY status, comment_status, COALESCE(delivery_type,1)
+        <include refid="queueCounts"/> WHERE o.member_id=#{memberId}
+        GROUP BY 1
     </select>
 
     <select id="databaseNow" resultType="java.time.LocalDateTime">

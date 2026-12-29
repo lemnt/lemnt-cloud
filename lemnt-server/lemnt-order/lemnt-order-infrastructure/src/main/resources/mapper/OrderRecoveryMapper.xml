@@ -16,7 +16,7 @@
     <select id="pendingPaid" resultMap="RecoveryCandidate">
         SELECT o.id, o.order_no AS biz_no
         FROM order_info o
-        WHERE o.status='PAID' AND o.inventory_confirmed_at IS NULL AND o.id &gt; #{afterId}
+        WHERE o.status IN ('PAID','SHIPPED','COMPLETED') AND o.paid_effects_applied_at IS NULL AND o.id &gt; #{afterId}
         ORDER BY o.id LIMIT #{size}
     </select>
     <select id="pendingRefunds" resultMap="RecoveryCandidate">

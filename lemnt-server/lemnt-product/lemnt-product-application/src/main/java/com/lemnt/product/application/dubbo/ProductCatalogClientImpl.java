@@ -112,7 +112,12 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
 
     @Override
     public void returnStock(String orderNo, String afterSaleNo, Long skuId, Integer quantity) {
-        productInventoryService.returnStock(orderNo, afterSaleNo, skuId, quantity);
+        productInventoryService.returnStock(orderNo, afterSaleNo, skuId, quantity, true);
+    }
+
+    @Override
+    public void reverseSales(String orderNo, String afterSaleNo, Long skuId, Integer quantity) {
+        productInventoryService.returnStock(orderNo, afterSaleNo, skuId, quantity, false);
     }
 
     @Override
@@ -199,17 +204,12 @@ public class ProductCatalogClientImpl implements ProductCatalogClient {
         productInventoryService.releaseStock(reservationNo, id);
     }
 
-    @Override
-    public void confirmStock(String reservationNo, Long id) {
-        productInventoryService.confirmStock(reservationNo, id);
-    }
-
     /**
      * 支付成功确认销量。
      *
      * <p>锁序与后台编辑一致：按 SKU 编号升序处理，再由库存服务按行加锁，避免并发支付互相等待。
      * 幂等由预占行的 sales_recorded 标记保证，重复调用不会重复累加；
-     * 历史无 SPU 归属的独立 SKU 只确认库存与 SKU 销量，不补造 SPU 销量主体。
+     * 历史无 SPU 归属的独立 SKU 只登记 SKU 销量，不补造 SPU 销量主体。
      */
     @Override
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)

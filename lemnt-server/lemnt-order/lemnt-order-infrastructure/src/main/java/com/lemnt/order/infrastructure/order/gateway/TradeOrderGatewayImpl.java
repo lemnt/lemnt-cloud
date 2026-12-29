@@ -84,7 +84,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     @Override
     public List<OrderStatusCount> adminStatusCounts(FulfillmentFilter filter) {
         return tradeOrderMapper.adminStatusCounts(filter).stream()
-                .map(row -> new OrderStatusCount(row.getStatus(), null, null, row.getCnt()))
+                .map(row -> new OrderStatusCount(row.getStatus(), row.getCnt()))
                 .toList();
     }
 
@@ -92,13 +92,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     @Override
     public List<OrderStatusCount> memberStatusCounts(Long memberId) {
         return tradeOrderMapper.memberStatusCounts(memberId).stream()
-                .map(
-                        row ->
-                                new OrderStatusCount(
-                                        row.getStatus(),
-                                        row.getCommentStatus(),
-                                        row.getDeliveryType(),
-                                        row.getCnt()))
+                .map(row -> new OrderStatusCount(row.getStatus(), row.getCnt()))
                 .toList();
     }
 
@@ -443,6 +437,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                         Wrappers.lambdaUpdate(TradeOrderDO.class)
                                 .eq(TradeOrderDO::getOrderNo, orderNo)
                                 .eq(TradeOrderDO::getStatus, "PAID")
+                                .eq(TradeOrderDO::getDeliveryType, 2)
                                 .isNull(TradeOrderDO::getReceiveTime)
                                 .set(TradeOrderDO::getStatus, "COMPLETED")
                                 .set(TradeOrderDO::getReceiveTime, time)
@@ -507,5 +502,23 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         Map<Long, Integer> value =
                 JSON.parseObject(json, new TypeReference<Map<Long, Integer>>() {});
         return value == null ? Map.of() : value;
+    }
+
+    @Override
+    public boolean paidEffectsApplied(String orderNo) {
+        return tradeOrderMapper.selectCount(
+                        Wrappers.lambdaQuery(TradeOrderDO.class)
+                                .eq(TradeOrderDO::getOrderNo, orderNo)
+                                .isNotNull(TradeOrderDO::getPaidEffectsAppliedAt)) > 0;
+    }
+
+    @Override
+    public void markPaidEffectsApplied(String orderNo) {
+        if (tradeOrderMapper.update(null, Wrappers.lambdaUpdate(TradeOrderDO.class)
+                        .eq(TradeOrderDO::getOrderNo, orderNo)
+                        .isNull(TradeOrderDO::getPaidEffectsAppliedAt)
+                        .set(TradeOrderDO::getPaidEffectsAppliedAt, databaseNow())) != 1) {
+            throw new IllegalStateException("支付权益完成状态写入失败");
+        }
     }
 }

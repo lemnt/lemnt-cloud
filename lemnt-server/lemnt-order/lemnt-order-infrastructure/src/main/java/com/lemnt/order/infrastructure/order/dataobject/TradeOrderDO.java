@@ -31,7 +31,7 @@ public class TradeOrderDO extends BaseDO {
     private String remark;
     private Boolean commentStatus;
     private LocalDateTime finishTime;
-    private LocalDateTime inventoryConfirmedAt;
+    private LocalDateTime paidEffectsAppliedAt;
     private String shipmentRequestNo;
     private String carrierCode;
     private String trackingNo;

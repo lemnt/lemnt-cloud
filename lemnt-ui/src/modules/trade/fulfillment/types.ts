@@ -38,7 +38,8 @@ export interface OrderSummary {
   status: CheckoutStatus;
   createTime: string;
   deliveryType?: 1 | 2 | null;
-  inventoryConfirmed: boolean;
+  displayStatus?: CheckoutStatus | keyof typeof import('./constants').orderTabs;
+  partialRefund?: boolean;
   activeRefund: boolean;
   carrierCode: string | null;
   trackingNo: string | null;
@@ -75,7 +76,8 @@ export interface OrderDetail extends Pick<
   | 'totalAmount'
   | 'status'
   | 'deliveryType'
-  | 'inventoryConfirmed'
+  | 'displayStatus'
+  | 'partialRefund'
   | 'activeRefund'
 > {
   items: CheckoutItem[];

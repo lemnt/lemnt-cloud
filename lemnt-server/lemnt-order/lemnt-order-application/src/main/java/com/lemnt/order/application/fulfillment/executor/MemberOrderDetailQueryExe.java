@@ -49,6 +49,7 @@ public class MemberOrderDetailQueryExe {
                 value.totalAmount(),
                 order.createTime(),
                 value.activeRefund(),
+                value.partialRefund(),
                 value.items(),
                 value.shipment(),
                 value.commentStatus(),

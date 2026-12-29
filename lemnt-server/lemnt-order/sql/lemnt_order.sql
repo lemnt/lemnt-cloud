@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS order_info (
     comment_status BOOLEAN NULL COMMENT '是否已评价，历史未知可为空',
     finish_time DATETIME NULL COMMENT '订单完成时间',
     receive_time DATETIME NULL COMMENT '订单确认收货时间',
-    inventory_confirmed_at DATETIME NULL COMMENT '库存确认时间',
+    paid_effects_applied_at DATETIME NULL COMMENT '支付权益及分佣处理完成时间',
     shipment_request_no VARCHAR(64) NULL COMMENT '发货请求幂等编号',
     carrier_code VARCHAR(40) NULL COMMENT '快递公司编码',
     tracking_no VARCHAR(100) NULL COMMENT '快递运单号',
@@ -292,6 +292,7 @@ CREATE TABLE IF NOT EXISTS order_promotion (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='交易订单实际采用的促销与权益结果快照';
 
 CREATE TABLE IF NOT EXISTS order_after_sale (
+    restock BOOLEAN NOT NULL DEFAULT TRUE COMMENT '退款成功是否回补库存，交付后仅退款为否',
     refund_discount_amount DECIMAL(19,2) NULL COMMENT '生成退单时冻结的本次商品优惠归因，非额外退现金，单位元',
     refund_delivery_discount_price DECIMAL(19,2) NULL COMMENT '生成退单时冻结的本次运费优惠归因，非额外退现金，单位元',
     return_use_point BIGINT NULL COMMENT '生成退单时冻结的应返使用积分，实际到账以账户流水为准',

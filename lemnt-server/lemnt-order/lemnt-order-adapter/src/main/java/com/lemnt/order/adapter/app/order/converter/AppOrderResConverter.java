@@ -31,6 +31,7 @@ public final class AppOrderResConverter {
                 value.commentStatus(),
                 value.finishTime(),
                 value.activeRefund(),
+                value.partialRefund(),
                 value.items().stream().map(AppOrderResConverter::item).toList());
     }
 
@@ -44,6 +45,7 @@ public final class AppOrderResConverter {
                 value.totalAmount(),
                 value.createTime(),
                 value.activeRefund(),
+                value.partialRefund(),
                 value.items().stream().map(AppOrderResConverter::item).toList(),
                 shipment(value.shipment()),
                 value.commentStatus(),
@@ -59,6 +61,7 @@ public final class AppOrderResConverter {
      */
     public static AppOrderStatusCountRes statusCount(MemberOrderStatusCountDTO value) {
         return new AppOrderStatusCountRes(
+                value.total(),
                 value.pendingPayment(),
                 value.awaitingShipment(),
                 value.awaitingPickup(),

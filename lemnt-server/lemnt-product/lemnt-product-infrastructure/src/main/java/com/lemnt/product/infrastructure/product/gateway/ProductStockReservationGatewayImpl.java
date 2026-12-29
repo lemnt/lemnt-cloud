@@ -26,7 +26,8 @@ public class ProductStockReservationGatewayImpl implements ProductStockReservati
         return stockReservationMapper.selectCount(
                         Wrappers.lambdaQuery(ProductStockReservationDO.class)
                                 .eq(ProductStockReservationDO::getProductId, productId)
-                                .eq(ProductStockReservationDO::getStatus, "RESERVED"))
+                                .eq(ProductStockReservationDO::getStatus, "DEDUCTED")
+                                .isNull(ProductStockReservationDO::getSalesRecorded))
                 > 0;
     }
 
@@ -77,22 +78,8 @@ public class ProductStockReservationGatewayImpl implements ProductStockReservati
                                         ProductStockReservation.RELEASED_AFTER_RESERVE)
                                 .eq(ProductStockReservationDO::getReservationNo, key)
                                 .eq(ProductStockReservationDO::getProductId, productId)
-                                .eq(ProductStockReservationDO::getStatus, "RESERVED"))
-                == 1;
-    }
-
-    /**
-     * 确认预占状态。
-     */
-    @Override
-    public boolean confirm(String key, Long productId) {
-        return stockReservationMapper.update(
-                        new ProductStockReservationDO(),
-                        Wrappers.<ProductStockReservationDO>lambdaUpdate()
-                                .set(ProductStockReservationDO::getStatus, "CONFIRMED")
-                                .eq(ProductStockReservationDO::getReservationNo, key)
-                                .eq(ProductStockReservationDO::getProductId, productId)
-                                .eq(ProductStockReservationDO::getStatus, "RESERVED"))
+                                .eq(ProductStockReservationDO::getStatus, "DEDUCTED")
+                                .isNull(ProductStockReservationDO::getSalesRecorded))
                 == 1;
     }
 
@@ -101,11 +88,10 @@ public class ProductStockReservationGatewayImpl implements ProductStockReservati
         return stockReservationMapper.update(
                         new ProductStockReservationDO(),
                         Wrappers.<ProductStockReservationDO>lambdaUpdate()
-                                .set(ProductStockReservationDO::getStatus, "CONFIRMED")
                                 .set(ProductStockReservationDO::getSalesRecorded, true)
                                 .eq(ProductStockReservationDO::getReservationNo, key)
                                 .eq(ProductStockReservationDO::getProductId, productId)
-                                .in(ProductStockReservationDO::getStatus, "RESERVED", "CONFIRMED")
+                                .eq(ProductStockReservationDO::getStatus, "DEDUCTED")
                                 .isNull(ProductStockReservationDO::getSalesRecorded))
                 == 1;
     }
@@ -117,7 +103,7 @@ public class ProductStockReservationGatewayImpl implements ProductStockReservati
                         Wrappers.<ProductStockReservationDO>lambdaQuery()
                                 .eq(ProductStockReservationDO::getSourceNo, orderNo)
                                 .eq(ProductStockReservationDO::getProductId, productId)
-                                .eq(ProductStockReservationDO::getStatus, "RETURNED"))
+                                .in(ProductStockReservationDO::getStatus, "RETURNED", "SALES_REVERSED"))
                 .stream()
                 .mapToInt(ProductStockReservationDO::getQuantity)
                 .sum();

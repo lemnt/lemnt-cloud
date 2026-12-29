@@ -187,13 +187,21 @@ export function HomeOperations() {
                     title: '待发货',
                     value: workloadValue?.shipments,
                     icon: <ShoppingCartOutlined />,
-                    action: menuLink('trade/order/index', '查看已支付订单', '?status=PAID'),
+                    action: menuLink(
+                      'trade/order/index',
+                      '查看待发货订单',
+                      '?status=AWAITING_SHIPMENT',
+                    ),
                   },
                   {
                     title: '待自提',
                     value: workloadValue?.pickups,
                     icon: <CheckCircleOutlined />,
-                    action: menuLink('trade/pick-up-verify/index', '自提核销'),
+                    action: menuLink(
+                      'trade/order/index',
+                      '查看待自提订单',
+                      '?status=AWAITING_PICKUP',
+                    ),
                   },
                   {
                     title: '售后待审核',

@@ -41,4 +41,7 @@ public interface AfterSaleMapper extends BaseMapper<AfterSaleDO> {
 
     /** 使用唯一索引检查当前是否有进行中的售后。 */
     boolean activeRefund(@Param("orderNo") String orderNo);
+
+    /** 查询已退款事实，供订单展示部分退款标识。 */
+    boolean hasRefunded(@Param("orderNo") String orderNo);
 }

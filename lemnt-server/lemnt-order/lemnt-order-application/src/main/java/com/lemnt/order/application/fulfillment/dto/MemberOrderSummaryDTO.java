@@ -16,6 +16,7 @@ public record MemberOrderSummaryDTO(
         Boolean commentStatus,
         LocalDateTime finishTime,
         boolean activeRefund,
+        boolean partialRefund,
         List<OrderItemDTO> items)
         implements Serializable {
     public MemberOrderSummaryDTO {

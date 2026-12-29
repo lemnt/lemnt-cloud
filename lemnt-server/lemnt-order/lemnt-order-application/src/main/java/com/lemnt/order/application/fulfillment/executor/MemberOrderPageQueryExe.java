@@ -56,25 +56,16 @@ public class MemberOrderPageQueryExe {
         if (status != null && !STATUSES.contains(status)) {
             throw new IllegalArgumentException("状态参数不合法");
         }
-        String dbStatus =
-                switch (status == null ? "" : status) {
-                    case "AWAITING_PICKUP", "AWAITING_SHIPMENT" -> "PAID";
-                    default -> status;
-                };
-        Integer deliveryType =
-                "AWAITING_PICKUP".equals(status)
-                        ? Integer.valueOf(2)
-                        : "AWAITING_SHIPMENT".equals(status) ? Integer.valueOf(1) : null;
         var page =
                 orders.orders(
                         new FulfillmentFilter(
                                 null,
-                                dbStatus,
+                                status,
                                 qry.commentStatus(),
                                 memberId,
                                 (qry.pageNum() - 1) * qry.pageSize(),
                                 qry.pageSize(),
-                                deliveryType));
+                                null));
         var records =
                 page.records().stream()
                         .map(
@@ -88,6 +79,7 @@ public class MemberOrderPageQueryExe {
                                             order == null ? null : order.commentStatus(),
                                             order == null ? null : order.finishTime(),
                                             summary.activeRefund(),
+                                            summary.partialRefund(),
                                             order == null
                                                     ? List.of()
                                                     : order.items().stream()

@@ -2,6 +2,7 @@ package com.lemnt.order.application.settlement.service;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.order.application.member.service.MemberValidationService;
+import com.lemnt.order.application.pickup.service.PickUpStoreService;
 import com.lemnt.order.application.settlement.cmd.SettlementDirectCmd;
 import com.lemnt.order.application.settlement.cmd.SettlementOrderSubmitCmd;
 import com.lemnt.order.application.settlement.dto.SettlementPreparationResult;
@@ -31,6 +32,7 @@ import java.util.function.Supplier;
 public class SettlementPreparationService {
     private final PromotionPricingGateway activityPricingService;
     private final SettlementDeliveryService deliveryService;
+    private final PickUpStoreService pickup;
     private final CartSnapshotGateway cartGateway;
     private final MemberLockGateway memberLockGateway;
     private final SettlementRecordService settlementRecordService;
@@ -170,6 +172,10 @@ public class SettlementPreparationService {
             String fingerprint,
             SettlementQuote quote,
             List<CartReference> references) {
+        // 在写入提交快照和购物车占用索引前拒绝未营业门店，允许用户更换配送方式。
+        if (quote.delivery() != null && Integer.valueOf(2).equals(quote.delivery().deliveryType())) {
+            pickup.requireOpen(quote.delivery().pickUpStoreId());
+        }
         // 零元订单仍先持久化并完成库存预占，由订单服务按零金额确认支付。
         SettlementRules.money(quote.payableAmount(), true);
         String orderNo =

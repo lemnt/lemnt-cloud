@@ -21,7 +21,6 @@ function render(search = '?orderNo=TR1', reference?: { orderId: string; orderNo:
     memberId: '9007199254740993',
     totalAmount: '9007199254740991.99',
     status: 'PAID',
-    inventoryConfirmed: true,
     activeRefund: false,
     items: [
       {

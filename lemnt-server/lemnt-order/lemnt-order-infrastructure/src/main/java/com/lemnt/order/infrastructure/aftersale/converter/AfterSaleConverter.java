@@ -60,7 +60,8 @@ public final class AfterSaleConverter {
                 value.getRefundDeliveryDiscountPrice(),
                 value.getReturnUsePoint(),
                 value.getDeductGivePoint(),
-                value.getRefundRuleVersion());
+                value.getRefundRuleVersion(),
+                value.getRestock());
     }
 
     /**
@@ -92,6 +93,7 @@ public final class AfterSaleConverter {
                 .setRefundDeliveryDiscountPrice(value.refundDeliveryDiscountPrice())
                 .setReturnUsePoint(value.returnUsePoint())
                 .setDeductGivePoint(value.deductGivePoint())
-                .setRefundRuleVersion(value.refundRuleVersion());
+                .setRefundRuleVersion(value.refundRuleVersion())
+                .setRestock(value.restock());
     }
 }

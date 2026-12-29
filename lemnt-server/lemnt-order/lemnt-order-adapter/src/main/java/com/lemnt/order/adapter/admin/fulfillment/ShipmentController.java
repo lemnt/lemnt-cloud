@@ -24,7 +24,7 @@ public class ShipmentController {
     private final ShipmentCreateCmdExe shipmentCreateCmdExe;
 
     @PostMapping("/{orderNo}/shipment")
-    @Operation(summary = "已支付且库存确认完成后登记发货，幂等且物流不可改写")
+    @Operation(summary = "已支付后登记发货，幂等且物流不可改写")
     @RequiresPermissions("trade:fulfillment:ship")
     public R<TradeShipmentShipRes> ship(
             @PathVariable String orderNo, @Valid @RequestBody ShipmentCreateReq req) {

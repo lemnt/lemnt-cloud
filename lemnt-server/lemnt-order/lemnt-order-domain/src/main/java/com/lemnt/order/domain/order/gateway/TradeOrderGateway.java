@@ -101,4 +101,10 @@ public interface TradeOrderGateway {
 
     /** 锁定订单主体。 */
     TradeOrder lockHeader(String orderNo);
+
+    /** 支付权益和分佣是否已处理。 */
+    boolean paidEffectsApplied(String orderNo);
+
+    /** 在订单锁内记录支付后处理完成时间。 */
+    void markPaidEffectsApplied(String orderNo);
 }

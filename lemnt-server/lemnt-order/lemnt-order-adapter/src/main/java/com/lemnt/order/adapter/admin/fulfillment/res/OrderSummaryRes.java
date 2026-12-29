@@ -18,9 +18,11 @@ public record OrderSummaryRes(
                         description =
                                 "订单状态：RESERVING/PENDING_PAYMENT/PAID/SHIPPED/COMPLETED/CLOSED/REFUNDED")
                 String status,
+        @Schema(description = "履约展示状态") String displayStatus,
         @Schema(description = "订单创建时间") LocalDateTime createTime,
-        @Schema(description = "全部订单库存是否已确认") boolean inventoryConfirmed,
         @Schema(description = "是否有待处理退款申请") boolean activeRefund,
+        boolean partialRefund,
+        Boolean commentStatus,
         @Schema(description = "配送方式，1 快递、2 门店自提，历史未记录为空") Integer deliveryType,
         @Schema(description = "承运商编码") String carrierCode,
         @Schema(description = "运单编号") String trackingNo,

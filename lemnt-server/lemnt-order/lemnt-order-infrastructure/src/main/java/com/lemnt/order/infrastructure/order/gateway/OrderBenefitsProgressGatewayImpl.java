@@ -35,17 +35,14 @@ public class OrderBenefitsProgressGatewayImpl implements OrderBenefitsProgressGa
     @DubboReference(check = false, timeout = 5000, retries = 0)
     private MemberOrderBenefitsClient members;
 
+    @Override
     public boolean paid(String no) {
-        return stockComplete(no, false);
+        var promotion = promotions.query(no);
+        return promotion != null && "PAID".equals(promotion.status()) && members.paidApplied(no);
     }
 
     @Override
     public boolean closed(String no) {
-        return stockComplete(no, true);
-    }
-
-    /** 按预占使用的 SKU 汇总口径检查每行数量和终态。 */
-    private boolean stockComplete(String no, boolean closed) {
         var plan = orders.plan(no);
         var quantities = new LinkedHashMap<Long, Integer>();
         plan.lines().forEach(l -> quantities.merge(l.skuId(), l.quantity(), Math::addExact));
@@ -53,17 +50,13 @@ public class OrderBenefitsProgressGatewayImpl implements OrderBenefitsProgressGa
             var r = products.reservationStatus(new StockReservationQueryBo(no, line.getKey()));
             if (r == null
                     || r.quantity() != line.getValue()
-                    || !(closed
-                            ? Set.of("RELEASED", "RELEASED_RESERVED", "CANCELLED")
-                                    .contains(r.status())
-                            : "CONFIRMED".equals(r.status()))) return false;
+                    || !Set.of("RELEASED", "RELEASED_RESERVED", "CANCELLED").contains(r.status()))
+                return false;
         }
         var promotion = promotions.query(no);
-        if (closed)
-            return promotion != null
-                    && "RELEASED".equals(promotion.status())
-                    && members.closedApplied(plan.memberId(), no);
-        return promotion != null && "PAID".equals(promotion.status()) && members.paidApplied(no);
+        return promotion != null
+                && "RELEASED".equals(promotion.status())
+                && members.closedApplied(plan.memberId(), no);
     }
 
     public boolean refunded(AfterSale af) {
@@ -71,7 +64,7 @@ public class OrderBenefitsProgressGatewayImpl implements OrderBenefitsProgressGa
             return false;
         var r = products.reservationStatus(new StockReservationQueryBo(af.refundNo(), af.skuId()));
         return r != null
-                && "RETURNED".equals(r.status())
+                && (af.restock() ? "RETURNED" : "SALES_REVERSED").equals(r.status())
                 && r.quantity() == af.quantity()
                 && af.orderNo().equals(r.sourceNo())
                 && promotions.refundApplied(af.refundNo())

@@ -1,6 +1,6 @@
 package com.lemnt.order.application.order.service;
 
-import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
+import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.inventory.gateway.InventoryGateway;
 import com.lemnt.order.domain.order.gateway.OrderBenefitsGateway;
 import com.lemnt.order.domain.order.gateway.OrderBenefitsProgressGateway;
@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * 下单同步预占，支付后通过消息驱动权益确认。
+ * 下单同步扣减库存，支付后通过消息驱动权益确认。
  */
 @Component
 @RequiredArgsConstructor
@@ -27,11 +27,11 @@ public class OrderRemoteService {
     private final OrderBenefitsProgressGateway progress;
     private final PromotionResourceGateway promotions;
     private final OrderPaidCompletionService completion;
-    private final InventoryConfirmationGateway confirmations;
+    private final TradeOrderGateway orderGateway;
     private final OrderEffectGateway effects;
 
     /**
-     * 同步预占全部库存，原订单重试不会重复扣减。
+     * 下单同步扣减全部库存，原订单重试不会重复扣减。
      */
     public void reserve(String orderNo) {
         var order = orders.findByOrderNo(orderNo);
@@ -55,7 +55,7 @@ public class OrderRemoteService {
             for (var item : quantities.entrySet()) {
                 if (!inventory.reserveStock(orderNo, item.getKey(), item.getValue())) {
                     lifecycle.reservationFailed(orderNo);
-                    throw new IllegalStateException("预占库存失败，已提交库存与券回滚补偿");
+                    throw new IllegalStateException("库存扣减失败，已提交库存与券回滚补偿");
                 }
             }
             lifecycle.reservationSucceeded(orderNo);
@@ -82,7 +82,7 @@ public class OrderRemoteService {
     }
 
     /**
-     * 零元订单在预占成功后直接支付并确认库存；重复调用保持幂等。
+     * 零元订单在下单扣减成功后直接支付；重复调用保持幂等。
      */
     public void zeroPay(String orderNo) {
         var order = orders.findByOrderNo(orderNo);
@@ -95,11 +95,11 @@ public class OrderRemoteService {
     }
 
     /**
-     * 支付消息与 XXL-JOB 恢复共用入口，所有远端写入成功后才能放行履约。
+     * 支付消息与 XXL-JOB 恢复共用入口，仅补偿支付权益和销量。
      */
     public void paid(String orderNo) {
         var order = orders.findByOrderNo(orderNo);
-        // 已退款订单重放原支付通知时，不再次确认库存和核销优惠券。
+        // 已退款订单重放原支付通知时，不再次发放权益。
         if (order != null && "REFUNDED".equals(order.status())) {
             return;
         }
@@ -108,7 +108,7 @@ public class OrderRemoteService {
                 || order.items().isEmpty()) {
             throw new IllegalStateException("订单尚未支付或没有明细");
         }
-        if (confirmations.inventoryConfirmed(orderNo)) return;
+        if (orderGateway.paidEffectsApplied(orderNo)) return;
         effects.paid(order);
         if (!progress.paid(orderNo)) throw new IllegalStateException("支付权益尚未全部确认");
         completion.finish(orderNo, promotions.paidRecord(orderNo));

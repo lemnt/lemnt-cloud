@@ -9,6 +9,7 @@
       <view class="title">{{order.statusLabel}}</view>
       <view class="description">订单 {{order.orderNo}}</view>
       <view wx:if="{{order.activeRefund}}" class="tag hot">售后中</view>
+      <view wx:if="{{order.partialRefund}}" class="tag hot">部分退款</view>
     </view>
     <view wx:if="{{order}}" class="card">
       <view class="section-title">订单商品</view>

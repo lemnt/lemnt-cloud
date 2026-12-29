@@ -10,7 +10,7 @@ export const couponStatusEnum = {
   EXPIRED: { text: '已过期' },
 };
 export const checkoutStatusEnum = {
-  RESERVING: { text: '库存确认中' },
+  RESERVING: { text: '订单创建中' },
   PENDING_PAYMENT: { text: '待支付' },
   PAID: { text: '已支付' },
   SHIPPED: { text: '已发货' },

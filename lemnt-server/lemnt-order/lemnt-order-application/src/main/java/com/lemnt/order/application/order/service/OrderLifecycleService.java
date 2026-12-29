@@ -1,7 +1,6 @@
 package com.lemnt.order.application.order.service;
 
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
-import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
 import com.lemnt.order.domain.order.gateway.OrderEventGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.OrderEvent;
@@ -15,15 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import java.util.Set;
-
 /**
  * 结算生命周期服务。
  */
 @Component
 @RequiredArgsConstructor
 public class OrderLifecycleService {
-    private final InventoryConfirmationGateway inventoryConfirmationGateway;
     private final OrderPersistenceService orderPersistenceService;
     private final TradeOrderGateway tradeOrderGateway;
     private final OrderLogService logs;
@@ -121,17 +117,5 @@ public class OrderLifecycleService {
         activities.paid(orderNo);
         events.send(OrderEvent.paid(order.orderNo()));
         logs.record(order, "PENDING_PAYMENT", "PAID", 42, TradeOperator.system(), "零元订单自动支付");
-    }
-
-    /**
-     * 库存已确认。
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void inventoryConfirmed(String orderNo) {
-        var order = orderPersistenceService.findByOrderNoForUpdate(orderNo);
-        if (order == null || !Set.of("PAID", "SHIPPED", "COMPLETED").contains(order.status())) {
-            throw new IllegalStateException("订单状态不允许确认库存");
-        }
-        inventoryConfirmationGateway.confirmInventory(orderNo, tradeOrderGateway.databaseNow());
     }
 }

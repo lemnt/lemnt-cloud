@@ -19,6 +19,7 @@ public record AppOrderSummaryRes(
         @Schema(description = "是否全部评价，历史未知为空") Boolean commentStatus,
         @Schema(description = "全部评价完成时间") LocalDateTime finishTime,
         @Schema(description = "是否有处理中售后") boolean activeRefund,
+        boolean partialRefund,
         @Schema(description = "商品明细") List<AppOrderItemRes> items)
         implements Serializable {
     public AppOrderSummaryRes {

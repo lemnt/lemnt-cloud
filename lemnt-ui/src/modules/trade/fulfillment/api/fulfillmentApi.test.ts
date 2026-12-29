@@ -345,7 +345,6 @@ it('快捷查看与详情都拒绝不匹配的订单号', async () => {
       totalAmount: '10.00',
       status: 'PAID',
       deliveryType: 1,
-      inventoryConfirmed: true,
       activeRefund: false,
       items: [],
       shipment: null,

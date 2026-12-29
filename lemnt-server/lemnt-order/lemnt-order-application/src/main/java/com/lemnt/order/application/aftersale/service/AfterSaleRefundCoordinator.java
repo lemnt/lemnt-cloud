@@ -5,7 +5,6 @@ import com.lemnt.order.application.order.service.OrderLogService;
 import com.lemnt.order.application.promotion.service.ActivityOrderLifecycleService;
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
 import com.lemnt.order.domain.aftersale.model.AfterSale;
-import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
 import com.lemnt.order.domain.order.gateway.OrderEventGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.gateway.TradeOrderItemGateway;
@@ -36,7 +35,6 @@ public class AfterSaleRefundCoordinator {
     private final AfterSaleGateway afterSales;
     private final TradePaymentGateway payments;
     private final PaymentRefundGateway refunds;
-    private final InventoryConfirmationGateway inventory;
     private final OrderLogService logs;
     private final AfterSaleLogService afterSaleLogs;
     private final OrderEventGateway events;
@@ -56,7 +54,7 @@ public class AfterSaleRefundCoordinator {
         if (!Set.of("PAID", "SHIPPED", "COMPLETED").contains(order.status())
                 || !Set.of("WAIT_REFUND", "REFUNDING").contains(af.status()))
             throw new IllegalStateException("售后须完成审核和退货接收后才能退款");
-        if (!inventory.inventoryConfirmed(order.orderNo()))
+        if (!orders.paidEffectsApplied(order.orderNo()))
             throw new IllegalStateException("支付后权益尚未全部确认，请稍后重试");
         if (af.amount().signum() > 0) verifyPayment(af, order);
         if ("WAIT_REFUND".equals(af.status())) {

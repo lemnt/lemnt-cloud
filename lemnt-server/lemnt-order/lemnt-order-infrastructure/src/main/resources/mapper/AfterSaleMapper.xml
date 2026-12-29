@@ -39,6 +39,7 @@
         <result property="refundDeliveryDiscountPrice" column="refund_delivery_discount_price"/>
         <result property="returnUsePoint" column="return_use_point"/>
         <result property="deductGivePoint" column="deduct_give_point"/>
+        <result property="restock" column="restock"/>
         <result property="refundRuleVersion" column="refund_rule_version"/>
     </resultMap>
     <!-- 商品信息仅取下单快照，整单售后允许没有明细。 -->
@@ -93,5 +94,8 @@
     </select>
     <select id="activeRefund" resultType="boolean">
         SELECT EXISTS(SELECT 1 FROM order_after_sale WHERE active_order_no=#{orderNo})
+    </select>
+    <select id="hasRefunded" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM order_after_sale WHERE order_no=#{orderNo} AND status='REFUNDED' AND deleted=FALSE)
     </select>
 </mapper>

@@ -117,6 +117,11 @@ public class AfterSaleGatewayImpl implements AfterSaleGateway {
     }
 
     @Override
+    public boolean hasRefunded(String orderNo) {
+        return mapper.hasRefunded(orderNo);
+    }
+
+    @Override
     public AfterSale findRequest(String orderNo, String requestNo) {
         return AfterSaleConverter.toModel(mapper.byRequest(orderNo, requestNo));
     }

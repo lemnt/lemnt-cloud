@@ -29,6 +29,6 @@
     </select>
     <select id="activeQuantity" resultType="long" useCache="false" flushCache="true">
         SELECT COALESCE(SUM(quantity), 0) FROM product_stock_reservation
-        WHERE product_id=#{skuId} AND status='RESERVED'
+        WHERE product_id=#{skuId} AND status='DEDUCTED' AND sales_recorded IS NULL
     </select>
 </mapper>

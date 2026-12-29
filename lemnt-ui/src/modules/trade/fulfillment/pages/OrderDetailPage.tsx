@@ -15,7 +15,7 @@ import { MemberQuickLink } from '@/modules/member/account/components/MemberQuick
 import { RelatedPayments } from '@/modules/trade/payment/components/PaymentRelations';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
-import { FulfillmentStatus } from '../components/FulfillmentStatus';
+import { OrderStatus } from '../components/FulfillmentStatus';
 import { fulfillmentKeys } from '../constants';
 import { getOrder, getOrderReference, getOrderPromotions } from '../api/fulfillmentApi';
 import OrderLogPanel from './OrderLogPanel';
@@ -132,7 +132,7 @@ export default function OrderDetailPage() {
                 {
                   key: 'state',
                   label: '状态',
-                  children: <FulfillmentStatus status={detail.data.status} />,
+                  children: <OrderStatus order={detail.data} />,
                 },
                 { key: 'amount', label: '应付金额', children: `${detail.data.totalAmount} 元` },
                 {
@@ -149,11 +149,6 @@ export default function OrderDetailPage() {
                   key: 'finish',
                   label: '评价完成时间',
                   children: detail.data.finishTime ?? '未记录',
-                },
-                {
-                  key: 'stock',
-                  label: '库存确认',
-                  children: detail.data.inventoryConfirmed ? '完成' : '未完成',
                 },
                 {
                   key: 'refund',

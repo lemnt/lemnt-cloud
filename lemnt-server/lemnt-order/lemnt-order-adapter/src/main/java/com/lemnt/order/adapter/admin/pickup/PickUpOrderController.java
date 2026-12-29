@@ -44,7 +44,7 @@ public class PickUpOrderController {
     @Operation(summary = "按核销码预览自提订单")
     @RequiresPermissions("trade:fulfillment:query")
     public R<PickUpOrderRes> preview(@PathVariable String code) {
-        return R.ok(PickUpConverter.order(preview.execute(code)));
+        return R.ok(PickUpConverter.order(preview.execute(code, SecurityUtils.getUserId())));
     }
 
     @PostMapping("/{code}/verify")

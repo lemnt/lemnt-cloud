@@ -24,11 +24,6 @@ public class InventoryGatewayImpl implements InventoryGateway {
     }
 
     @Override
-    public void confirmStock(String reservationNo, Long productId) {
-        client.confirmStock(reservationNo, productId);
-    }
-
-    @Override
     public void cancelReservation(String reservationNo, Long productId, Integer quantity) {
         client.cancelReservation(reservationNo, productId, quantity);
     }
@@ -45,5 +40,10 @@ public class InventoryGatewayImpl implements InventoryGateway {
     @Override
     public void returnStock(String orderNo, String afterSaleNo, Long skuId, Integer quantity) {
         client.returnStock(orderNo, afterSaleNo, skuId, quantity);
+    }
+
+    @Override
+    public void reverseSales(String orderNo, String afterSaleNo, Long skuId, Integer quantity) {
+        client.reverseSales(orderNo, afterSaleNo, skuId, quantity);
     }
 }

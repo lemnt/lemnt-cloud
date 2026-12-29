@@ -314,7 +314,9 @@ public class AfterSaleService {
                         promotionPlan == null ? null : promotionPlan.freight(),
                         promotionPlan == null ? null : promotionPlan.use(),
                         promotionPlan == null ? null : promotionPlan.give(),
-                        1);
+                        1,
+                        // 持锁冻结交付事实，部分退款的消息可能晚于剩余商品发货。
+                        "PAID".equals(order.status()) || "RETURN_REFUND".equals(cmd.type()));
         afterSales.saveAfterSale(value);
         var saved = afterSales.afterSale(value.refundNo());
         if (promotionPlan != null) {
@@ -573,7 +575,8 @@ public class AfterSaleService {
                         value.refundDeliveryDiscountPrice(),
                         value.returnUsePoint(),
                         value.deductGivePoint(),
-                        value.refundRuleVersion());
+                        value.refundRuleVersion(),
+                        value.restock());
         if (!afterSales.updateAfterSale(result, value.status())) {
             throw new IllegalStateException("售后状态已变化");
         }

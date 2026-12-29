@@ -15,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class PickUpPreviewQueryExe {
     private final PickUpOrderService service;
 
-    public PickUpOrderDTO execute(String verifyCode) {
-        return service.preview(verifyCode);
+    public PickUpOrderDTO execute(String verifyCode, Long operatorId) {
+        return service.preview(verifyCode, operatorId);
     }
 }

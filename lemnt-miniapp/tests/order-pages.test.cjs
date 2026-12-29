@@ -70,6 +70,11 @@ test('订单记录按状态计算可操作项并拒绝非法状态', () => {
     items: [],
   });
   assert.equal(comment.canComment, true);
+  assert.equal(comment.statusLabel, '待评价');
+  const blocked = page.toRecord({ ...shipped, activeRefund: true, partialRefund: true });
+  assert.equal(blocked.canReceive, false);
+  assert.equal(blocked.canAfterSale, false);
+  assert.equal(blocked.partialRefund, true);
   const done = page.toRecord({
     orderNo: 'TR4',
     status: 'COMPLETED',
@@ -78,6 +83,7 @@ test('订单记录按状态计算可操作项并拒绝非法状态', () => {
     items: [],
   });
   assert.equal(done.canComment, false);
+  assert.equal(done.statusLabel, '已完成');
   assert.throws(() =>
     page.toRecord({ orderNo: 'TR5', status: 'UNKNOWN', totalAmount: '10.00', items: [] }),
   );

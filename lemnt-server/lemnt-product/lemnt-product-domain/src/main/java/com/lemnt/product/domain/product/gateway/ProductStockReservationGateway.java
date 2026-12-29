@@ -15,7 +15,7 @@ public interface ProductStockReservationGateway {
     long activeQuantity(Long productId);
 
     /**
-     * 预占中的SKU不能删除，确认或释放后的历史记录保留。
+     * 待支付的扣减记录阻止删除 SKU，销量入账或释放后保留历史记录。
      */
     boolean hasActive(Long productId);
 
@@ -34,11 +34,6 @@ public interface ProductStockReservationGateway {
      */
     boolean release(String key, Long productId);
 
-    /**
-     * 确认预占状态。
-     */
-    boolean confirm(String key, Long productId);
-
-    /** 确认预占并记录销量已入账，须与销量更新同事务。 */
+    /** 记录销量已入账，须与销量更新同事务。 */
     boolean recordSale(String key, Long productId);
 }

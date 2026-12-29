@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   decodePage,
+  decodeOrderStatusCounts,
   decodeOrder,
   decodeDetail,
   decodeRefund,
@@ -8,22 +9,20 @@ import {
   decodeAfterSalePromotions,
   decodeRefundableItems,
 } from './fulfillmentDecoders';
-import { canShip, canRequestRefund, fulfillmentHint } from './constants';
+import { canShip, canRequestRefund } from './constants';
 const order = {
   orderNo: 'TR1',
   memberId: '9223372036854775807',
   totalAmount: '17.00',
   status: 'PAID',
-  inventoryConfirmed: false,
   activeRefund: false,
   createTime: '2026-10-25 10:00:00',
 };
-it('支付与库存确认是独立门禁，待处理退款阻止发货', () => {
+it('已付款快递单可发货，待处理退款阻止发货', () => {
   const row = decodeOrder(order);
-  expect(canShip(row)).toBe(false);
+  expect(canShip(row)).toBe(true);
   expect(canRequestRefund(row)).toBe(true);
-  expect(canShip({ ...row, inventoryConfirmed: true })).toBe(true);
-  expect(canShip({ ...row, inventoryConfirmed: true, activeRefund: true })).toBe(false);
+  expect(canShip({ ...row, activeRefund: true })).toBe(false);
   expect(canRequestRefund({ ...row, status: 'SHIPPED' })).toBe(false);
 });
 it('精确金额和长ID保持字符串，已发货与完成状态可读取', () => {
@@ -300,14 +299,34 @@ it('已退数量与可申请额度来自服务端，处理中时额度为零且�
   ).toThrow();
 });
 
-it('快递与自提按配送方式分流，售后和库存阻塞优先于履约提示', () => {
-  const pickup = decodeOrder({ ...order, deliveryType: 2, inventoryConfirmed: true });
+it('快递与自提按配送方式分流', () => {
+  const pickup = decodeOrder({ ...order, deliveryType: 2 });
   expect(canShip(pickup)).toBe(false);
-  expect(fulfillmentHint(pickup)).toBe('待到店核销');
-  expect(fulfillmentHint({ ...pickup, activeRefund: true })).toBe('售后处理中');
-  expect(fulfillmentHint({ ...pickup, inventoryConfirmed: false })).toBe('待确认库存');
   expect(canShip({ ...pickup, deliveryType: 1 })).toBe(true);
   expect(canShip({ ...pickup, deliveryType: null })).toBe(true);
   expect(() => decodeOrder({ ...order, deliveryType: 3 })).toThrow('未知配送方式');
   expect(canShip(decodeDetail({ ...pickup, items: [], shipment: null }))).toBe(false);
+});
+
+it('按履约状态分组，部分退款不覆盖主状态，售后期间暂停发货', () => {
+  const row = decodeOrder({
+    ...order,
+    displayStatus: 'AWAITING_SHIPMENT',
+    partialRefund: true,
+    activeRefund: true,
+  });
+  expect(row.status).toBe('PAID');
+  expect(row.displayStatus).toBe('AWAITING_SHIPMENT');
+  expect(row.partialRefund).toBe(true);
+  expect(canShip(row)).toBe(false);
+  const counts = {
+    AWAITING_SHIPMENT: 2,
+    AWAITING_PICKUP: 1,
+    AWAITING_COMMENT: 2,
+    FINISHED: 3,
+    PAID: 1,
+    RESERVING: 1,
+  };
+  expect(decodeOrderStatusCounts({ total: 10, counts }).counts).toEqual(counts);
+  expect(() => decodeOrder({ ...order, displayStatus: 'INVALID' })).toThrow();
 });

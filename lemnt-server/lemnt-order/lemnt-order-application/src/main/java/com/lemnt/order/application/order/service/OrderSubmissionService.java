@@ -1,6 +1,7 @@
 package com.lemnt.order.application.order.service;
 
 import com.lemnt.order.application.brokerage.service.OrderCommissionService;
+import com.lemnt.order.application.pickup.service.PickUpStoreService;
 import com.lemnt.order.domain.order.model.TradeOrder;
 import com.lemnt.order.domain.order.model.TradeOrderDelivery;
 import com.lemnt.order.domain.order.model.TradeOrderItem;
@@ -24,6 +25,7 @@ import java.util.Objects;
 public class OrderSubmissionService {
     private final OrderPersistenceService orders;
     private final OrderCommissionService commission;
+    private final PickUpStoreService pickup;
 
     /**
      * 重试使用同一个订单号，订单内容不一致时拒绝。
@@ -36,6 +38,10 @@ public class OrderSubmissionService {
             previous = orders.findByOrderNo(order.orderNo());
             requireSame(previous, order);
             return previous;
+        }
+        // 在建单事务内复用锁定结果，原单重试不受门店当前营业时间影响。
+        if (order.delivery() != null && Integer.valueOf(2).equals(order.delivery().deliveryType())) {
+            pickup.requireOpen(order.delivery().pickUpStoreId());
         }
         var saved = orders.save(order);
         commission.capture(saved.id(), order);

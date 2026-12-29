@@ -5,7 +5,6 @@ import com.lemnt.order.application.fulfillment.dto.OrderDetailDTO;
 import com.lemnt.order.application.fulfillment.dto.OrderItemDTO;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.domain.aftersale.gateway.AfterSaleGateway;
-import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
 import com.lemnt.order.domain.fulfillment.gateway.ShipmentGateway;
 import com.lemnt.order.domain.order.model.OrderRules;
 
@@ -20,7 +19,6 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor
 public class OrderDetailQueryExe {
-    private final InventoryConfirmationGateway inventoryConfirmationGateway;
     private final OrderPersistenceService orderPersistenceService;
     private final AfterSaleGateway refundRequestGateway;
     private final ShipmentGateway shipmentGateway;
@@ -39,8 +37,8 @@ public class OrderDetailQueryExe {
                         order.memberId(),
                         order.totalAmount(),
                         order.status(),
-                        inventoryConfirmationGateway.inventoryConfirmed(no),
                         refundRequestGateway.activeRefund(no),
+                        !"REFUNDED".equals(order.status()) && refundRequestGateway.hasRefunded(no),
                         order.delivery() == null ? null : order.delivery().deliveryType(),
                         order.items().stream()
                                 .map(

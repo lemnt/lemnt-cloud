@@ -13,11 +13,6 @@ public interface InventoryGateway {
     boolean reserveStock(String reservationNo, Long productId, Integer quantity);
 
     /**
-     * 确认库存。
-     */
-    void confirmStock(String reservationNo, Long productId);
-
-    /**
      * 释放未支付订单的库存预占。
      */
     void cancelReservation(String reservationNo, Long productId, Integer quantity);
@@ -31,4 +26,7 @@ public interface InventoryGateway {
      * 售后完成按行退回库存。
      */
     void returnStock(String orderNo, String afterSaleNo, Long skuId, Integer quantity);
+
+    /** 已交付仅退款，只冲减销量，不回补可售库存。 */
+    void reverseSales(String orderNo, String afterSaleNo, Long skuId, Integer quantity);
 }

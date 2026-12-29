@@ -19,8 +19,9 @@ public record OrderDetailRes(
                         description =
                                 "订单状态：RESERVING/PENDING_PAYMENT/PAID/SHIPPED/COMPLETED/CLOSED/REFUNDED")
                 String status,
-        @Schema(description = "全部订单库存是否已确认") boolean inventoryConfirmed,
+        @Schema(description = "履约展示状态") String displayStatus,
         @Schema(description = "是否有待处理退款申请") boolean activeRefund,
+        boolean partialRefund,
         @Schema(description = "配送方式，1 快递、2 门店自提，历史未记录为空") Integer deliveryType,
         @Schema(description = "订单商品明细") List<OrderItemRes> items,
         @Schema(description = "物流记录，包含收件人信息，仅详情权限可见") ShipmentRes shipment,
@@ -35,7 +36,6 @@ public record OrderDetailRes(
             Long memberId,
             BigDecimal totalAmount,
             String status,
-            boolean inventoryConfirmed,
             boolean activeRefund,
             List<OrderItemRes> items,
             ShipmentRes shipment) {
@@ -44,8 +44,9 @@ public record OrderDetailRes(
                 memberId,
                 totalAmount,
                 status,
-                inventoryConfirmed,
+                status,
                 activeRefund,
+                false,
                 null,
                 items,
                 shipment,

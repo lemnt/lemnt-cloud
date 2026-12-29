@@ -1,7 +1,7 @@
 package com.lemnt.order.application.order.service;
 
 import com.lemnt.order.application.brokerage.service.BrokerageService;
-import com.lemnt.order.domain.fulfillment.gateway.InventoryConfirmationGateway;
+import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.promotion.gateway.PromotionOrderGateway;
 
 import org.springframework.stereotype.Component;
@@ -12,14 +12,13 @@ import lombok.RequiredArgsConstructor;
 import java.util.Set;
 
 /**
- * 远端效果确认完成后才允许发货、售后及分佣，最后本地提交不包含远程写。
+ * 支付权益与分佣完成标记同事务提交，避免重复发放。
  */
 @Component
 @RequiredArgsConstructor
 public class OrderPaidCompletionService {
     private final OrderPersistenceService orders;
-    private final OrderLifecycleService lifecycle;
-    private final InventoryConfirmationGateway inventory;
+    private final TradeOrderGateway orderGateway;
     private final PromotionOrderGateway activities;
     private final BrokerageService brokerage;
 
@@ -28,7 +27,7 @@ public class OrderPaidCompletionService {
         var o = orders.findByOrderNoForUpdate(no);
         if (o == null || !Set.of("PAID", "SHIPPED", "COMPLETED").contains(o.status()))
             throw new IllegalStateException("订单尚未支付");
-        if (inventory.inventoryConfirmed(no)) return;
+        if (orderGateway.paidEffectsApplied(no)) return;
         var a = activities.lockByOrderNo(no);
         if (a != null && "COMBINATION".equals(a.activityType())) {
             if (activityRecord == null) throw new IllegalStateException("拼团参与结果尚未确认");
@@ -37,10 +36,10 @@ public class OrderPaidCompletionService {
             if (a.activityRecordId() == null && !activities.bindRecord(no, activityRecord))
                 throw new IllegalStateException("拼团参与结果写入冲突");
         }
-        lifecycle.inventoryConfirmed(no);
-        // 拼团、秒杀、砍价不参与推广分佣，库存确认仍按原流程完成。
+        // 拼团、秒杀、砍价不参与推广分佣。
         if (a == null || !Set.of("COMBINATION", "SECKILL", "BARGAIN").contains(a.activityType())) {
             brokerage.addOrderCommission(no);
         }
+        orderGateway.markPaidEffectsApplied(no);
     }
 }

@@ -12,16 +12,15 @@ import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-c
 import { Alert, App, Button, Result, Space, Form, AutoComplete } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
-import { FulfillmentStatus } from '../components/FulfillmentStatus';
+import { OrderStatus } from '../components/FulfillmentStatus';
 import { OrderQuickPanel } from '../components/OrderQuickPanel';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { fenToYuan, yuanToFen } from '@/shared/money';
 import { getExpressOptions } from '../../delivery/api/deliveryApi';
-import { checkoutStatusEnum } from '../../../mall/checkout/constants';
 import { checkoutKeys } from '../../../mall/checkout/hooks/checkoutKeys';
-import { canShip, fulfillmentHint, fulfillmentKeys, statusTabItems } from '../constants';
+import { canShip, fulfillmentKeys, orderTabs, statusTabItems } from '../constants';
 import {
   getOrders,
   getOrderStatistics,
@@ -76,7 +75,7 @@ export default function OrderFulfillmentPage() {
         : undefined,
     from: validRange ? from : undefined,
     to: validRange ? to : undefined,
-    status: status && Object.hasOwn(checkoutStatusEnum, status) ? status : undefined,
+    status: status && Object.hasOwn(orderTabs, status) ? status : undefined,
     pageNum: Number.isSafeInteger(pageNum) && pageNum >= 1 && pageNum <= 1000000 ? pageNum : 1,
     pageSize: [20, 50, 100].includes(pageSize) ? pageSize : 20,
   };
@@ -235,7 +234,7 @@ export default function OrderFulfillmentPage() {
       width: 126,
       render: (_, row) => (
         <Space orientation="vertical" size={3}>
-          <FulfillmentStatus status={row.status} />
+          <OrderStatus order={row} />
           {row.activeRefund && can('trade:after-sale:list') ? (
             <Button
               type="link"
@@ -244,18 +243,9 @@ export default function OrderFulfillmentPage() {
             >
               查看售后
             </Button>
-          ) : (
-            <span className={styles.statusNote}>{fulfillmentHint(row)}</span>
-          )}
+          ) : null}
         </Space>
       ),
-    },
-    {
-      title: '库存确认',
-      key: 'inventoryConfirmed',
-      width: 96,
-      search: false,
-      renderText: (_, row) => (row.inventoryConfirmed ? '完成' : '未完成'),
     },
     {
       title: '待处理退款',
@@ -335,7 +325,7 @@ export default function OrderFulfillmentPage() {
             knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
             statusTabs={{
               activeKey: query.status ?? 'all',
-              items: statusTabItems(checkoutStatusEnum, counts.isSuccess ? counts.data : undefined),
+              items: statusTabItems(orderTabs, counts.isSuccess ? counts.data : undefined),
               onChange: (key) =>
                 setQuery({ ...query, status: key === 'all' ? undefined : key, pageNum: 1 }),
             }}
@@ -378,7 +368,7 @@ export default function OrderFulfillmentPage() {
                 : undefined
             }
             workspaceColumns={{
-              defaultHidden: ['inventoryConfirmed', 'activeRefund', 'createTime', 'trackingNo'],
+              defaultHidden: ['activeRefund', 'createTime', 'trackingNo'],
             }}
             options={{ reload: false }}
             search={{ span: { xs: 24, sm: 12, md: 12, lg: 8, xl: 6, xxl: 6 } }}

@@ -56,7 +56,7 @@ public class ProductInventoryService {
             return false;
         }
         stockReservationGateway.insert(
-                new ProductStockReservation(key, productId, quantity, "RESERVED"));
+                new ProductStockReservation(key, productId, quantity, "DEDUCTED"));
         return true;
     }
 
@@ -64,11 +64,11 @@ public class ProductInventoryService {
         if (!quantity.equals(row.quantity())) {
             throw new IllegalStateException("预占数量不允许变化");
         }
-        return "RESERVED".equals(row.status()) || "CONFIRMED".equals(row.status());
+        return "DEDUCTED".equals(row.status());
     }
 
     /**
-     * 读取时仍按SKU及原预占行顺序加锁，避免用一级缓存误判确认结果。
+     * 读取时仍按SKU及原预占行顺序加锁，避免读取已过期的库存记录。
      */
     @Transactional(rollbackFor = Exception.class)
     public ProductStockReservation reservationStatus(String reservationNo, Long skuId) {
@@ -102,8 +102,10 @@ public class ProductInventoryService {
         if (row.terminalRelease()) {
             return;
         }
-        if (!"RESERVED".equals(row.status())) {
-            throw new IllegalStateException("已确认的库存不能直接释放");
+        if (!"DEDUCTED".equals(row.status())
+                || Boolean.TRUE.equals(row.salesRecorded())
+                || stockReservationGateway.returnedQuantity(key, productId) > 0) {
+            throw new IllegalStateException("已记销量或已发生售后回补，不能按取消订单释放库存");
         }
         if (!stockReservationGateway.release(key, productId)
                 || !productSkuGateway.releaseQuantity(productId, row.quantity())) {
@@ -121,27 +123,9 @@ public class ProductInventoryService {
         releaseLocked(key, productId, row);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void confirmStock(String reservationNo, Long productId) {
-        String key = reservationKey(reservationNo, productId);
-        var row = lockReservation(key, productId);
-        if (row == null) {
-            throw new IllegalStateException("库存预占记录不存在");
-        }
-        if ("CONFIRMED".equals(row.status())) {
-            return;
-        }
-        if (!"RESERVED".equals(row.status())) {
-            throw new IllegalStateException("已取消预占不能确认");
-        }
-        if (!stockReservationGateway.confirm(key, productId)) {
-            throw new IllegalStateException("库存确认失败");
-        }
-    }
-
     /**
      * 支付消费持有原预占锁后登记销量入账，调用方在同一事务更新销量。
-     * 单独确认库存后可能先收到退款。首次支付只返回尚未退回的件数，全退也必须登记入账标记。
+     * 首次支付只返回尚未退回的件数，全退也必须登记入账标记。
      */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.MANDATORY)
     public int confirmSale(String reservationNo, Long productId, int quantity) {
@@ -164,22 +148,24 @@ public class ProductInventoryService {
     }
 
     /**
-     * 售后成功按商品数量回补，原预占行串行核对累计数量，售后编号保证重试不重复。
+     * 售后统一按原扣减行校验累计退款数量，已交付仅退款不增加实物库存。
      */
     @Transactional(rollbackFor = Exception.class)
-    public void returnStock(String orderNo, String refundNo, Long productId, Integer quantity) {
+    public void returnStock(
+            String orderNo, String refundNo, Long productId, Integer quantity, boolean restock) {
+        String status = restock ? "RETURNED" : "SALES_REVERSED";
         reservationKey(orderNo, productId);
         String key = reservationKey(refundNo, productId);
         if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException("售后回补数量不合法");
         }
         var original = lockReservation(orderNo, productId);
-        if (original == null || !"CONFIRMED".equals(original.status())) {
-            throw new IllegalStateException("原订单库存未确认，不能售后回补");
+        if (original == null || !"DEDUCTED".equals(original.status())) {
+            throw new IllegalStateException("原订单扣减记录无效，不能售后回补");
         }
         var previous = stockReservationGateway.lock(key, productId);
         if (previous != null) {
-            if (!"RETURNED".equals(previous.status())
+            if (!status.equals(previous.status())
                     || !orderNo.equals(previous.sourceNo())
                     || !quantity.equals(previous.quantity())) {
                 throw new IllegalStateException("售后回补内容与原请求不一致");
@@ -190,7 +176,7 @@ public class ProductInventoryService {
                 > original.quantity()) {
             throw new IllegalStateException("累计回补数量超过原订单数量");
         }
-        if (!productSkuGateway.releaseQuantity(productId, quantity)) {
+        if (restock && !productSkuGateway.releaseQuantity(productId, quantity)) {
             throw new IllegalStateException("售后库存回补失败");
         }
         // 未入账的销量由迟到的支付消息按净件数确认，不冲减其他订单的销量。
@@ -202,6 +188,6 @@ public class ProductInventoryService {
             }
         }
         stockReservationGateway.insert(
-                new ProductStockReservation(key, productId, quantity, "RETURNED", orderNo));
+                new ProductStockReservation(key, productId, quantity, status, orderNo));
     }
 }

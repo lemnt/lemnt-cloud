@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Drawer, Empty, Space, Spin, Typography } from 'antd';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
 import { QuickProgress } from './QuickProgress';
-import { FulfillmentStatus } from './FulfillmentStatus';
+import { OrderStatus } from './FulfillmentStatus';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getOrder, getOrderLogs } from '../api/fulfillmentApi';
-import { canShip, fulfillmentHint, fulfillmentKeys } from '../constants';
+import { canShip, fulfillmentKeys } from '../constants';
 import type { OrderSummary } from '../types';
 import styles from '../fulfillment.module.css';
 
@@ -59,15 +59,12 @@ export function OrderQuickPanel({
       )}
       {summary && (
         <div className={styles.quickSummary}>
-          <FulfillmentStatus status={summary.status} />
+          <OrderStatus order={summary} />
           <Typography.Text strong>¥ {summary.totalAmount}</Typography.Text>
         </div>
       )}
       {current ? (
         <>
-          {fulfillmentHint(current) && (
-            <Typography.Text strong>{fulfillmentHint(current)}</Typography.Text>
-          )}
           <Descriptions
             size="small"
             column={1}
@@ -76,11 +73,6 @@ export function OrderQuickPanel({
                 key: 'member',
                 label: '会员编号',
                 children: <MemberQuickLink id={current.memberId} />,
-              },
-              {
-                key: 'inventory',
-                label: '库存确认',
-                children: current.inventoryConfirmed ? '完成' : '未完成',
               },
               { key: 'refund', label: '待处理售后', children: current.activeRefund ? '有' : '无' },
               {

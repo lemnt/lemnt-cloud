@@ -17,6 +17,7 @@ public record AppOrderDetailRes(
         @Schema(description = "应付金额，元") BigDecimal totalAmount,
         @Schema(description = "下单时间") LocalDateTime createTime,
         @Schema(description = "是否有处理中售后") boolean activeRefund,
+        boolean partialRefund,
         @Schema(description = "商品明细") List<AppOrderItemRes> items,
         @Schema(description = "物流信息") AppOrderShipmentRes shipment,
         @Schema(description = "是否全部评价") Boolean commentStatus,

@@ -76,7 +76,11 @@ public class OrderEffectGatewayImpl implements OrderEffectGateway {
         String no = order.orderNo();
         String refundNo = afterSale.refundNo();
         promotion.refund(no, refundNo, afterSale.skuId(), afterSale.quantity(), full);
-        inventory.returnStock(no, refundNo, afterSale.skuId(), afterSale.quantity());
+        if (afterSale.restock()) {
+            inventory.returnStock(no, refundNo, afterSale.skuId(), afterSale.quantity());
+        } else {
+            inventory.reverseSales(no, refundNo, afterSale.skuId(), afterSale.quantity());
+        }
         members.apply(
                 new MemberTradeChange(
                         afterSale.memberId(),

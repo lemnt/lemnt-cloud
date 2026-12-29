@@ -14,6 +14,7 @@ import com.lemnt.order.domain.order.model.TradeOperator;
 import com.lemnt.order.domain.order.model.TradeOrder;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
@@ -69,16 +70,20 @@ public class PickUpOrderService {
         return dto(orderGateway.findHeaderByPickUpCode(code), store);
     }
 
-    public PickUpOrderDTO preview(String verifyCode) {
+    public PickUpOrderDTO preview(String verifyCode, Long operatorId) {
         require(verifyCode != null && verifyCode.matches("\\d{8}"), "核销码格式不合法");
         var order = orderGateway.findHeaderByPickUpCode(verifyCode);
         require(order != null, "核销码不存在");
-        return dto(order, stores.find(order.delivery().pickUpStoreId()));
+        var store = stores.find(order.delivery().pickUpStoreId());
+        require(store != null && operatorId != null && store.verifyUserIds().contains(operatorId),
+                "当前账号不是该门店核销店员");
+        return dto(order, store);
     }
 
     /**
-     * 只有门店绑定的店员可以核销，核销后订单完成收货。
+     * 按码查单后再锁订单，获得行锁后须能看到等待期间已提交的售后。
      */
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public PickUpOrderDTO verify(PickUpVerifyCmd cmd) {
         require(
                 cmd != null
@@ -93,11 +98,13 @@ public class PickUpOrderService {
         require(order != null && "PAID".equals(order.status()), "订单状态不允许核销");
         require(
                 order.delivery() != null
+                        && Integer.valueOf(2).equals(order.delivery().deliveryType())
                         && cmd.verifyCode().equals(order.delivery().pickUpVerifyCode()),
                 "核销码不存在");
         var store = stores.find(order.delivery().pickUpStoreId());
         require(store != null && Integer.valueOf(0).equals(store.status()), "自提门店不存在或已关闭");
         require(store.verifyUserIds().contains(cmd.operatorId()), "当前账号不是该门店核销店员");
+        require(orderGateway.paidEffectsApplied(order.orderNo()), "支付后处理尚未完成，请稍后核销");
         require(!afterSales.activeRefund(order.orderNo()), "订单有处理中售后，不能核销");
         var now = orderGateway.databaseNow();
         require(orderGateway.completePickUp(order.orderNo(), now), "订单状态已变化，请重试");

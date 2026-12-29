@@ -63,6 +63,7 @@ public class ShipmentGatewayImpl implements ShipmentGateway {
         var update = Wrappers.lambdaUpdate(TradeOrderDO.class)
                 .eq(TradeOrderDO::getOrderNo, value.orderNo())
                 .eq(TradeOrderDO::getStatus, "PAID")
+                .and(q -> q.isNull(TradeOrderDO::getDeliveryType).or().eq(TradeOrderDO::getDeliveryType, 1))
                 .isNull(TradeOrderDO::getShippedAt)
                 .set(TradeOrderDO::getShipmentRequestNo, value.requestNo())
                 .set(TradeOrderDO::getCarrierCode, value.carrierCode())

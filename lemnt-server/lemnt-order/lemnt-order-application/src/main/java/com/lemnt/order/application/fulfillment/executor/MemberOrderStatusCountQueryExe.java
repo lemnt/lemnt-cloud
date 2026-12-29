@@ -22,6 +22,7 @@ public class MemberOrderStatusCountQueryExe {
         if (memberId == null) {
             throw new IllegalArgumentException("会员身份缺失");
         }
+        long total = 0;
         long pendingPayment = 0;
         long awaitingShipment = 0;
         long awaitingPickup = 0;
@@ -31,31 +32,23 @@ public class MemberOrderStatusCountQueryExe {
         long closed = 0;
         long refunded = 0;
         for (var count : orders.memberStatusCounts(memberId)) {
+            total += count.count();
             switch (count.status()) {
-                case "RESERVING", "PENDING_PAYMENT" -> pendingPayment += count.count();
-                case "PAID" -> {
-                    if (Integer.valueOf(2).equals(count.deliveryType())) {
-                        awaitingPickup += count.count();
-                    } else {
-                        awaitingShipment += count.count();
-                    }
-                }
+                case "PENDING_PAYMENT" -> pendingPayment += count.count();
+                case "AWAITING_SHIPMENT" -> awaitingShipment += count.count();
+                case "AWAITING_PICKUP" -> awaitingPickup += count.count();
                 case "SHIPPED" -> awaitingReceipt += count.count();
-                case "COMPLETED" -> {
-                    if (Boolean.TRUE.equals(count.commentStatus())) {
-                        completed += count.count();
-                    } else {
-                        awaitingComment += count.count();
-                    }
-                }
+                case "AWAITING_COMMENT" -> awaitingComment += count.count();
+                case "FINISHED" -> completed += count.count();
                 case "CLOSED" -> closed += count.count();
                 case "REFUNDED" -> refunded += count.count();
                 default -> {
-                    // 未知状态不计入任何分组，保持原样等待对账。
+                    // 创建中、因售后暂停履约的订单只计入全部。
                 }
             }
         }
         return new MemberOrderStatusCountDTO(
+                total,
                 pendingPayment,
                 awaitingShipment,
                 awaitingReceipt,

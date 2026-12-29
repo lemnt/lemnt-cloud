@@ -8,6 +8,7 @@ import com.lemnt.order.application.pickup.dto.AppPickUpStoreDTO;
 import com.lemnt.order.application.pickup.dto.PickUpStoreDTO;
 import com.lemnt.order.application.pickup.qry.AppPickUpStoreListQry;
 import com.lemnt.order.application.pickup.qry.PickUpStorePageQry;
+import com.lemnt.order.domain.config.gateway.TradeConfigGateway;
 import com.lemnt.order.domain.delivery.gateway.PickUpStoreGateway;
 import com.lemnt.order.domain.delivery.model.PickUpStore;
 import com.lemnt.order.domain.delivery.model.PickUpStoreFilter;
@@ -33,6 +34,34 @@ import java.util.List;
 @Transactional(rollbackFor = Exception.class)
 public class PickUpStoreService {
     private final PickUpStoreGateway stores;
+    private final TradeConfigGateway configs;
+
+    /** 结算提交和独立交易入口共用营业校验，开关门时间相同表示全天营业。 */
+    public void requireOpen(Long storeId) {
+        var config = configs.get();
+        if (config == null || !Boolean.TRUE.equals(config.deliveryPickUpEnabled())) {
+            throw new IllegalArgumentException("自提功能未启用");
+        }
+        var store = storeId == null ? null : stores.find(storeId);
+        if (store == null || !Integer.valueOf(0).equals(store.status())) {
+            throw new IllegalArgumentException("自提门店不存在或已关闭");
+        }
+        try {
+            LocalTime now = LocalTime.now();
+            LocalTime open = LocalTime.parse(store.openingTime());
+            LocalTime close = LocalTime.parse(store.closingTime());
+            boolean openNow =
+                    open.equals(close)
+                            || (open.isBefore(close)
+                                    ? !now.isBefore(open) && now.isBefore(close)
+                                    : !now.isBefore(open) || now.isBefore(close));
+            if (!openNow) {
+                throw new IllegalArgumentException("自提门店当前未营业");
+            }
+        } catch (DateTimeParseException exception) {
+            throw new IllegalArgumentException("自提门店营业时间配置不合法");
+        }
+    }
 
     private void require(boolean condition, String message) {
         if (!condition) {

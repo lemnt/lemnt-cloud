@@ -58,6 +58,9 @@ public interface AfterSaleGateway {
      */
     boolean activeRefund(String orderNo);
 
+    /** 是否存在退款成功的售后单。 */
+    boolean hasRefunded(String orderNo);
+
     /**
      * 幂等请求定位完整售后。
      */

@@ -9,6 +9,7 @@ import java.io.Serializable;
  */
 @Schema(description = "会员订单状态数量")
 public record AppOrderStatusCountRes(
+        @Schema(description = "全部订单") long total,
         @Schema(description = "待付款") long pendingPayment,
         @Schema(description = "待发货") long awaitingShipment,
         @Schema(description = "待自提") long awaitingPickup,

@@ -9,9 +9,6 @@ import com.lemnt.order.client.bo.OrderCreateBo;
 import com.lemnt.order.client.dto.OrderDTO;
 import com.lemnt.order.client.dto.OrderDeliveryDTO;
 import com.lemnt.order.client.dto.OrderItemDTO;
-import com.lemnt.order.domain.config.gateway.TradeConfigGateway;
-import com.lemnt.order.domain.delivery.gateway.PickUpStoreGateway;
-import com.lemnt.order.domain.delivery.model.PickUpStore;
 import com.lemnt.order.domain.order.gateway.TradeOrderGateway;
 import com.lemnt.order.domain.order.model.TradeOrder;
 import com.lemnt.order.domain.order.model.TradeOrderDelivery;
@@ -25,8 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -39,8 +34,6 @@ public class TradeOrderClientImpl implements TradeOrderClient {
     private final OrderPersistenceService orders;
     private final OrderRemoteService remotes;
     private final TradeOrderGateway orderGateway;
-    private final TradeConfigGateway configs;
-    private final PickUpStoreGateway pickUpStores;
 
     @Override
     public OrderDTO create(OrderCreateBo value) {
@@ -95,18 +88,6 @@ public class TradeOrderClientImpl implements TradeOrderClient {
                     throw new IllegalArgumentException("订单收件快照不合法");
                 }
             } else if (deliveryType == 2) {
-                var config = configs.get();
-                if (config == null || !Boolean.TRUE.equals(config.deliveryPickUpEnabled())) {
-                    throw new IllegalArgumentException("自提功能未启用");
-                }
-                var store =
-                        delivery.pickUpStoreId() == null
-                                ? null
-                                : pickUpStores.find(delivery.pickUpStoreId());
-                if (store == null || !Integer.valueOf(0).equals(store.status())) {
-                    throw new IllegalArgumentException("自提门店不存在或已关闭");
-                }
-                requireOpen(store);
                 if (delivery.pickUpStoreId() == null
                         || delivery.pickUpStoreId() <= 0
                         || delivery.deliveryPrice() == null
@@ -390,27 +371,6 @@ public class TradeOrderClientImpl implements TradeOrderClient {
                         value.deliveryPrice(),
                         value.pickUpStoreId(),
                         verifyCode);
-    }
-
-    /**
-     * 门店营业时间按 HH:mm:ss 解析；关门早于开门表示跨夜营业。
-     */
-    private void requireOpen(PickUpStore store) {
-        try {
-            LocalTime now = LocalTime.now();
-            LocalTime open = LocalTime.parse(store.openingTime());
-            LocalTime close = LocalTime.parse(store.closingTime());
-            boolean openNow =
-                    open.equals(close)
-                            || (open.isBefore(close)
-                                    ? !now.isBefore(open) && now.isBefore(close)
-                                    : !now.isBefore(open) || now.isBefore(close));
-            if (!openNow) {
-                throw new IllegalArgumentException("自提门店当前未营业");
-            }
-        } catch (DateTimeParseException exception) {
-            throw new IllegalArgumentException("自提门店营业时间配置不合法");
-        }
     }
 
     /**

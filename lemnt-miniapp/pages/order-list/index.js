@@ -20,7 +20,7 @@ const TABS = Object.freeze([
   { label: '待评价', status: 'COMPLETED', commentStatus: false },
   { label: '已完成', status: 'COMPLETED', commentStatus: true },
   { label: '已取消', status: 'CLOSED', commentStatus: null },
-  { label: '退款/售后', status: 'REFUNDED', commentStatus: null },
+  { label: '已退款', status: 'REFUNDED', commentStatus: null },
 ]);
 
 function number(value) {
@@ -104,7 +104,12 @@ registerPage({
       value.closed,
       value.refunded,
     ].map(number);
-    this.setData({ counts: [counts.reduce((sum, item) => sum + item, 0), ...counts] });
+    this.setData({
+      counts: [
+        value.total == null ? counts.reduce((sum, item) => sum + item, 0) : number(value.total),
+        ...counts,
+      ],
+    });
   },
   async loadPage(pageNum, reset) {
     const tab = TABS[this.data.active];
@@ -134,12 +139,17 @@ registerPage({
     }
     return {
       ...value,
-      statusLabel: STATUS_LABEL[value.status],
+      statusLabel:
+        value.status === 'COMPLETED' && value.commentStatus !== true
+          ? '待评价'
+          : STATUS_LABEL[value.status],
       canCancel: ['RESERVING', 'PENDING_PAYMENT'].includes(value.status),
       canPay: value.status === 'PENDING_PAYMENT',
-      canReceive: value.status === 'SHIPPED',
+      canReceive: value.status === 'SHIPPED' && !value.activeRefund,
       canComment: value.status === 'COMPLETED' && value.commentStatus !== true,
-      canAfterSale: ['PAID', 'SHIPPED', 'COMPLETED'].includes(value.status),
+      canAfterSale:
+        ['PAID', 'AWAITING_PICKUP', 'SHIPPED', 'COMPLETED'].includes(value.status) &&
+        !value.activeRefund,
     };
   },
   goDetail(event) {

@@ -1,4 +1,14 @@
 import type { AfterSaleFilter, OrderListFilter, OrderSummary, StatusCounts } from './types';
+export const orderTabs = {
+  PENDING_PAYMENT: { text: '待付款' },
+  AWAITING_SHIPMENT: { text: '待发货' },
+  AWAITING_PICKUP: { text: '待自提' },
+  SHIPPED: { text: '待收货' },
+  AWAITING_COMMENT: { text: '待评价' },
+  FINISHED: { text: '已完成' },
+  CLOSED: { text: '已取消' },
+  REFUNDED: { text: '已退款' },
+};
 export const refundStatusEnum = {
   REQUESTED: { text: '待处理' },
   REJECTED: { text: '已驳回' },
@@ -20,24 +30,8 @@ export function statusTabItems(labels: Record<string, { text: string }>, data?: 
     })),
   ];
 }
-export function canShip(
-  row: Pick<OrderSummary, 'deliveryType' | 'status' | 'inventoryConfirmed' | 'activeRefund'>,
-) {
-  return (
-    row.deliveryType !== 2 && row.status === 'PAID' && row.inventoryConfirmed && !row.activeRefund
-  );
-}
-/** 已支付订单按当前阻塞原因提示下一步，不改变查询状态。 */
-export function fulfillmentHint(
-  row: Pick<OrderSummary, 'status' | 'deliveryType' | 'activeRefund' | 'inventoryConfirmed'>,
-) {
-  if (row.activeRefund) return '售后处理中';
-  if (row.status === 'PAID') {
-    if (!row.inventoryConfirmed) return '待确认库存';
-    return row.deliveryType === 2 ? '待到店核销' : '待发货';
-  }
-  if (row.status === 'SHIPPED') return '待收货';
-  return row.deliveryType === 2 ? '门店自提' : row.deliveryType === 1 ? '快递配送' : '';
+export function canShip(row: Pick<OrderSummary, 'deliveryType' | 'status' | 'activeRefund'>) {
+  return row.deliveryType !== 2 && row.status === 'PAID' && !row.activeRefund;
 }
 export function canRequestRefund(row: Pick<OrderSummary, 'status' | 'activeRefund'>) {
   return row.status === 'PAID' && !row.activeRefund;

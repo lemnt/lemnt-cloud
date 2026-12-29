@@ -10,7 +10,5 @@ import lombok.Setter;
 @Setter
 public class OrderStatusCountDO {
     private String status;
-    private Boolean commentStatus;
-    private Integer deliveryType;
     private long cnt;
 }
