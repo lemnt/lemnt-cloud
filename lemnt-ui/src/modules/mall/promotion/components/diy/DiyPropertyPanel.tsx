@@ -1,3 +1,4 @@
+import { SharedImagePicker } from '@/shared/commerceImages/SharedImagePicker';
 import { Alert, Button, Card, Form, Input, Space, Typography } from 'antd';
 import type { ChangeEvent } from 'react';
 import { DiyImageUploadButton } from './DiyImageUploadButton';
@@ -64,6 +65,7 @@ function TextField({
               onUploadStart={onUploadStart}
               onUploadEnd={onUploadEnd}
             />
+            <SharedImagePicker disabled={disabled} onSelect={onChange} />
             <DraftImagePicker disabled={disabled} onChange={onChange} />
           </Space>
         </Space>
