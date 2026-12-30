@@ -114,7 +114,8 @@ public class ProductSpuCreateCmdExe {
                         cmd.virtualSalesCount() == null ? 0 : cmd.virtualSalesCount(),
                         cmd.specType(),
                         cmd.giveIntegral() == null ? 0 : cmd.giveIntegral(),
-                        Boolean.TRUE.equals(cmd.subCommissionType()));
+                        Boolean.TRUE.equals(cmd.subCommissionType()),
+                        cmd.parameters());
         catalogValidationService.enabledReferences(value.categoryId(), value.brandId());
         var saved = catalogService.createSpu(value);
         if (saved == null) throw new IllegalStateException("商品创建回执缺失");

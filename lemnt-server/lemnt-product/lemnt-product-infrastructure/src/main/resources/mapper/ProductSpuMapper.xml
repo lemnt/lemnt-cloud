@@ -10,6 +10,7 @@
         <result property="keyword" column="keyword"/>
         <result property="introduction" column="introduction"/>
         <result property="sliderPicUrls" column="slider_pic_urls"/>
+        <result property="parameters" column="display_parameters"/>
         <result property="sort" column="sort"/>
         <result property="categoryId" column="category_id"/>
         <result property="brandId" column="brand_id"/>
@@ -98,13 +99,13 @@
             </otherwise>
         </choose>
         <if
-            test='name != null'>AND s.name LIKE CONCAT('%',#{name},'%')
+            test='name != null'>AND (LOCATE(#{name},s.name)&gt;0 OR LOCATE(#{name},s.keyword)&gt;0)
         </if>
     </sql>
 
     <select id="lockSpu" resultMap="ProductSpuResult"
             flushCache="true" useCache="false">
-        SELECT <include refid="baseColumn"/> FROM product_spu WHERE id=#{id} FOR UPDATE
+        SELECT <include refid="baseColumn"/>, display_parameters FROM product_spu WHERE id=#{id} FOR UPDATE
     </select>
 
     <select id="products" resultMap="StoreProductResult">
@@ -165,8 +166,8 @@
         FROM product_spu s WHERE s.status!='DELETED'
         <if test="filter.name != null">AND s.name LIKE CONCAT('%',#{filter.name},'%')</if>
         <if test="filter.keyword != null">
-            AND (s.name LIKE CONCAT('%',#{filter.keyword},'%')
-                 OR s.code LIKE CONCAT('%',#{filter.keyword},'%')
+            AND (LOCATE(#{filter.keyword},s.name)&gt;0 OR LOCATE(#{filter.keyword},s.keyword)&gt;0
+                 OR LOCATE(#{filter.keyword},s.code)&gt;0
                  <if test="filter.keywordId != null">OR s.id=#{filter.keywordId}</if>)
         </if>
         <if test="filter.categoryId != null">AND s.category_id=#{filter.categoryId}</if>

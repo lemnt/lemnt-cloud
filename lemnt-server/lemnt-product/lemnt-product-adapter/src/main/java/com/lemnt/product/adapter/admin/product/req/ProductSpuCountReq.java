@@ -11,7 +11,7 @@ import java.io.Serializable;
 @Schema(description = "商品状态统计请求")
 public record ProductSpuCountReq(
         @Schema(description = "商品名称关键词") @Size(max = 200) String name,
-        @Schema(description = "商品名称、编码包含匹配或精确SPU编号") @Size(max = 200) String keyword,
+        @Schema(description = "商品名称、关键字、编码包含匹配或精确SPU编号") @Size(max = 200) String keyword,
         @Schema(description = "精确分类ID") @Positive Long categoryId,
         @Schema(description = "精确品牌ID") @Positive Long brandId)
         implements Serializable {}

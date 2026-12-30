@@ -1,6 +1,6 @@
 <page-meta page-style="{{themeStyle}}"/>
 <view class="container has-tabs">
-  <view class="search-box" bindtap="openSearch">搜索商品名称</view>
+  <view class="search-box" bindtap="openSearch">搜索商品名称或关键字</view>
   <view wx:if="{{!ready}}" class="notice">商城服务暂未开放。</view>
   <scroll-view scroll-x class="tabs" enable-flex>
     <view wx:for="{{categories}}" wx:key="id" class="tab {{categoryIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="selectCategory">{{item.name}}</view>

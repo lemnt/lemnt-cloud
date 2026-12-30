@@ -1,6 +1,7 @@
 package com.lemnt.product.application.product.executor;
 
 import com.lemnt.product.application.product.cmd.ProductBrowseHistoryCreateCmd;
+import com.lemnt.product.application.product.dto.ProductParameterDTO;
 import com.lemnt.product.application.product.dto.StoreDetailDTO;
 import com.lemnt.product.application.product.dto.StoreSkuDTO;
 import com.lemnt.product.application.product.service.ProductBrowseHistoryService;
@@ -88,6 +89,7 @@ public class StoreProductDetailQueryExe {
                 v.deliveryTypes(),
                 v.deliveryTemplateId(),
                 v.virtualSalesCount() == null ? null : (long) sales + v.virtualSalesCount(),
-                productSpuGateway.purchaseEnabled(id));
+                productSpuGateway.purchaseEnabled(id),
+                ProductParameterDTO.from(v.parameters()));
     }
 }

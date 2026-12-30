@@ -21,5 +21,8 @@ public record StoreDetailRes(
         @Schema(description = "配送方式：1快递、2自提，未配置为空列表") List<Integer> deliveryTypes,
         @Schema(description = "配送模板编号，未配置为null") Long deliveryTemplateId,
         @Schema(description = "展示销量为实销量加虚拟量，虚拟量未知时为null") Long displaySalesCount,
-        @Schema(description = "分类及品牌状态允许购买") boolean purchaseEnabled)
-        implements Serializable {}
+        @Schema(description = "分类及品牌状态允许购买") boolean purchaseEnabled,
+        @Schema(description = "商品展示参数（不参与销售规格）") List<Parameter> parameters)
+        implements Serializable {
+    public record Parameter(String name, String value) implements Serializable {}
+}

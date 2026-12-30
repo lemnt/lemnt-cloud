@@ -441,3 +441,26 @@ test('商品详情保留禁购标记，旧接口缺少标记时不默认可购�
     /购买状态/,
   );
 });
+
+test('商品参数只展示商品事实，不制造参数、售价或销售规格', async () => {
+  const v = {
+    id: '1',
+    name: '布料',
+    skus: [],
+    parameters: [
+      { name: '材质', value: '棉' },
+      { name: '产地', value: '杭州' },
+    ],
+  };
+  const result = await store(v).client.product('1');
+  assert.deepEqual(result.parameters, v.parameters);
+  assert.deepEqual(result.skus, []);
+  assert.deepEqual((await store({ ...v, parameters: null }).client.product('1')).parameters, []);
+  for (const parameters of [
+    [{ name: '空', value: ' ' }],
+    [...v.parameters, v.parameters[0]],
+    'bad',
+  ]) {
+    await assert.rejects(store({ ...v, parameters }).client.product('1'));
+  }
+});

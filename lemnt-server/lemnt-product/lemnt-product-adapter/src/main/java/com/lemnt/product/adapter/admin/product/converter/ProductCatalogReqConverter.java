@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.application.product.cmd.*;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
+import com.lemnt.product.domain.product.model.ProductParameter;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSkuSpec;
 
@@ -114,7 +115,9 @@ public final class ProductCatalogReqConverter {
                 req.virtualSalesCount(),
                 req.specType(),
                 req.giveIntegral(),
-                req.subCommissionType());
+                req.subCommissionType(),
+                req.parameters() == null ? null : req.parameters().stream()
+                        .map(p -> new ProductParameter(p.name(), p.value())).toList());
     }
 
     /** 在生成随机编码前对解析后的完整请求取摘要；同一编号不得替换为其他商品。 */
@@ -187,7 +190,9 @@ public final class ProductCatalogReqConverter {
                 req.virtualSalesCount(),
                 req.specType(),
                 req.giveIntegral(),
-                req.subCommissionType());
+                req.subCommissionType(),
+                req.parameters() == null ? null : req.parameters().stream()
+                        .map(p -> new ProductParameter(p.name(), p.value())).toList());
     }
 
     /** 转换分页查询或分页响应。 */

@@ -126,3 +126,13 @@ it('商品导出是独立权限，列表或编辑权限不隐式放开下载', (
   permissions.add('product:spu:export');
   expect(render()).toContain('导出商品');
 });
+
+it('只有商品详情权限才提供行内展开，列表默认不预取所有规格', () => {
+  permissions.clear();
+  permissions.add('product:spu:list');
+  expect(render('ON_SHELF')).not.toContain('ant-table-row-expand-icon');
+  permissions.add('product:spu:query');
+  const html = render('ON_SHELF');
+  expect(html).toContain('ant-table-row-expand-icon');
+  expect(html).not.toContain('aria-label="商品规格预览"');
+});

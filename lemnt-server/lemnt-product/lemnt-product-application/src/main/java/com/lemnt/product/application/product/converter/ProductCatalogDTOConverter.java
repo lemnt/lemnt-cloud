@@ -2,6 +2,7 @@ package com.lemnt.product.application.product.converter;
 
 import com.lemnt.product.application.product.dto.ProductBrandDTO;
 import com.lemnt.product.application.product.dto.ProductCategoryDTO;
+import com.lemnt.product.application.product.dto.ProductParameterDTO;
 import com.lemnt.product.application.product.dto.ProductSkuDTO;
 import com.lemnt.product.application.product.dto.ProductSpuDTO;
 import com.lemnt.product.domain.product.model.ProductBrand;
@@ -111,6 +112,7 @@ public final class ProductCatalogDTOConverter {
                         value.subCommissionType(),
                         value.salesCount(),
                         value.createTime(),
-                        value.editVersion());
+                        value.editVersion(),
+                        ProductParameterDTO.from(value.parameters()));
     }
 }

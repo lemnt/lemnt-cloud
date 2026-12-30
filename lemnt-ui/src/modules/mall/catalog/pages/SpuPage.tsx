@@ -25,6 +25,7 @@ import { exportSpus } from '../api/spuExportApi';
 import { catalogKeys } from '../hooks/catalogKeys';
 import { spuStatusEnum } from '../constants';
 import { requireWriteSuccess } from '../catalogValidation';
+import { SpuSkuPreview } from '../components/SpuSkuTable';
 import { SpuBulkOperationModal } from '../components/SpuBulkOperationModal';
 import { MAX_BULK_SPUS_FOR_STOCK } from '../batchProductOperations';
 import type { Spu, SpuFilter, SpuStatus, SpuStockStatus } from '../types';
@@ -45,6 +46,7 @@ export default function SpuPage() {
     rawStatus === 'LOW_STOCK'
       ? rawStatus
       : 'ON_SHELF';
+  const [expanded, setExpanded] = useState<string>();
   const [selected, setSelected] = useState<string[]>([]);
   const [bulkOperation, setBulkOperation] = useState<{
     mode: 'stock' | 'category';
@@ -160,7 +162,7 @@ export default function SpuPage() {
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: (form) => ({
-        placeholder: '名称 / 编码 / ID',
+        placeholder: '名称 / 关键字 / 编码 / ID',
         maxLength: 200,
         onPressEnter: (event: React.KeyboardEvent<HTMLInputElement>) => {
           if (event.nativeEvent.isComposing) return;
@@ -422,6 +424,7 @@ export default function SpuPage() {
               if (value === 'ON_SHELF') next.delete('status');
               else next.set('status', value);
               setParams(next, { replace: true });
+              setExpanded(undefined);
               setSelected([]);
               setPage({ ...page, pageNum: 1 });
             }
@@ -454,6 +457,17 @@ export default function SpuPage() {
         columns={columns}
         dataSource={rows.data?.data ?? []}
         loading={rows.isFetching}
+        expandable={
+          can('product:spu:query')
+            ? {
+                expandedRowKeys: expanded ? [expanded] : [],
+                onExpand: (open, row) => setExpanded(open ? row.id : undefined),
+                expandedRowRender: (row, _index, _indent, open) =>
+                  open && row.id === expanded ? <SpuSkuPreview id={row.id} /> : null,
+                columnWidth: 36,
+              }
+            : undefined
+        }
         rowSelection={
           can('product:spu:edit')
             ? {
@@ -512,11 +526,13 @@ export default function SpuPage() {
           total: rows.data?.total ?? 0,
           pageSizeOptions: [10, 20, 50, 100],
           onChange: (pageNum, pageSize) => {
+            setExpanded(undefined);
             setSelected([]);
             setPage({ pageNum, pageSize });
           },
         }}
         onSubmit={(params) => {
+          setExpanded(undefined);
           setSelected([]);
           setFilters({
             keyword: typeof params.keyword === 'string' ? params.keyword : undefined,
@@ -526,6 +542,7 @@ export default function SpuPage() {
           setPage({ ...page, pageNum: 1 });
         }}
         onReset={() => {
+          setExpanded(undefined);
           setSelected([]);
           setFilters({});
           setPage({ ...page, pageNum: 1 });

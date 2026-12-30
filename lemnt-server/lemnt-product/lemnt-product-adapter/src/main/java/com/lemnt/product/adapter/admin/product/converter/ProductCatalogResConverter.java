@@ -112,7 +112,15 @@ public final class ProductCatalogResConverter {
                         value.specType(),
                         value.giveIntegral(),
                         value.subCommissionType(),
-                        value.editVersion());
+                        value.editVersion(),
+                        value.parameters() == null ? java.util.List.of() : value.parameters().stream()
+                                .map(p -> new ProductSpuDetailRes.Parameter(p.name(), p.value())).toList(),
+                        value.skus().stream().map(ProductSkuDTO::price)
+                                .filter(java.util.Objects::nonNull).min(BigDecimal::compareTo)
+                                .map(BigDecimal::toPlainString).orElse(null),
+                        value.skus().stream().mapToLong(ProductSkuDTO::stock).sum(),
+                        value.salesCount(),
+                        value.createTime());
     }
 
     /**

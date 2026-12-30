@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS product_browse_history (
 CREATE TABLE IF NOT EXISTS product_spu (
     keyword VARCHAR(255) NULL COMMENT '搜索关键字',
     introduction VARCHAR(128) NULL COMMENT '简介',
+    display_parameters JSON NULL COMMENT '有序商品展示参数，不参与 SKU 组合',
     slider_pic_urls LONGTEXT NULL COMMENT '轮播图片地址JSON数组',
     sort INT NOT NULL DEFAULT 0 COMMENT '排序值',
     delivery_types LONGTEXT NULL COMMENT '支持的配送方式JSON数组：1快递、2自提',

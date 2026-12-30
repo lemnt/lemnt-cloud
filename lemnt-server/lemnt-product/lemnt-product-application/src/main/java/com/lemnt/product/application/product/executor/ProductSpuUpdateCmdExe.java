@@ -50,7 +50,8 @@ public class ProductSpuUpdateCmdExe {
                         cmd.virtualSalesCount(),
                         cmd.specType(),
                         cmd.giveIntegral(),
-                        cmd.subCommissionType()),
+                        cmd.subCommissionType(),
+                        cmd.parameters()),
                 cmd.editVersion(),
                 cmd.removedSkuIds());
     }

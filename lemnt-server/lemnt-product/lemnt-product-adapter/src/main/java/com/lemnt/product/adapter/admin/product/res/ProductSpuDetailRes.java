@@ -3,6 +3,7 @@ package com.lemnt.product.adapter.admin.product.res;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /** 商品SPU响应。 */
@@ -27,8 +28,15 @@ public record ProductSpuDetailRes(
         @Schema(description = "规格模式：false单规格、true多规格，历史未知为null") Boolean specType,
         @Schema(description = "每个订单行赠送积分，历史未设置为空") Integer giveIntegral,
         @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType,
-        @Schema(description = "商品编辑版本，提交时原样传回") Long editVersion)
+        @Schema(description = "商品编辑版本，提交时原样传回") Long editVersion,
+        @Schema(description = "展示参数") List<Parameter> parameters,
+        @Schema(description = "全部未删除 SKU 的最低售价（元）") String price,
+        @Schema(description = "全部未删除 SKU 的可用库存合计") Long stock,
+        @Schema(description = "实际净销量") Integer salesCount,
+        @Schema(description = "真实创建时间，历史未知返回 null") LocalDateTime createTime)
         implements Serializable {
+    public record Parameter(String name, String value) implements Serializable {}
+
     /**
      * 历史快照缺少配送字段，读取时保留未配置状态。
      */
@@ -59,6 +67,11 @@ public record ProductSpuDetailRes(
                 null,
                 null,
                 null,
+                null,
+                null,
+                null,
+                null,
+                List.of(),
                 null,
                 null,
                 null,

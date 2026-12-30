@@ -89,7 +89,9 @@ export async function getSpuList(params: SpuQuery) {
   };
 }
 export async function getSpuDetail(id: string): Promise<Spu> {
-  return decodeSpu((await request<unknown>({ url: `/spus/${id}` })).data);
+  const result = decodeSpu((await request<unknown>({ url: `/spus/${id}` })).data);
+  if (result.id !== id) throw new Error('商品详情编号不一致');
+  return result;
 }
 export async function createSpu(data: SpuCreateRequest, requestNo: string) {
   const result = await request<unknown>({

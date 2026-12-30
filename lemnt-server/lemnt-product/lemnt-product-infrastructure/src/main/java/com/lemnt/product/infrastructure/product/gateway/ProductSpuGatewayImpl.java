@@ -105,6 +105,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                 .selectPage(
                         new Page<>(1, limit, false),
                         query(filter)
+                                .select(ProductSpuDO.class, field -> !"parameters".equals(field.getProperty()))
                                 .orderByDesc(ProductSpuDO::getSort)
                                 .orderByDesc(ProductSpuDO::getId))
                 .getRecords()
@@ -123,6 +124,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                         ? productSpuMapper.selectPage(
                                 pagination,
                                 query(filter)
+                                        .select(ProductSpuDO.class, field -> !"parameters".equals(field.getProperty()))
                                         .orderByDesc(ProductSpuDO::getSort)
                                         .orderByDesc(ProductSpuDO::getId))
                         : productSpuMapper.selectStockPage(
@@ -166,6 +168,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                                         row.getSliderPicUrls() != null,
                                         ProductSpuDO::getSliderPicUrls,
                                         row.getSliderPicUrls())
+                                .set(row.getParameters() != null, ProductSpuDO::getParameters, row.getParameters())
                                 .set(row.getSort() != null, ProductSpuDO::getSort, row.getSort())
                                 .set(
                                         row.getVirtualSalesCount() != null,
@@ -341,9 +344,9 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                 .and(
                         filter.keyword() != null,
                         wrapper -> {
-                            wrapper.like(ProductSpuDO::getName, filter.keyword())
-                                    .or()
-                                    .like(ProductSpuDO::getCode, filter.keyword());
+                            wrapper.apply(
+                                    "(LOCATE({0},name)>0 OR LOCATE({0},keyword)>0 OR LOCATE({0},code)>0)",
+                                    filter.keyword());
                             if (filter.keywordId() != null) {
                                 wrapper.or().eq(ProductSpuDO::getId, filter.keywordId());
                             }

@@ -1,3 +1,5 @@
+import type { ProductParameter } from './productParameters';
+
 export type TaxonomyStatus = 'ENABLED' | 'DISABLED';
 export type ShelfStatus = 'ON_SHELF' | 'OFF_SHELF';
 export type SpuStatus = ShelfStatus | 'RECYCLED';
@@ -68,6 +70,7 @@ export interface Sku {
   status: ShelfStatus;
 }
 export interface Spu {
+  parameters?: ProductParameter[];
   editVersion?: string;
   deliveryTypes: number[];
   deliveryTemplateId: string | null;
@@ -134,6 +137,7 @@ export interface SkuCreateRequest {
   specs: { specId: string; specValueId: string }[];
 }
 export interface SpuCreateRequest {
+  parameters?: ProductParameter[];
   deliveryTypes: number[];
   deliveryTemplateId?: string;
   code?: string;
@@ -153,6 +157,7 @@ export interface SpuCreateRequest {
   skus: SkuCreateRequest[];
 }
 export interface SpuUpdateRequest {
+  parameters?: ProductParameter[];
   deliveryTypes: number[];
   deliveryTemplateId?: string;
   skus: (SkuCreateRequest & { id?: string })[];

@@ -34,5 +34,7 @@ public record ProductSpuCreateReq(
         @Schema(description = "虚拟展示销量，历史未知为null") @Min(0) Integer virtualSalesCount,
         @Schema(description = "规格模式：false单规格、true多规格，历史未知为null") Boolean specType,
         @Schema(description = "每个订单行赠送积分数量，0不赠送") @Min(0) Integer giveIntegral,
-        @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType)
+        @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType,
+        @Schema(description = "有序展示参数；旧请求省略保留原值，空列表清空") @Size(max = 30)
+                List<@NotNull @Valid ProductParameterReq> parameters)
         implements Serializable {}

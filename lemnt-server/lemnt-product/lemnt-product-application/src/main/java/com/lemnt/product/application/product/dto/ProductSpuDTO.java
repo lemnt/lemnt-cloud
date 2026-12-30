@@ -27,7 +27,8 @@ public record ProductSpuDTO(
         Boolean subCommissionType,
         Integer salesCount,
         LocalDateTime createTime,
-        Long editVersion)
+        Long editVersion,
+        List<ProductParameterDTO> parameters)
         implements Serializable {
     /** 历史写入调用保持原契约，统计元数据只从读取模型获取。 */
     public ProductSpuDTO(
@@ -70,6 +71,7 @@ public record ProductSpuDTO(
                 specType,
                 giveIntegral,
                 subCommissionType,
+                null,
                 null,
                 null,
                 null);

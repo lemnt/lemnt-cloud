@@ -121,7 +121,8 @@ public class ProductCatalogService {
                                 : value.giveIntegral(),
                         value.subCommissionType() == null
                                 ? original.subCommissionType()
-                                : value.subCommissionType());
+                                : value.subCommissionType(),
+                        value.parameters() == null ? original.parameters() : value.parameters());
         var validated =
                 ProductCatalogValidation.newSpu(
                         new ProductSpu(
@@ -143,7 +144,8 @@ public class ProductCatalogService {
                                 value.virtualSalesCount(),
                                 value.specType(),
                                 value.giveIntegral(),
-                                value.subCommissionType()));
+                                value.subCommissionType(),
+                                value.parameters()));
         // 先释放原组合键和默认项，允许同一事务内交换规格及默认选中项。
         existing.stream().map(ProductSku::id).sorted().forEach(productSkuGateway::lockById);
         productSkuGateway.clearVariantKeys(value.id());
@@ -292,7 +294,8 @@ public class ProductCatalogService {
                 value.subCommissionType(),
                 value.salesCount(),
                 value.createTime(),
-                value.editVersion());
+                value.editVersion(),
+                value.parameters());
     }
 
     private ProductSku withProperties(ProductSku value, List<ProductSkuSpec> specs) {
