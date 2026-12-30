@@ -4,6 +4,7 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.promotion.application.promotion.dto.SeckillJoinDTO;
 import com.lemnt.promotion.client.exception.SeckillSoldOutException;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
+import com.lemnt.promotion.domain.promotion.gateway.SeckillQuotaGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillConfigGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillProductGateway;
 
@@ -28,6 +29,8 @@ public class SeckillStockService {
     private final SeckillActivityGateway activities;
     private final SeckillConfigGateway configs;
     private final SeckillProductGateway products;
+
+    private final SeckillQuotaGateway quotas;
 
     private void require(boolean condition, String message) {
         if (!condition) {
@@ -71,6 +74,28 @@ public class SeckillStockService {
             throw new SeckillSoldOutException();
         return new SeckillJoinDTO(
                 activity.name(), activity.totalLimitCount(), product.seckillPrice());
+    }
+
+    /** 报价前给出累计限购提示；下单冻结在同一活动行锁下重新校验并记账。 */
+    public SeckillJoinDTO validateMemberJoin(Long memberId, Long activityId, Long skuId, Integer count) {
+        require(quotas.ready(activityId), "该秒杀活动尚未完成历史限购对账，暂不可下单");
+        var result = validateJoin(activityId, skuId, count);
+        require(result.totalLimitCount() != null && result.totalLimitCount() > 0, "秒杀累计限购配置不合法");
+        require(quotas.used(activityId, memberId) + count <= result.totalLimitCount(), "超过累计限购数量");
+        return result;
+    }
+
+    public void reserve(String orderNo, Long memberId, Long activityId, Long skuId, int count) {
+        var activity = activities.lockById(activityId);
+        require(activity != null, "秒杀活动不存在");
+        validateMemberJoin(memberId, activityId, skuId, count);
+        decreaseStock(activityId, skuId, count);
+        quotas.reserve(orderNo, activityId, memberId, count);
+    }
+
+    public void release(String orderNo, Long memberId, Long activityId, Long skuId, int count) {
+        increaseStock(activityId, skuId, count);
+        quotas.release(orderNo, activityId, memberId);
     }
 
     /**

@@ -68,6 +68,14 @@ public class BargainRecordGatewayImpl implements BargainRecordGateway {
     }
 
     @Override
+    public boolean releaseOrder(Long id, Long orderId) {
+        return mapper.update(null, Wrappers.<BargainRecordDO>lambdaUpdate()
+                .eq(BargainRecordDO::getId, id)
+                .eq(BargainRecordDO::getOrderId, orderId)
+                .set(BargainRecordDO::getOrderId, null)) == 1;
+    }
+
+    @Override
     public PageResult<BargainRecord> page(BargainRecordFilter filter) {
         var page =
                 mapper.selectPage(

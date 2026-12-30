@@ -24,6 +24,8 @@ public interface BargainRecordGateway {
 
     boolean bindOrder(Long id, Long orderId);
 
+    boolean releaseOrder(Long id, Long orderId);
+
     PageResult<BargainRecord> page(BargainRecordFilter filter);
 
     List<BargainRecord> byUserAndActivity(Long userId, Long activityId);

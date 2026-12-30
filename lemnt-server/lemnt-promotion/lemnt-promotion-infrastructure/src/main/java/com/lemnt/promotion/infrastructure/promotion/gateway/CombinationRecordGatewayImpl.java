@@ -42,7 +42,7 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                         null,
                         Wrappers.<CombinationRecordDO>lambdaUpdate()
                                 .eq(CombinationRecordDO::getId, id)
-                                .eq(CombinationRecordDO::getStatus, 0)
+                                .in(CombinationRecordDO::getStatus, 0, CombinationRecord.RESERVED)
                                 .set(CombinationRecordDO::getHeadId, headId)
                                 .set(CombinationRecordDO::getUserCount, userCount))
                 == 1;
@@ -93,6 +93,7 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                 mapper.selectPage(
                         new Page<CombinationRecordDO>(filter.pageNum(), filter.pageSize()),
                         Wrappers.<CombinationRecordDO>lambdaQuery()
+                                .ne(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
                                 .eq(
                                         filter.userId() != null,
                                         CombinationRecordDO::getUserId,
@@ -127,6 +128,39 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                 .stream()
                 .map(CombinationConverter::model)
                 .toList();
+    }
+
+    @Override
+    public List<CombinationRecord> reservedByHeadId(Long headId) {
+        return mapper.selectList(Wrappers.<CombinationRecordDO>lambdaQuery()
+                .eq(CombinationRecordDO::getHeadId, headId)
+                .eq(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
+                .orderByAsc(CombinationRecordDO::getId))
+                .stream().map(CombinationConverter::model).toList();
+    }
+
+    @Override
+    public boolean activate(Long id) {
+        return mapper.update(null, Wrappers.<CombinationRecordDO>lambdaUpdate()
+                .eq(CombinationRecordDO::getId, id)
+                .eq(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
+                .set(CombinationRecordDO::getStatus, 0)
+                .set(CombinationRecordDO::getUserCount, 1)) == 1;
+    }
+
+    @Override
+    public boolean deleteReserved(Long id, Long orderId) {
+        return mapper.delete(Wrappers.<CombinationRecordDO>lambdaQuery()
+                .eq(CombinationRecordDO::getId, id)
+                .eq(CombinationRecordDO::getOrderId, orderId)
+                .eq(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)) == 1;
+    }
+
+    @Override
+    public boolean hasLiveRecords(Long activityId) {
+        return mapper.selectCount(Wrappers.<CombinationRecordDO>lambdaQuery()
+                .eq(CombinationRecordDO::getActivityId, activityId)
+                .in(CombinationRecordDO::getStatus, 0, CombinationRecord.RESERVED)) > 0;
     }
 
     @Override

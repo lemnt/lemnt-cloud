@@ -124,6 +124,11 @@ export function pointPayload(v: PointActivitySave): PointActivitySave {
     if (!Number.isSafeInteger(row.exchangeCount) || row.exchangeCount < 1)
       throw Error('可兑换次数必须为正整数');
     if (!Number.isSafeInteger(row.point) || row.point < 0) throw Error('兑换积分不能为负');
+    if (
+      row.expectedStock !== undefined &&
+      (!Number.isSafeInteger(row.expectedStock) || row.expectedStock < 0)
+    )
+      throw Error('原库存快照不合法，请刷新');
     if (!Number.isSafeInteger(row.stock) || row.stock < 0) throw Error('库存不能为负');
     return {
       skuId,
@@ -131,9 +136,11 @@ export function pointPayload(v: PointActivitySave): PointActivitySave {
       point: row.point,
       price: amount(row.price),
       stock: row.stock,
+      ...(row.expectedStock !== undefined ? { expectedStock: row.expectedStock } : {}),
     };
   });
-  if (products.every((row) => row.stock === 0)) throw Error('积分活动库存合计必须大于零');
+  if (products.every((row) => row.stock === 0 && row.expectedStock === undefined))
+    throw Error('积分活动库存合计必须大于零');
   return {
     spuId: pointId(v.spuId),
     remark: v.remark?.trim() || null,

@@ -29,6 +29,7 @@ export function seckillEditorValues(loaded?: SeckillActivity): SeckillActivitySa
           skuId: item.skuId,
           seckillPrice: item.seckillPrice,
           stock: item.stock,
+          expectedStock: item.stock,
         })),
       }
     : {

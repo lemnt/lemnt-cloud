@@ -104,3 +104,17 @@ it('积分兑换次数、积分和库存校验，重复SKU拒绝', () => {
     api.pointPayload({ ...base, products: [{ ...base.products[0], stock: 0 }] }),
   ).toThrow('库存合计');
 });
+
+it('编辑保留原库存快照并允许已有活动售罄', () => {
+  const edited = api.pointPayload({
+    ...base,
+    remark: '仅编辑备注',
+    products: [{ ...base.products[0], stock: 0, expectedStock: 0 }],
+  });
+  expect(edited.products[0]).toMatchObject({ stock: 0, expectedStock: 0 });
+  const explicit = api.pointPayload({
+    ...base,
+    products: [{ ...base.products[0], stock: 5, expectedStock: 3 }],
+  });
+  expect(explicit.products[0]).toMatchObject({ stock: 5, expectedStock: 3 });
+});

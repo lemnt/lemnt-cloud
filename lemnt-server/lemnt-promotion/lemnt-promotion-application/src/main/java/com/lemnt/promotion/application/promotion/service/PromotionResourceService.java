@@ -64,7 +64,17 @@ public class PromotionResourceService {
             }
             coupons.lockCoupon(plan.memberId(), plan.couponId(), plan.orderNo());
         }
-        if (plan.activityType() != null) {
+        if ("COMBINATION".equals(plan.activityType())) {
+            if (plan.lines().size() != 1) throw new IllegalStateException("拼团订单商品行不唯一");
+            var line = plan.lines().get(0);
+            combination.reserve(new CombinationRecordCreateCmd(plan.memberId(), line.spuId(),
+                    plan.activityId(), plan.headId(), line.skuId(), line.quantity()),
+                    plan.orderId(), plan.activityPrice());
+        } else if ("SECKILL".equals(plan.activityType())) {
+            if (plan.lines().size() != 1) throw new IllegalStateException("秒杀订单商品行不唯一");
+            var line = plan.lines().get(0);
+            seckill.reserve(plan.orderNo(), plan.memberId(), plan.activityId(), line.skuId(), line.quantity());
+        } else if (plan.activityType() != null) {
             for (var line : plan.lines())
                 decrease(plan.activityType(), plan.activityId(), line.skuId(), line.quantity());
             if ("BARGAIN".equals(plan.activityType()))
@@ -94,16 +104,8 @@ public class PromotionResourceService {
         if ("COMBINATION".equals(plan.activityType()) && recordId(plan) == null) {
             if (plan.lines().size() != 1) throw new IllegalStateException("拼团订单商品行不唯一");
             var line = plan.lines().get(0);
-            var record =
-                    combination.create(
-                            new CombinationRecordCreateCmd(
-                                    plan.memberId(),
-                                    line.spuId(),
-                                    plan.activityId(),
-                                    plan.headId(),
-                                    line.skuId(),
-                                    line.quantity()));
-            combination.bindOrder(record.id(), plan.orderId());
+            combination.confirm(plan.memberId(), plan.activityId(), plan.orderId(),
+                    line.skuId(), line.quantity(), plan.activityPrice());
         }
         action("paid", plan);
         return state(plan);
@@ -116,8 +118,18 @@ public class PromotionResourceService {
         if (has("paid", no)) throw new IllegalStateException("订单已核销支付资源，不能按关单释放");
         if (has("rollback", no)) return;
         if (has("lock", no)) {
-            for (var line : plan.lines())
-                restore(plan.activityType(), plan.activityId(), line.skuId(), line.quantity());
+            if ("COMBINATION".equals(plan.activityType())) {
+                combination.cancel(plan.memberId(), plan.activityId(), plan.orderId());
+            } else if ("SECKILL".equals(plan.activityType())) {
+                if (plan.lines().size() != 1) throw new IllegalStateException("秒杀订单商品行不唯一");
+                var line = plan.lines().get(0);
+                seckill.release(plan.orderNo(), plan.memberId(), plan.activityId(), line.skuId(), line.quantity());
+            } else {
+                for (var line : plan.lines())
+                    restore(plan.activityType(), plan.activityId(), line.skuId(), line.quantity());
+                if ("BARGAIN".equals(plan.activityType()))
+                    bargainRecords.releaseOrder(plan.activityRecordId(), plan.orderId());
+            }
             var coupon = coupons.byOrderNo(no);
             if (coupon != null)
                 coupons.releaseCoupon(new CouponOrderReference(plan.memberId(), coupon.id(), no));
@@ -228,7 +240,7 @@ public class PromotionResourceService {
     private Long recordId(PromotionOrderResources plan) {
         if (!"COMBINATION".equals(plan.activityType())) return plan.activityRecordId();
         var record = participation(plan.memberId(), plan.activityId(), plan.orderId());
-        return record == null ? null : record.id();
+        return record == null || record.status() == CombinationRecord.RESERVED ? null : record.id();
     }
 
     /** 同一会员允许多次参团，只按订单绑定定位本次权益。 */

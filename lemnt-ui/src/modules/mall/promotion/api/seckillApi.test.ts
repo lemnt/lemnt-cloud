@@ -108,3 +108,17 @@ it('指定时段详情通过现有单条详情接口读取，拒绝错配编号'
   await expect(api.getSeckillConfigDetail(id)).rejects.toThrow('不一致');
   await expect(api.getSeckillConfigDetail('unsafe')).rejects.toThrow('编号');
 });
+
+it('编辑保留原库存快照并允许已有活动售罄', () => {
+  const edited = api.activityPayload({
+    ...activity,
+    remark: '仅编辑备注',
+    products: [{ ...activity.products[0], stock: 0, expectedStock: 0 }],
+  });
+  expect(edited.products[0]).toMatchObject({ stock: 0, expectedStock: 0 });
+  const explicit = api.activityPayload({
+    ...activity,
+    products: [{ ...activity.products[0], stock: 5, expectedStock: 3 }],
+  });
+  expect(explicit.products[0]).toMatchObject({ stock: 5, expectedStock: 3 });
+});

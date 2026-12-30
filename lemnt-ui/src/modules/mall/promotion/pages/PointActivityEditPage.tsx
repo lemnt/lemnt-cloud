@@ -25,6 +25,7 @@ export function pointEditorValues(loaded?: PointActivity): PointActivitySave {
           point: row.point,
           price: row.price,
           stock: row.stock,
+          expectedStock: row.stock,
         })),
       }
     : {

@@ -12,6 +12,8 @@ import java.util.List;
 public interface CombinationActivityGateway {
     CombinationActivity find(Long id);
 
+    CombinationActivity lockById(Long id);
+
     CombinationActivity save(CombinationActivity value);
 
     boolean close(Long id);

@@ -47,6 +47,6 @@ public class OrderResourceGatewayImpl implements OrderResourceGateway {
                                         new OrderResourcePlan.Line(
                                                 v.spuId(), v.productId(), v.quantity()))
                         .toList(),
-                order.status());
+                order.status(), activity == null ? null : activity.activityPrice());
     }
 }

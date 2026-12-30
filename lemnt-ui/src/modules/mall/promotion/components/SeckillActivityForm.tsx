@@ -42,7 +42,7 @@ export function SeckillActivityForm({
           title="商品与SKU"
           description="选择商品后，从已有 SKU 中选择参与本次秒杀的规格。"
         >
-          <PromotionSpuSelect />
+          <PromotionSpuSelect fixed={!!value} />
           <PromotionSkuSelector kind="seckill" />
         </FormSection>
       </AdminFormStep>
@@ -70,7 +70,7 @@ export function SeckillActivityForm({
             />
             <ProFormDigit
               name="totalLimitCount"
-              label="总限购数量"
+              label="每会员累计限购数量"
               min={1}
               fieldProps={{ precision: 0 }}
               rules={[{ required: true }]}

@@ -107,6 +107,7 @@ it('原秒杀SKU、长整型编号、金额与时段回填后按原接口格式�
         skuId: loaded.products[0].skuId,
         seckillPrice: '9007199254740993.01',
         stock: 7,
+        expectedStock: 7,
       },
     ],
   });

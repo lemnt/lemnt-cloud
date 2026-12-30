@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -84,8 +85,8 @@ public class CombinationRecordService {
                 records.byUserAndActivity(userId, activityId).stream()
                         .filter(item -> !Objects.equals(item.status(), 2))
                         .toList();
-        require(joined.stream().noneMatch(item -> Objects.equals(item.status(), 0)), "您已有正在进行的拼团");
-        var total = joined.stream().mapToInt(CombinationRecord::count).sum();
+        require(joined.stream().noneMatch(item -> Objects.equals(item.status(), 0) || item.status() == CombinationRecord.RESERVED), "您已有正在进行的拼团");
+        var total = joined.stream().mapToLong(CombinationRecord::count).sum();
         require(total + count <= activity.totalLimitCount(), "超过总限购数量");
         return product;
     }
@@ -98,106 +99,148 @@ public class CombinationRecordService {
                         && head.status() == 0
                         && Objects.equals(head.activityId(), activityId),
                 "拼团不存在或已结束");
-        require(head.userCount() < head.userSize(), "该团已满");
+        require(head.userCount() + records.reservedByHeadId(head.id()).size() < head.userSize(), "该团已满");
         require(now.isBefore(head.expireTime()), "该团已过期");
     }
 
     /**
-     * 订单支付后创建拼团记录；团长开团或加入父团，满员即成功。
+     * 下单冻结资格、原团席位及成交快照。此时商品尚未扣减，在支付前不得计入团人数。
+     * 活动行锁串行会员限购、席位、退团及过期处理；订单资源锁负责同单幂等。
      */
-    public CombinationRecordDTO create(CombinationRecordCreateCmd cmd) {
+    public void reserve(CombinationRecordCreateCmd cmd, Long orderId, BigDecimal orderPrice) {
+        var activity = activities.lockById(cmd.activityId());
+        require(activity != null, "拼团活动不存在");
+        require(orderPrice != null && orderPrice.signum() >= 0, "原订单拼团成交价缺失，不能冻结");
         var member = members.requireActive(cmd.userId());
-        var product =
-                validateJoin(
-                        cmd.userId(), cmd.activityId(), cmd.headId(), cmd.skuId(), cmd.count());
-        var activity = activities.find(cmd.activityId());
+        var product = validateJoin(
+                cmd.userId(), cmd.activityId(), cmd.headId(), cmd.skuId(), cmd.count());
+        require(Objects.equals(product.spuId(), cmd.spuId()), "拼团商品不一致");
+        require(product.combinationPrice().compareTo(orderPrice) == 0, "拼团成交价已变化，请重新下单");
         var spu = spus.findSpu(cmd.spuId());
         require(spu != null, "拼团商品不存在");
         var joining = cmd.headId() != null && cmd.headId() != CombinationRecord.HEAD_ID_GROUP;
         var head = joining ? records.lockById(cmd.headId()) : null;
         var now = LocalDateTime.now();
         if (joining) requireJoinable(head, cmd.activityId(), now);
-        var record =
-                records.save(
-                        new CombinationRecord(
-                                null,
-                                activity.id(),
-                                product.combinationPrice(),
-                                spu.id(),
-                                spu.name(),
-                                spu.image(),
-                                cmd.skuId(),
-                                cmd.count(),
-                                cmd.userId(),
-                                member == null ? null : member.nickname(),
-                                member == null ? null : member.avatar(),
-                                joining ? head.id() : CombinationRecord.HEAD_ID_GROUP,
-                                0,
-                                null,
-                                activity.userSize(),
-                                1,
-                                false,
-                                joining
-                                        ? head.expireTime()
-                                        : now.plusHours(activity.limitDuration()),
-                                joining ? head.startTime() : now,
-                                null));
-        var groupCount = activeMembers(joining ? head.id() : record.id()).size() + 1;
-        finishGroup(joining ? head.id() : record.id(), groupCount, activity, false);
-        return dto(records.find(record.id()));
+        records.save(new CombinationRecord(null, activity.id(), orderPrice,
+                spu.id(), spu.name(), spu.image(), cmd.skuId(), cmd.count(), cmd.userId(),
+                member.nickname(), member.avatar(),
+                joining ? head.id() : CombinationRecord.HEAD_ID_GROUP, CombinationRecord.RESERVED,
+                orderId, joining ? head.userSize() : activity.userSize(), 0, false,
+                joining ? head.expireTime() : now.plusHours(activity.limitDuration()),
+                joining ? head.startTime() : now, null));
     }
 
-    /** 已退出成员保留订单关联，后续满团、补位和过期均不得重新计入。 */
+    /**
+     * 已支付订单仅激活自己的冻结凭证，不再按扣减后的可售库存、后来商品价格或活动配置重算资格。
+     * 若退团导致团长迁移，则沿原席位的实际团长继续处理。
+     */
+    public Long confirm(Long memberId, Long activityId, Long orderId, Long skuId, int count,
+            BigDecimal orderPrice) {
+        require(activities.lockById(activityId) != null, "原拼团活动不存在");
+        var participant = participation(memberId, activityId, orderId);
+        require(participant != null, "原订单未冻结拼团资格，请核对历史订单后恢复");
+        require(Objects.equals(participant.skuId(), skuId) && participant.count() == count
+                && orderPrice != null && participant.combinationPrice().compareTo(orderPrice) == 0,
+                "原拼团冻结事实不一致");
+        if (participant.status() == 0 || participant.status() == 1) return participant.id();
+        require(participant.status() == CombinationRecord.RESERVED, "拼团资格已释放");
+        long headId = headId(participant);
+        var head = records.lockById(headId);
+        require(head != null && (head.status() == 0 || head.status() == CombinationRecord.RESERVED),
+                "原冻结席位所属团状态异常，请人工恢复");
+        var seats = liveSeats(head);
+        require(seats.stream().anyMatch(v -> v.id().equals(participant.id()))
+                && seats.size() <= head.userSize(), "原冻结席位已不一致");
+        require(records.activate(participant.id()), "原冻结席位激活失败");
+        // 若最后一名已付团员退团，冻结席位仍组成原团；首名完成支付的团员成为可见团长。
+        if (head.status() == CombinationRecord.RESERVED && !head.id().equals(participant.id())) {
+            headId = participant.id();
+            var activated = record(participant.id());
+            seats.removeIf(v -> v.id().equals(participant.id()));
+            seats.add(0, activated);
+            regroup(seats);
+        }
+        finishGroup(headId, false);
+        return participant.id();
+    }
+
+    private CombinationRecord participation(Long memberId, Long activityId, Long orderId) {
+        return records.byUserAndActivity(memberId, activityId).stream()
+                .filter(v -> Objects.equals(v.orderId(), orderId))
+                .findFirst().orElse(null);
+    }
+
+    private long headId(CombinationRecord participant) {
+        return participant.headId() == CombinationRecord.HEAD_ID_GROUP
+                ? participant.id() : participant.headId();
+    }
+
     private List<CombinationRecord> activeMembers(Long headId) {
         return records.byHeadId(headId).stream().filter(item -> item.status() == 0).toList();
     }
 
-    /** 全退只撤销未成团资格。先锁团长再更新团员，与参团、过期使用相同顺序。 */
-    public void leave(CombinationRecord participant) {
-        while (participant.status() == 0) {
-            Long id = participant.id();
-            Long headId =
-                    participant.headId() == CombinationRecord.HEAD_ID_GROUP
-                            ? id
-                            : participant.headId();
-            var head = records.lockById(headId);
-            require(head != null, "团长记录不存在");
-            if (head.status() != 0) {
-                // 等锁时团长可能已退出并移交。按原参团记录重新定位，不沿用订单的旧团长号。
-                participant = record(id);
-                require(
-                        participant.status() != 0 || !headId.equals(participant.headId()),
-                        "拼团状态不一致");
-                continue;
-            }
-            var remaining = new ArrayList<CombinationRecord>();
-            remaining.add(head);
-            remaining.addAll(activeMembers(headId));
-            require(remaining.removeIf(item -> id.equals(item.id())), "原参团记录不属于该团");
-            require(records.finish(id, 2, 0, false, LocalDateTime.now()), "退团失败");
-            // 原团长仍在则优先保留，否则按记录编号升序由第一个有效团员接任。空团直接结束。
-            for (int i = 0; i < remaining.size(); i++) {
-                long nextHead = i == 0 ? CombinationRecord.HEAD_ID_GROUP : remaining.get(0).id();
-                require(
-                        records.regroup(remaining.get(i).id(), nextHead, remaining.size()),
-                        "拼团人数同步失败");
-            }
-            return;
+    private ArrayList<CombinationRecord> liveSeats(CombinationRecord head) {
+        var seats = new ArrayList<CombinationRecord>();
+        if (head.status() == 0 || head.status() == CombinationRecord.RESERVED) seats.add(head);
+        seats.addAll(activeMembers(head.id()));
+        seats.addAll(records.reservedByHeadId(head.id()));
+        return seats;
+    }
+
+    /** 迁移团长/计数时仅已付款团员占显示人数。保留待付席位和订单绑定。 */
+    private void regroup(List<CombinationRecord> remaining) {
+        int paid = (int) remaining.stream().filter(v -> v.status() == 0).count();
+        for (int i = 0; i < remaining.size(); i++) {
+            var v = remaining.get(i);
+            long nextHead = i == 0 ? CombinationRecord.HEAD_ID_GROUP : remaining.get(0).id();
+            require(records.regroup(v.id(), nextHead, v.status() == 0 ? paid : 0), "拼团席位同步失败");
         }
     }
 
-    /**
-     * 满员时整团成功，否则仅同步人数，保证各团员看到同一进度。
-     */
-    private void finishGroup(
-            Long headId, int count, CombinationActivity activity, boolean virtual) {
-        var success = count >= activity.userSize();
+    public void cancel(Long memberId, Long activityId, Long orderId) {
+        // 旧待付订单无席位时没有待释放资源；原订单资源锁保证与支付确认互斥。
+        activities.lockById(activityId);
+        var participant = participation(memberId, activityId, orderId);
+        if (participant == null) return;
+        require(participant.status() == CombinationRecord.RESERVED, "已付款拼团资格不能按关单释放");
+        removeSeat(participant, true);
+    }
+
+    /** 全退撤销进行中已付资格，与支付、冻结、过期使用同一活动行锁。 */
+    public void leave(CombinationRecord participant) {
+        if (participant.status() != 0) return;
+        require(activities.lockById(participant.activityId()) != null, "原拼团活动不存在");
+        participant = record(participant.id());
+        if (participant.status() == 0) removeSeat(participant, false);
+    }
+
+    private void removeSeat(CombinationRecord participant, boolean pending) {
+        var head = records.lockById(headId(participant));
+        require(head != null, "团长记录不存在");
+        var remaining = liveSeats(head);
+        require(remaining.removeIf(item -> participant.id().equals(item.id())), "原参团记录不属于该团");
+        if (pending) {
+            require(records.deleteReserved(participant.id(), participant.orderId()), "待付席位释放失败");
+        } else {
+            require(records.finish(participant.id(), 2, 0, false, LocalDateTime.now()), "退团失败");
+        }
+        // 原团长仍在则保留；若需接任，优先已付成员，其次待付席位。
+        remaining.sort(java.util.Comparator.comparingInt(v -> v.status() == 0 ? 0 : 1));
+        regroup(remaining);
+    }
+
+    /** 成团只根据已付款人数及原团冻结的成团人数，待付席位不贡献人数。 */
+    private void finishGroup(Long headId, boolean virtual) {
         var now = LocalDateTime.now();
         var head = records.find(headId);
-        require(head != null, "团长记录不存在");
-        records.finish(headId, success ? 1 : 0, count, virtual, success ? now : null);
-        for (var item : activeMembers(headId)) {
-            records.finish(item.id(), success ? 1 : 0, count, virtual, success ? now : null);
+        require(head != null && head.status() == 0, "已付团长记录不存在");
+        var members = activeMembers(headId);
+        int count = virtual ? head.userSize() : members.size() + 1;
+        boolean success = count >= head.userSize();
+        require(records.finish(headId, success ? 1 : 0, count, virtual, success ? now : null), "团长状态同步失败");
+        for (var item : members) {
+            require(records.finish(item.id(), success ? 1 : 0, count, virtual, success ? now : null), "团员状态同步失败");
         }
     }
 
@@ -211,29 +254,27 @@ public class CombinationRecordService {
      * 处理过期团长记录：虚拟成团补齐人数，否则整团失败。
      */
     public int expire() {
-        var heads = records.expiredHeads(LocalDateTime.now());
+        var heads = records.expiredHeads(LocalDateTime.now()).stream().sorted(
+                java.util.Comparator.comparing(CombinationRecord::activityId).thenComparing(CombinationRecord::id)).toList();
         var handled = 0;
         for (var candidate : heads) {
-            try {
-                var head = records.lockById(candidate.id());
-                if (head == null || head.status() != 0) continue;
-                var activity = activities.find(head.activityId());
-                if (activity == null) {
-                    continue;
+            var activity = activities.lockById(candidate.activityId());
+            var head = records.lockById(candidate.id());
+            if (head == null || head.status() != 0 || head.headId() != 0L
+                    || head.expireTime().isAfter(LocalDateTime.now())) continue;
+            // 已冻结的待付席位必须先由支付或关单事件决议；不能过期时虚拟占掉真实席位。
+            if (!records.reservedByHeadId(head.id()).isEmpty()) continue;
+            require(activity != null, "拼团活动不存在，请审核历史团");
+            if (Boolean.TRUE.equals(activity.virtualGroup())) {
+                virtualGroup(head, activity);
+            } else {
+                var expiredAt = LocalDateTime.now();
+                require(records.finish(head.id(), 2, head.userCount(), false, expiredAt), "团长过期同步失败");
+                for (var item : activeMembers(head.id())) {
+                    require(records.finish(item.id(), 2, head.userCount(), false, expiredAt), "团员过期同步失败");
                 }
-                if (Boolean.TRUE.equals(activity.virtualGroup())) {
-                    virtualGroup(head, activity);
-                } else {
-                    var expiredAt = LocalDateTime.now();
-                    records.finish(head.id(), 2, head.userCount(), false, expiredAt);
-                    for (var item : activeMembers(head.id())) {
-                        records.finish(item.id(), 2, head.userCount(), false, expiredAt);
-                    }
-                }
-                handled++;
-            } catch (RuntimeException exception) {
-                log.error("拼团过期处理失败, recordId={}", candidate.id(), exception);
             }
+            handled++;
         }
         return handled;
     }
@@ -243,7 +284,7 @@ public class CombinationRecordService {
      */
     private void virtualGroup(CombinationRecord head, CombinationActivity activity) {
         var current = activeMembers(head.id()).size() + 1;
-        for (int index = current; index < activity.userSize(); index++) {
+        for (int index = current; index < head.userSize(); index++) {
             records.save(
                     new CombinationRecord(
                             null,
@@ -260,14 +301,14 @@ public class CombinationRecordService {
                             head.id(),
                             1,
                             null,
-                            activity.userSize(),
-                            activity.userSize(),
+                            head.userSize(),
+                            head.userSize(),
                             true,
                             head.expireTime(),
                             head.startTime(),
                             LocalDateTime.now()));
         }
-        finishGroup(head.id(), activity.userSize(), activity, true);
+        finishGroup(head.id(), true);
     }
 
     @Transactional(readOnly = true)
@@ -294,11 +335,13 @@ public class CombinationRecordService {
     @Transactional(readOnly = true)
     public CombinationRecordDetailDTO detail(Long id, Long userId) {
         var value = record(id);
+        require(value.status() != CombinationRecord.RESERVED, "拼团记录不存在");
         var headId =
                 Objects.equals(value.headId(), CombinationRecord.HEAD_ID_GROUP)
                         ? value.id()
                         : value.headId();
         var head = record(headId);
+        require(head.status() != CombinationRecord.RESERVED, "拼团尚未支付");
         var members = records.byHeadId(headId);
         var orderId = Objects.equals(value.userId(), userId) ? value.orderId() : null;
         return new CombinationRecordDetailDTO(
@@ -365,7 +408,7 @@ public class CombinationRecordService {
     public List<CombinationRecordDTO> byHead(Long headId) {
         var result = new ArrayList<>(records.byHeadId(headId));
         var head = records.find(headId);
-        if (head != null) {
+        if (head != null && head.status() != CombinationRecord.RESERVED) {
             result.add(0, head);
         }
         return result.stream().map(this::dto).toList();

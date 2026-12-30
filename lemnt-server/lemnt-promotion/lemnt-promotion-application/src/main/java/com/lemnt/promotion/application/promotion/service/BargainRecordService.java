@@ -157,6 +157,14 @@ public class BargainRecordService {
         return true;
     }
 
+    /** 仅原未支付订单可撤销其绑定；重放不能解开后来订单。 */
+    public void releaseOrder(Long recordId, Long orderId) {
+        var old = record(recordId);
+        if (Objects.equals(old.orderId(), orderId)) {
+            require(records.releaseOrder(recordId, orderId), "砍价资格释放冲突，请重试");
+        }
+    }
+
     @Transactional(readOnly = true)
     public BargainDetailDTO detail(Long recordId, Long userId) {
         var record = record(recordId);

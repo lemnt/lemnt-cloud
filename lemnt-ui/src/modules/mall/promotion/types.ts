@@ -117,6 +117,8 @@ export interface SeckillProductLine {
   skuId: string;
   seckillPrice: string;
   stock: number;
+  /** 编辑时加载的可用库存快照。 */
+  expectedStock?: number;
 }
 export interface SeckillProduct extends SeckillProductLine {
   id: string;
@@ -303,6 +305,8 @@ export interface PointProductLine {
   point: number;
   price: string;
   stock: number;
+  /** 编辑时加载的可用库存快照。 */
+  expectedStock?: number;
 }
 export interface PointActivity {
   id: string;

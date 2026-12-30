@@ -30,4 +30,6 @@ public record CombinationRecord(
         LocalDateTime endTime)
         implements Serializable {
     public static final long HEAD_ID_GROUP = 0L;
+    /** 订单尚未付款，冻结资格及席位，不计为已参团。 */
+    public static final int RESERVED = 3;
 }

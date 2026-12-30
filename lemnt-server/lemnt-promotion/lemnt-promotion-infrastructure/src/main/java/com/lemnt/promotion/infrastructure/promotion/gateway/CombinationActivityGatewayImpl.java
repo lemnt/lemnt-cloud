@@ -30,6 +30,11 @@ public class CombinationActivityGatewayImpl implements CombinationActivityGatewa
     }
 
     @Override
+    public CombinationActivity lockById(Long id) {
+        return CombinationConverter.model(mapper.lockById(id));
+    }
+
+    @Override
     public CombinationActivity save(CombinationActivity value) {
         var row = CombinationConverter.row(value);
         if (row.getId() == null) {
