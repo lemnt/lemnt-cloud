@@ -7,14 +7,14 @@ import com.lemnt.product.application.product.dto.ProductFavoriteDTO;
 import com.lemnt.product.application.product.qry.ProductFavoritePageQry;
 import com.lemnt.product.domain.member.gateway.MemberLockGateway;
 import com.lemnt.product.domain.product.gateway.ProductFavoriteGateway;
-import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,7 +27,6 @@ public class ProductFavoriteService {
     private final ProductFavoriteGateway gateway;
     private final MemberLockGateway locks;
     private final ProductSpuGateway spus;
-    private final ProductSkuGateway skus;
 
     /**
      * 重复收藏按源项目报已存在，复用基础会员锁覆盖事务。
@@ -96,14 +95,7 @@ public class ProductFavoriteService {
         var products =
                 spus.findSpus(ids).stream()
                         .collect(Collectors.toMap(value -> value.id(), value -> value));
-        var prices =
-                skus.skusBySpuIds(ids).stream()
-                        .filter(value -> value.price() != null)
-                        .collect(
-                                Collectors.toMap(
-                                        value -> value.spuId(),
-                                        value -> value.price(),
-                                        BigDecimal::min));
+        var prices = spus.publicPrices(ids);
         return PageResult.of(
                 page.getRecords().stream()
                         .map(

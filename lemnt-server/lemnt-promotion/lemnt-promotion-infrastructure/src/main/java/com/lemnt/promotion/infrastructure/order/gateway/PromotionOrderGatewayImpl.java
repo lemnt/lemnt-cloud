@@ -34,7 +34,7 @@ public class PromotionOrderGatewayImpl implements PromotionOrderGateway {
                                         new PromotionOrderResources.Line(
                                                 i.spuId(), i.skuId(), i.quantity()))
                         .toList(),
-                v.status());
+                v.status(), v.activityPrice());
     }
 
     /** 校验已完成售后与冻结明细、累计数量及全退标记一致。 */

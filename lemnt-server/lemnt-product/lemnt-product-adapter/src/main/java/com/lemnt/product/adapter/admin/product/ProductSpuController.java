@@ -3,19 +3,22 @@ package com.lemnt.product.adapter.admin.product;
 import com.alibaba.excel.EasyExcel;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
+import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.product.adapter.admin.product.converter.ProductCatalogReqConverter;
 import com.lemnt.product.adapter.admin.product.converter.ProductCatalogResConverter;
 import com.lemnt.product.adapter.admin.product.converter.ProductManagementReqConverter;
 import com.lemnt.product.adapter.admin.product.converter.ProductManagementResConverter;
 import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.admin.product.req.*;
-import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.executor.*;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -114,7 +117,9 @@ public class ProductSpuController {
     public R<ProductSpuCreateRes> create(@Valid @RequestBody ProductSpuCreateReq req) {
         return R.ok(
                 ProductCatalogResConverter.spuToProductSpuCreateRes(
-                        spuCreateCmdExe.execute(ProductCatalogReqConverter.create(req))));
+                        spuCreateCmdExe.execute(
+                                ProductCatalogReqConverter.create(
+                                        SecurityUtils.getUserId(), req))));
     }
 
     @Operation(summary = "修改SPU资料，不修改SKU库存")

@@ -8,7 +8,6 @@ import com.lemnt.member.client.MemberGrowthClient;
 import com.lemnt.member.client.bo.MemberTradeAssetBo;
 import com.lemnt.member.client.dto.MemberPointConfigDTO;
 import com.lemnt.member.domain.growth.gateway.MemberConfigGateway;
-import com.lemnt.member.domain.member.gateway.MemberBenefitReceiptGateway;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 
@@ -20,7 +19,6 @@ import org.apache.dubbo.config.annotation.DubboService;
 public class MemberGrowthClientImpl implements MemberGrowthClient {
     private final MemberGrowthService growth;
     private final MemberConfigGateway configGateway;
-    private final MemberBenefitReceiptGateway receipts;
 
     @Override
     public MemberPointConfigDTO getPointConfig() {
@@ -58,13 +56,7 @@ public class MemberGrowthClientImpl implements MemberGrowthClient {
      * 两种协议统一映射完整字段，业务规则由成长领域执行。
      */
     private void apply(MemberTradeAssetBo v) {
-        // 支付与售后按业务键记录处理流水，重复请求直接跳过；CREATE 阶段与源侧一致不落流水。
-        // 关单的幂等由成长领域按订单号的资产请求记录保证，无需额外流水。
-        String action = action(v.operation());
-        if (action != null
-                && !receipts.record(v.orderNo(), businessKey(v), action, JsonUtils.toJsonStr(v))) {
-            return;
-        }
+        // 继续使用原 RPC 请求摘要；成功回执在成长服务的会员事务中写入。
         growth.tradeAsset(
                 new MemberTradeAssetCmd(
                         v.memberId(),
@@ -78,20 +70,7 @@ public class MemberGrowthClientImpl implements MemberGrowthClient {
                         v.fullRefund(),
                         v.refundPoint(),
                         v.deductGivePoint(),
-                        v.refundRuleVersion()));
-    }
-
-    /** 支付发放与售后冲减需要流水记录，其余动作返回空表示不记录。 */
-    private static String action(String operation) {
-        return switch (operation) {
-            case "PAID" -> "PAID";
-            case "REFUND" -> "AFTER_SALE";
-            default -> null;
-        };
-    }
-
-    /** 支付按订单号占位，退款按售后单号占位，保证同单多次退款互不覆盖。 */
-    private static String businessKey(MemberTradeAssetBo v) {
-        return v.refundNo() == null ? v.orderNo() : v.refundNo();
+                        v.refundRuleVersion()),
+                JsonUtils.toJsonStr(v));
     }
 }

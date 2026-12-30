@@ -46,7 +46,7 @@ LEFT JOIN lemnt_pay.pay_wallet_transaction t ON t.wallet_id=w.id AND t.biz_type=
 WHERE p.channel='WALLET' AND p.status='SUCCESS' AND (t.id IS NULL OR t.amount<>-p.amount)
 UNION ALL
 SELECT 'after_sale_refund', a.refund_no FROM lemnt_order.order_after_sale a
-LEFT JOIN lemnt_pay.pay_payment_refund r ON r.after_sale_no=a.refund_no
+LEFT JOIN lemnt_pay.pay_payment_refund r ON r.after_sale_no=a.refund_no AND r.superseded_by IS NULL
 WHERE (a.status='REFUNDED' AND a.amount>0 AND (r.refund_no IS NULL OR r.status<>'SUCCESS'
     OR r.amount<>a.amount OR r.order_no<>a.order_no OR r.payment_no<>a.payment_no))
     OR (r.status='SUCCESS' AND a.status<>'REFUNDED' AND r.update_time<@cutoff)
@@ -72,7 +72,7 @@ WHERE a.status='REFUNDED' AND a.refund_time<@cutoff AND a.deleted=0
        OR r.status<>IF(a.restock,'RETURNED','SALES_REVERSED'))
 UNION ALL
 SELECT 'refund_review', refund_no FROM lemnt_pay.pay_payment_refund
-WHERE status='FAILED' OR (status='WAITING' AND create_time<@cutoff)
+WHERE (status='FAILED' AND superseded_by IS NULL) OR (status='WAITING' AND create_time<@cutoff)
 UNION ALL
 SELECT 'payment_expired', payment_no FROM lemnt_pay.pay_payment
 WHERE status='WAITING' AND expires_at_epoch_second<UNIX_TIMESTAMP(@cutoff)

@@ -129,7 +129,14 @@ it('回填表单保持原 SKU 字符串精度、布尔值及零补差金额', ()
     combination.products,
   );
   expect(pointPayload(pointEditorValues(point)).products).toEqual([
-    { skuId: '9007199254740994', exchangeCount: 1, point: 100, price: '0.00', stock: 10 },
+    {
+      skuId: '9007199254740994',
+      exchangeCount: 1,
+      point: 100,
+      price: '0.00',
+      stock: 10,
+      expectedStock: 10,
+    },
   ]);
 });
 

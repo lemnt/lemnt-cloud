@@ -249,10 +249,21 @@ export function activityPayload(v: SeckillActivitySave): SeckillActivitySave {
     const skuId = seckillId(row.skuId);
     if (seen.has(skuId)) throw Error('不能重复选择同一SKU');
     seen.add(skuId);
+    if (
+      row.expectedStock !== undefined &&
+      (!Number.isSafeInteger(row.expectedStock) || row.expectedStock < 0)
+    )
+      throw Error('原库存快照不合法，请刷新');
     if (!Number.isSafeInteger(row.stock) || row.stock < 0) throw Error('秒杀库存必须为非负整数');
-    return { skuId, seckillPrice: money(row.seckillPrice), stock: row.stock };
+    return {
+      skuId,
+      seckillPrice: money(row.seckillPrice),
+      stock: row.stock,
+      ...(row.expectedStock !== undefined ? { expectedStock: row.expectedStock } : {}),
+    };
   });
-  if (products.every((row) => row.stock === 0)) throw Error('秒杀库存合计必须大于零');
+  if (products.every((row) => row.stock === 0 && row.expectedStock === undefined))
+    throw Error('秒杀库存合计必须大于零');
   return {
     spuId: seckillId(v.spuId),
     name,

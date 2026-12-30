@@ -29,7 +29,7 @@ public final class PointConverter {
                                         value.exchangeCount(),
                                         value.point(),
                                         value.price(),
-                                        value.stock()))
+                                        value.stock(), value.expectedStock()))
                 .toList();
     }
 

@@ -27,6 +27,7 @@ test('商品页的缺货规格不能加购，新请求数量必须合法', async
   let calls = 0;
   p.member = () => '1';
   p.flow = { pending: () => null, submit: async () => calls++ };
+  p.data.product = { purchaseEnabled: true };
   p.data.selected = { id: '7', stock: 0 };
   await p.add();
   assert.equal(calls, 0);
@@ -334,4 +335,16 @@ test('详情加载直接承接展示资料，选择有货规格且保留未知�
   await page.reload();
   assert.equal(page.data.selected.id, '8');
   delete global.Page;
+});
+
+test('分类品牌已停用的商品仍可显示，但新加购不得发请求', async () => {
+  const { p } = page('product');
+  p.member = () => '1';
+  let calls = 0;
+  p.flow = { pending: () => null, submit: async () => calls++ };
+  p.data.product = { purchaseEnabled: false };
+  p.data.selected = { id: '7', stock: 4 };
+  await p.add();
+  assert.equal(calls, 0);
+  assert.match(p.data.error, /暂不可购买/);
 });

@@ -151,7 +151,14 @@ public class CombinationActivityManagementService {
     }
 
     public Boolean update(CombinationActivityUpdateCmd cmd) {
-        var current = activity(cmd.id());
+        var current = activities.lockById(cmd.id());
+        require(current != null, "拼团活动不存在");
+        if (records.hasLiveRecords(cmd.id())) {
+            require(Objects.equals(current.spuId(), cmd.spuId())
+                    && Objects.equals(current.userSize(), cmd.userSize())
+                    && Objects.equals(current.virtualGroup(), cmd.virtualGroup())
+                    && Objects.equals(current.limitDuration(), cmd.limitDuration()), "存在进行中或待付团，不可修改成团规则");
+        }
         require(Objects.equals(current.status(), 0), "拼团活动已关闭，不能修改");
         validateActivity(
                 cmd.spuId(),
@@ -190,7 +197,9 @@ public class CombinationActivityManagementService {
     }
 
     public Boolean delete(Long id) {
-        require(Objects.equals(activity(id).status(), 1), "请先关闭活动");
+        var current = activities.lockById(id);
+        require(current != null && Objects.equals(current.status(), 1), "请先关闭活动");
+        require(!records.hasLiveRecords(id), "存在待付或进行中拼团，不能删除");
         products.deleteByActivity(id);
         activities.delete(id);
         return true;

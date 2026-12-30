@@ -26,7 +26,7 @@ public final class SeckillActivityConverter {
                 .map(
                         value ->
                                 new SeckillProductCmd(
-                                        value.skuId(), value.seckillPrice(), value.stock()))
+                                        value.skuId(), value.seckillPrice(), value.stock(), value.expectedStock()))
                 .toList();
     }
 

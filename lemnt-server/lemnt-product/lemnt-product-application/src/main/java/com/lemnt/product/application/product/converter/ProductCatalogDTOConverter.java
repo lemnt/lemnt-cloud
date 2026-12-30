@@ -110,6 +110,7 @@ public final class ProductCatalogDTOConverter {
                         value.giveIntegral(),
                         value.subCommissionType(),
                         value.salesCount(),
-                        value.createTime());
+                        value.createTime(),
+                        value.editVersion());
     }
 }

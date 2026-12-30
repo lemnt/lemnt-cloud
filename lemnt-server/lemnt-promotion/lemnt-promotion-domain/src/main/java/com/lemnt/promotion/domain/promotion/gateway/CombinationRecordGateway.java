@@ -42,6 +42,15 @@ public interface CombinationRecordGateway {
 
     List<CombinationRecord> byHeadId(Long headId);
 
+    List<CombinationRecord> reservedByHeadId(Long headId);
+
+    /** 激活原订单冻结的席位，只能由待付阶段进入已付进行中。 */
+    boolean activate(Long id);
+
+    boolean deleteReserved(Long id, Long orderId);
+
+    boolean hasLiveRecords(Long activityId);
+
     List<CombinationRecord> byUserAndActivity(Long userId, Long activityId);
 
     /**

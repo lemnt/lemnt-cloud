@@ -28,6 +28,7 @@
         <text wx:for="{{product.deliveryTypes}}" wx:key="*this" class="tag ok">{{item === 1 ? '支持快递' : '支持自提'}}</text>
       </view>
     </view>
+    <view wx:if="{{!product.purchaseEnabled}}" class="notice">商品暂不可购买，可继续浏览。</view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
     <view wx:if="{{success}}" class="success">{{success}}</view>
     <view wx:if="{{interactionError}}" class="notice">{{interactionError}}</view>
@@ -85,8 +86,8 @@
     <navigator url="/pages/kefu/index" class="text-link">客服</navigator>
     <button wx:if="{{loggedIn}}" class="text-button" bindtap="favorite" disabled="{{loading}}">{{!favoriteKnown ? '核验收藏' : favorite ? '已收藏' : '收藏'}}</button>
     <navigator url="/pages/index/index" class="button small" open-type="reLaunch">购物车</navigator>
-    <button wx:if="{{!loggedIn}}" class="grow button" type="primary" bindtap="login">登录后加购</button>
-    <button wx:else type="primary" class="grow button" bindtap="openSku" disabled="{{loading || !ready || pending || !selected}}">加入购物车</button>
+    <button wx:if="{{!loggedIn}}" class="grow button" type="primary" bindtap="login" disabled="{{!ready || !product.purchaseEnabled || !selected || selected.stock === 0}}">登录后加购</button>
+    <button wx:else type="primary" class="grow button" bindtap="openSku" disabled="{{loading || !ready || pending || !selected || !product.purchaseEnabled || selected.stock === 0}}">加入购物车</button>
   </view>
 </block>
 <view wx:if="{{skuSheet}}" class="sheet-backdrop" bindtap="closeSku"/>
@@ -121,6 +122,6 @@
     <view class="notice info">加购会设置本规格的购物车最终数量，不锁库存；最终价格与优惠以结算核验为准。</view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
   </scroll-view>
-  <button wx:if="{{!loggedIn}}" type="primary" bindtap="login">登录后加购</button>
-  <button wx:else type="primary" bindtap="confirmSku" loading="{{loading}}" disabled="{{loading || !ready || pending || !selected || selected.stock === 0}}">确认加入购物车</button>
+  <button wx:if="{{!loggedIn}}" type="primary" bindtap="login" disabled="{{!ready || !product.purchaseEnabled || !selected || selected.stock === 0}}">登录后加购</button>
+  <button wx:else type="primary" bindtap="confirmSku" loading="{{loading}}" disabled="{{loading || !ready || pending || !selected || !product.purchaseEnabled || selected.stock === 0}}">确认加入购物车</button>
 </view>

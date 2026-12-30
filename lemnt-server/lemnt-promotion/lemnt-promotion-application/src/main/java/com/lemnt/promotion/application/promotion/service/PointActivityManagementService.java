@@ -19,6 +19,7 @@ import com.lemnt.promotion.domain.promotion.model.PointFilter;
 import com.lemnt.promotion.domain.promotion.model.PointProduct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
  */
 @Component
 @RequiredArgsConstructor
-@Transactional(rollbackFor = Exception.class)
+@Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
 public class PointActivityManagementService {
     private final PointActivityGateway activities;
     private final PointProductGateway products;
@@ -80,7 +81,7 @@ public class PointActivityManagementService {
                             line.stock(),
                             0));
         }
-        require(result.stream().mapToInt(PointProduct::stock).sum() > 0, "积分活动库存合计必须大于零");
+        require(activityId != null || ActivityStockUpdate.sum(result.stream().map(PointProduct::stock).toList()) > 0, "积分活动库存合计必须大于零");
         var conflicts =
                 activities.enabled().stream()
                         .filter(other -> !Objects.equals(other.id(), activityId))
@@ -91,7 +92,7 @@ public class PointActivityManagementService {
 
     public Long create(PointActivityCreateCmd cmd) {
         var lines = validate(null, cmd.spuId(), cmd.sort(), cmd.products());
-        var stock = lines.stream().mapToInt(PointProduct::stock).sum();
+        var stock = ActivityStockUpdate.sum(lines.stream().map(PointProduct::stock).toList());
         var saved =
                 activities.save(
                         new PointActivity(
@@ -101,11 +102,25 @@ public class PointActivityManagementService {
     }
 
     public Boolean update(PointActivityUpdateCmd cmd) {
-        var current = activity(cmd.id());
+        var current = activities.lockById(cmd.id());
+        require(current != null, "活动不存在");
+        require(Objects.equals(current.spuId(), cmd.spuId()), "已建活动不能更换商品");
         require(Objects.equals(current.status(), 0), "积分活动已关闭，不能修改");
         var lines = validate(cmd.id(), cmd.spuId(), cmd.sort(), cmd.products());
-        var stock = lines.stream().mapToInt(PointProduct::stock).sum();
-        var totalStock = Math.max(current.totalStock(), stock);
+        var old = products.byActivityId(cmd.id()).stream()
+                .collect(Collectors.toMap(PointProduct::skuId, PointProduct::stock));
+        var expected = cmd.products().stream().collect(Collectors.toMap(
+                PointProductCmd::skuId, value -> value));
+        // 已有SKU不能直接移除：在途订单及退款仍须回补到原活动商品。
+        require(expected.keySet().containsAll(old.keySet()), "已有活动SKU不能删除；可将可用库存调整为零");
+        lines = lines.stream().map(line -> {
+            var input = expected.get(line.skuId());
+            int stock = ActivityStockUpdate.resolve(old.get(line.skuId()), input.stock(), input.expectedStock());
+            return new PointProduct(null, line.activityId(), line.spuId(), line.skuId(), line.exchangeCount(),
+                                        line.point(), line.price(), stock, line.activityStatus());
+        }).toList();
+        int stock = ActivityStockUpdate.sum(lines.stream().map(PointProduct::stock).toList());
+        var totalStock = ActivityStockUpdate.total(current.stock(), current.totalStock(), stock);
         activities.save(
                 new PointActivity(
                         cmd.id(), cmd.spuId(), 0, cmd.remark(), cmd.sort(), stock, totalStock));
@@ -191,8 +206,9 @@ public class PointActivityManagementService {
         if (count == null || count <= 0) {
             return;
         }
-        products.increaseStock(activityId, skuId, count);
-        activities.increaseStock(activityId, count);
+        if (activities.lockById(activityId) == null) return;
+        if (!products.increaseStock(activityId, skuId, count)) return;
+        require(activities.increaseStock(activityId, count), "积分活动库存恢复失败");
     }
 
     private PointActivityDTO dto(PointActivity value) {

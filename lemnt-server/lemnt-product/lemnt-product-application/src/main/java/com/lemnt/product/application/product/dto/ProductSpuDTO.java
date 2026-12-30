@@ -4,9 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 商品SPU数据传输对象。
- */
+/** 商品SPU数据传输对象。 */
 public record ProductSpuDTO(
         Long id,
         String code,
@@ -28,7 +26,8 @@ public record ProductSpuDTO(
         Integer giveIntegral,
         Boolean subCommissionType,
         Integer salesCount,
-        LocalDateTime createTime)
+        LocalDateTime createTime,
+        Long editVersion)
         implements Serializable {
     /** 历史写入调用保持原契约，统计元数据只从读取模型获取。 */
     public ProductSpuDTO(
@@ -71,6 +70,7 @@ public record ProductSpuDTO(
                 specType,
                 giveIntegral,
                 subCommissionType,
+                null,
                 null,
                 null);
     }

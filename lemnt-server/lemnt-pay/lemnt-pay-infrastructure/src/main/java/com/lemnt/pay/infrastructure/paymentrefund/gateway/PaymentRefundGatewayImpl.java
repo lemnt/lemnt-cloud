@@ -51,6 +51,7 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
                 .selectList(
                         Wrappers.lambdaQuery(PaymentRefundDO.class)
                                 .eq(PaymentRefundDO::getPaymentNo, paymentNo)
+                                .isNull(PaymentRefundDO::getSupersededBy)
                                 .ne(
                                         excludedRefundNo != null,
                                         PaymentRefundDO::getRefundNo,
@@ -86,7 +87,8 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
         return PaymentRefundConverter.toModel(
                 mapper.selectOne(
                         Wrappers.lambdaQuery(PaymentRefundDO.class)
-                                .eq(PaymentRefundDO::getAfterSaleNo, afterSaleNo)));
+                                .eq(PaymentRefundDO::getAfterSaleNo, afterSaleNo)
+                                .isNull(PaymentRefundDO::getSupersededBy)));
     }
 
     @Override
@@ -96,7 +98,29 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
                 .filter(channel -> channel.code().equals(payment.channel()))
                 .findFirst().orElse(null);
         var row = PaymentRefundConverter.toDO(refund);
-        row.setNotifyUrl(config == null ? null : config.refundNotifyUrl());
+        row.setNotifyUrl(payment.refundNotifySnapshot()
+                ? payment.refundNotifyUrl()
+                : (config == null ? null : config.refundNotifyUrl()));
+        mapper.insert(row);
+    }
+
+    @Override
+    public void replaceFailedRecharge(PaymentRefund previous, PaymentRefund next) {
+        if (!"FAILED".equals(previous.status())
+                || !"WAITING".equals(next.status())
+                || !previous.orderNo().equals(previous.afterSaleNo())
+                || !previous.afterSaleNo().equals(next.afterSaleNo())
+                || !previous.orderNo().equals(next.orderNo())
+                || !previous.paymentNo().equals(next.paymentNo())
+                || !previous.channel().equals(next.channel())
+                || previous.amount().compareTo(next.amount()) != 0
+                || previous.channelRefundNo() == null
+                || previous.channelRefundNo().isBlank()
+                || mapper.supersedeFailed(previous.refundNo(), next.refundNo(), previous.channelRefundNo()) != 1) {
+            throw new IllegalStateException("原充值退款重试状态冲突");
+        }
+        var row = PaymentRefundConverter.toDO(next);
+        row.setNotifyUrl(previous.notifyUrl());
         mapper.insert(row);
     }
 

@@ -15,5 +15,6 @@ public record PointProductReq(
         @Schema(description = "单会员可兑换次数") @NotNull Integer exchangeCount,
         @Schema(description = "所需积分") @NotNull Integer point,
         @Schema(description = "补差金额，单位元") @NotNull BigDecimal price,
-        @Schema(description = "库存") @NotNull Integer stock)
+        @Schema(description = "库存") @NotNull Integer stock,
+        @Schema(description = "编辑时加载的原可用库存；新增SKU留空") Integer expectedStock)
         implements Serializable {}

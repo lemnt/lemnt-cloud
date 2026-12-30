@@ -12,7 +12,7 @@
         <view wx:else class="avatar">会员</view>
         <view class="grow">
           <view class="section-title">个人资料</view>
-          <view class="description">会员编号 {{profile.memberNo}}</view>
+          <view class="description">会员编号 {{profile.id}}</view>
         </view>
       </view>
       <label class="field">昵称<input value="{{form.nickname}}" maxlength="80" data-field="nickname" bindinput="input" disabled="{{loading}}"/></label>

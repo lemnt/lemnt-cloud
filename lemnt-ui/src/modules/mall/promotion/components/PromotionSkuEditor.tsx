@@ -28,7 +28,7 @@ function specLabel(sku: Sku) {
 }
 
 /** 秒杀、拼团、积分只允许一个 SPU。更换商品时清空上一商品的活动行。 */
-export function PromotionSpuSelect() {
+export function PromotionSpuSelect({ fixed = false }: { fixed?: boolean }) {
   const { can } = usePermission();
   const form = Form.useFormInstance();
   const dirty = useAdminStepDirty();
@@ -45,8 +45,12 @@ export function PromotionSpuSelect() {
       label="商品"
       showSearch
       debounceTime={300}
-      tooltip="更换商品将清空当前活动 SKU 选择，请重新配置。"
-      disabled={!can('product:spu:list')}
+      tooltip={
+        fixed
+          ? '已有活动不更换商品，避免影响待付订单和退款回补。'
+          : '更换商品将清空当前活动 SKU 选择，请重新配置。'
+      }
+      disabled={fixed || !can('product:spu:list')}
       params={{
         selected: spuId,
         selectedName: can('product:spu:query') ? detail.data?.name : undefined,
@@ -196,6 +200,9 @@ export function PromotionSkuSelector({ kind }: { kind: PromotionSkuKind }) {
   const selected = rows
     .filter((row) => kind !== 'discount' || row.spuId === spuId)
     .map((row) => row.skuId);
+  const protectedIds = rows
+    .filter((row) => (kind === 'seckill' || kind === 'point') && row.expectedStock !== undefined)
+    .map((row) => row.skuId);
   const ready = Boolean(
     spuId && can('product:spu:query') && skuDetail.isSuccess && skuDetail.data?.id === spuId,
   );
@@ -211,8 +218,8 @@ export function PromotionSkuSelector({ kind }: { kind: PromotionSkuKind }) {
         kind,
         spuId,
         current,
-        ids,
-        all.map((sku) => sku.id),
+        [...protectedIds, ...ids],
+        [...new Set([...protectedIds, ...all.map((sku) => sku.id)])],
         cached,
       );
       form.setFieldValue('products', next);
@@ -304,7 +311,7 @@ export function PromotionSkuSelector({ kind }: { kind: PromotionSkuKind }) {
             </Button>
           )}
           <Button disabled={!ready || !selected.length} onClick={() => select([])}>
-            清空当前商品
+            {protectedIds.length ? '清除新增 SKU' : '清空当前商品'}
           </Button>
         </Space>
       </div>
@@ -318,7 +325,7 @@ export function PromotionSkuSelector({ kind }: { kind: PromotionSkuKind }) {
         rowSelection={{
           selectedRowKeys: selected,
           preserveSelectedRowKeys: true,
-          getCheckboxProps: () => ({ disabled: !ready }),
+          getCheckboxProps: (sku) => ({ disabled: !ready || protectedIds.includes(sku.id) }),
           onChange: (keys) =>
             select(
               keys.filter(
@@ -527,9 +534,9 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
           kind === 'point'
             ? stockExample?.valid
               ? `配置兑换库存 ${stockExample.stock} 件；若全部按配置兑换，共需 ${stockExample.point} 积分及 ¥${stockExample.cash} 补差（不代表实际成交）。`
-              : '兑换库存合计须大于 0 且不超过 2147483647；兑换积分与现金补差独立。'
+              : '新增活动库存合计须大于 0，已有活动允许售罄；库存合计不得超过 2147483647。'
             : kind === 'seckill'
-              ? `配置秒杀库存合计：${stockExample?.stock ?? '待填写'} 件，必须为正数且不超过 2147483647。与商品普通可用库存独立；实际参与仍受秒杀时段及商品校验约束。`
+              ? `配置秒杀库存合计：${stockExample?.stock ?? '待填写'} 件，新增须为正数，已建活动允许为零；不得超过 2147483647。未改库存时保留实时可用库存。`
               : kind === 'discount'
                 ? '按购买 1 件预览优惠价格（金额向下保留两位）；会员价、其他优惠和活动冲突仍由服务端计算。'
                 : '拼团价按单件预览，实际成团和商品库存由服务端校验。'
@@ -543,9 +550,13 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
               validatePromotionSelection(kind, value, singleSpu);
               if (
                 (kind === 'point' || kind === 'seckill') &&
-                campaignStockExample(kind, value)?.valid === false
+                campaignStockExample(kind, value)?.valid === false &&
+                !(
+                  value.some((row) => row.expectedStock !== undefined) &&
+                  value.every((row) => row.stock === 0)
+                )
               )
-                throw new Error('活动库存合计必须为 1 至 2147483647');
+                throw new Error('活动库存合计超过允许范围');
               for (const row of value) {
                 if (bySpu.has(spuOf(row))) {
                   if (!findSku(row)) throw new Error('存在已失效或不属于所选商品的 SKU');
@@ -592,6 +603,11 @@ export function PromotionSkuTable({ kind }: { kind: PromotionSkuKind }) {
                     <Form.Item name={[field.name, 'skuId']} hidden rules={[{ required: true }]}>
                       <Input />
                     </Form.Item>
+                    {(kind === 'seckill' || kind === 'point') && (
+                      <Form.Item name={[field.name, 'expectedStock']} hidden>
+                        <InputNumber />
+                      </Form.Item>
+                    )}
                     {kind === 'discount' && (
                       <Form.Item name={[field.name, 'spuId']} hidden rules={[{ required: true }]}>
                         <Input />

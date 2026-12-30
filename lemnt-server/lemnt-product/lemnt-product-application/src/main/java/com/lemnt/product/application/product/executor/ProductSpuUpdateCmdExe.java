@@ -5,8 +5,11 @@ import com.lemnt.product.application.product.service.ProductCatalogService;
 import com.lemnt.product.application.product.service.ProductValidationService;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
 import com.lemnt.product.domain.product.model.ProductSpu;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -18,10 +21,8 @@ public class ProductSpuUpdateCmdExe {
     private final ProductCatalogService productCatalogService;
     private final ProductValidationService catalogValidationService;
 
-    /**
-     * 执行商品SPU更新命令。
-     */
-    @Transactional(rollbackFor = Exception.class)
+    /** 执行商品SPU更新命令。 */
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public boolean execute(ProductSpuUpdateCmd cmd) {
         if (cmd == null) {
             throw new IllegalArgumentException("商品参数不能为空");
@@ -49,6 +50,8 @@ public class ProductSpuUpdateCmdExe {
                         cmd.virtualSalesCount(),
                         cmd.specType(),
                         cmd.giveIntegral(),
-                        cmd.subCommissionType()));
+                        cmd.subCommissionType()),
+                cmd.editVersion(),
+                cmd.removedSkuIds());
     }
 }

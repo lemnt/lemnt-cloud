@@ -24,7 +24,6 @@ function profile(v) {
   if (![0, 1].includes(v.status)) throw Error('会员状态不合法');
   return {
     id: id(v.id),
-    memberNo: text(v.memberNo),
     nickname: text(v.nickname),
     mobile: v.mobile == null ? null : text(v.mobile),
     email: v.email == null ? null : text(v.email),

@@ -71,10 +71,9 @@
 
 
     <sql id="productSellable">
-        visible=TRUE AND (spu_id IS NULL OR EXISTS (SELECT 1 FROM product_spu s JOIN product_category c ON c.id=s.category_id JOIN
-        product_brand b ON b.id=s.brand_id LEFT JOIN product_category parent ON parent.id=c.parent_id WHERE
-        s.id=product_sku.spu_id AND s.status='ON_SHELF' AND c.status='ENABLED' AND b.status='ENABLED' AND
-        (c.parent_id IS NULL OR parent.status='ENABLED')))
+        visible=TRUE AND (spu_id IS NULL OR EXISTS (SELECT 1 FROM product_spu s WHERE
+        s.id=product_sku.spu_id AND s.status='ON_SHELF' AND
+        <include refid="com.lemnt.product.infrastructure.product.mapper.ProductSpuMapper.storePurchaseEnabled"/>))
     </sql>
 
 

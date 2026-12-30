@@ -7,14 +7,14 @@ import com.lemnt.product.application.product.dto.ProductBrowseHistoryDTO;
 import com.lemnt.product.application.product.qry.ProductBrowseHistoryPageQry;
 import com.lemnt.product.domain.member.gateway.MemberLockGateway;
 import com.lemnt.product.domain.product.gateway.ProductBrowseHistoryGateway;
-import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,7 +27,6 @@ public class ProductBrowseHistoryService {
     private final ProductBrowseHistoryGateway gateway;
     private final MemberLockGateway locks;
     private final ProductSpuGateway spuGateway;
-    private final ProductSkuGateway skuGateway;
 
     /**
      * 浏览重排/裁剪必须在同一个会员锁事务内。
@@ -95,14 +94,7 @@ public class ProductBrowseHistoryService {
         var products =
                 spuGateway.findSpus(ids).stream()
                         .collect(Collectors.toMap(value -> value.id(), value -> value));
-        var prices =
-                skuGateway.skusBySpuIds(ids).stream()
-                        .filter(value -> value.price() != null)
-                        .collect(
-                                Collectors.toMap(
-                                        value -> value.spuId(),
-                                        value -> value.price(),
-                                        BigDecimal::min));
+        var prices = spuGateway.publicPrices(ids);
         return PageResult.of(
                 page.getRecords().stream()
                         .map(

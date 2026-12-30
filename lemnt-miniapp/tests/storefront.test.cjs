@@ -424,3 +424,20 @@ test('分类按IDs查询保留长编号，空集合不会退回全量', async ()
   await x.client.categories([]);
   assert.deepEqual(x.calls[1].data, { ids: '' });
 });
+
+test('商品详情保留禁购标记，旧接口缺少标记时不默认可购买', async () => {
+  const value = { id: '1', name: '商品', skus: [] };
+  assert.equal(
+    (await store({ ...value, purchaseEnabled: false }).client.product('1')).purchaseEnabled,
+    false,
+  );
+  assert.equal(
+    (await store({ ...value, purchaseEnabled: true }).client.product('1')).purchaseEnabled,
+    true,
+  );
+  assert.equal((await store(value).client.product('1')).purchaseEnabled, false);
+  await assert.rejects(
+    store({ ...value, purchaseEnabled: 'false' }).client.product('1'),
+    /购买状态/,
+  );
+});

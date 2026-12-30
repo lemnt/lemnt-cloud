@@ -19,7 +19,7 @@ export function PointActivityForm({
       <AdminFormStep index={0}>
         <FormSection number={1} title="活动基本信息">
           <div className={formStyles.grid}>
-            <PromotionSpuSelect />
+            <PromotionSpuSelect fixed={!!value} />
             <ProFormTextArea name="remark" label="备注" />
             <ProFormDigit
               name="sort"

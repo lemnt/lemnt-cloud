@@ -1,23 +1,26 @@
 package com.lemnt.product.adapter.admin.product.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.io.Serializable;
 import java.util.List;
 
-/**
- * 商品SPU更新请求。
- */
+/** 商品SPU更新请求。 */
 @Schema(description = "ProductSpuUpdateReq")
 public record ProductSpuUpdateReq(
+        @Schema(description = "读取详情时的编辑版本") @NotNull @Min(0) Long editVersion,
+        @Schema(description = "明确确认移除的 SKU 编号") @NotNull @Size(max = 100)
+                List<@NotNull @Positive Long> removedSkuIds,
         @Schema(description = "商品名称") @NotBlank @Size(max = 200) String name,
         @Schema(description = "分类编号") @NotNull @Positive Long categoryId,
         @Schema(description = "品牌编号") @Positive Long brandId,
         @Schema(description = "商品描述") @Size(max = 65535) String description,
         @Schema(description = "主图URL") @Size(max = 500) String image,
-        @Schema(description = "完整SKU集合，缺少的旧SKU将移除") @NotEmpty @Valid List<ProductSkuSaveReq> skus,
+        @Schema(description = "完整SKU集合，缺少的旧SKU须在移除清单明确确认") @NotEmpty @Valid
+                List<ProductSkuSaveReq> skus,
         @Schema(description = "配送方式，1 快递、2 自提；空集合为未配置") @NotNull @Size(max = 2)
                 List<@NotNull @Min(1) @Max(2) Integer> deliveryTypes,
         @Schema(description = "快递运费模板编号") @Positive Long deliveryTemplateId,

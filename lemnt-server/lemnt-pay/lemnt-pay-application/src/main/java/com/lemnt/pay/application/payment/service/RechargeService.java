@@ -7,6 +7,7 @@ import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.gateway.WalletRechargeGateway;
 import com.lemnt.pay.domain.payment.model.*;
 import com.lemnt.pay.domain.paymentrefund.gateway.PaymentRefundGateway;
+import com.lemnt.pay.domain.paymentrefund.gateway.PaymentRefundChannelGateway;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefund;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefundResult;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,7 @@ public class RechargeService {
     private final TradePaymentGateway payments;
     private final PaymentRefundGateway refunds;
     private final PayNotifyTaskService tasks;
+    private final PaymentRefundChannelGateway channels;
 
     /** 锁定本人待支付充值单，用套餐快照的实付金额创建唯一原支付单。 */
     @Transactional(rollbackFor = Exception.class)
@@ -84,13 +86,13 @@ public class RechargeService {
     }
 
     /** 微信退款先冻结实付及赠送余额，原退款单存在时直接复用。 */
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public PaymentRefund prepareChannelRefund(String rechargeNo) {
         var recharge = locked(rechargeNo);
         var payment = payments.findByOrderNoAndChannel(recharge.rechargeNo(), "WECHAT");
         if (payment == null) return null;
         var existing = refunds.findByAfterSaleNo(recharge.rechargeNo());
-        if (existing != null) return existing;
+        if (existing != null && !"FAILED".equals(existing.status())) return existing;
         var master = payments.findPaymentOrder(recharge.rechargeNo());
         if (master == null
                 || !"SUCCESS".equals(master.status())
@@ -103,6 +105,32 @@ public class RechargeService {
                 || payment.amount().compareTo(recharge.payPrice()) != 0) {
             throw new ServiceException("充值未确认到账，不能退款", 400);
         }
+        // 旧 SDK 的 FAILED 可能实为 ABNORMAL。锁定充值单并查原单，结果未知不能开新单。
+        if (existing != null) {
+            if (!recharge.rechargeNo().equals(existing.orderNo())
+                    || !payment.paymentNo().equals(existing.paymentNo())
+                    || !payment.channel().equals(existing.channel())
+                    || existing.amount().compareTo(recharge.payPrice()) != 0) {
+                throw new IllegalStateException("原充值退款待人工对账");
+            }
+            var result = channels.query(existing, payment);
+            if (result == null || !"FAILED".equals(result.status())
+                    || !existing.refundNo().equals(result.refundNo())
+                    || !payment.paymentNo().equals(result.paymentNo())
+                    || !payment.channel().equals(result.channel())
+                    || result.amount() == null
+                    || result.amount().compareTo(existing.amount()) != 0
+                    || result.channelRefundNo() == null
+                    || result.channelRefundNo().isBlank()
+                    || (existing.channelRefundNo() != null
+                        && !existing.channelRefundNo().equals(result.channelRefundNo()))) {
+                throw new ServiceException("原退款尚未由微信确认关闭，请先核对原退款", 409);
+            }
+            // 兼容历史未写渠道退款编号的终败记录，原查单结果应随接替标记一起保存。
+            existing = new PaymentRefund(existing.refundNo(), existing.afterSaleNo(),
+                    existing.paymentNo(), existing.orderNo(), existing.channel(), existing.amount(),
+                    existing.status(), result.channelRefundNo(), existing.notifyUrl());
+        }
         walletService.freeze(recharge.memberId(), recharge.totalPrice());
         var refund =
                 new PaymentRefund(
@@ -114,9 +142,10 @@ public class RechargeService {
                         recharge.payPrice(),
                         "WAITING",
                         null);
-        refunds.save(refund);
+        if (existing == null) refunds.save(refund);
+        else refunds.replaceFailedRecharge(existing, refund);
         change(recharge, "REFUNDING", recharge.channelCode(), recharge.paidTime(), null);
-        return refund;
+        return refunds.find(refund.refundNo());
     }
 
     /** 支付服务内处理充值退款终态，失败释放冻结，成功扣回含赠送余额。 */

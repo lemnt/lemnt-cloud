@@ -7,7 +7,9 @@ import com.lemnt.product.domain.product.model.ProductSpuStatusCount;
 import com.lemnt.product.domain.product.model.StoreFilter;
 import com.lemnt.product.domain.product.model.StoreProduct;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 /** Spu 表领域存储接口。 */
 public interface ProductSpuGateway {
@@ -30,7 +32,7 @@ public interface ProductSpuGateway {
     ProductCatalogPage page(ProductCatalogFilter filter);
 
     /** 更新商品SPU。 */
-    boolean updateSpu(ProductSpu value);
+    boolean updateSpu(ProductSpu value, Long expectedVersion);
 
     /** 仅更新商品分类，避免覆盖整个 SPU 或 SKU。 */
     boolean moveCategory(Long id, Long expectedCategoryId, Long targetCategoryId);
@@ -64,4 +66,8 @@ public interface ProductSpuGateway {
 
     /** 检查商品在小程序是否可见。 */
     boolean visible(Long id);
+
+    boolean purchaseEnabled(Long id);
+
+    Map<Long, BigDecimal> publicPrices(List<Long> ids);
 }

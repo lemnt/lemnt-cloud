@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS member_user (
     mobile VARCHAR(24) NULL COMMENT '手机号码',
     password VARCHAR(100) NULL COMMENT '密码哈希',
     email VARCHAR(254) NULL COMMENT '电子邮箱',
-    avatar VARCHAR(255) NULL COMMENT '头像地址',
+    avatar VARCHAR(500) NULL COMMENT '头像地址',
     status TINYINT NOT NULL DEFAULT 1 COMMENT '会员状态：1启用、0停用',
     points BIGINT NOT NULL DEFAULT 0 COMMENT '当前积分余额',
     create_by VARCHAR(64) NULL COMMENT '创建人',
@@ -131,6 +131,16 @@ CREATE TABLE IF NOT EXISTS member_level_record (
     FOREIGN KEY(user_id) REFERENCES member_user(id),
     KEY idx_member_level_record(user_id,id)
 ) DEFAULT CHARSET=utf8mb4 ENGINE=InnoDB COMMENT '会员等级变更记录';
+
+CREATE TABLE IF NOT EXISTS member_level_assign_receipt (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',
+    user_id BIGINT NOT NULL COMMENT '会员编号',
+    request_no VARCHAR(64) NOT NULL COMMENT '等级分配幂等请求号',
+    audit VARCHAR(500) NOT NULL COMMENT '原请求等级及原因',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '登记时间',
+    UNIQUE KEY uk_member_level_assign_receipt(user_id,request_no),
+    FOREIGN KEY(user_id) REFERENCES member_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='等级分配命令回执（含无变更结果）';
 
 CREATE TABLE IF NOT EXISTS member_sign_in_record (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键编号',

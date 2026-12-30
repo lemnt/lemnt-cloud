@@ -3,8 +3,11 @@ package com.lemnt.product.application.product.service;
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.product.domain.product.gateway.*;
 import com.lemnt.product.domain.product.model.*;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
@@ -55,17 +58,36 @@ public class ProductCatalogService {
         return spu(saved.id());
     }
 
-    /**
-     * 按 SPU 原子保存完整 SKU 集合；既有 SKU 可用库存必须通过独立库存调整命令。
-     */
+    /** 按 SPU 原子保存完整 SKU 集合；既有 SKU 可用库存必须通过独立库存调整命令。 */
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateSpu(ProductSpu input) {
+    public boolean updateSpu(ProductSpu input, Long expectedVersion, List<Long> removedSkuIds) {
         var value = resolveProperties(input);
         var original = productSpuGateway.lockSpu(value.id());
         if (original == null || "DELETED".equals(original.status())) {
             throw new IllegalArgumentException("商品不存在");
         }
+        if (!Set.of("ON_SHELF", "OFF_SHELF").contains(original.status())) {
+            throw new ServiceException("商品状态已变化，请重新读取后编辑", 409);
+        }
+        if (expectedVersion == null || !expectedVersion.equals(original.editVersion())) {
+            throw new ServiceException("商品已被修改，请重新读取后编辑", 409);
+        }
         var existing = productSkuGateway.catalogSkus(value.id());
+        var retainedIds =
+                value.skus().stream()
+                        .map(ProductSku::id)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet());
+        var actualRemovals =
+                existing.stream()
+                        .map(ProductSku::id)
+                        .filter(id -> !retainedIds.contains(id))
+                        .collect(Collectors.toSet());
+        if (removedSkuIds == null
+                || new HashSet<>(removedSkuIds).size() != removedSkuIds.size()
+                || !actualRemovals.equals(new HashSet<>(removedSkuIds))) {
+            throw new ServiceException("SKU 移除清单已变化，请重新读取并确认", 409);
+        }
         var previous = existing.stream().collect(Collectors.toMap(ProductSku::id, sku -> sku));
         var rows = value.skus().stream().map(sku -> sku.resolveDisplay(previous.get(sku.id()))).toList();
         // 内部历史调用未携带经营字段时保留原配置；HTTP编辑请求要求显式填写。
@@ -195,16 +217,19 @@ public class ProductCatalogService {
                 if (stockReservationGateway.hasActive(old.id())) {
                     throw new IllegalStateException("SKU仍有库存预占，不能移除");
                 }
-                productSkuGateway.deleteSku(old.id());
+                if (!productSkuGateway.deleteSku(old.id())) {
+                    throw new IllegalStateException("SKU 移除失败");
+                }
             }
         }
-        return productSpuGateway.updateSpu(value);
+        if (!productSpuGateway.updateSpu(value, expectedVersion)) {
+            throw new ServiceException("商品已被修改，请重新读取后编辑", 409);
+        }
+        return true;
     }
 
-    /**
-     * 组合商品主体、SKU 和属性。
-     */
-    @Transactional(readOnly = true)
+    /** 组合商品主体、SKU 和属性。 */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ProductSpu spu(Long id) {
         var value = productSpuGateway.findSpu(id);
         if (value == null || "DELETED".equals(value.status())) {
@@ -264,7 +289,10 @@ public class ProductCatalogService {
                 value.virtualSalesCount(),
                 value.specType(),
                 value.giveIntegral(),
-                value.subCommissionType());
+                value.subCommissionType(),
+                value.salesCount(),
+                value.createTime(),
+                value.editVersion());
     }
 
     private ProductSku withProperties(ProductSku value, List<ProductSkuSpec> specs) {

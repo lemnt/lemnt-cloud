@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -52,6 +53,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                         Wrappers.lambdaUpdate(ProductSpuDO.class)
                                 .eq(ProductSpuDO::getId, id)
                                 .eq(ProductSpuDO::getStatus, expected)
+                                .setIncrBy(ProductSpuDO::getEditVersion, 1)
                                 .set(ProductSpuDO::getStatus, target))
                 == 1;
     }
@@ -144,11 +146,13 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
     }
 
     @Override
-    public boolean updateSpu(ProductSpu value) {
+    public boolean updateSpu(ProductSpu value, Long expectedVersion) {
         var row = ProductCatalogConverter.spu(value);
         return productSpuMapper.update(
                         null,
                         Wrappers.<ProductSpuDO>lambdaUpdate()
+                                .eq(ProductSpuDO::getEditVersion, expectedVersion)
+                                .setIncrBy(ProductSpuDO::getEditVersion, 1)
                                 .set(ProductSpuDO::getName, row.getName())
                                 .set(
                                         row.getKeyword() != null,
@@ -200,6 +204,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                                 .eq(ProductSpuDO::getId, id)
                                 .eq(ProductSpuDO::getCategoryId, expectedCategoryId)
                                 .in(ProductSpuDO::getStatus, "ON_SHELF", "OFF_SHELF")
+                                .setIncrBy(ProductSpuDO::getEditVersion, 1)
                                 .set(ProductSpuDO::getCategoryId, targetCategoryId))
                 == 1;
     }
@@ -209,6 +214,7 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
         return productSpuMapper.update(
                         null,
                         Wrappers.<ProductSpuDO>lambdaUpdate()
+                                .setIncrBy(ProductSpuDO::getEditVersion, 1)
                                 .set(ProductSpuDO::getStatus, (onShelf ? "ON_SHELF" : "OFF_SHELF"))
                                 .eq(ProductSpuDO::getId, id)
                                 .in(ProductSpuDO::getStatus, "ON_SHELF", "OFF_SHELF"))
@@ -314,6 +320,18 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
     @Override
     public boolean visible(Long id) {
         return productSpuMapper.visible(id) != null;
+    }
+
+    @Override
+    public boolean purchaseEnabled(Long id) {
+        return productSpuMapper.purchaseEnabled(id);
+    }
+
+    @Override
+    public Map<Long, BigDecimal> publicPrices(List<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return productSpuMapper.publicPrices(ids).stream()
+                .collect(Collectors.toMap(row -> row.getId(), row -> row.getMinPrice()));
     }
 
     /** 统一商品列表、状态统计和选择查询的过滤条件。 */

@@ -1,14 +1,15 @@
+import { useState } from 'react';
 import { Alert, Button, Result, Spin } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminEditPage } from '@/shared/components/AdminEditPage';
 import { useAdminListPath } from '@/shared/hooks/useAdminPageBreadcrumb';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail } from '../api/catalogApi';
 import { catalogKeys } from '../hooks/catalogKeys';
-import { initialSpuValues, SpuEditor } from '../components/SpuEditor';
+import { createProductDraftNo, initialSpuValues, SpuEditor } from '../components/SpuEditor';
 
-function EditorRoute({ id }: { id?: string }) {
+function EditorRoute({ id, draftRequestNo }: { id?: string; draftRequestNo?: string }) {
   const navigate = useNavigate();
   const listPath = useAdminListPath('/mall/spu');
   const { can } = usePermission();
@@ -59,6 +60,12 @@ function EditorRoute({ id }: { id?: string }) {
         />
       </AdminEditPage>
     );
+  if (id !== undefined && detail.data && detail.data.editVersion == null)
+    return (
+      <AdminEditPage title={title} onBack={back}>
+        <Alert type="error" title="商品服务缺少编辑版本，请同步升级后重新打开页面" />
+      </AdminEditPage>
+    );
   if (detail.data?.status === 'RECYCLED')
     return (
       <AdminEditPage title={title} onBack={back}>
@@ -75,11 +82,38 @@ function EditorRoute({ id }: { id?: string }) {
       </AdminEditPage>
     );
   }
-  return <SpuEditor value={detail.data} initial={initial} onBack={back} />;
+  return (
+    <SpuEditor
+      value={detail.data}
+      initial={initial}
+      onBack={back}
+      draftRequestNo={draftRequestNo}
+    />
+  );
+}
+
+// 首次进新增页先固定草稿编号，刷新原页面也能安全重试，不缓存商品表单内容。
+function NewDraftRedirect() {
+  const [params] = useSearchParams();
+  const location = useLocation();
+  const [draft] = useState(createProductDraftNo);
+  const next = new URLSearchParams(params);
+  next.set('draft', draft);
+  return (
+    <Navigate
+      replace
+      to={{ pathname: location.pathname, search: '?' + next.toString() }}
+      state={location.state}
+    />
+  );
 }
 
 export default function SpuEditPage() {
   const [params] = useSearchParams();
   const id = params.get('id') ?? undefined;
-  return <EditorRoute key={id ?? 'new'} id={id} />;
+  const draft = params.get('draft') ?? undefined;
+  if (id === undefined && (draft == null || !/^[a-f0-9]{32}$/.test(draft))) {
+    return <NewDraftRedirect />;
+  }
+  return <EditorRoute key={id ?? draft} id={id} draftRequestNo={draft} />;
 }

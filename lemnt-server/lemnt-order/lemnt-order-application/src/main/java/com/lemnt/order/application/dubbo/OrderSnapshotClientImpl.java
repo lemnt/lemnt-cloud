@@ -81,7 +81,7 @@ public class OrderSnapshotClientImpl implements OrderSnapshotClient {
                                         new OrderPromotionResourcesDTO.Line(
                                                 l.spuId(), l.skuId(), l.quantity()))
                         .toList(),
-                v.status());
+                v.status(), v.activityPrice());
     }
 
     public FrozenRefundDTO prepareRefund(String no, Long operator) {

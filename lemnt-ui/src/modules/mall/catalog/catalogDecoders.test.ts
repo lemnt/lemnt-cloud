@@ -160,3 +160,11 @@ it('保留真实净销量 0 和创建日期，旧记录未知而不是零', () =
   });
   expect(() => decodeSpu({ ...row, salesCount: '0' })).toThrow();
 });
+
+it('编辑版本保留长整数并允许初始零版本', async () => {
+  const { decodeEditVersion } = await import('./catalogDecoders');
+  expect(decodeEditVersion(0)).toBe('0');
+  expect(decodeEditVersion('9223372036854775806')).toBe('9223372036854775806');
+  expect(() => decodeEditVersion(Number.MAX_SAFE_INTEGER + 1)).toThrow();
+  expect(() => decodeEditVersion(-1)).toThrow();
+});

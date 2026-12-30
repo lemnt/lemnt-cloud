@@ -1,6 +1,7 @@
 package com.lemnt.pay.application.payment.service;
 
 import com.lemnt.common.core.exception.ServiceException;
+import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelCloseGateway;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
@@ -21,6 +22,7 @@ public class PaymentAttemptService {
     private final TradePaymentGateway payments;
     private final PaymentChannelGateway channels;
     private final PaymentChannelCloseGateway closeChannel;
+    private final PayChannelConfigGateway configurations;
 
     /** 获取原尝试的预支付参数，到期后等待渠道关单再重试。 */
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
@@ -34,7 +36,12 @@ public class PaymentAttemptService {
                 || expired(current)) {
             throw new ServiceException("支付尝试已结束或过期，请稍后刷新支付状态", 400);
         }
-        return channels.prepay(current, config, openId);
+        var latest = configurations.lock(config.id());
+        if (latest == null || !current.channel().equals(latest.code())
+                || !Integer.valueOf(0).equals(latest.status())) {
+            throw new ServiceException("支付渠道未启用", 400);
+        }
+        return channels.prepay(current, latest, openId);
     }
 
     /** 只关闭渠道明确确认关闭的待支付尝试。 */

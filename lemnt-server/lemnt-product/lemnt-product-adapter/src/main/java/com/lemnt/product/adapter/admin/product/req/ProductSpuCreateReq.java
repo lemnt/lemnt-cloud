@@ -1,17 +1,20 @@
 package com.lemnt.product.adapter.admin.product.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.io.Serializable;
 import java.util.List;
 
-/**
- * 商品SPU创建请求。
- */
+/** 商品SPU创建请求。 */
 @Schema(description = "ProductSpuCreateReq")
 public record ProductSpuCreateReq(
+        @Schema(description = "创建请求编号，同一草稿重试必须复用")
+                @NotBlank
+                @Pattern(regexp = "[A-Za-z0-9_-]{1,40}")
+                String requestNo,
         @Schema(description = "SPU编码") @Size(max = 64) String code,
         @Schema(description = "商品名称") @NotBlank @Size(max = 200) String name,
         @Schema(description = "分类编号") @NotNull @Positive Long categoryId,

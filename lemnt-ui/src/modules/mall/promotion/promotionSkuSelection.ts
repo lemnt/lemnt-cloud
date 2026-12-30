@@ -10,6 +10,7 @@ export interface PromotionSkuRow {
   point?: number;
   price?: string;
   stock?: number;
+  expectedStock?: number;
   discountType?: 'PRICE' | 'PERCENT';
   discountPrice?: string | null;
   discountRate?: string;

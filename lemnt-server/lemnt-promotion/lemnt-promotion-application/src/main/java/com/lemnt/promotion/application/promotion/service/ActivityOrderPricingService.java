@@ -100,7 +100,7 @@ public class ActivityOrderPricingService {
                     require(activityId != null && activityId > 0, "秒杀活动编号不能为空");
                     price =
                             seckillStockService
-                                    .validateJoin(activityId, line.skuId(), line.quantity())
+                                    .validateMemberJoin(cmd.memberId(), activityId, line.skuId(), line.quantity())
                                     .seckillPrice();
                 }
                 case "COMBINATION" -> {

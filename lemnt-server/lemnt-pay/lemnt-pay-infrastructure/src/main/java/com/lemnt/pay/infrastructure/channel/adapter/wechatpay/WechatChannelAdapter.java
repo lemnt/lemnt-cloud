@@ -192,7 +192,7 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
         if (!refund.refundNo().equals(value.outRefundNo())) {
             throw new IllegalStateException("微信退款单号与本地退款单不一致");
         }
-        if (value.outTradeNo() != null && !payment.paymentNo().equals(value.outTradeNo())) {
+        if (!payment.paymentNo().equals(value.outTradeNo()) || !text(value.refundId())) {
             throw new IllegalStateException("微信退款绑定的原支付单不一致");
         }
         if (value.refundAmount() == null || value.refundAmount().compareTo(refund.amount()) != 0) {
@@ -214,7 +214,9 @@ public class WechatChannelAdapter implements AbstractChannelAdapter {
         return switch (status) {
             case SUCCESS -> "SUCCESS";
             case PROCESSING -> "WAITING";
-            case FAILED -> "FAILED";
+            case CLOSED -> "FAILED";
+            // ABNORMAL 需要人工核对，绝不能视作可安全重试的终态。
+            case ABNORMAL, FAILED -> "WAITING";
         };
     }
 

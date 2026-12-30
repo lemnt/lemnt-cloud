@@ -98,6 +98,21 @@ CREATE TABLE IF NOT EXISTS promotion_seckill_activity (
     CONSTRAINT chk_seckill_activity_stock CHECK(stock>=0 AND total_stock>=0 AND stock<=total_stock)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '秒杀活动';
 
+CREATE TABLE IF NOT EXISTS promotion_seckill_quota_ready (
+    activity_id BIGINT NOT NULL PRIMARY KEY COMMENT '已初始化且历史限购经过对账的活动',
+    create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '秒杀限购升级准入标记';
+
+CREATE TABLE IF NOT EXISTS promotion_seckill_quota (
+    order_no VARCHAR(40) NOT NULL PRIMARY KEY COMMENT '原交易订单号',
+    activity_id BIGINT NOT NULL COMMENT '秒杀活动编号',
+    member_id BIGINT NOT NULL COMMENT '会员编号',
+    quantity INT NOT NULL COMMENT '原订单冻结数量',
+    released TINYINT(1) NOT NULL DEFAULT 0 COMMENT '未付款关单已释放',
+    KEY idx_seckill_quota_member(activity_id,member_id,released),
+    CONSTRAINT chk_seckill_quota_quantity CHECK(quantity>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '秒杀累计限购的订单级冻结凭证';
+
 CREATE TABLE IF NOT EXISTS promotion_combination_activity (
     id BIGINT NOT NULL PRIMARY KEY COMMENT '主键编号',
     name VARCHAR(100) NOT NULL COMMENT '名称',
@@ -130,7 +145,7 @@ CREATE TABLE IF NOT EXISTS promotion_combination_record (
     nickname VARCHAR(100) NULL COMMENT '会员昵称',
     avatar VARCHAR(1024) NULL COMMENT '头像地址',
     head_id BIGINT NOT NULL COMMENT '团长拼团记录编号，0表示团长本人',
-    status INT NOT NULL DEFAULT 0 COMMENT '拼团状态：0进行中、1成功、2失败',
+    status INT NOT NULL DEFAULT 0 COMMENT '拼团状态：0进行中、1成功、2失败、3待付冻结',
     order_id BIGINT NULL COMMENT '交易订单主键编号',
     user_size INT NOT NULL COMMENT '拼团成团所需人数',
     user_count INT NOT NULL DEFAULT 1 COMMENT '当前参团人数',
@@ -142,7 +157,8 @@ CREATE TABLE IF NOT EXISTS promotion_combination_record (
     KEY idx_combination_record_activity(activity_id,status),
     KEY idx_combination_record_expire(head_id,status,expire_time),
     KEY idx_combination_record_sweep(status,expire_time),
-    CONSTRAINT chk_combination_record_status CHECK(status IN (0,1,2)),
+    UNIQUE KEY uk_combination_record_order(order_id),
+    CONSTRAINT chk_combination_record_status CHECK(status IN (0,1,2,3)),
     CONSTRAINT chk_combination_record_count CHECK(count>0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '拼团参与记录';
 

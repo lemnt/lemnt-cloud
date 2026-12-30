@@ -12,6 +12,7 @@ import com.lemnt.promotion.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.promotion.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.promotion.domain.product.model.ProductSku;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillActivityGateway;
+import com.lemnt.promotion.domain.promotion.gateway.SeckillQuotaGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillConfigGateway;
 import com.lemnt.promotion.domain.promotion.gateway.SeckillProductGateway;
 import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
@@ -20,6 +21,7 @@ import com.lemnt.promotion.domain.promotion.model.SeckillFilter;
 import com.lemnt.promotion.domain.promotion.model.SeckillProduct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,13 +38,15 @@ import java.util.stream.Collectors;
  */
 @Component
 @RequiredArgsConstructor
-@Transactional(rollbackFor = Exception.class)
+@Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
 public class SeckillActivityManagementService {
     private final SeckillActivityGateway activities;
     private final SeckillConfigGateway configs;
     private final SeckillProductGateway products;
     private final ProductSpuGateway spus;
     private final ProductSkuGateway skus;
+
+    private final SeckillQuotaGateway quotas;
 
     private void require(boolean condition, String message) {
         if (!condition) {
@@ -104,7 +108,7 @@ public class SeckillActivityManagementService {
                             start,
                             end));
         }
-        require(result.stream().mapToInt(SeckillProduct::stock).sum() > 0, "秒杀库存合计必须大于零");
+        require(activityId != null || ActivityStockUpdate.sum(result.stream().map(SeckillProduct::stock).toList()) > 0, "秒杀库存合计必须大于零");
 
         var conflicts =
                 activities.enabled().stream()
@@ -134,7 +138,7 @@ public class SeckillActivityManagementService {
     }
 
     private static int sum(List<SeckillProduct> values) {
-        return values.stream().mapToInt(SeckillProduct::stock).sum();
+        return ActivityStockUpdate.sum(values.stream().map(SeckillProduct::stock).toList());
     }
 
     public Long create(SeckillActivityCreateCmd cmd) {
@@ -173,11 +177,14 @@ public class SeckillActivityManagementService {
                                 stock,
                                 stock));
         products.replace(saved.id(), lines.stream().map(line -> copy(line, saved.id())).toList());
+        quotas.markReady(saved.id());
         return saved.id();
     }
 
     public Boolean update(SeckillActivityUpdateCmd cmd) {
-        var current = activity(cmd.id());
+        var current = activities.lockById(cmd.id());
+        require(current != null, "活动不存在");
+        require(Objects.equals(current.spuId(), cmd.spuId()), "已建活动不能更换商品");
         require(Objects.equals(current.status(), 0), "活动已关闭，不能修改");
         validateActivity(
                 cmd.spuId(),
@@ -196,9 +203,20 @@ public class SeckillActivityManagementService {
                         cmd.products(),
                         cmd.startTime(),
                         cmd.endTime());
-        var stock = sum(lines);
-        // 源站仅在库存增加时更新总库存，避免修改活动造成总库存回退。
-        var totalStock = stock > current.totalStock() ? stock : current.totalStock();
+        var old = products.byActivityId(cmd.id()).stream()
+                .collect(Collectors.toMap(SeckillProduct::skuId, SeckillProduct::stock));
+        var expected = cmd.products().stream().collect(Collectors.toMap(
+                SeckillProductCmd::skuId, value -> value));
+        // 已有SKU不能直接移除：在途订单及退款仍须回补到原活动商品。
+        require(expected.keySet().containsAll(old.keySet()), "已有活动SKU不能删除；可将可用库存调整为零");
+        lines = lines.stream().map(line -> {
+            var input = expected.get(line.skuId());
+            int stock = ActivityStockUpdate.resolve(old.get(line.skuId()), input.stock(), input.expectedStock());
+            return new SeckillProduct(null, line.activityId(), line.configIds(), line.spuId(), line.skuId(),
+                                        line.seckillPrice(), stock, line.activityStatus(), line.activityStartTime(), line.activityEndTime());
+        }).toList();
+        int stock = ActivityStockUpdate.sum(lines.stream().map(SeckillProduct::stock).toList());
+        var totalStock = ActivityStockUpdate.total(current.stock(), current.totalStock(), stock);
         activities.save(
                 new SeckillActivity(
                         cmd.id(),
