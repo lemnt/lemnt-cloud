@@ -6,18 +6,19 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductCommentGateway;
 import com.lemnt.product.domain.product.model.ProductComment;
+import com.lemnt.product.domain.product.model.ProductCommentCounts;
 import com.lemnt.product.domain.product.model.ProductCommentFilter;
 import com.lemnt.product.domain.product.model.ProductCommentOrderLink;
 import com.lemnt.product.domain.product.model.ProductPublicCommentFilter;
 import com.lemnt.product.infrastructure.product.converter.ProductCommentConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductCommentDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductCommentMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
-/**
- * 商品评价表存储实现。
- */
+/** 商品评价表存储实现。 */
 @Component
 @RequiredArgsConstructor
 public class ProductCommentGatewayImpl implements ProductCommentGateway {
@@ -76,73 +77,23 @@ public class ProductCommentGatewayImpl implements ProductCommentGateway {
     @Override
     public PageResult<ProductComment> page(ProductCommentFilter filter) {
         var page =
-                productCommentMapper.selectPage(
-                        new Page<>(filter.pageNum(), filter.pageSize()),
-                        Wrappers.lambdaQuery(ProductCommentDO.class)
-                                .eq(
-                                        filter.spuId() != null,
-                                        ProductCommentDO::getSpuId,
-                                        filter.spuId())
-                                .eq(
-                                        filter.memberId() != null,
-                                        ProductCommentDO::getMemberId,
-                                        filter.memberId())
-                                .eq(
-                                        filter.score() != null,
-                                        ProductCommentDO::getScore,
-                                        filter.score())
-                                .eq(
-                                        filter.visible() != null,
-                                        ProductCommentDO::getVisible,
-                                        filter.visible())
-                                .eq(
-                                        filter.replied() != null,
-                                        ProductCommentDO::getReplyStatus,
-                                        filter.replied())
-                                .like(
-                                        filter.userNickname() != null,
-                                        ProductCommentDO::getUserNickname,
-                                        filter.userNickname())
-                                .eq(
-                                        filter.orderId() != null,
-                                        ProductCommentDO::getOrderId,
-                                        filter.orderId())
-                                .eq(
-                                        filter.orderNo() != null,
-                                        ProductCommentDO::getOrderNo,
-                                        filter.orderNo())
-                                .like(
-                                        filter.spuName() != null,
-                                        ProductCommentDO::getSpuName,
-                                        filter.spuName())
-                                .ge(
-                                        filter.createTimeStart() != null,
-                                        ProductCommentDO::getCreateTime,
-                                        filter.createTimeStart())
-                                .le(
-                                        filter.createTimeEnd() != null,
-                                        ProductCommentDO::getCreateTime,
-                                        filter.createTimeEnd())
-                                .orderByDesc(ProductCommentDO::getId));
+                productCommentMapper.adminPage(
+                        new Page<>(filter.pageNum(), filter.pageSize()), filter);
         return PageResult.of(
                 page.getRecords().stream().map(ProductCommentConverter::toModel).toList(),
                 page.getTotal());
     }
 
     @Override
+    public ProductCommentCounts countVisible(Long spuId) {
+        return productCommentMapper.countVisible(spuId);
+    }
+
+    @Override
     public PageResult<ProductComment> pageVisible(ProductPublicCommentFilter filter) {
-        var query =
-                Wrappers.lambdaQuery(ProductCommentDO.class)
-                        .eq(ProductCommentDO::getSpuId, filter.spuId())
-                        .eq(ProductCommentDO::getVisible, true)
-                        .ge(filter.type() == 1, ProductCommentDO::getScore, 4)
-                        .eq(filter.type() == 2, ProductCommentDO::getScore, 3)
-                        .lt(filter.type() == 3, ProductCommentDO::getScore, 3)
-                        .orderByDesc(ProductCommentDO::getCreateTime)
-                        .orderByDesc(ProductCommentDO::getId);
         var result =
-                productCommentMapper.selectPage(
-                        new Page<>(filter.pageNum(), filter.pageSize()), query);
+                productCommentMapper.visiblePage(
+                        new Page<>(filter.pageNum(), filter.pageSize()), filter);
         return PageResult.of(
                 result.getRecords().stream().map(ProductCommentConverter::toModel).toList(),
                 result.getTotal());

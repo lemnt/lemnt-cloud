@@ -126,6 +126,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         }
         return method == HttpMethod.GET
                 && (path.equals("/app/comments")
+                        || path.equals("/app/comments/summary")
                         || path.equals("/app/categories")
                         || path.equals("/app/products")
                         || path.equals("/mall/app/banners")

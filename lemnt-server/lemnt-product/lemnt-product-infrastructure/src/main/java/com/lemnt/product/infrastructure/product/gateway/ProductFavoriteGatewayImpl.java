@@ -2,17 +2,19 @@ package com.lemnt.product.infrastructure.product.gateway;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.product.domain.product.gateway.ProductFavoriteGateway;
 import com.lemnt.product.domain.product.model.ProductFavorite;
 import com.lemnt.product.infrastructure.product.dataobject.ProductFavoriteDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductFavoriteMapper;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
-/**
- * mall_product_favorite持久化，仅通过BaseMapper与Lambda读写。
- */
+/** mall_product_favorite持久化，仅通过BaseMapper与Lambda读写。 */
 @Component
 @RequiredArgsConstructor
 public class ProductFavoriteGatewayImpl implements ProductFavoriteGateway {
@@ -30,7 +32,12 @@ public class ProductFavoriteGatewayImpl implements ProductFavoriteGateway {
     @Override
     public ProductFavorite save(Long userId, Long spuId) {
         var row = new ProductFavoriteDO().setUserId(userId).setSpuId(spuId);
-        mapper.insert(row);
+        try {
+            mapper.insert(row);
+        } catch (DuplicateKeyException duplicate) {
+            // 其他写入方并发落库时仍沿用“已收藏”合同。
+            throw new ServiceException("商品已收藏", 409);
+        }
         return model(mapper.selectById(row.getId()));
     }
 

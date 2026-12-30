@@ -2,6 +2,7 @@ package com.lemnt.product.domain.product.gateway;
 
 import com.lemnt.product.domain.product.model.ProductCatalogFilter;
 import com.lemnt.product.domain.product.model.ProductCatalogPage;
+import com.lemnt.product.domain.product.model.ProductRelationSpu;
 import com.lemnt.product.domain.product.model.ProductSpu;
 import com.lemnt.product.domain.product.model.ProductSpuStatusCount;
 import com.lemnt.product.domain.product.model.StoreFilter;
@@ -68,6 +69,8 @@ public interface ProductSpuGateway {
     boolean visible(Long id);
 
     boolean purchaseEnabled(Long id);
+
+    Map<Long, ProductRelationSpu> publicRelations(List<Long> ids);
 
     Map<Long, BigDecimal> publicPrices(List<Long> ids);
 }

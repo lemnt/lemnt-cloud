@@ -16,11 +16,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-/**
- * 商品收藏应用编排，网关认证后按会员隔离数据。
- */
+/** 商品收藏应用编排，网关认证后按会员隔离数据。 */
 @Component
 @RequiredArgsConstructor
 public class ProductFavoriteService {
@@ -28,23 +25,22 @@ public class ProductFavoriteService {
     private final MemberLockGateway locks;
     private final ProductSpuGateway spus;
 
-    /**
-     * 重复收藏按源项目报已存在，复用基础会员锁覆盖事务。
-     */
+    /** 重复收藏按源项目报已存在，复用基础会员锁覆盖事务。 */
     @Transactional(rollbackFor = Exception.class)
     public Long create(ProductFavoriteCreateCmd cmd) {
         member(cmd.userId());
         ProductCatalogValidation.id(cmd.spuId());
         locks.lockMember(cmd.userId());
+        if (!spus.visible(cmd.spuId())) {
+            throw new ServiceException("商品不存在或已下架", 404);
+        }
         if (gateway.find(cmd.userId(), cmd.spuId()) != null) {
             throw new ServiceException("商品已收藏", 409);
         }
         return gateway.save(cmd.userId(), cmd.spuId()).id();
     }
 
-    /**
-     * 删除始终同时匹配会员和SPU。
-     */
+    /** 删除始终同时匹配会员和SPU。 */
     @Transactional(rollbackFor = Exception.class)
     public boolean remove(Long userId, Long spuId) {
         member(userId);
@@ -56,28 +52,23 @@ public class ProductFavoriteService {
         return true;
     }
 
-    /**
-     * 读取状态供写入结果不确定时核验。
-     */
+    /** 读取状态供写入结果不确定时核验。 */
     public boolean exists(Long userId, Long spuId) {
         member(userId);
         ProductCatalogValidation.id(spuId);
         return gateway.find(userId, spuId) != null;
     }
 
-    /**
-     * 本人收藏数量。
-     */
+    /** 本人收藏数量。 */
     public long count(Long userId) {
         member(userId);
         return gateway.count(userId);
     }
 
-    /**
-     * 查询范围由受保护适配层提供；批量补充商品资料，不制造缺失价格。
-     */
+    /** 查询范围由受保护适配层提供；批量补充商品资料，不制造缺失价格。 */
     @Transactional(readOnly = true)
     public PageResult<ProductFavoriteDTO> page(ProductFavoritePageQry qry) {
+        if (qry.memberView()) member(qry.userId());
         if (qry.userId() != null) {
             member(qry.userId());
         }
@@ -92,10 +83,7 @@ public class ProductFavoriteService {
             return PageResult.of(List.of(), page.getTotal());
         }
         var ids = page.getRecords().stream().map(value -> value.spuId()).distinct().toList();
-        var products =
-                spus.findSpus(ids).stream()
-                        .collect(Collectors.toMap(value -> value.id(), value -> value));
-        var prices = spus.publicPrices(ids);
+        var products = ProductRelationProjection.load(spus, ids, qry.memberView());
         return PageResult.of(
                 page.getRecords().stream()
                         .map(
@@ -107,7 +95,7 @@ public class ProductFavoriteService {
                                             value.spuId(),
                                             product == null ? null : product.name(),
                                             product == null ? null : product.image(),
-                                            product == null ? null : prices.get(value.spuId()),
+                                            product == null ? null : product.price(),
                                             value.createTime());
                                 })
                         .toList(),

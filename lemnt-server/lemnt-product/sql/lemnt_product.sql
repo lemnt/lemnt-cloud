@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS product_favorite (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_by VARCHAR(64) NULL COMMENT '修改人',
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+    active_spu_id BIGINT GENERATED ALWAYS AS (CASE WHEN deleted=FALSE THEN spu_id END) VIRTUAL,
+    UNIQUE KEY uk_favorite_active_member_spu (user_id, active_spu_id),
     KEY idx_favorite_user_spu(user_id,spu_id,deleted),
     KEY idx_favorite_user_latest(user_id,deleted,id),
     KEY idx_favorite_spu(spu_id,id)
@@ -82,6 +84,8 @@ CREATE TABLE IF NOT EXISTS product_browse_history (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_by VARCHAR(64) NULL COMMENT '修改人',
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+    active_spu_id BIGINT GENERATED ALWAYS AS (CASE WHEN deleted=FALSE THEN spu_id END) VIRTUAL,
+    UNIQUE KEY uk_history_active_member_spu (user_id, active_spu_id),
     KEY idx_history_user_spu(user_id,spu_id,deleted),
     KEY idx_history_user_latest(user_id,deleted,id),
     KEY idx_history_spu(spu_id,id)

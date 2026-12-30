@@ -434,6 +434,7 @@ spring:
                     _genkey_29: /spus/simple
                     _genkey_30: /spus/{id}
                     _genkey_31: /spec-values/summaries
+                    _genkey_32: /app/comments/summary
             - id: commerce-product-options
               uri: lb://lemnt-product
               order: -8
@@ -484,6 +485,7 @@ spring:
                     _genkey_38: /spus/{id}/category
                     _genkey_39: /spus/{id}/stock-adjustments/{skuId}
                     _genkey_40: /spec-values/summaries
+                    _genkey_41: /app/comments/summary
             - id: commerce-product-post
               uri: lb://lemnt-product
               order: -8

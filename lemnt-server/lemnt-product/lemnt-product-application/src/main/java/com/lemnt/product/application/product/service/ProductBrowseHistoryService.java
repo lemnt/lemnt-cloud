@@ -16,11 +16,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-/**
- * 浏览足迹应用编排，网关认证后按会员隔离数据。
- */
+/** 浏览足迹应用编排，网关认证后按会员隔离数据。 */
 @Component
 @RequiredArgsConstructor
 public class ProductBrowseHistoryService {
@@ -28,21 +25,20 @@ public class ProductBrowseHistoryService {
     private final MemberLockGateway locks;
     private final ProductSpuGateway spuGateway;
 
-    /**
-     * 浏览重排/裁剪必须在同一个会员锁事务内。
-     */
+    /** 浏览重排/裁剪必须在同一个会员锁事务内。 */
     @Transactional(rollbackFor = Exception.class)
     public boolean create(ProductBrowseHistoryCreateCmd cmd) {
         member(cmd.userId());
         ProductCatalogValidation.id(cmd.spuId());
         locks.lockMember(cmd.userId());
+        if (!spuGateway.visible(cmd.spuId())) {
+            throw new ServiceException("商品不存在或已下架", 404);
+        }
         gateway.record(cmd.userId(), cmd.spuId());
         return true;
     }
 
-    /**
-     * 批量删除仅隐藏本人，空数组不允许隐式清空。
-     */
+    /** 批量删除仅隐藏本人，空数组不允许隐式清空。 */
     @Transactional(rollbackFor = Exception.class)
     public boolean hide(Long userId, List<Long> spuIds) {
         member(userId);
@@ -57,9 +53,7 @@ public class ProductBrowseHistoryService {
         return true;
     }
 
-    /**
-     * 显式清空，只隐藏本人记录。
-     */
+    /** 显式清空，只隐藏本人记录。 */
     @Transactional(rollbackFor = Exception.class)
     public boolean clear(Long userId) {
         member(userId);
@@ -68,11 +62,10 @@ public class ProductBrowseHistoryService {
         return true;
     }
 
-    /**
-     * 查询范围由受保护适配层提供；批量补充商品资料，不制造缺失价格。
-     */
+    /** 查询范围由受保护适配层提供；批量补充商品资料，不制造缺失价格。 */
     @Transactional(readOnly = true)
     public PageResult<ProductBrowseHistoryDTO> page(ProductBrowseHistoryPageQry qry) {
+        if (qry.memberView()) member(qry.userId());
         if (qry.pageNum() < 1
                 || qry.pageSize() < 1
                 || qry.pageSize() > 100
@@ -91,10 +84,7 @@ public class ProductBrowseHistoryService {
             return PageResult.of(List.of(), page.getTotal());
         }
         var ids = page.getRecords().stream().map(value -> value.spuId()).distinct().toList();
-        var products =
-                spuGateway.findSpus(ids).stream()
-                        .collect(Collectors.toMap(value -> value.id(), value -> value));
-        var prices = spuGateway.publicPrices(ids);
+        var products = ProductRelationProjection.load(spuGateway, ids, qry.memberView());
         return PageResult.of(
                 page.getRecords().stream()
                         .map(
@@ -106,7 +96,7 @@ public class ProductBrowseHistoryService {
                                             value.spuId(),
                                             product == null ? null : product.name(),
                                             product == null ? null : product.image(),
-                                            product == null ? null : prices.get(value.spuId()),
+                                            product == null ? null : product.price(),
                                             value.userDeleted(),
                                             value.createTime());
                                 })

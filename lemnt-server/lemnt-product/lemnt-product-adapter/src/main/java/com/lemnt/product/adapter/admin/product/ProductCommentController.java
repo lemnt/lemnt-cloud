@@ -11,18 +11,19 @@ import com.lemnt.product.adapter.admin.product.req.ProductCommentReplyReq;
 import com.lemnt.product.adapter.admin.product.req.ProductCommentSelfCreateReq;
 import com.lemnt.product.adapter.admin.product.req.ProductCommentVisibleReq;
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.cmd.ProductCommentSelfCreateCmd;
 import com.lemnt.product.application.product.executor.*;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
 
-/**
- * 后台商品评价管理。
- */
+/** 后台商品评价管理。 */
 @Tag(name = "商品评价管理")
 @RestController
 @RequestMapping("/comments")
@@ -34,11 +35,9 @@ public class ProductCommentController {
     private final ProductCommentReplyCmdExe commentReplyCmdExe;
     private final ProductCommentVisibleCmdExe commentVisibleCmdExe;
 
-    /**
-     * 后台自评没有会员购买关系，不进入交易评价编排。
-     */
+    /** 后台自评没有会员购买关系，不进入交易评价编排。 */
     @PostMapping
-    @Operation(summary = "添加后台自评")
+    @Operation(summary = "旧后台自评入口（已停用，不再写入）", deprecated = true)
     @RequiresPermissions("product:comment:create")
     public R<ProductCommentSelfCreateRes> create(
             @Valid @RequestBody ProductCommentSelfCreateReq req) {
@@ -55,9 +54,7 @@ public class ProductCommentController {
         return R.ok(new ProductCommentSelfCreateRes(id));
     }
 
-    /**
-     * 分页查询含隐藏内容的后台评价。
-     */
+    /** 分页查询含隐藏内容的后台评价。 */
     @GetMapping
     @Operation(summary = "商品评价分页")
     @RequiresPermissions("product:comment:list")
@@ -68,9 +65,7 @@ public class ProductCommentController {
                 value.getTotal());
     }
 
-    /**
-     * 后台评价详情。
-     */
+    /** 后台评价详情。 */
     @GetMapping("/{id}")
     @Operation(summary = "商品评价详情")
     @RequiresPermissions("product:comment:query")
@@ -82,9 +77,7 @@ public class ProductCommentController {
         return R.ok(ProductCommentResConverter.detail(value));
     }
 
-    /**
-     * 商家回复只使用当前管理员身份。
-     */
+    /** 商家回复只使用当前管理员身份。 */
     @PutMapping("/{id}/reply")
     @Operation(summary = "商家回复评价")
     @RequiresPermissions("product:comment:reply")
@@ -97,9 +90,7 @@ public class ProductCommentController {
                                         id, SecurityUtils.getUserId(), req))));
     }
 
-    /**
-     * 设置显示或隐藏。
-     */
+    /** 设置显示或隐藏。 */
     @PutMapping("/{id}/visible")
     @Operation(summary = "显示或隐藏商品评价")
     @RequiresPermissions("product:comment:edit")

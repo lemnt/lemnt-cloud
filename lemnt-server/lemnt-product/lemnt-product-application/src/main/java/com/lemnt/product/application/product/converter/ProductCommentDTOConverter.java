@@ -3,15 +3,11 @@ package com.lemnt.product.application.product.converter;
 import com.lemnt.product.application.product.dto.ProductCommentDTO;
 import com.lemnt.product.domain.product.model.ProductComment;
 
-/**
- * 评价领域记录与应用输出转换。
- */
+/** 评价领域记录与应用输出转换。 */
 public final class ProductCommentDTOConverter {
     private ProductCommentDTOConverter() {}
 
-    /**
-     * 转换完整评价与商家回复。
-     */
+    /** 转换完整评价与商家回复。 */
     public static ProductCommentDTO toDTO(ProductComment value) {
         return value == null
                 ? null
@@ -23,7 +19,7 @@ public final class ProductCommentDTOConverter {
                         value.memberId(),
                         value.score(),
                         value.content(),
-                        value.visible(),
+                        value.visible() && value.buyerSourced(),
                         value.replyContent(),
                         value.replyUserId(),
                         value.replyTime(),
