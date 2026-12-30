@@ -74,6 +74,8 @@ public class OrderDetailQueryExe {
                                 .toList(),
                         FulfillmentDTOConverter.shipment(shipmentGateway.shipment(no)),
                         order.commentStatus(),
-                        order.finishTime());
+                        order.finishTime(),
+                        order.confirmedPaymentChannel(),
+                        order.paymentBookedAt());
     }
 }

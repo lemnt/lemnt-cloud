@@ -98,7 +98,9 @@ public class PaymentQueryClientImpl implements PaymentQueryClient {
                         value.channel(),
                         value.channelTradeNo(),
                         value.amount(),
-                        value.status());
+                        value.status(),
+                        value.memberId(),
+                        value.bookedAt());
     }
 
     @Override

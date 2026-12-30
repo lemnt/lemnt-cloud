@@ -323,6 +323,8 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         row.getExpiresAtEpochSecond(),
                         row.getNotifyUrl(),
                         row.getRefundNotifyUrl(),
-                        Boolean.TRUE.equals(row.getRefundNotifySnapshot()));
+                        Boolean.TRUE.equals(row.getRefundNotifySnapshot()),
+                        row.getMemberId(),
+                        row.getPaidTime());
     }
 }

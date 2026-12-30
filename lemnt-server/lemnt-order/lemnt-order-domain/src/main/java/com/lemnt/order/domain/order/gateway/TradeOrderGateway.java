@@ -50,7 +50,8 @@ public interface TradeOrderGateway {
     String confirmedPaymentNo(String orderNo);
 
     /** 与 PAID 状态同时保存资金单号，使用原订单锁和原应付金额核验。 */
-    boolean confirmPayment(String orderNo, String paymentNo, BigDecimal amount);
+    boolean confirmPayment(String orderNo, String paymentNo, BigDecimal amount,
+            String paymentChannel, LocalDateTime paymentBookedAt);
 
     /** 后台调价：仅把原金额改为新金额，调用方持有订单行锁。 */
     boolean updateTotalAmount(String orderNo, BigDecimal expected, BigDecimal next);

@@ -176,7 +176,8 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     }
 
     @Override
-    public boolean confirmPayment(String orderNo, String paymentNo, BigDecimal amount) {
+    public boolean confirmPayment(String orderNo, String paymentNo, BigDecimal amount,
+            String paymentChannel, LocalDateTime paymentBookedAt) {
         return tradeOrderMapper.update(
                         null,
                         Wrappers.lambdaUpdate(TradeOrderDO.class)
@@ -185,6 +186,8 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                                 .eq(TradeOrderDO::getTotalAmount, amount)
                                 .isNull(TradeOrderDO::getConfirmedPaymentNo)
                                 .set(TradeOrderDO::getConfirmedPaymentNo, paymentNo)
+                                .set(TradeOrderDO::getConfirmedPaymentChannel, paymentChannel)
+                                .set(TradeOrderDO::getPaymentBookedAt, paymentBookedAt)
                                 .set(TradeOrderDO::getStatus, "PAID"))
                 == 1;
     }
@@ -282,28 +285,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         row.setUpdateTime(row.getCreateTime());
         OrderDeliveryConverter.fill(order.delivery(), row);
         tradeOrderMapper.insert(row);
-        return new TradeOrder(
-                row.getId(),
-                row.getOrderNo(),
-                row.getMemberId(),
-                row.getTotalAmount(),
-                row.getStatus(),
-                order.items(),
-                row.getCreateTime(),
-                row.getUsePoint(),
-                row.getGivePoint(),
-                OrderDeliveryConverter.from(row),
-                row.getCommentStatus(),
-                row.getFinishTime(),
-                gifts(row.getGiveCouponTemplateCounts()),
-                row.getOriginalAmount(),
-                row.getDiscountAmount(),
-                row.getDeliveryOriginalPrice(),
-                row.getDeliveryDiscountPrice(),
-                row.getAdjustmentAmount(),
-                row.getPricingSnapshotStatus(),
-                row.getPricingSnapshotVersion(),
-                List.of());
+        return header(row, order.items());
     }
 
     @Override
@@ -327,28 +309,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         if (row == null) {
             return null;
         }
-        return new TradeOrder(
-                row.getId(),
-                row.getOrderNo(),
-                row.getMemberId(),
-                row.getTotalAmount(),
-                row.getStatus(),
-                List.of(),
-                row.getCreateTime(),
-                row.getUsePoint(),
-                row.getGivePoint(),
-                OrderDeliveryConverter.from(row),
-                row.getCommentStatus(),
-                row.getFinishTime(),
-                gifts(row.getGiveCouponTemplateCounts()),
-                row.getOriginalAmount(),
-                row.getDiscountAmount(),
-                row.getDeliveryOriginalPrice(),
-                row.getDeliveryDiscountPrice(),
-                row.getAdjustmentAmount(),
-                row.getPricingSnapshotStatus(),
-                row.getPricingSnapshotVersion(),
-                List.of());
+        return header(row, List.of());
     }
 
     /** 锁定订单主体。 */
@@ -359,28 +320,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         if (row == null) {
             return null;
         }
-        return new TradeOrder(
-                row.getId(),
-                row.getOrderNo(),
-                row.getMemberId(),
-                row.getTotalAmount(),
-                row.getStatus(),
-                List.of(),
-                row.getCreateTime(),
-                row.getUsePoint(),
-                row.getGivePoint(),
-                OrderDeliveryConverter.from(row),
-                row.getCommentStatus(),
-                row.getFinishTime(),
-                gifts(row.getGiveCouponTemplateCounts()),
-                row.getOriginalAmount(),
-                row.getDiscountAmount(),
-                row.getDeliveryOriginalPrice(),
-                row.getDeliveryDiscountPrice(),
-                row.getAdjustmentAmount(),
-                row.getPricingSnapshotStatus(),
-                row.getPricingSnapshotVersion(),
-                List.of());
+        return header(row, List.of());
     }
 
     @Override
@@ -406,28 +346,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
         if (row == null) {
             return null;
         }
-        return new TradeOrder(
-                row.getId(),
-                row.getOrderNo(),
-                row.getMemberId(),
-                row.getTotalAmount(),
-                row.getStatus(),
-                List.of(),
-                row.getCreateTime(),
-                row.getUsePoint(),
-                row.getGivePoint(),
-                OrderDeliveryConverter.from(row),
-                row.getCommentStatus(),
-                row.getFinishTime(),
-                gifts(row.getGiveCouponTemplateCounts()),
-                row.getOriginalAmount(),
-                row.getDiscountAmount(),
-                row.getDeliveryOriginalPrice(),
-                row.getDeliveryDiscountPrice(),
-                row.getAdjustmentAmount(),
-                row.getPricingSnapshotStatus(),
-                row.getPricingSnapshotVersion(),
-                List.of());
+        return header(row, List.of());
     }
 
     @Override
@@ -456,30 +375,7 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
                                 .orderByAsc(TradeOrderDO::getId)
                                 .last("LIMIT " + Math.max(1, Math.min(limit, 500))))
                 .stream()
-                .map(
-                        row ->
-                                new TradeOrder(
-                                        row.getId(),
-                                        row.getOrderNo(),
-                                        row.getMemberId(),
-                                        row.getTotalAmount(),
-                                        row.getStatus(),
-                                        List.of(),
-                                        row.getCreateTime(),
-                                        row.getUsePoint(),
-                                        row.getGivePoint(),
-                                        OrderDeliveryConverter.from(row),
-                                        row.getCommentStatus(),
-                                        row.getFinishTime(),
-                                        gifts(row.getGiveCouponTemplateCounts()),
-                                        row.getOriginalAmount(),
-                                        row.getDiscountAmount(),
-                                        row.getDeliveryOriginalPrice(),
-                                        row.getDeliveryDiscountPrice(),
-                                        row.getAdjustmentAmount(),
-                                        row.getPricingSnapshotStatus(),
-                                        row.getPricingSnapshotVersion(),
-                                        List.of()))
+                .map(row -> header(row, List.of()))
                 .toList();
     }
 
@@ -495,6 +391,34 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     }
 
     /** 商城赠券快照以 JSON 保存，历史订单无该字段时按空赠券读取。 */
+    /** 所有快照读取路径统一映射，避免锁定、超时扫描和详情遗漏不同字段。 */
+    private static TradeOrder header(TradeOrderDO row, List<TradeOrderItem> items) {
+        return new TradeOrder(
+                row.getId(),
+                row.getOrderNo(),
+                row.getMemberId(),
+                row.getTotalAmount(),
+                row.getStatus(),
+                items,
+                row.getCreateTime(),
+                row.getUsePoint(),
+                row.getGivePoint(),
+                OrderDeliveryConverter.from(row),
+                row.getCommentStatus(),
+                row.getFinishTime(),
+                gifts(row.getGiveCouponTemplateCounts()),
+                row.getOriginalAmount(),
+                row.getDiscountAmount(),
+                row.getDeliveryOriginalPrice(),
+                row.getDeliveryDiscountPrice(),
+                row.getAdjustmentAmount(),
+                row.getPricingSnapshotStatus(),
+                row.getPricingSnapshotVersion(),
+                List.of(),
+                row.getConfirmedPaymentChannel(),
+                row.getPaymentBookedAt());
+    }
+
     private static Map<Long, Integer> gifts(String json) {
         if (json == null || json.isBlank()) {
             return Map.of();

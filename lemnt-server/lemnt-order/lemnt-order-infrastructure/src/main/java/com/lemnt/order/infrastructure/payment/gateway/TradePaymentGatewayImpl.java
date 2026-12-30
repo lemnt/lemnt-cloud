@@ -37,7 +37,9 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         v.channelTradeNo(),
                         v.amount(),
                         v.status(),
-                        null);
+                        null,
+                        v.memberId(),
+                        v.bookedAt());
     }
 
     /** 通知与定时恢复均以支付主单为准。 */

@@ -115,7 +115,9 @@ public final class FulfillmentResConverter {
                                 .toList(),
                         shipment(v.shipment()),
                         v.commentStatus(),
-                        v.finishTime());
+                        v.finishTime(),
+                        v.confirmedPaymentChannel(),
+                        v.paymentBookedAt());
     }
 
     /**

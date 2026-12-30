@@ -53,7 +53,9 @@ public final class AppOrderResConverter {
                 value.pickUpStoreName(),
                 value.pickUpStorePhone(),
                 value.pickUpStoreAddress(),
-                value.pickUpVerifyCode());
+                value.pickUpVerifyCode(),
+                value.confirmedPaymentChannel(),
+                value.paymentBookedAt());
     }
 
     /**

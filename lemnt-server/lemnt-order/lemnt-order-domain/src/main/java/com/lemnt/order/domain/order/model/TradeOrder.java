@@ -31,7 +31,9 @@ public record TradeOrder(
         BigDecimal adjustmentAmount,
         String pricingSnapshotStatus,
         Integer pricingSnapshotVersion,
-        List<OrderPromotion> promotions) {
+        List<OrderPromotion> promotions,
+        String confirmedPaymentChannel,
+        LocalDateTime paymentBookedAt) {
     /**
      * 兼容未记录本批优惠与退款元数据的历史快照。
      */
@@ -70,7 +72,9 @@ public record TradeOrder(
                 null,
                 "LEGACY_PARTIAL",
                 0,
-                List.of());
+                List.of(),
+                null,
+                null);
     }
 
     /**

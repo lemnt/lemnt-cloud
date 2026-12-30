@@ -19,7 +19,9 @@ public record OrderDetailDTO(
         List<OrderItemDTO> items,
         ShipmentDTO shipment,
         Boolean commentStatus,
-        LocalDateTime finishTime)
+        LocalDateTime finishTime,
+        String confirmedPaymentChannel,
+        LocalDateTime paymentBookedAt)
         implements Serializable {
     /**
      * 兼容报价/历史快照，订单项和评价元数据由持久化后读取。
@@ -42,6 +44,8 @@ public record OrderDetailDTO(
                 null,
                 items,
                 shipment,
+                null,
+                null,
                 null,
                 null);
     }
