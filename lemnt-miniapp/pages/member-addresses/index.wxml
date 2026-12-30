@@ -19,6 +19,7 @@
       <view class="description">{{item.areaName || '区划 ' + item.areaId}} · {{item.detailAddress}}</view>
       <view class="section-divider"/>
       <view class="row">
+        <button wx:if="{{!item.defaultStatus}}" size="mini" data-id="{{item.id}}" bindtap="setDefault" disabled="{{loading}}">设为默认</button>
         <button size="mini" data-id="{{item.id}}" bindtap="openEdit" disabled="{{loading}}">编辑</button>
         <button size="mini" class="danger" data-id="{{item.id}}" bindtap="remove" disabled="{{loading}}">删除</button>
       </view>

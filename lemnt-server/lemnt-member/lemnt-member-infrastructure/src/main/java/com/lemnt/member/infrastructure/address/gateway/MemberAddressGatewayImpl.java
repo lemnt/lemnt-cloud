@@ -82,6 +82,17 @@ public class MemberAddressGatewayImpl implements MemberAddressGateway {
         return row.getId();
     }
 
+    @Override
+    public boolean markDefaultAddress(Long memberId, Long id) {
+        return memberAddressMapper.update(
+                        new AddressDO(),
+                        Wrappers.<AddressDO>lambdaUpdate()
+                                .set(AddressDO::getDefaultStatus, true)
+                                .eq(AddressDO::getUserId, memberId)
+                                .eq(AddressDO::getId, id))
+                == 1;
+    }
+
     /**
      * 原子删除本人地址，由应用层统一处理缺失。
      */

@@ -106,6 +106,21 @@ function createPage(screen = 'list') {
       if (this.data.success === '地址已保存' && member === runtime.current()?.memberId)
         wx.navigateBack();
     },
+    setDefault(e) {
+      return runtime.run(this, async () => {
+        const key = e.currentTarget.dataset.id;
+        const row = this.data.rows.find((r) => r.id === key);
+        if (!row) throw Error('请刷新地址簿');
+        if (row.defaultStatus) return;
+        await this.client.setDefaultAddress(key);
+        this.setData({ success: '默认地址已更新' });
+        try {
+          this.setData({ rows: await this.client.addresses() });
+        } catch (e) {
+          this.setData({ error: '设置成功，刷新失败：' + e.message });
+        }
+      });
+    },
     remove(e) {
       return runtime.run(this, async () => {
         const key = e.currentTarget.dataset.id;
