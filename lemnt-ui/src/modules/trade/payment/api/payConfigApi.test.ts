@@ -103,3 +103,18 @@ it('扩展字段按配置顺序提交，保留掩码并支持恢复默认图标'
     ext_count: '7',
   });
 });
+
+it('图标随配置上传，支持超过旧地址长度的 PNG，其他地址仍限制为 500 字', async () => {
+  const iconUrl = 'data:image/png;base64,' + 'A'.repeat(1024);
+  const data = { code: 'WECHAT', status: 1, iconUrl };
+  mockedRequest.mockResolvedValue({ data: true });
+  await api.savePayChannel('5', data, definitions);
+  expect(mockedRequest.mock.calls[0][0].data.iconUrl).toBe(iconUrl);
+  await expect(
+    api.savePayChannel(
+      '5',
+      { ...data, iconUrl: 'https://example.org/' + 'a'.repeat(501) },
+      definitions,
+    ),
+  ).rejects.toThrow('渠道图标');
+});

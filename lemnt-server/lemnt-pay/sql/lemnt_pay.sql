@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS pay_recharge_package (
 CREATE TABLE IF NOT EXISTS pay_channel (
     id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键编号',
     alias VARCHAR(64) NULL COMMENT '收银台展示别名',
-    icon_url VARCHAR(500) NULL COMMENT '渠道自定义图标，留空使用默认图标',
+    icon_url TEXT NULL COMMENT '渠道自定义图标，留空使用默认图标',
     custom_fields JSON NULL COMMENT '自定义参数定义，不存参数值',
     order_notify_url VARCHAR(255) NULL COMMENT '支付成功业务通知地址',
     refund_notify_url VARCHAR(255) NULL COMMENT '退款业务通知地址',

@@ -1,7 +1,7 @@
 import { Form, Input, Button, Checkbox, Select, Space, Popconfirm, App, Upload } from 'antd';
 import { useState } from 'react';
 import { ProFormText, ProFormTextArea } from '@ant-design/pro-components';
-import { uploadCatalogImage } from '@/modules/mall/catalog/api/catalogImageApi';
+import { prepareChannelIcon } from '../api/channelIcon';
 import type { ChannelField, PayChannelConfig } from '../api/payConfigApi';
 import styles from '@/shared/components/formSection.module.css';
 
@@ -28,9 +28,9 @@ export function ChannelIcon({
           setBusy(true);
           onBusy(true);
           try {
-            onChange?.(await uploadCatalogImage(file));
-          } catch {
-            message.error('上传失败，请选择不超过 5 MB 的 JPG、PNG 或 WebP 图片');
+            onChange?.(await prepareChannelIcon(file));
+          } catch (error) {
+            message.error(error instanceof Error ? error.message : '图标处理失败');
           } finally {
             setBusy(false);
             onBusy(false);

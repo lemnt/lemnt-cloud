@@ -115,7 +115,7 @@ export function PayChannelConfigForm({
               <FormSection
                 number={2}
                 title="渠道图标与扩展字段"
-                description="可选。默认图标用于后台和收银台。自定义参数按下方顺序展示，保存后不会自动参与支付签名。"
+                description="可选。图标将在保存时上传，后台和收银台同步显示。自定义参数按下方顺序展示，保存后不会自动参与支付签名。"
               >
                 <Form.Item
                   name="iconUrl"

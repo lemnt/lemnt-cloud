@@ -186,7 +186,11 @@ function payChannelPayload(v: PayChannelValues, create: boolean, definitions: Ch
   );
   const body: Record<string, unknown> = {
     status: v.status,
-    iconUrl: textOrNull(v.iconUrl, 500, '渠道图标'),
+    iconUrl: textOrNull(
+      v.iconUrl,
+      v.iconUrl?.startsWith('data:image/png;base64,') ? 24576 : 500,
+      '渠道图标',
+    ),
     customFields,
     feeRate: fee == null ? null : fee.toFixed(2),
     remark: textOrNull(v.remark, 255, '备注'),

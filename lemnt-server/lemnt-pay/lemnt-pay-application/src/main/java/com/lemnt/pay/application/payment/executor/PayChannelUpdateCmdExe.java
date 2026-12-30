@@ -33,7 +33,7 @@ public class PayChannelUpdateCmdExe {
                 new PayChannelConfig(
                         existing.id(),
                         PayConfigRules.optional(cmd.alias(), 64, "渠道别名"),
-                        PayConfigRules.url(cmd.iconUrl(), "渠道图标", 500),
+                        PayConfigRules.icon(cmd.iconUrl()),
                         custom,
                         PayConfigRules.url(cmd.orderNotifyUrl(), "支付业务通知地址"),
                         PayConfigRules.url(cmd.refundNotifyUrl(), "退款业务通知地址"),

@@ -3,6 +3,11 @@ package com.lemnt.pay.application.payment.support;
 import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.pay.domain.channel.model.PaymentChannel;
 
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Base64;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
@@ -49,6 +54,28 @@ public final class PayConfigRules {
             throw new IllegalArgumentException(field + "不超过" + max + "字");
         }
         return text;
+    }
+
+    /** 小图标随渠道返回，兼容已保存的 HTTP(S) 图片地址。先检查尺寸再解码。 */
+    public static String icon(String value) {
+        String prefix = "data:image/png;base64,";
+        if (value == null || !value.startsWith(prefix)) return url(value, "渠道图标", 500);
+        if (value.length() > 24576) throw new IllegalArgumentException("渠道图标过大");
+        var reader = ImageIO.getImageReadersByFormatName("PNG").next();
+        try (var stream = new MemoryCacheImageInputStream(new ByteArrayInputStream(
+                Base64.getDecoder().decode(value.substring(prefix.length()))))) {
+            reader.setInput(stream, true, true);
+            int width = reader.getWidth(0);
+            int height = reader.getHeight(0);
+            if (width <= 0 || height <= 0 || width > 64 || height > 64)
+                throw new IllegalArgumentException("图标尺寸无效");
+            reader.read(0);
+            return value;
+        } catch (IOException | RuntimeException error) {
+            throw new IllegalArgumentException("渠道图标须为不超过64×64的有效PNG图片");
+        } finally {
+            reader.dispose();
+        }
     }
 
     public static String url(String value, String field) {
