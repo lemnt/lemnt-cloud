@@ -77,7 +77,13 @@ function record(v) {
     picUrl: typeof v.picUrl === 'string' && /^https:\/\//.test(v.picUrl) ? v.picUrl : '',
     skuId: id(v.skuId),
     count: integer(v.count),
-    userId: id(v.userId),
+    userId:
+      v.virtualGroup === true &&
+      (v.userId === 0 || v.userId === '0') &&
+      v.orderId == null &&
+      v.status === 1
+        ? '0'
+        : id(v.userId),
     nickname: v.nickname == null ? '' : text(v.nickname),
     avatar: typeof v.avatar === 'string' && /^https:\/\//.test(v.avatar) ? v.avatar : '',
     headId: v.headId === 0 || v.headId === '0' ? '0' : id(v.headId),

@@ -41,7 +41,11 @@ function render(search = '', value: CouponTemplate = template, list = false) {
   const cache = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
-  cache.setQueryData(checkoutKeys.templates(), [value]);
+  const id = new URLSearchParams(search).get('id') ?? undefined;
+  const params = list
+    ? { pageNum: 1, pageSize: 20, keyword: undefined, kind: undefined, enabled: undefined }
+    : { templateId: id, pageNum: 1, pageSize: 1 };
+  cache.setQueryData(checkoutKeys.templatePage(params), { records: [value], total: 1 });
   cache.setQueryData(catalogKeys.categories(), [{ id: '9007199254740995', name: '已知分类' }]);
   const router = createMemoryRouter(
     [{ path: '/edit', element: list ? <CouponTemplatePage /> : <CouponTemplateEditPage /> }],
@@ -131,4 +135,14 @@ it('三步沿用新版顺序；缺目录权限保留历史编号并不加载目�
   expect(edit).toContain('9007199254740995');
   permissions.add('product:spu:list');
   expect(render('?id=' + template.id, scoped)).not.toContain('没有该范围的目录查询权限');
+});
+
+it('后台只展示实际发放方式，注册历史券不受自助领取快捷操作影响', () => {
+  permissions.add('mall:coupon-template:list');
+  permissions.add('mall:coupon-template:edit');
+  permissions.add('mall:coupon:issue');
+  const html = render('', { ...template, takeType: 'REGISTER' }, true);
+  expect(html).toContain('注册赠送');
+  expect(html).not.toContain('开放自助领取');
+  expect(html).not.toContain('关闭自助领取');
 });

@@ -6,4 +6,8 @@
             flushCache="true" useCache="false">
         SELECT * FROM promotion_combination_record WHERE id=#{id} FOR UPDATE
     </select>
+    <select id="distinctParticipantCount" resultType="long">
+        SELECT COUNT(DISTINCT user_id) FROM promotion_combination_record
+        WHERE user_id &gt; 0 AND user_count &gt; 0 AND status IN (0,1,2)
+    </select>
 </mapper>

@@ -44,6 +44,9 @@ public class CouponGatewayImpl implements CouponGateway {
                                         filter.templateId() != null,
                                         CouponDO::getTemplateId,
                                         filter.templateId())
+                                .apply(filter.couponName() != null, "LOCATE({0}, name) > 0", filter.couponName())
+                                .ge(filter.issuedFrom() != null, CouponDO::getCreateTime, filter.issuedFrom())
+                                .lt(filter.issuedBefore() != null, CouponDO::getCreateTime, filter.issuedBefore())
                                 .eq(filter.status() != null, CouponDO::getStatus, filter.status())
                                 .orderByDesc(CouponDO::getId));
         return PageResult.of(

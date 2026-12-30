@@ -65,17 +65,18 @@ public class AppCombinationController {
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "20") Integer pageSize) {
+        Long memberId = SecurityUtils.getUserId();
         var result =
                 records.execute(
                         new CombinationRecordPageQry(
-                                SecurityUtils.getUserId(),
+                                memberId,
                                 activityId,
                                 status,
                                 null,
                                 pageNum,
                                 pageSize));
         return R.page(
-                result.getRecords().stream().map(AppCombinationConverter::record).toList(),
+                result.getRecords().stream().map(row -> AppCombinationConverter.ownRecord(row, memberId)).toList(),
                 result.getTotal());
     }
 

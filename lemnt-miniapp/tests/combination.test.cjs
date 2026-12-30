@@ -130,3 +130,19 @@ test('未登录不发起拼团记录请求', async () => {
   await assert.rejects(() => client.records({}), /登录/);
   assert.equal(calls.length, 0);
 });
+
+test('系统补位行可展示但不伪造会员，非补位的零会员仍拒绝',async()=>{
+  const row={id:'8',activityId:'1',combinationPrice:'2.00',spuId:'19',spuName:'商品',skuId:'2',count:1,userId:'0',headId:'5',status:1,orderId:null,userSize:2,userCount:2,virtualGroup:true,expireTime:'2026-12-30'};
+  const result=(r)=>setup({statusCode:200,data:{code:200,rows:[r],total:1}}).client.records();
+  assert.equal((await result(row)).records[0].userId,'0');
+  await assert.rejects(result({...row,virtualGroup:false}),/编号/);
+});
+test('会员从自己的参团记录进详情时保留自己的精确记录号，不改用团长编号',()=>{
+  let def, url;
+  global.Page=d=>{def=d;};global.wx={navigateTo:v=>{url=v.url;}};
+  delete require.cache[require.resolve('../pages/combination-records/index')];
+  require('../pages/combination-records/index');
+  const row={id:'9007199254740995',headId:'9007199254740994'};
+  def.open.call({data:{rows:[row]}},{currentTarget:{dataset:{id:row.id}}});
+  assert.equal(url,'/pages/combination-records/index?id='+row.id);
+});

@@ -1,6 +1,8 @@
 package com.lemnt.promotion.adapter.admin.coupon.converter;
 
 import com.lemnt.promotion.adapter.admin.coupon.req.CouponManagementPageReq;
+import com.lemnt.promotion.adapter.admin.coupon.req.CouponTemplatePageReq;
+import com.lemnt.promotion.application.coupon.qry.CouponTemplatePageQry;
 import com.lemnt.promotion.adapter.admin.coupon.req.CouponPublicClaimReq;
 import com.lemnt.promotion.adapter.admin.coupon.req.CouponTemplateCreateReq;
 import com.lemnt.promotion.adapter.admin.coupon.req.CouponTemplateEnableReq;
@@ -16,6 +18,13 @@ import com.lemnt.promotion.application.coupon.qry.CouponManagementPageQry;
  */
 public final class CouponReqConverter {
     private CouponReqConverter() {}
+
+    public static CouponTemplatePageQry templatePage(CouponTemplatePageReq req) {
+        return new CouponTemplatePageQry(
+                req.templateId(), req.keyword(), req.kind(), req.takeType(),
+                req.enabled(), Boolean.TRUE.equals(req.giftEligible()),
+                req.pageNum(), req.pageSize() == null ? 20 : req.pageSize());
+    }
 
     /**
      * 模板。
@@ -90,6 +99,9 @@ public final class CouponReqConverter {
                 req.memberId(),
                 req.templateId(),
                 req.status(),
+                req.couponName(),
+                req.issuedFrom(),
+                req.issuedThrough(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
     }

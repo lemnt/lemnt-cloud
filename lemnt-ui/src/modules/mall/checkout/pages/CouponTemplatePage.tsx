@@ -3,7 +3,6 @@ import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
 import {
-  Alert,
   App,
   Button,
   Popconfirm,
@@ -24,11 +23,9 @@ import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { listContextEpoch } from '@/shared/listContext/listContextMemory';
 import {
-  getCouponTemplates,
+  getCouponTemplatePage,
   deleteCouponTemplate,
   enableCouponTemplate,
-  getPublicCouponTemplates,
-  setCouponPublicClaim,
 } from '../api/checkoutApi';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { couponKindEnum } from '../constants';
@@ -45,16 +42,14 @@ export default function CouponTemplatePage() {
   const [issuing, setIssuing] = useState<CouponTemplate>();
   const [recovering, setRecovering] = useState(false);
   const [keyword, setKeyword] = useAdminListState('keyword', '');
+  const [searchText, setSearchText] = useState(keyword);
   const [kind, setKind] = useAdminListState<CouponTemplate['kind'] | undefined>('kind', undefined);
   const [enabled, setEnabled] = useAdminListState<boolean | undefined>('enabled', undefined);
+  const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
+  const params = { ...page, keyword: keyword.trim() || undefined, kind, enabled };
   const templates = useQuery({
-    queryKey: checkoutKeys.templates(),
-    queryFn: getCouponTemplates,
-    enabled: can('mall:coupon-template:list'),
-  });
-  const publicClaims = useQuery({
-    queryKey: checkoutKeys.publicClaims(),
-    queryFn: getPublicCouponTemplates,
+    queryKey: checkoutKeys.templatePage(params),
+    queryFn: () => getCouponTemplatePage(params),
     enabled: can('mall:coupon-template:list'),
   });
   const deleting = useRef(false);
@@ -62,10 +57,6 @@ export default function CouponTemplatePage() {
     mutationFn: async (id: string) => {
       if (!(await deleteCouponTemplate(id))) throw Error('模板未确认删除成功');
     },
-  });
-  const publish = useMutation({
-    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
-      setCouponPublicClaim(id, enabled),
   });
   const enable = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
@@ -166,15 +157,14 @@ export default function CouponTemplatePage() {
       ),
     },
     {
-      title: '会员自助领取',
-      key: 'publicClaim',
-      width: 94,
-      renderText: (_, row) =>
-        publicClaims.isSuccess
-          ? publicClaims.data.includes(row.id)
-            ? '已开放'
-            : '未开放'
-          : '读取未完成',
+      title: '发放方式',
+      width: 106,
+      dataIndex: 'takeType',
+      valueEnum: {
+        USER: { text: '会员领取' },
+        ADMIN: { text: '后台发放' },
+        REGISTER: { text: '注册赠送' },
+      },
     },
     { title: '门槛（元）', width: 100, dataIndex: 'threshold' },
     { title: '过期时间', width: 164, dataIndex: 'validUntil' },
@@ -189,13 +179,8 @@ export default function CouponTemplatePage() {
             {LIST_ACTION.edit}
           </Button>
         ),
-        can('mall:coupon:issue') && (
-          <Button
-            key="issue"
-            type="link"
-            disabled={!row.enabled || row.takeType !== 'ADMIN'}
-            onClick={() => setIssuing(row)}
-          >
+        row.enabled && row.takeType === 'ADMIN' && can('mall:coupon:issue') && (
+          <Button key="issue" type="link" onClick={() => setIssuing(row)}>
             {LIST_ACTION.issueCoupon}
           </Button>
         ),
@@ -220,32 +205,6 @@ export default function CouponTemplatePage() {
           >
             <Button type="link" danger disabled={remove.isPending}>
               {LIST_ACTION.remove}
-            </Button>
-          </Popconfirm>
-        ),
-        can('mall:coupon-template:edit') && publicClaims.isSuccess && (
-          <Popconfirm
-            key="public"
-            title={
-              publicClaims.data.includes(row.id)
-                ? '关闭会员自助领取？已领券不受此开关影响。'
-                : '开放会员自助领取？仍受模板启用、有效期、名额与每人限领规则约束。'
-            }
-            onConfirm={async () => {
-              try {
-                await publish.mutateAsync({
-                  id: row.id,
-                  enabled: !publicClaims.data.includes(row.id),
-                });
-                message.success('公开领取设置已保存');
-                await refresh();
-              } catch (e) {
-                message.error(String(e));
-              }
-            }}
-          >
-            <Button type="link" disabled={publish.isPending}>
-              {publicClaims.data.includes(row.id) ? '关闭自助领取' : '开放自助领取'}
             </Button>
           </Popconfirm>
         ),
@@ -276,29 +235,27 @@ export default function CouponTemplatePage() {
     return <Result status="403" title="没有优惠券模板查询权限" />;
   return (
     <AdminListPage title="优惠券模板与发放">
-      <Alert
-        type="info"
-        title="后台授权操作；领取次数、适用范围和有效期按模板配置；已发券保留领取时的权益。"
-      />
-      {publicClaims.isError && (
-        <Alert
-          type="error"
-          title="公开领取设置读取失败，操作已禁止"
-          action={<Button onClick={() => publicClaims.refetch()}>重试</Button>}
-        />
-      )}
       <Card size="small" style={{ marginBottom: 12 }}>
         <Space wrap>
           <Input.Search
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+            onSearch={(value) => {
+              setKeyword(value.trim());
+              setPage({ ...page, pageNum: 1 });
+            }}
+            maxLength={100}
+            enterButton="搜索"
             allowClear
             placeholder="搜索优惠券名称、编码或编号"
             style={{ width: 260 }}
           />
           <Select
             value={kind}
-            onChange={setKind}
+            onChange={(value) => {
+              setKind(value);
+              setPage({ ...page, pageNum: 1 });
+            }}
             allowClear
             placeholder="优惠券类型"
             style={{ width: 160 }}
@@ -309,9 +266,11 @@ export default function CouponTemplatePage() {
           />
           <Button
             onClick={() => {
+              setSearchText('');
               setKeyword('');
               setKind(undefined);
               setEnabled(undefined);
+              setPage({ ...page, pageNum: 1 });
             }}
           >
             重置
@@ -335,15 +294,15 @@ export default function CouponTemplatePage() {
         search={false}
         columns={columns}
         loading={templates.isFetching}
-        dataSource={(templates.data ?? []).filter(
-          (row) =>
-            (!keyword.trim() ||
-              [row.name, row.code, row.id].some((value) =>
-                value.toLowerCase().includes(keyword.trim().toLowerCase()),
-              )) &&
-            (!kind || row.kind === kind) &&
-            (enabled === undefined || row.enabled === enabled),
-        )}
+        dataSource={templates.isError ? [] : (templates.data?.records ?? [])}
+        knownTotal={templates.isSuccess && !templates.isFetching ? templates.data.total : undefined}
+        pagination={{
+          current: page.pageNum,
+          pageSize: page.pageSize,
+          total: templates.data?.total ?? 0,
+          showSizeChanger: true,
+          onChange: (pageNum, pageSize) => setPage({ pageNum, pageSize }),
+        }}
         statusTabs={{
           activeKey: enabled === undefined ? 'all' : String(enabled),
           items: [
@@ -351,7 +310,10 @@ export default function CouponTemplatePage() {
             { key: 'true', label: '启用' },
             { key: 'false', label: '停用' },
           ],
-          onChange: (key) => setEnabled(key === 'all' ? undefined : key === 'true'),
+          onChange: (key) => {
+            setEnabled(key === 'all' ? undefined : key === 'true');
+            setPage({ ...page, pageNum: 1 });
+          },
         }}
 
         toolBarRender={() => [

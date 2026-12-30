@@ -199,6 +199,8 @@ export function CombinationRecordPage() {
   const { can } = usePermission();
   const [filters, setFilters] = useAdminListState<{
     userId?: string;
+    spuName?: string;
+    headId?: string;
     activityId?: string;
     status?: 0 | 1 | 2;
   }>('filters', {});
@@ -213,7 +215,7 @@ export function CombinationRecordPage() {
       title: '商品',
       dataIndex: 'spuName',
       width: 202,
-      search: false,
+      fieldProps: { maxLength: 100 },
       render: (_, row) => (
         <Space orientation="vertical" size={0}>
           <Typography.Text ellipsis={{ tooltip: row.spuName }}>
@@ -235,13 +237,26 @@ export function CombinationRecordPage() {
       render: (_, row) => (
         <Space orientation="vertical" size={0}>
           <Typography.Text ellipsis={{ tooltip: row.nickname ?? row.userId }}>
-            <BusinessDetailLink target="member" value={row.userId}>
-              {row.nickname || row.userId}
-            </BusinessDetailLink>
+            {row.userId === '0' ? (
+              '系统补位（非会员）'
+            ) : (
+              <BusinessDetailLink target="member" value={row.userId}>
+                {row.nickname || row.userId}
+              </BusinessDetailLink>
+            )}
           </Typography.Text>
-          {row.nickname && <Typography.Text type="secondary">{row.userId}</Typography.Text>}
+          {row.userId !== '0' && row.nickname && (
+            <Typography.Text type="secondary">{row.userId}</Typography.Text>
+          )}
         </Space>
       ),
+    },
+    {
+      title: '记录范围',
+      dataIndex: 'teamView',
+      hideInTable: true,
+      valueType: 'select',
+      valueEnum: { heads: { text: '仅看开团团长' }, all: { text: '全部参团记录' } },
     },
     {
       title: '会员编号',
@@ -313,8 +328,11 @@ export function CombinationRecordPage() {
         }
         onSubmit={(v) => {
           setFilters({
-            userId: typeof v.userId === 'string' ? v.userId : undefined,
-            activityId: typeof v.activityId === 'string' ? v.activityId : undefined,
+            userId: typeof v.userId === 'string' ? v.userId.trim() || undefined : undefined,
+            spuName: typeof v.spuName === 'string' ? v.spuName.trim() || undefined : undefined,
+            headId: v.teamView === 'heads' ? '0' : undefined,
+            activityId:
+              typeof v.activityId === 'string' ? v.activityId.trim() || undefined : undefined,
             status:
               v.status === 0 || v.status === '0'
                 ? 0

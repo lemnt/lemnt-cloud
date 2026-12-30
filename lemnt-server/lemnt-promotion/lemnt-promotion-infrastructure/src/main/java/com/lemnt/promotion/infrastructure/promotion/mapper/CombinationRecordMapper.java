@@ -15,4 +15,7 @@ public interface CombinationRecordMapper extends BaseMapper<CombinationRecordDO>
      * 锁定拼团记录。
      */
     CombinationRecordDO lockById(Long id);
+
+    /** 真实参团人数按会员去重，不包含待付、退团及历史虚拟席位。 */
+    long distinctParticipantCount();
 }

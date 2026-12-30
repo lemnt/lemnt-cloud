@@ -18,7 +18,9 @@ public record CouponManagementPageRes(
         @Schema(description = "AVAILABLE、LOCKED、USED、EXPIRED") String status,
         @Schema(description = "关联订单业务编号") String orderNo,
         @Schema(description = "发放时冻结权益") RuleRes terms,
-        @Schema(description = "实际核销时间，yyyy-MM-dd HH:mm:ss") LocalDateTime useTime)
+        @Schema(description = "实际核销时间，yyyy-MM-dd HH:mm:ss") LocalDateTime useTime,
+        @Schema(description = "持券实际创建时间，不是有效期开始时间") LocalDateTime issuedAt,
+        @Schema(description = "获取方式：USER、ADMIN、REGISTER、GIFT；旧数据无快照时为空") String issueSource)
         implements Serializable {
     /**
      * 此接口独立的持券规则响应。

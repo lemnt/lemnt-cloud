@@ -327,6 +327,7 @@ public class CombinationRecordService {
                                 qry.activityId(),
                                 qry.status(),
                                 qry.headId(),
+                                qry.spuName() == null || qry.spuName().isBlank() ? null : qry.spuName().strip(),
                                 qry.pageNum(),
                                 qry.pageSize()));
         return PageResult.of(page.getRecords().stream().map(this::dto).toList(), page.getTotal());

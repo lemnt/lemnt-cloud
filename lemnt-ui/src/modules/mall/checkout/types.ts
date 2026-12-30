@@ -118,6 +118,8 @@ export interface CheckoutIntent extends CheckoutSubmitRequest {
 }
 
 export interface CouponManagementRecord extends Coupon {
+  issueSource: string | null;
+  issuedAt: string | null;
   terms: {
     name: string;
     threshold: string;

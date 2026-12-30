@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Flex, InputNumber, Select, Space, Typography } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { getCouponTemplates } from '@/modules/mall/checkout/api/checkoutApi';
+import { getCouponTemplatePage } from '@/modules/mall/checkout/api/checkoutApi';
 import { checkoutKeys } from '@/modules/mall/checkout/hooks/checkoutKeys';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { activityId } from '../api/promotionApi';
@@ -43,12 +43,19 @@ export function RewardCouponFields({
   const { can } = usePermission();
   // ProForm 的 disabled 在 AntD 组件上下文中生效，无需使用内部状态判断。
   const canLookup = can('mall:coupon-template:list');
+  const [keyword, setKeyword] = useState('');
+  const [pageNum, setPageNum] = useState(1);
+  const params = {
+    keyword: keyword.trim() || undefined,
+    giftEligible: true,
+    pageNum,
+    pageSize: 20,
+  };
   const templates = useQuery({
-    queryKey: checkoutKeys.templates(),
-    queryFn: getCouponTemplates,
+    queryKey: checkoutKeys.templatePage(params),
+    queryFn: () => getCouponTemplatePage(params),
     enabled: canLookup,
   });
-  const [keyword, setKeyword] = useState('');
   let rows: CouponGiftRow[] = [];
   let invalid = false;
   try {
@@ -56,21 +63,10 @@ export function RewardCouponFields({
   } catch {
     invalid = true;
   }
-  const available = canLookup && templates.isSuccess ? templates.data : [];
+  const available = canLookup && templates.isSuccess ? templates.data.records : [];
   const byId = new Map(available.map((row) => [row.id, row]));
   const options = available
-    .filter(
-      (row) =>
-        row.enabled &&
-        (row.totalCount === -1 || row.issuedCount < row.totalCount) &&
-        !rows.some((item) => item.id === row.id),
-    )
-    .filter((row) =>
-      (row.name + ' ' + row.code + ' ' + row.id)
-        .toLowerCase()
-        .includes(keyword.trim().toLowerCase()),
-    )
-    .slice(0, 100)
+    .filter((row) => !rows.some((item) => item.id === row.id))
     .map((row) => ({ value: row.id, label: row.name + '（' + row.code + '）' }));
   if (invalid)
     return <Alert type="error" title="已有赠券配置异常，请核对原始活动数据，不会自动覆盖。" />;
@@ -128,26 +124,42 @@ export function RewardCouponFields({
         aria-label="选择赠送优惠券"
         placeholder="搜索真实优惠券模板"
         value={undefined}
-        showSearch={{ filterOption: false, onSearch: setKeyword, searchValue: keyword }}
+        showSearch={{
+          filterOption: false,
+          onSearch: (v) => {
+            setKeyword(v);
+            setPageNum(1);
+          },
+          searchValue: keyword,
+        }}
         options={options}
         loading={canLookup && templates.isFetching}
-        disabled={!canLookup || !templates.isSuccess ? true : undefined}
+        disabled={!canLookup ? true : undefined}
         onChange={(id) => {
-          if (
-            !available.some(
-              (row) =>
-                row.id === id &&
-                row.enabled &&
-                (row.totalCount === -1 || row.issuedCount < row.totalCount),
-            ) ||
-            rows.some((row) => row.id === id)
-          )
-            return;
+          if (!available.some((row) => row.id === id) || rows.some((row) => row.id === id)) return;
           onChange?.(serializeCouponGiftRows([...rows, { id, count: 1 }]));
           setKeyword('');
+          setPageNum(1);
         }}
         notFoundContent={templates.isSuccess ? '暂无可选模板或需缩小搜索范围' : '模板未读取完成'}
       />
+      {canLookup && templates.isSuccess && templates.data.total > 20 && (
+        <Space>
+          <Button size="small" disabled={pageNum === 1} onClick={() => setPageNum(pageNum - 1)}>
+            上一页
+          </Button>
+          <span>
+            第 {pageNum} 页 · 共 {templates.data.total} 个可选模板
+          </span>
+          <Button
+            size="small"
+            disabled={pageNum * 20 >= templates.data.total}
+            onClick={() => setPageNum(pageNum + 1)}
+          >
+            下一页
+          </Button>
+        </Space>
+      )}
     </Space>
   );
 }

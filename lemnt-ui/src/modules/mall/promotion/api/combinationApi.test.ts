@@ -148,3 +148,41 @@ it('拼团记录按精确会员编号与实际状态在服务端分页筛选', a
     params: { ...params, headId: undefined },
   });
 });
+
+it('历史系统补位不是会员或订单；非补位零会员及未知状态仍拒绝整页', async () => {
+  const row = {
+    id: '8',
+    activityId: '1',
+    combinationPrice: '2.00',
+    spuId: '19',
+    spuName: '商品',
+    skuId: '2',
+    count: 1,
+    userId: '0',
+    headId: '5',
+    status: 1,
+    orderId: null,
+    userSize: 2,
+    userCount: 2,
+    virtualGroup: true,
+    expireTime: '2026-12-30',
+    startTime: '2026-12-29',
+  };
+  const filters = { spuName: '  商品 ', headId: '0', pageNum: 1, pageSize: 20 };
+  mockedRequest.mockResolvedValueOnce({ rows: [row], total: 1 });
+  expect((await api.getCombinationRecordPage(filters)).records[0].userId).toBe('0');
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/mall/promotion/combination-records',
+    params: {
+      ...filters,
+      spuName: '商品',
+      userId: undefined,
+      activityId: undefined,
+      status: undefined,
+    },
+  });
+  for (const bad of [{ virtualGroup: false }, { status: 0 }, { orderId: '123' }]) {
+    mockedRequest.mockResolvedValueOnce({ rows: [{ ...row, ...bad }], total: 1 });
+    await expect(api.getCombinationRecordPage(filters)).rejects.toThrow();
+  }
+});

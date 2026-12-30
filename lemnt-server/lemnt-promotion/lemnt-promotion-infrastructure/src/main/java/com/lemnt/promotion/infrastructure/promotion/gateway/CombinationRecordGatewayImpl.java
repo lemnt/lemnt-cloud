@@ -94,6 +94,7 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                         new Page<CombinationRecordDO>(filter.pageNum(), filter.pageSize()),
                         Wrappers.<CombinationRecordDO>lambdaQuery()
                                 .ne(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
+                                .apply(filter.spuName() != null, "LOCATE({0}, spu_name) > 0", filter.spuName())
                                 .eq(
                                         filter.userId() != null,
                                         CombinationRecordDO::getUserId,
@@ -206,6 +207,8 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                 mapper.selectPage(
                         new Page<CombinationRecordDO>(1, count),
                         Wrappers.<CombinationRecordDO>lambdaQuery()
+                                .gt(CombinationRecordDO::getUserId, 0)
+                                .ne(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
                                 .gt(CombinationRecordDO::getUserCount, 0)
                                 .orderByDesc(CombinationRecordDO::getId));
         return page.getRecords().stream().map(CombinationConverter::model).toList();
@@ -213,9 +216,7 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
 
     @Override
     public long userCount() {
-        return mapper.selectCount(
-                Wrappers.<CombinationRecordDO>lambdaQuery()
-                        .gt(CombinationRecordDO::getUserCount, 0));
+        return mapper.distinctParticipantCount();
     }
 
     @Override

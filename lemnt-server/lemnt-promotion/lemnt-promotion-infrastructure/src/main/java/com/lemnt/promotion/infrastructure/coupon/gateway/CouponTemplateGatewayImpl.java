@@ -8,6 +8,9 @@ import com.lemnt.promotion.infrastructure.coupon.mapper.CouponTemplateMapper;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lemnt.common.domain.model.PageResult;
+import com.lemnt.promotion.domain.coupon.model.CouponTemplateFilter;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
@@ -34,6 +37,33 @@ public class CouponTemplateGatewayImpl implements CouponTemplateGateway {
             throw new IllegalStateException("优惠券模板超过1000条，请接入分页");
         }
         return values.stream().map(CouponConverter::template).toList();
+    }
+
+    @Override
+    public PageResult<CouponTemplate> page(CouponTemplateFilter f) {
+        Long parsedId = null;
+        if (f.keyword() != null && f.keyword().matches("[1-9][0-9]{0,18}")) {
+            try {
+                parsedId = Long.valueOf(f.keyword());
+            } catch (NumberFormatException ignored) {
+                // Digits outside the BIGINT range may still be a valid code/name.
+            }
+        }
+        final Long keywordId = parsedId;
+        var query = Wrappers.<CouponTemplateDO>lambdaQuery()
+                .eq(f.templateId() != null, CouponTemplateDO::getId, f.templateId())
+                .eq(f.enabled() != null, CouponTemplateDO::getEnabled, f.enabled())
+                .eq(f.kind() != null, CouponTemplateDO::getKind, f.kind())
+                .eq(f.takeType() != null, CouponTemplateDO::getTakeType, f.takeType())
+                .and(f.keyword() != null, nested -> {
+                    nested.apply("(LOCATE({0}, name)>0 OR LOCATE({0}, code)>0)", f.keyword());
+                    if (keywordId != null) nested.or().eq(CouponTemplateDO::getId, keywordId);
+                })
+                .apply(f.giftEligible(), "enabled=TRUE AND (validity_type='TERM' OR valid_until>CURRENT_TIMESTAMP) "
+                        + "AND (take_type<>'USER' OR total_count=-1 OR issued_count<total_count)")
+                .orderByDesc(CouponTemplateDO::getId);
+        var page = couponTemplateMapper.selectPage(new Page<>(f.pageNum(), f.pageSize()), query);
+        return PageResult.of(page.getRecords().stream().map(CouponConverter::template).toList(), page.getTotal());
     }
 
     @Override

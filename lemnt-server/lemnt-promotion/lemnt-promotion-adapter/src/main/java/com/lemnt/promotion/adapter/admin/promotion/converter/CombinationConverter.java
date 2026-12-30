@@ -75,6 +75,7 @@ public final class CombinationConverter {
                 req.activityId(),
                 req.status(),
                 req.headId(),
+                req.spuName(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
     }
