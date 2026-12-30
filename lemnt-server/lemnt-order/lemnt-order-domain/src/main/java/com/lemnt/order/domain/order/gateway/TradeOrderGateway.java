@@ -100,6 +100,11 @@ public interface TradeOrderGateway {
     /** 读取订单主体。 */
     TradeOrder findHeader(String orderNo);
 
+    /** Same original row read once; legacy null must not turn into a confirmed no-gift promise. */
+    record ResourceHeader(TradeOrder order, boolean giftCountsKnown) {}
+
+    ResourceHeader findResourceHeader(String orderNo);
+
     /** 锁定订单主体。 */
     TradeOrder lockHeader(String orderNo);
 

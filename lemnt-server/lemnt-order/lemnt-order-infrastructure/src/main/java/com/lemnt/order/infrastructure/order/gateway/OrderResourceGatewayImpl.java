@@ -21,8 +21,9 @@ public class OrderResourceGatewayImpl implements OrderResourceGateway {
     private final PromotionOrderGateway activities;
 
     public OrderResourcePlan plan(String no) {
-        var order = orders.findHeader(no);
-        if (order == null) throw new IllegalStateException("原订单不存在");
+        var resource = orders.findResourceHeader(no);
+        if (resource == null) throw new IllegalStateException("原订单不存在");
+        var order = resource.order();
         var activity = activities.findByOrderNo(no);
         Long coupon =
                 promotions.find(order.id()).stream()
@@ -47,6 +48,7 @@ public class OrderResourceGatewayImpl implements OrderResourceGateway {
                                         new OrderResourcePlan.Line(
                                                 v.spuId(), v.productId(), v.quantity()))
                         .toList(),
-                order.status(), activity == null ? null : activity.activityPrice());
+                order.status(), activity == null ? null : activity.activityPrice(),
+                resource.giftCountsKnown() ? order.giveCouponTemplateCounts() : null);
     }
 }

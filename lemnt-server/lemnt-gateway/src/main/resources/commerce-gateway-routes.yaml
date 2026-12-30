@@ -548,6 +548,44 @@ spring:
                     _genkey_12: /mall/promotion/seckill-configs/{id}
                     _genkey_13: /mall/promotion/articles/{id}
                     _genkey_14: /mall/promotion/article-categories/{id}
+            - id: commerce-gift-receipt-read
+              uri: lb://lemnt-promotion
+              order: -8
+              predicates:
+                - name: Method
+                  args:
+                    _genkey_0: GET
+                    _genkey_1: HEAD
+                - name: Path
+                  args:
+                    _genkey_0: /mall/admin/reward-gift-receipts
+            - id: commerce-gift-receipt-write
+              uri: lb://lemnt-promotion
+              order: -8
+              predicates:
+                - name: Method
+                  args:
+                    _genkey_0: POST
+                - name: Path
+                  args:
+                    _genkey_0: /mall/admin/reward-gift-receipts/{id}/retry
+                    _genkey_1: /mall/admin/reward-gift-receipts/{id}/decision
+                    _genkey_2: /mall/admin/reward-gift-receipts/{id}/recall
+                    _genkey_3: /mall/admin/reward-gift-receipts/reconcile
+            - id: commerce-gift-receipt-options
+              uri: lb://lemnt-promotion
+              order: -8
+              predicates:
+                - name: Method
+                  args:
+                    _genkey_0: OPTIONS
+                - name: Path
+                  args:
+                    _genkey_0: /mall/admin/reward-gift-receipts
+                    _genkey_1: /mall/admin/reward-gift-receipts/{id}/retry
+                    _genkey_2: /mall/admin/reward-gift-receipts/{id}/decision
+                    _genkey_3: /mall/admin/reward-gift-receipts/{id}/recall
+                    _genkey_4: /mall/admin/reward-gift-receipts/reconcile
             - id: commerce-promotion-get
               uri: lb://lemnt-promotion
               order: -8

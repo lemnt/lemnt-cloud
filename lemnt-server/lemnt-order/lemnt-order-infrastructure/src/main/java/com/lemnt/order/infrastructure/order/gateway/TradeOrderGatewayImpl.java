@@ -301,15 +301,22 @@ public class TradeOrderGatewayImpl implements TradeOrderGateway {
     /** 读取订单主体。 */
     @Override
     public TradeOrder findHeader(String orderNo) {
-        TradeOrderDO row =
-                tradeOrderMapper.selectOne(
-                        Wrappers.lambdaQuery(TradeOrderDO.class)
-                                .eq(TradeOrderDO::getOrderNo, orderNo)
-                                .last("LIMIT 1"));
-        if (row == null) {
-            return null;
-        }
-        return header(row, List.of());
+        var row = headerRow(orderNo);
+        return row == null ? null : header(row, List.of());
+    }
+
+    @Override
+    public ResourceHeader findResourceHeader(String orderNo) {
+        var row = headerRow(orderNo);
+        if (row == null) return null;
+        String raw = row.getGiveCouponTemplateCounts();
+        return new ResourceHeader(header(row, List.of()),
+                raw != null && !raw.isBlank() && !"null".equals(raw.trim()));
+    }
+
+    private TradeOrderDO headerRow(String orderNo) {
+        return tradeOrderMapper.selectOne(Wrappers.lambdaQuery(TradeOrderDO.class)
+                .eq(TradeOrderDO::getOrderNo, orderNo).last("LIMIT 1"));
     }
 
     /** 锁定订单主体。 */

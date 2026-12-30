@@ -35,10 +35,5 @@
             flushCache="true" useCache="false">
         SELECT * FROM promotion_coupon WHERE member_id=#{memberId} AND id=#{id} AND deleted=FALSE FOR UPDATE
     </select>
-    <select id="giftId" resultType="java.lang.Long" flushCache="true" useCache="false">
-        SELECT id FROM promotion_coupon
-        WHERE source_order_no=#{sourceOrderNo} AND template_id=#{templateId}
-        AND member_id=#{memberId} AND gift_sequence=#{giftSequence} FOR UPDATE
-    </select>
     <select id="now" resultType="java.time.LocalDateTime">SELECT CURRENT_TIMESTAMP</select>
 </mapper>

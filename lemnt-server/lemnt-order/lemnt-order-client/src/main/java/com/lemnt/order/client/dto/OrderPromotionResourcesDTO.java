@@ -17,8 +17,14 @@ public record OrderPromotionResourcesDTO(
         Long activityRecordId,
         Long headId,
         List<Line> lines,
-        String status, BigDecimal activityPrice)
+        String status, BigDecimal activityPrice, java.util.Map<Long,Integer> giftCounts)
         implements Serializable {
+    public OrderPromotionResourcesDTO(Long orderId, String orderNo, Long memberId, Long couponId,
+            String activityType, Long activityId, Long activityRecordId, Long headId,
+            List<Line> lines, String status, BigDecimal activityPrice) {
+        this(orderId,orderNo,memberId,couponId,activityType,activityId,activityRecordId,headId,lines,status,activityPrice,null);
+    }
+
     /** 兼容存量调用；缺少冻结价时新的拼团冻结必须拒绝。 */
     public OrderPromotionResourcesDTO(Long orderId, String orderNo, Long memberId, Long couponId,
             String activityType, Long activityId, Long activityRecordId, Long headId,
