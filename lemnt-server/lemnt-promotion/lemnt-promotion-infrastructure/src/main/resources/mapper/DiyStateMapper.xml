@@ -5,4 +5,16 @@
             flushCache="true" useCache="false">
         SELECT * FROM promotion_diy_state WHERE id = 1 FOR UPDATE
     </select>
+    <!-- 区分真正未发布的新库与未迁移、丢失发布指针的异常库，不回退到旧 used 标记。 -->
+    <select id="publicationState" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.DiyPublicationStateDO" useCache="false">
+        SELECT s.release_id, t.id AS existing_template_id,
+               CASE WHEN s.release_id IS NULL AND (
+                   EXISTS(SELECT 1 FROM promotion_diy_release) OR
+                   EXISTS(SELECT 1 FROM promotion_diy_template WHERE used = 1)
+               ) THEN TRUE ELSE FALSE END AS missing_bootstrap
+        FROM promotion_diy_state s
+        LEFT JOIN promotion_diy_release r ON r.id = s.release_id
+        LEFT JOIN promotion_diy_template t ON t.id = r.template_id
+        WHERE s.id = 1
+    </select>
 </mapper>

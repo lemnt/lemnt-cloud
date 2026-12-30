@@ -249,8 +249,8 @@ CREATE TABLE IF NOT EXISTS promotion_kefu_message (
 CREATE TABLE IF NOT EXISTS promotion_diy_template (
     id BIGINT NOT NULL PRIMARY KEY COMMENT '主键编号',
     name VARCHAR(100) NOT NULL COMMENT '名称',
-    used TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否当前启用的装修模板',
-    used_time DATETIME(3) NULL COMMENT '装修模板启用时间',
+    used TINYINT(1) NOT NULL DEFAULT 0 COMMENT '兼容镜像，真实启用状态以发布指针为准',
+    used_time DATETIME(3) NULL COMMENT '最近启用时间，切换后保留',
     remark VARCHAR(255) NULL COMMENT '备注说明',
     preview_pic_urls LONGTEXT NOT NULL COMMENT '预览图片地址JSON数组',
     property LONGTEXT NOT NULL COMMENT '装修组件配置JSON',

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /** 装修模板仅操作对应表。 */
 @Component
@@ -42,8 +43,8 @@ public class DiyTemplateGatewayImpl implements DiyTemplateGateway {
                 null,
                 Wrappers.<DiyTemplateDO>lambdaUpdate()
                         .eq(DiyTemplateDO::getUsed, true)
-                        .set(DiyTemplateDO::getUsed, false)
-                        .set(DiyTemplateDO::getUsedTime, null));
+                        .ne(DiyTemplateDO::getId, id)
+                        .set(DiyTemplateDO::getUsed, false));
         mapper.update(
                 null,
                 Wrappers.<DiyTemplateDO>lambdaUpdate()
@@ -65,6 +66,11 @@ public class DiyTemplateGatewayImpl implements DiyTemplateGateway {
 
     @Override
     public PageResult<DiyTemplate> page(DiyTemplateFilter filter) {
+        if (Boolean.TRUE.equals(filter.used()) && filter.activeTemplateId() == null) {
+            return PageResult.of(List.of(), 0);
+        }
+        // 这里仅筛选由发布指针确定的编号，决不依据兼容镜像 used。
+        boolean hasActive = filter.activeTemplateId() != null;
         var page =
                 mapper.selectPage(
                         new Page<DiyTemplateDO>(filter.pageNum(), filter.pageSize()),
@@ -73,7 +79,14 @@ public class DiyTemplateGatewayImpl implements DiyTemplateGateway {
                                         filter.name() != null && !filter.name().isBlank(),
                                         DiyTemplateDO::getName,
                                         filter.name())
-                                .eq(filter.used() != null, DiyTemplateDO::getUsed, filter.used())
+                                .eq(
+                                        hasActive && Boolean.TRUE.equals(filter.used()),
+                                        DiyTemplateDO::getId,
+                                        filter.activeTemplateId())
+                                .ne(
+                                        hasActive && Boolean.FALSE.equals(filter.used()),
+                                        DiyTemplateDO::getId,
+                                        filter.activeTemplateId())
                                 .orderByDesc(DiyTemplateDO::getId));
         return PageResult.of(
                 page.getRecords().stream().map(DiyConverter::model).toList(), page.getTotal());

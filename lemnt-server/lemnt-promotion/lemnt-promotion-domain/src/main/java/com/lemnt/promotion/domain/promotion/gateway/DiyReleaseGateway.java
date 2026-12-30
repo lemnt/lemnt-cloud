@@ -11,6 +11,9 @@ import java.util.List;
 public interface DiyReleaseGateway {
     void lockPublication();
 
+    /** 只读取当前模板编号，供列表/详情状态及删除校验复用。 */
+    Long activeTemplateId();
+
     DiyRelease active();
 
     DiyRelease find(Long releaseId);

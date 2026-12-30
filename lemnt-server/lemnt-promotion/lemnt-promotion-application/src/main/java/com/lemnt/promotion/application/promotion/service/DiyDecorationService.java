@@ -98,7 +98,6 @@ public class DiyDecorationService {
                         new DiyTemplate(
                                 null,
                                 name,
-                                false,
                                 null,
                                 cmd.remark(),
                                 previews(cmd.previewPicUrls()),
@@ -129,7 +128,6 @@ public class DiyDecorationService {
                 new DiyTemplate(
                         existing.id(),
                         name,
-                        existing.used(),
                         existing.usedTime(),
                         cmd.remark(),
                         previews(cmd.previewPicUrls()),
@@ -184,10 +182,8 @@ public class DiyDecorationService {
 
     public Boolean deleteTemplate(Long id) {
         releases.lockPublication();
-        var existing = template(id);
-        var active = releases.active();
-        require(active == null || !id.equals(active.templateId()), "使用中的装修模板不能删除");
-        require(!Boolean.TRUE.equals(existing.used()), "使用中的装修模板不能删除");
+        template(id);
+        require(!id.equals(releases.activeTemplateId()), "使用中的装修模板不能删除");
         require(releases.versions(id).isEmpty(), "已发布的装修模板不能删除，需保留版本历史");
         pages.deleteByTemplateId(id);
         templates.delete(id);
@@ -195,17 +191,26 @@ public class DiyDecorationService {
     }
 
     public DiyTemplateDTO templateDetail(Long id) {
-        return templateDto(template(id));
+        Long activeTemplateId = releases.activeTemplateId();
+        return templateDto(template(id), activeTemplateId);
     }
 
     public PageResult<DiyTemplateDTO> templatePage(DiyTemplatePageQry qry) {
         requirePage(qry == null ? 0 : qry.pageNum(), qry == null ? 0 : qry.pageSize());
+        Long activeTemplateId = releases.activeTemplateId();
         var result =
                 templates.page(
                         new DiyTemplateFilter(
-                                qry.name(), qry.used(), qry.pageNum(), qry.pageSize()));
+                                qry.name(),
+                                qry.used(),
+                                activeTemplateId,
+                                qry.pageNum(),
+                                qry.pageSize()));
         return PageResult.of(
-                result.getRecords().stream().map(this::templateDto).toList(), result.getTotal());
+                result.getRecords().stream()
+                        .map(value -> templateDto(value, activeTemplateId))
+                        .toList(),
+                result.getTotal());
     }
 
     public Boolean updateTemplateProperty(DiyPropertyCmd cmd) {
@@ -216,7 +221,6 @@ public class DiyDecorationService {
                 new DiyTemplate(
                         existing.id(),
                         existing.name(),
-                        existing.used(),
                         existing.usedTime(),
                         existing.remark(),
                         existing.previewPicUrls(),
@@ -342,11 +346,11 @@ public class DiyDecorationService {
                 release.templateId(), release.name(), release.property(), home, user);
     }
 
-    private DiyTemplateDTO templateDto(DiyTemplate value) {
+    private DiyTemplateDTO templateDto(DiyTemplate value, Long activeTemplateId) {
         return new DiyTemplateDTO(
                 value.id(),
                 value.name(),
-                value.used(),
+                value.id().equals(activeTemplateId),
                 value.usedTime(),
                 value.remark(),
                 value.previewPicUrls(),
