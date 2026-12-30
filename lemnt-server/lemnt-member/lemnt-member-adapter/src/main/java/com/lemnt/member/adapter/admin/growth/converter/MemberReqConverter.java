@@ -29,7 +29,10 @@ public final class MemberReqConverter {
                 req.nickname(),
                 req.bizType(),
                 req.pointBizType(),
-                req.title());
+                req.title(),
+                req.addStatus(),
+                req.startTime(),
+                req.endTime());
     }
 
     /**

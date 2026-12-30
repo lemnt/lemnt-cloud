@@ -27,6 +27,8 @@ public class TradeOrderDO extends BaseDO {
     private BigDecimal totalAmount;
     private BigDecimal paymentPreparedAmount;
     private String confirmedPaymentNo;
+    private String confirmedPaymentChannel;
+    private LocalDateTime paymentBookedAt;
     private String status;
     private String remark;
     private Boolean commentStatus;

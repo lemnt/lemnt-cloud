@@ -13,6 +13,9 @@ public interface PromotionResourceGateway {
 
     Long paidRecord(String orderNo);
 
+    /** 真实会员的原订单参与记录与原团已成团；通信异常不得放行履约。 */
+    boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId);
+
     /**
      * 支付成功确认券与活动资源消耗。
      */

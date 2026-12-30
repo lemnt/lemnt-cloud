@@ -1,14 +1,19 @@
 import { MemberQuickLink } from '@/modules/member/account/components/MemberQuickLink';
 import { fulfillmentColumns } from '../components/fulfillmentColumns';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
-import { useAdminListState } from '@/shared/hooks/useAdminListState';
+import { useAdminListState, useListContextScope } from '@/shared/hooks/useAdminListState';
 import { getMemberBriefs } from '@/modules/member/account/api/memberApi';
 import { memberKeys } from '@/modules/member/account/types';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import styles from '../fulfillment.module.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { ProFormText, ProFormTextArea, type ProColumns } from '@ant-design/pro-components';
+import {
+  ProFormText,
+  ProFormTextArea,
+  type ProColumns,
+  type ProFormInstance,
+} from '@ant-design/pro-components';
 import { Alert, App, Button, Result, Space, Form, AutoComplete } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
@@ -51,6 +56,19 @@ export default function OrderFulfillmentPage() {
     'tracking-filter',
     { anchor: '' },
   );
+  const canSearchContacts = can('trade:fulfillment:query');
+  const scope = useListContextScope('order-contact');
+  const [contact, setContact] = useState<{
+    scope: typeof scope;
+    anchor: string;
+    key: string;
+    name?: string;
+    phone?: string;
+  }>();
+  const searchForm = useRef<ProFormInstance | undefined>(undefined);
+  if (contact && (!canSearchContacts || contact.scope !== scope)) setContact(undefined);
+  const delivery = params.get('deliveryType');
+  const deliveryType = delivery === '1' ? 1 : delivery === '2' ? 2 : undefined;
   const status = params.get('status');
   const orderNo = params.get('orderNo') ?? '';
   const memberId = params.get('memberId') ?? '';
@@ -65,8 +83,23 @@ export default function OrderFulfillmentPage() {
     memberId || '',
     validRange ? from : '',
     validRange ? to : '',
+    deliveryType ?? '',
   ]);
+  // 原文只留在当前页面内存，不放入地址、历史列表上下文或查询缓存键。
+  const activeContact =
+    canSearchContacts && contact && contact.scope === scope && contact.anchor === anchor
+      ? contact
+      : undefined;
+  const cacheFilter = <T extends object>(value: T) => ({
+    ...value,
+    receiverName: undefined,
+    receiverMobile: undefined,
+    contactKey: activeContact?.key,
+  });
   const query: PageQuery = {
+    deliveryType,
+    receiverName: activeContact?.name,
+    receiverMobile: activeContact?.phone,
     trackingNo: trackingState.anchor === anchor ? trackingState.value : undefined,
     orderNo: orderNo.length <= 40 ? orderNo || undefined : undefined,
     memberId:
@@ -87,18 +120,34 @@ export default function OrderFulfillmentPage() {
       next.set('from', value.from);
       next.set('to', value.to);
     }
+    if (value.deliveryType) next.set('deliveryType', String(value.deliveryType));
     if (value.status) next.set('status', value.status);
     if (value.pageNum !== 1) next.set('pageNum', String(value.pageNum));
     if (value.pageSize !== 20) next.set('pageSize', String(value.pageSize));
-    setTrackingState({
-      anchor: JSON.stringify([
-        value.orderNo || '',
-        value.memberId || '',
-        value.from || '',
-        value.to || '',
-      ]),
-      value: value.trackingNo?.trim() || undefined,
-    });
+    const nextAnchor = JSON.stringify([
+      value.orderNo || '',
+      value.memberId || '',
+      value.from || '',
+      value.to || '',
+      value.deliveryType ?? '',
+    ]);
+    const name = canSearchContacts ? value.receiverName?.trim() || undefined : undefined;
+    const phone = canSearchContacts ? value.receiverMobile?.trim() || undefined : undefined;
+    setContact(
+      name || phone
+        ? {
+            scope,
+            anchor: nextAnchor,
+            name,
+            phone,
+            key:
+              activeContact && activeContact.name === name && activeContact.phone === phone
+                ? activeContact.key
+                : crypto.randomUUID(),
+          }
+        : undefined,
+    );
+    setTrackingState({ anchor: nextAnchor, value: value.trackingNo?.trim() || undefined });
     setSelected([]);
     setParams(next, { replace: true });
   }
@@ -112,7 +161,8 @@ export default function OrderFulfillmentPage() {
   const [priceOrder, setPriceOrder] = useState<OrderSummary>();
   const [addressOrder, setAddressOrder] = useState<OrderSummary>();
   const rows = useQuery({
-    queryKey: fulfillmentKeys.orders(query),
+    queryKey: fulfillmentKeys.orders(cacheFilter(query)),
+    gcTime: activeContact ? 0 : undefined,
     queryFn: () => getOrders(query),
     enabled: can('trade:fulfillment:list'),
   });
@@ -128,7 +178,8 @@ export default function OrderFulfillmentPage() {
   });
   const countsFilter = orderStatusCountsFilter(query);
   const counts = useQuery({
-    queryKey: fulfillmentKeys.orderStatusCounts(countsFilter),
+    queryKey: fulfillmentKeys.orderStatusCounts(cacheFilter(countsFilter)),
+    gcTime: activeContact ? 0 : undefined,
     queryFn: () => getOrderStatusCounts(countsFilter),
     enabled: can('trade:fulfillment:list'),
   });
@@ -150,7 +201,8 @@ export default function OrderFulfillmentPage() {
   const statisticsFilter = orderStatisticsFilter(query);
   const canSeeStatistics = can('trade:fulfillment:list') && can('trade:order:summary');
   const statistics = useQuery({
-    queryKey: fulfillmentKeys.orderStatistics(statisticsFilter),
+    queryKey: fulfillmentKeys.orderStatistics(cacheFilter(statisticsFilter)),
+    gcTime: activeContact ? 0 : undefined,
     queryFn: () => getOrderStatistics(statisticsFilter),
     enabled: canSeeStatistics,
   });
@@ -263,6 +315,32 @@ export default function OrderFulfillmentPage() {
       fieldProps: { maxLength: 100 },
       ellipsis: true,
     },
+    {
+      title: '配送方式',
+      dataIndex: 'deliveryType',
+      valueType: 'select',
+      width: 110,
+      initialValue: query.deliveryType != null ? String(query.deliveryType) : undefined,
+      valueEnum: { '1': { text: '快递（含历史未指定）' }, '2': { text: '门店自提' } },
+      render: (_, row) =>
+        row.deliveryType === 2 ? '门店自提' : row.deliveryType === 1 ? '快递' : '历史未指定',
+    },
+    ...(canSearchContacts
+      ? [
+          {
+            title: '收件人姓名',
+            dataIndex: 'receiverName',
+            hideInTable: true,
+            fieldProps: { maxLength: 100, placeholder: '完整姓名，精确匹配' },
+          },
+          {
+            title: '收件电话',
+            dataIndex: 'receiverMobile',
+            hideInTable: true,
+            fieldProps: { maxLength: 32, placeholder: '完整电话，精确匹配' },
+          },
+        ]
+      : []),
     { title: '创建时间', dataIndex: 'createTime', search: false, width: 156 },
     {
       title: '操作',
@@ -316,12 +394,13 @@ export default function OrderFulfillmentPage() {
             />
           ) : (
             <Space wrap size="large" className={styles.summary}>
-              <span>订单数 {statistics.data?.orderCount ?? '—'} 笔</span>
-              <span>应付金额 ¥{statistics.data?.orderPayPrice ?? '—'}</span>
+              <span>筛选订单应付合计 ¥{statistics.data?.orderPayPrice ?? '—'}</span>
             </Space>
           ))}
         <div className={styles.orderList}>
           <AdminProTable<OrderSummary>
+            key={JSON.stringify([scope?.epoch, scope?.id, canSearchContacts])}
+            formRef={searchForm}
             knownTotal={rows.isSuccess && !rows.isFetching ? rows.data?.total : undefined}
             statusTabs={{
               activeKey: query.status ?? 'all',
@@ -398,7 +477,26 @@ export default function OrderFulfillmentPage() {
                 message.error('会员编号不合法');
                 return;
               }
+              const receiverMobile =
+                canSearchContacts && typeof values.receiverMobile === 'string'
+                  ? values.receiverMobile.trim()
+                  : '';
+              if (receiverMobile && !/^[+0-9() -]{5,32}$/.test(receiverMobile)) {
+                message.error('请输入完整收件电话');
+                return;
+              }
               setQuery({
+                deliveryType:
+                  Number(values.deliveryType) === 1
+                    ? 1
+                    : Number(values.deliveryType) === 2
+                      ? 2
+                      : undefined,
+                receiverName:
+                  canSearchContacts && typeof values.receiverName === 'string'
+                    ? values.receiverName.trim()
+                    : undefined,
+                receiverMobile: receiverMobile || undefined,
                 memberId: selectedMember || undefined,
                 from: Array.isArray(values.createRange)
                   ? String(values.createRange[0]).slice(0, 10)
@@ -414,7 +512,18 @@ export default function OrderFulfillmentPage() {
                 pageSize: query.pageSize,
               });
             }}
-            onReset={() => setQuery({ pageNum: 1, pageSize: query.pageSize })}
+            onReset={() => {
+              searchForm.current?.setFieldsValue({
+                orderNo: undefined,
+                memberId: undefined,
+                createRange: undefined,
+                trackingNo: undefined,
+                deliveryType: undefined,
+                receiverName: undefined,
+                receiverMobile: undefined,
+              });
+              setQuery({ pageNum: 1, pageSize: query.pageSize });
+            }}
             pagination={{
               current: query.pageNum,
               pageSize: query.pageSize,

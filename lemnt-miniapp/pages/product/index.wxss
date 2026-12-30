@@ -19,3 +19,11 @@
 .sheet .qty button {
   flex: none;
 }
+
+.product-parameter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16rpx;
+  padding: 12rpx 0;
+  word-break: break-all;
+}

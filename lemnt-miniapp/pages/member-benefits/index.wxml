@@ -17,13 +17,13 @@
     <view class="card">
       <view class="section-title">每日签到</view>
       <view wx:if="{{summary}}">累计签到{{summary.total}}天 · 当前周期连续{{summary.continuous}}天</view>
-      <button type="primary" bindtap="sign" disabled="{{loading || summary.signedToday || !ready}}">{{summary.signedToday ? '今日已签到' : '每日签到'}}</button>
-      <view wx:if="{{!rules.length}}" class="description">暂未配置签到奖励。</view>
+      <button type="primary" bindtap="sign" disabled="{{loading || !summary || summary.signedToday || !ready}}">{{summary.signedToday ? '今日已签到' : '每日签到'}}</button>
+      <view wx:if="{{summary && !rules.length}}" class="description">暂未配置签到奖励。</view>
       <view wx:for="{{rules}}" wx:key="day">第{{item.day}}天：{{item.point}}积分 / {{item.experience}}经验</view>
     </view>
     <view class="card">
       <view class="subtitle">等级权益</view>
-      <view wx:if="{{!levels.length}}">暂无启用等级。</view>
+      <view wx:if="{{profile && !levels.length}}">暂无启用等级。</view>
       <view wx:for="{{levels}}" wx:key="id" class="list-row">{{item.name}} {{profile.levelId === item.id ? '（当前等级）' : ''}}<view class="description">经验门槛{{item.experience}}，支付原价{{item.discountPercent}}%</view></view>
     </view>
     <view class="card">
@@ -34,11 +34,10 @@
         <button size="mini" class="{{kind === 'signin' ? 'secondary' : ''}}" data-kind="signin" bindtap="kind" disabled="{{loading}}">签到</button>
       </view>
       <view wx:if="{{kind === 'points'}}">
-        <view>筛选：{{pointAddStatus === 'true' ? '收入' : pointAddStatus === 'false' ? '支出' : '全部'}}</view>
         <view class="row">
-          <button size="mini" data-status="all" bindtap="pointStatus" disabled="{{loading}}">全部</button>
-          <button size="mini" data-status="true" bindtap="pointStatus" disabled="{{loading}}">收入</button>
-          <button size="mini" data-status="false" bindtap="pointStatus" disabled="{{loading}}">支出</button>
+          <button size="mini" class="{{pointAddStatus === 'all' ? 'secondary' : ''}}" data-status="all" bindtap="pointStatus" disabled="{{loading}}">全部</button>
+          <button size="mini" class="{{pointAddStatus === 'true' ? 'secondary' : ''}}" data-status="true" bindtap="pointStatus" disabled="{{loading}}">收入</button>
+          <button size="mini" class="{{pointAddStatus === 'false' ? 'secondary' : ''}}" data-status="false" bindtap="pointStatus" disabled="{{loading}}">支出</button>
         </view>
         <picker mode="date" value="{{pointStartDate}}" data-field="pointStartDate" bindchange="pointDate" disabled="{{loading}}">
           <view>开始日期：{{pointStartDate || '不限'}}</view>

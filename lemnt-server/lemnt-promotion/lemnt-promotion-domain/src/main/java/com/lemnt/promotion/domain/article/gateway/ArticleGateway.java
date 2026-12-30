@@ -19,6 +19,7 @@ public interface ArticleGateway {
             Boolean hot,
             Boolean banner,
             boolean published,
+            boolean summaryOnly,
             int pageNum,
             int pageSize);
 

@@ -25,7 +25,9 @@ public record AppOrderDetailRes(
         @Schema(description = "自提门店名称") String pickUpStoreName,
         @Schema(description = "自提门店电话") String pickUpStorePhone,
         @Schema(description = "自提门店地址") String pickUpStoreAddress,
-        @Schema(description = "自提核销码") String pickUpVerifyCode)
+        @Schema(description = "自提核销码") String pickUpVerifyCode,
+        @Schema(description = "已核验的实付渠道，历史或零元单可为空") String confirmedPaymentChannel,
+        @Schema(description = "支付库成功记账时间，未记录为空") LocalDateTime paymentBookedAt)
         implements Serializable {
     public AppOrderDetailRes {
         items = items == null ? List.of() : List.copyOf(items);

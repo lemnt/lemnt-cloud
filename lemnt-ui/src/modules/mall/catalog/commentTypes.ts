@@ -46,3 +46,11 @@ export interface ProductCommentQuery {
   pageNum: number;
   pageSize: number;
 }
+
+export function buyerSourced(row: ProductCommentRecord) {
+  return (
+    row.memberId !== '0' &&
+    Boolean(row.content.trim()) &&
+    Boolean((row.orderItemId && row.orderItemId !== '0') || row.orderNo?.trim())
+  );
+}

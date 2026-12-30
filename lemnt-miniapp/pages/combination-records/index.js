@@ -38,7 +38,7 @@ registerPage({
       detail: null,
       pageNum: 1,
     });
-    if (!this.data.ready) return;
+    if (!this.data.ready || !this.data.loggedIn) return;
     if (this.data.id) return this.loadDetail();
     return this.reload();
   },
@@ -86,8 +86,7 @@ registerPage({
   open(e) {
     const row = this.data.rows.find((item) => item.id === e.currentTarget.dataset.id);
     if (!row) return;
-    const id = row.headId && row.headId !== '0' ? row.headId : row.id;
-    wx.navigateTo({ url: '/pages/combination-records/index?id=' + encodeURIComponent(id) });
+    wx.navigateTo({ url: '/pages/combination-records/index?id=' + encodeURIComponent(row.id) });
   },
   login() {
     wx.navigateTo({ url: '/pages/member-login/index' });

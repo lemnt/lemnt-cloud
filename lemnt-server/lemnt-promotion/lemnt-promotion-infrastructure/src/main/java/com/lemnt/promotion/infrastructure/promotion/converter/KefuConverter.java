@@ -5,9 +5,7 @@ import com.lemnt.promotion.domain.promotion.model.KefuMessage;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.KefuMessageDO;
 
-/**
- * 客服领域对象与表结构转换。
- */
+/** 客服领域对象与表结构转换。 */
 public final class KefuConverter {
     private KefuConverter() {}
 
@@ -24,19 +22,6 @@ public final class KefuConverter {
                 row.getAdminPinned(),
                 row.getAdminDeleted(),
                 row.getAdminUnreadMessageCount());
-    }
-
-    public static KefuConversationDO row(KefuConversation value) {
-        var row = new KefuConversationDO();
-        row.setId(value.id());
-        row.setUserId(value.userId());
-        row.setLastMessageTime(value.lastMessageTime());
-        row.setLastMessageContent(value.lastMessageContent());
-        row.setLastMessageContentType(value.lastMessageContentType());
-        row.setAdminPinned(value.adminPinned());
-        row.setAdminDeleted(value.adminDeleted());
-        row.setAdminUnreadMessageCount(value.adminUnreadMessageCount());
-        return row;
     }
 
     public static KefuMessage model(KefuMessageDO row) {

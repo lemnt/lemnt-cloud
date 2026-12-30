@@ -85,6 +85,7 @@ public class PaySuccessEventHandler {
 
     private void markPaid(TradeOrder order, PaymentRecord payment) {
         if (!order.orderNo().equals(payment.orderNo())
+                || (payment.memberId() != null && !payment.memberId().equals(order.memberId()))
                 || payment.paymentNo() == null
                 || payment.paymentNo().isBlank()
                 || payment.channel() == null
@@ -98,7 +99,8 @@ public class PaySuccessEventHandler {
         }
         if (!payments.confirmed(order.orderNo(), payment.paymentNo()))
             throw new IllegalStateException("支付主单未确认该笔资金，请先对账");
-        if (!orders.confirmPayment(order.orderNo(), payment.paymentNo(), payment.amount()))
+        if (!orders.confirmPayment(order.orderNo(), payment.paymentNo(), payment.amount(),
+                payment.channel(), payment.bookedAt()))
             throw new IllegalStateException("订单支付状态冲突");
         activities.paid(order.orderNo());
         events.send(OrderEvent.paid(order.orderNo()));

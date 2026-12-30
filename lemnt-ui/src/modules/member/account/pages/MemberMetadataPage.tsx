@@ -239,7 +239,7 @@ export function MemberMetadataPage({ kind }: { kind: MetadataKind }) {
               <ProFormDigit
                 name="discountPercent"
                 label="支付比例（%）"
-                min={0}
+                min={1}
                 max={100}
                 fieldProps={{ precision: 0 }}
                 rules={[{ required: true }]}

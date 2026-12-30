@@ -7,6 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import com.lemnt.common.domain.model.PageResult;
+import com.lemnt.promotion.application.coupon.qry.CouponTemplatePageQry;
+import com.lemnt.promotion.domain.coupon.model.CouponTemplateFilter;
 
 /**
  * 优惠券模板列表查询执行器。
@@ -19,6 +22,15 @@ public class CouponTemplateListQueryExe {
     /**
      * 执行优惠券模板列表查询。
      */
+    public PageResult<CouponTemplateDTO> page(CouponTemplatePageQry q) {
+        String keyword = q.keyword() == null ? null : q.keyword().strip();
+        var page = couponTemplateGateway.page(new CouponTemplateFilter(q.templateId(),
+                keyword == null || keyword.isEmpty() ? null : keyword, q.kind(), q.takeType(),
+                q.enabled(), q.giftEligible(), q.pageNum(), q.pageSize()));
+        return PageResult.of(page.getRecords().stream().map(CouponDTOConverter::template).toList(), page.getTotal());
+    }
+
+    /** 兼容旧调用，不静默截断。 */
     public List<CouponTemplateDTO> execute() {
         return couponTemplateGateway.templates().stream()
                 .map(CouponDTOConverter::template)

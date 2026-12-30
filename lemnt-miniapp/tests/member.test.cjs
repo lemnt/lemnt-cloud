@@ -428,6 +428,16 @@ test('地址地区名称解码兼容旧响应，保存只发送编号和原编�
   await assert.rejects(bad.c.addresses(), /文本/);
 });
 
+test('设为默认不重发地址内容，保留长 ID 和会话鉴权', async () => {
+  const x = client(async () => true);
+  await x.c.setDefaultAddress('9223372036854775806');
+  const q = x.calls[0];
+  assert.equal(new URL(q.url).pathname, '/member/app/addresses/9223372036854775806/default');
+  assert.equal(q.method, 'PUT');
+  assert.equal(q.data, undefined);
+  assert.equal(q.header.Authorization, 'Bearer ' + token().accessToken);
+});
+
 test('会员客户端保留服务前缀且业务路径与网关转发目标一致', async () => {
   const x = client(async () => {
     throw Error('contract probe');

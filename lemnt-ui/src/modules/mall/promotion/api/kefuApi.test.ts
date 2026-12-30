@@ -77,3 +77,11 @@ it('非法会话或消息状态被拒绝', async () => {
   mockedRequest.mockResolvedValue({ data: [{ ...message, contentType: 9 }] });
   await expect(api.getMessages('1')).rejects.toThrow('消息类型');
 });
+
+it('客服历史使用精确消息编号，拒绝溢出的游标', async () => {
+  const cursor = '9223372036854775807';
+  mockedRequest.mockResolvedValue({ data: [message] });
+  await api.getMessages('1', 50, cursor);
+  expect(mockedRequest.mock.lastCall?.[0].params).toEqual({ limit: 50, beforeId: cursor });
+  await expect(api.getMessages('1', 50, '9223372036854775808')).rejects.toThrow('游标');
+});

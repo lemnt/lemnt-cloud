@@ -53,7 +53,7 @@ function comment(value) {
 }
 /** 只读接口公开；写入令牌来自会员上下文，不能指定会员或显示状态。 */
 function createCommentClient({ request, baseUrl, ready = false, getMemberToken = () => null }) {
-  async function call(method, data) {
+  async function call(method, data, summary = false) {
     if (!ready) throw Error('商城服务暂未启用');
     if (!/^https:\/\/[^/?#]+(?:\/[^?#]*)?$/.test(baseUrl)) throw Error('请配置合法HTTPS服务地址');
     const token = method === 'POST' ? getMemberToken() : null;
@@ -62,7 +62,12 @@ function createCommentClient({ request, baseUrl, ready = false, getMemberToken =
     try {
       response = await request({
         url:
-          baseUrl.replace(/\/$/, '') + (method === 'GET' ? '/app/comments' : '/mall/app/comments'),
+          baseUrl.replace(/\/$/, '') +
+          (method === 'POST'
+            ? '/mall/app/comments'
+            : summary
+              ? '/app/comments/summary'
+              : '/app/comments'),
         method,
         data,
         timeout: 15000,
@@ -84,6 +89,16 @@ function createCommentClient({ request, baseUrl, ready = false, getMemberToken =
     return object(response.data);
   }
   return {
+    summary: async (spuId) => {
+      const { data } = await call('GET', { spuId: id(spuId) }, true);
+      const { total, good, neutral, poor } = object(data);
+      if (
+        ![total, good, neutral, poor].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+        good + neutral + poor !== total
+      )
+        throw Error('评价统计不合法');
+      return { total, good, neutral, poor };
+    },
     page: async ({ spuId, type = 0, pageNum = 1 }) => {
       if (
         !Number.isInteger(type) ||

@@ -55,7 +55,8 @@ public final class BargainConverter {
                 req.bargainCount(),
                 req.totalLimitCount(),
                 req.randomMinPrice(),
-                req.randomMaxPrice());
+                req.randomMaxPrice(),
+                req.expectedStock());
     }
 
     public static BargainActivityPageQry page(BargainActivityPageReq req) {

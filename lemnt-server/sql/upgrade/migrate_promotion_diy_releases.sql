@@ -1,4 +1,4 @@
--- 应用于已分库的 promotion 数据库，部署新服务前执行。
+-- 仅尚未执行装修发布快照迁移的旧 promotion 数据库需执行；已升级数据库无需重跑。
 -- 先备份并停止全部旧版本 promotion 实例的装修写入；旧实例不使用发布状态互斥。
 -- 只将此前已启用模板的一份状态转换为初始发布版本；原草稿内容不覆盖。
 -- 若旧并发缺陷导致多个模板标记启用，按 used_time、id 从新到旧选择唯一版本。
@@ -69,11 +69,13 @@ UPDATE promotion_diy_state
 SET release_id=@diy_seed_release
 WHERE id=1 AND release_id IS NULL AND @diy_seed_release IS NOT NULL;
 
--- 与新版后台旧字段筛选兼容；线上真实生效状态始终以 release 指针为准。
+-- 与旧客户端兼容；当前状态已统一读 release 指针，used 仅是镜像。非生效模板的历史启用时间保留。
+-- 没有可验证的发布指针时不抹除旧标记；上层阻断异常状态，供维护人员核验。
 UPDATE promotion_diy_template t
-LEFT JOIN promotion_diy_state s ON s.id=1
-LEFT JOIN promotion_diy_release r ON r.id=s.release_id
+INNER JOIN promotion_diy_state s ON s.id=1
+INNER JOIN promotion_diy_release r ON r.id=s.release_id
+INNER JOIN promotion_diy_template active_template ON active_template.id=r.template_id
 SET t.used=IF(t.id=r.template_id,1,0),
-    t.used_time=IF(t.id=r.template_id,COALESCE(t.used_time,r.published_time),NULL);
+    t.used_time=IF(t.id=r.template_id,COALESCE(t.used_time,r.published_time),t.used_time);
 
 COMMIT;

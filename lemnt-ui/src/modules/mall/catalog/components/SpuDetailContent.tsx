@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import editorStyles from './spuEditor.module.css';
-import { AdminProTable } from '@/shared/components/AdminProTable';
-import { ProDescriptions, type ProColumns } from '@ant-design/pro-components';
+import { SpuSkuTable } from './SpuSkuTable';
+import { ProDescriptions } from '@ant-design/pro-components';
 import { Alert, Button, Empty, Image, Space } from 'antd';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import { AdminDetailStack, AdminDetailTabs } from '@/shared/components/AdminDetailTabs';
@@ -10,9 +10,8 @@ import { useQuery } from '@tanstack/react-query';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSpuDetail } from '../api/catalogApi';
 import { catalogKeys } from '../hooks/catalogKeys';
-import { shelfStatusEnum, spuStatusEnum } from '../constants';
+import { spuStatusEnum } from '../constants';
 import ProductInteractionPanels from './ProductInteractionPanels';
-import type { Sku } from '../types';
 
 export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => void }) {
   const { can } = usePermission();
@@ -26,39 +25,6 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
     queryFn: () => getSpuDetail(id),
     enabled: Boolean(id) && can('product:spu:query'),
   });
-  const columns: ProColumns<Sku>[] = [
-    { title: 'SKU 编码', dataIndex: 'code' },
-    { title: '名称', dataIndex: 'name' },
-    {
-      title: '规格',
-      renderText: (_, row) =>
-        row.specs
-          .map((property) => `${property.specName}：${property.specValueName}`)
-          .join(' / ') || '无规格',
-    },
-    { title: '价格（元）', dataIndex: 'price' },
-    { title: '划线价（元）', dataIndex: 'marketPrice' },
-    { title: '成本价（元）', dataIndex: 'costPrice' },
-    { title: '条码', dataIndex: 'barCode' },
-    ...(query.data?.subCommissionType
-      ? [
-          {
-            title: '一级每件佣金（元）',
-            dataIndex: 'firstBrokeragePrice',
-            renderText: (value: unknown) => value ?? '0.00',
-          },
-          {
-            title: '二级每件佣金（元）',
-            dataIndex: 'secondBrokeragePrice',
-            renderText: (value: unknown) => value ?? '0.00',
-          },
-        ]
-      : []),
-    { title: '可用库存', dataIndex: 'stock' },
-    { title: '重量（千克）', dataIndex: 'weight' },
-    { title: '体积（立方米）', dataIndex: 'volume' },
-    { title: '状态', dataIndex: 'status', valueEnum: shelfStatusEnum },
-  ];
   if (query.isError) {
     return (
       <Alert
@@ -130,17 +96,7 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
             label: '规格库存',
             children: (
               <AdminDetailSection title="SKU 明细">
-                <AdminProTable<Sku>
-                  fitContent
-                  rowKey="id"
-                  search={false}
-                  options={false}
-                  cardProps={false}
-                  loading={query.isFetching}
-                  dataSource={value.skus}
-                  columns={columns}
-                  pagination={false}
-                />
+                <SpuSkuTable spu={value} loading={query.isFetching} />
               </AdminDetailSection>
             ),
           },
@@ -149,6 +105,16 @@ export function SpuDetailContent({ id, onEdit }: { id: string; onEdit: () => voi
             label: '商品详情',
             children: (
               <AdminDetailStack>
+                {!!value.parameters?.length && (
+                  <AdminDetailSection
+                    title="商品参数"
+                    items={value.parameters.map((p) => ({
+                      key: p.name,
+                      label: p.name,
+                      children: p.value,
+                    }))}
+                  />
+                )}
                 <AdminDetailSection title="商品图片">
                   <Image.PreviewGroup>
                     <Space wrap>

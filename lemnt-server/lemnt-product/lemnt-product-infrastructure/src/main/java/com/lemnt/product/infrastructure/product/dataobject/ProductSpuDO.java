@@ -1,6 +1,7 @@
 package com.lemnt.product.infrastructure.product.dataobject;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -31,6 +32,8 @@ public class ProductSpuDO implements Serializable {
     private String keyword;
     private String introduction;
     private String sliderPicUrls;
+    @TableField("display_parameters")
+    private String parameters;
     private Integer sort;
     private Long categoryId;
     private Long brandId;

@@ -18,6 +18,11 @@ CREATE TABLE IF NOT EXISTS order_info (
     total_amount DECIMAL(19,2) NOT NULL COMMENT '订单应付总金额，单位元',
     payment_prepared_amount DECIMAL(19,2) NULL COMMENT '发起渠道支付前冻结的应付金额，元',
     confirmed_payment_no VARCHAR(40) NULL COMMENT '核验后确认支付的资金单号，历史与零元单可空',
+    confirmed_payment_channel VARCHAR(32) NULL COMMENT '支付主单确认的实付渠道，历史与零元单可空',
+    payment_booked_at DATETIME NULL COMMENT '支付库首次成功记账时间，非渠道清算时间',
+    CONSTRAINT chk_order_payment_snapshot CHECK(
+        (confirmed_payment_channel IS NULL OR confirmed_payment_no IS NOT NULL)
+        AND (payment_booked_at IS NULL OR confirmed_payment_channel IS NOT NULL)),
     use_point BIGINT NOT NULL DEFAULT 0 COMMENT '订单使用积分数',
     give_point BIGINT NOT NULL DEFAULT 0 COMMENT '订单赠送积分数',
     address_id BIGINT NULL COMMENT '会员收货地址编号',
@@ -43,6 +48,8 @@ CREATE TABLE IF NOT EXISTS order_info (
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY(id),
     KEY idx_order_tracking(tracking_no),
+    KEY idx_order_receiver_name_created(receiver_name,create_time),
+    KEY idx_order_receiver_mobile_created(receiver_mobile,create_time),
     KEY idx_order_pending_receipt(receive_time,shipped_at),
     UNIQUE KEY uk_trade_order_no(order_no),
     KEY idx_trade_order_member_created(member_id,create_time),

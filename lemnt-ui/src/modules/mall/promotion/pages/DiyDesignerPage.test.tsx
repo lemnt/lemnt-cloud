@@ -62,6 +62,9 @@ it('直接路由先校验查询权限及正Long页面编号，然后按更新权
   expect(readonly).toContain('公告二');
   expect(readonly).toContain('未知组件：UnknownOld');
   expect(readonly).not.toContain('保存草稿</span>');
+  expect(readonly).not.toContain('组件库');
+  expect(readonly).not.toContain('选择页面');
+  expect(readonly).toContain('查看 JSON');
   permissions.add('mall:promotion:update');
   expect(render('?id=' + page.id)).toContain('保存草稿');
   expect(render('?id=' + page.id + '&view=1')).toContain('装修草稿预览');

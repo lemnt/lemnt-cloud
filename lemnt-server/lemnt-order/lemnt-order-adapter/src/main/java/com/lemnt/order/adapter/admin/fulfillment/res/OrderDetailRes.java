@@ -26,7 +26,9 @@ public record OrderDetailRes(
         @Schema(description = "订单商品明细") List<OrderItemRes> items,
         @Schema(description = "物流记录，包含收件人信息，仅详情权限可见") ShipmentRes shipment,
         @Schema(description = "是否全部完成评价，历史未知为空") Boolean commentStatus,
-        @Schema(description = "全部评价确认完成时间，可空") LocalDateTime finishTime)
+        @Schema(description = "全部评价确认完成时间，可空") LocalDateTime finishTime,
+        @Schema(description = "经支付主单确认的实付渠道，零元或旧单未记录为空") String confirmedPaymentChannel,
+        @Schema(description = "支付库首次记账成功时间，非渠道清算时间；未记录为空") LocalDateTime paymentBookedAt)
         implements Serializable {
     /**
      * 兼容报价/历史快照，订单项和评价元数据由持久化后读取。
@@ -50,6 +52,8 @@ public record OrderDetailRes(
                 null,
                 items,
                 shipment,
+                null,
+                null,
                 null,
                 null);
     }

@@ -10,6 +10,7 @@
         <result property="keyword" column="keyword"/>
         <result property="introduction" column="introduction"/>
         <result property="sliderPicUrls" column="slider_pic_urls"/>
+        <result property="parameters" column="display_parameters"/>
         <result property="sort" column="sort"/>
         <result property="categoryId" column="category_id"/>
         <result property="brandId" column="brand_id"/>
@@ -98,13 +99,13 @@
             </otherwise>
         </choose>
         <if
-            test='name != null'>AND s.name LIKE CONCAT('%',#{name},'%')
+            test='name != null'>AND (LOCATE(#{name},s.name)&gt;0 OR LOCATE(#{name},s.keyword)&gt;0)
         </if>
     </sql>
 
     <select id="lockSpu" resultMap="ProductSpuResult"
             flushCache="true" useCache="false">
-        SELECT <include refid="baseColumn"/> FROM product_spu WHERE id=#{id} FOR UPDATE
+        SELECT <include refid="baseColumn"/>, display_parameters FROM product_spu WHERE id=#{id} FOR UPDATE
     </select>
 
     <select id="products" resultMap="StoreProductResult">
@@ -113,7 +114,7 @@
         product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0) AS max_price,(<include refid="storePurchaseEnabled"/> AND EXISTS(SELECT
         1 FROM product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0 AND p.stock>0)) AS
         available,
-        s.sales_count, (s.sales_count + s.virtual_sales_count) AS display_sales_count
+        s.sales_count, s.sales_count AS display_sales_count
         <include refid="storeCatalogJoins"/>
         WHERE
         <include refid="storeCatalogVisible"/>
@@ -122,7 +123,7 @@
         ORDER BY
         <choose>
             <when test='sortField == "price"'>min_price <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,</when>
-            <when test='sortField == "salesCount"'>(s.sales_count + COALESCE(s.virtual_sales_count, 0)) <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,</when>
+            <when test='sortField == "salesCount"'>s.sales_count <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,</when>
             <when test='sortField == "createTime"'>
                 CASE WHEN s.create_time IS NULL THEN 1 ELSE 0 END,
                 s.create_time <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,
@@ -153,11 +154,11 @@
     </select>
 
     <select id="publicPrices" resultMap="StoreProductResult">
-        SELECT s.id, MIN(p.price) AS min_price FROM product_spu s JOIN product_sku p ON p.spu_id=s.id
+        SELECT s.id, s.name, s.image, MIN(p.price) AS min_price FROM product_spu s JOIN product_sku p ON p.spu_id=s.id
         WHERE s.status='ON_SHELF' AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0
         AND s.id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
-        GROUP BY s.id
+        GROUP BY s.id,s.name,s.image
     </select>
 
     <!-- 库存口径为全部未删除SKU之和，包含下架SKU，不把预占量重新计入可用库存。 -->
@@ -165,8 +166,8 @@
         FROM product_spu s WHERE s.status!='DELETED'
         <if test="filter.name != null">AND s.name LIKE CONCAT('%',#{filter.name},'%')</if>
         <if test="filter.keyword != null">
-            AND (s.name LIKE CONCAT('%',#{filter.keyword},'%')
-                 OR s.code LIKE CONCAT('%',#{filter.keyword},'%')
+            AND (LOCATE(#{filter.keyword},s.name)&gt;0 OR LOCATE(#{filter.keyword},s.keyword)&gt;0
+                 OR LOCATE(#{filter.keyword},s.code)&gt;0
                  <if test="filter.keywordId != null">OR s.id=#{filter.keywordId}</if>)
         </if>
         <if test="filter.categoryId != null">AND s.category_id=#{filter.categoryId}</if>

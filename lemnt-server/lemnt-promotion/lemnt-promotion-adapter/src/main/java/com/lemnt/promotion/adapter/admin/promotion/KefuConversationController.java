@@ -36,9 +36,7 @@ import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 管理端客服会话与回复。
- */
+/** 管理端客服会话与回复。 */
 @Tag(name = "客服管理")
 @RestController
 @RequestMapping("/mall/promotion/kefu-conversations")
@@ -73,9 +71,10 @@ public class KefuConversationController {
             @PathVariable Long id,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
                     LocalDateTime beforeTime,
+            @RequestParam(required = false) Long beforeId,
             @RequestParam(required = false) Integer limit) {
         return R.ok(
-                messages.execute(KefuConverter.messages(id, beforeTime, limit)).stream()
+                messages.execute(KefuConverter.messages(id, beforeTime, beforeId, limit)).stream()
                         .map(KefuConverter::message)
                         .toList());
     }

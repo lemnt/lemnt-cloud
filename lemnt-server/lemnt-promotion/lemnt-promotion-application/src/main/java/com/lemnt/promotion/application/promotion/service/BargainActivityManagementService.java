@@ -15,6 +15,7 @@ import com.lemnt.promotion.domain.promotion.model.ActivityLifecycle;
 import com.lemnt.promotion.domain.promotion.model.BargainActivity;
 import com.lemnt.promotion.domain.promotion.model.BargainFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +52,6 @@ public class BargainActivityManagementService {
      * 校验商品、时间、价格区间、随机金额和限购人数。
      */
     private void validate(
-            Long activityId,
             String name,
             LocalDateTime start,
             LocalDateTime end,
@@ -96,16 +96,10 @@ public class BargainActivityManagementService {
                         && randomMax.scale() <= 2
                         && randomMax.compareTo(firstPrice) <= 0,
                 "随机砍价金额区间不合法");
-        var conflicts =
-                activities.enabled().stream()
-                        .filter(other -> !Objects.equals(other.id(), activityId))
-                        .anyMatch(other -> Objects.equals(other.spuId(), spuId));
-        require(!conflicts, "商品已参加其他开启的砍价活动");
     }
 
     public Long create(BargainActivityCreateCmd cmd) {
         validate(
-                null,
                 cmd.name(),
                 cmd.startTime(),
                 cmd.endTime(),
@@ -119,8 +113,7 @@ public class BargainActivityManagementService {
                 cmd.totalLimitCount(),
                 cmd.randomMinPrice(),
                 cmd.randomMaxPrice());
-        return activities
-                .save(
+        return save(
                         new BargainActivity(
                                 null,
                                 cmd.name(),
@@ -141,11 +134,23 @@ public class BargainActivityManagementService {
                 .id();
     }
 
+    // 数据库唯一键只覆盖启用记录；历史关闭活动仍可关联同一商品。
+    private BargainActivity save(BargainActivity value) {
+        try {
+            return activities.save(value);
+        } catch (DuplicateKeyException conflict) {
+            throw new ServiceException("砍价活动编号或启用商品已存在，请刷新", 409);
+        }
+    }
+
+    BargainActivity lock(Long id) {
+        var value = activities.lockById(id);
+        require(value != null, "砍价活动不存在");
+        return value;
+    }
+
     public Boolean update(BargainActivityUpdateCmd cmd) {
-        var current = activity(cmd.id());
-        require(Objects.equals(current.status(), 0), "砍价活动已关闭，不能修改");
         validate(
-                cmd.id(),
                 cmd.name(),
                 cmd.startTime(),
                 cmd.endTime(),
@@ -159,8 +164,22 @@ public class BargainActivityManagementService {
                 cmd.totalLimitCount(),
                 cmd.randomMinPrice(),
                 cmd.randomMaxPrice());
-        var totalStock = Math.max(current.totalStock(), cmd.stock());
-        activities.save(
+        var current = lock(cmd.id());
+        require(Objects.equals(current.status(), 0), "砍价活动已关闭，不能修改");
+        // 旧客户端没有快照，仅允许提交与当前库存相同的值，不猜测是否有调库存意图。
+        Integer expected = cmd.expectedStock();
+        if (expected == null && Objects.equals(current.stock(), cmd.stock())) expected = current.stock();
+        int stock = ActivityStockUpdate.resolve(current.stock(), cmd.stock(), expected);
+        int totalStock = ActivityStockUpdate.total(current.stock(), current.totalStock(), stock);
+        if (!Objects.equals(current.spuId(), cmd.spuId()) || !Objects.equals(current.skuId(), cmd.skuId())
+                || !Objects.equals(current.helpMaxCount(), cmd.helpMaxCount())
+                || !Objects.equals(current.bargainCount(), cmd.bargainCount())
+                || current.randomMinPrice().compareTo(cmd.randomMinPrice()) != 0
+                || current.randomMaxPrice().compareTo(cmd.randomMaxPrice()) != 0) {
+            require(records.userCount(current.id(), null) == 0,
+                    "已有参与记录，不能更换商品、SKU或助力规则；请新建活动");
+        }
+        save(
                 new BargainActivity(
                         cmd.id(),
                         cmd.name(),
@@ -171,7 +190,7 @@ public class BargainActivityManagementService {
                         cmd.skuId(),
                         cmd.bargainFirstPrice(),
                         cmd.bargainMinPrice(),
-                        cmd.stock(),
+                        stock,
                         totalStock,
                         cmd.helpMaxCount(),
                         cmd.bargainCount(),
@@ -182,25 +201,26 @@ public class BargainActivityManagementService {
     }
 
     public Boolean close(Long id) {
-        activity(id);
+        lock(id);
         activities.close(id);
         return true;
     }
 
     public Boolean delete(Long id) {
-        require(Objects.equals(activity(id).status(), 1), "请先关闭活动");
+        require(Objects.equals(lock(id).status(), 1), "请先关闭活动");
+        require(records.userCount(id, null) == 0, "已有参与记录，保留活动以供订单和退款追溯");
         activities.delete(id);
         return true;
     }
 
     public void decreaseStock(Long id, int count) {
         require(count > 0, "扣减数量不合法");
-        require(activity(id) != null && activities.decreaseStock(id, count), "砍价库存不足");
+        require(activities.decreaseStock(id, count, LocalDateTime.now()), "砍价活动不可用或库存不足");
     }
 
     public void increaseStock(Long id, int count) {
         if (count > 0) {
-            activities.increaseStock(id, count);
+            require(activities.increaseStock(id, count), "砍价库存恢复失败，请核查活动与订单");
         }
     }
 
@@ -236,10 +256,9 @@ public class BargainActivityManagementService {
     @Transactional(readOnly = true)
     public PageResult<BargainActivityDTO> appPage(int pageNum, int pageSize) {
         require(pageNum >= 1 && pageSize >= 1 && pageSize <= 100, "分页参数不合法");
-        var all = activities.enabled();
-        var start = Math.min((pageNum - 1) * pageSize, all.size());
-        var end = Math.min(start + pageSize, all.size());
-        return PageResult.of(all.subList(start, end).stream().map(this::dto).toList(), all.size());
+        var asOf = ActivityLifecycle.now();
+        var page = activities.page(new BargainFilter(null, 0, null, asOf, pageNum, pageSize));
+        return PageResult.of(page.getRecords().stream().map(item -> dto(item, asOf)).toList(), page.getTotal());
     }
 
     @Transactional(readOnly = true)
@@ -285,7 +304,10 @@ public class BargainActivityManagementService {
      */
     @Transactional(readOnly = true)
     public BargainActivity requireJoinable(Long id, LocalDateTime now) {
-        var value = activity(id);
+        return requireJoinable(activity(id), now);
+    }
+
+    BargainActivity requireJoinable(BargainActivity value, LocalDateTime now) {
         require(Objects.equals(value.status(), 0), "砍价活动已关闭");
         require(!now.isBefore(value.startTime()) && now.isBefore(value.endTime()), "砍价活动不在进行时间");
         require(value.stock() > 0, "砍价库存不足");

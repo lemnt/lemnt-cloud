@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -27,6 +28,11 @@ public class BargainActivityGatewayImpl implements BargainActivityGateway {
     @Override
     public BargainActivity find(Long id) {
         return BargainConverter.model(mapper.selectById(id));
+    }
+
+    @Override
+    public BargainActivity lockById(Long id) {
+        return BargainConverter.model(mapper.lockById(id));
     }
 
     @Override
@@ -105,11 +111,14 @@ public class BargainActivityGatewayImpl implements BargainActivityGateway {
     }
 
     @Override
-    public boolean decreaseStock(Long id, int count) {
+    public boolean decreaseStock(Long id, int count, LocalDateTime asOf) {
         return mapper.update(
                         null,
                         Wrappers.<BargainActivityDO>lambdaUpdate()
                                 .eq(BargainActivityDO::getId, id)
+                                .eq(BargainActivityDO::getStatus, 0)
+                                .le(BargainActivityDO::getStartTime, asOf)
+                                .gt(BargainActivityDO::getEndTime, asOf)
                                 .ge(BargainActivityDO::getStock, count)
                                 .setDecrBy(BargainActivityDO::getStock, count))
                 == 1;
@@ -121,6 +130,7 @@ public class BargainActivityGatewayImpl implements BargainActivityGateway {
                         null,
                         Wrappers.<BargainActivityDO>lambdaUpdate()
                                 .eq(BargainActivityDO::getId, id)
+                                .apply("total_stock - stock >= {0}", count)
                                 .setIncrBy(BargainActivityDO::getStock, count))
                 == 1;
     }

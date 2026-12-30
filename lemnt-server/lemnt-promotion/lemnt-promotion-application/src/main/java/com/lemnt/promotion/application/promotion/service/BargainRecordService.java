@@ -18,6 +18,7 @@ import com.lemnt.promotion.domain.promotion.model.BargainRecordFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -56,12 +57,12 @@ public class BargainRecordService {
         return value;
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public Long create(Long userId, Long activityId) {
         require(userId != null && userId > 0, "会员编号不合法");
-        var activity = management.requireJoinable(activityId, LocalDateTime.now());
+        var activity = management.requireJoinable(management.lock(activityId), LocalDateTime.now());
         require(
-                records.byUserAndActivity(userId, activityId).stream()
-                        .noneMatch(item -> Objects.equals(item.status(), IN_PROGRESS)),
+                records.countByUserAndActivityAndStatus(userId, activityId, IN_PROGRESS) == 0,
                 "您已有进行中的砍价");
         require(
                 records.countByUserAndActivityAndStatus(userId, activityId, SUCCESS)
@@ -86,13 +87,16 @@ public class BargainRecordService {
     /**
      * 好友助力按随机区间砍价，砍到底价或助力人数达到上限即成功。
      */
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
     public BargainHelpDTO help(Long userId, Long recordId) {
         require(userId != null && userId > 0, "会员编号不合法");
+        var activity = management.lock(record(recordId).activityId());
+        var now = LocalDateTime.now();
+        require(Objects.equals(activity.status(), 0) && !now.isBefore(activity.startTime())
+                && now.isBefore(activity.endTime()), "砍价活动已关闭或不在助力时间");
         var record = record(recordId);
         require(Objects.equals(record.status(), IN_PROGRESS), "该砍价已结束");
         require(!Objects.equals(record.userId(), userId), "不能给自己砍价");
-        var activity = activities.find(record.activityId());
-        require(activity != null, "砍价活动不存在");
         require(
                 helps.countByUserAndActivity(userId, activity.id()) < activity.bargainCount(),
                 "帮砍次数已用完");
@@ -106,7 +110,7 @@ public class BargainRecordService {
             throw new ServiceException("您已助力过该砍价", 409);
         }
         var price = record.bargainPrice().subtract(reduce);
-        var count = helps.byRecordId(recordId).size();
+        var count = helps.countByRecord(recordId);
         var success =
                 price.compareTo(record.bargainMinPrice()) <= 0 || count >= activity.helpMaxCount();
         require(
@@ -147,7 +151,7 @@ public class BargainRecordService {
         require(Objects.equals(record.status(), SUCCESS), "砍价尚未成功");
         require(record.orderId() == null, "砍价已下单");
         var activity = management.requireJoinable(record.activityId(), LocalDateTime.now());
-        require(Objects.equals(activity.skuId(), skuId), "砍价商品不匹配");
+        require(Objects.equals(record.skuId(), skuId) && Objects.equals(activity.skuId(), skuId), "砍价商品不匹配");
         return new BargainJoinDTO(activity.id(), activity.name(), record.bargainPrice());
     }
 

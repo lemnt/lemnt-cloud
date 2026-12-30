@@ -151,19 +151,68 @@ export async function assignMemberGroup(id: string, groupId: string | null) {
 export async function getMemberTags(id: string) {
   return list((await request<unknown>({ url: user(id) + '/tags' })).data, memberId);
 }
-export async function assignMemberTags(id: string, tags: string[]) {
+export async function assignMemberTags(id: string, tags: string[], expectedTags?: string[]) {
   return confirmed(
     (
       await request<unknown>({
         url: user(id) + '/tags',
         method: 'PUT',
-        data: { tagIds: tags.map(memberId) },
+        data: {
+          tagIds: tags.map(memberId),
+          ...(expectedTags ? { expectedTagIds: expectedTags.map(memberId) } : {}),
+        },
       })
     ).data,
   );
 }
+function batchIds(ids: string[], cap: number) {
+  const safe = ids.map(memberId);
+  if (!safe.length || safe.length > cap || new Set(safe).size !== safe.length)
+    throw Error('批量选择为空、重复或超出上限');
+  return safe;
+}
+
+export async function moveMemberGroup(
+  selected: { id: string; groupId: string | null }[],
+  targetGroup: string,
+) {
+  const ids = batchIds(
+    selected.map((v) => v.id),
+    20,
+  );
+  return confirmed(
+    (
+      await request<unknown>({
+        url: '/member/member-users/batch/group',
+        method: 'PUT',
+        data: {
+          groupId: memberId(targetGroup),
+          members: selected.map((v, i) => ({
+            memberId: ids[i],
+            expectedGroupId: v.groupId === null ? null : memberId(v.groupId),
+          })),
+        },
+      })
+    ).data,
+  );
+}
+
+export async function appendMemberTags(ids: string[], tags: string[]) {
+  return confirmed(
+    (
+      await request<unknown>({
+        url: '/member/member-users/batch/tags',
+        method: 'PUT',
+        data: { memberIds: batchIds(ids, 20), tagIds: batchIds(tags, 10) },
+      })
+    ).data,
+  );
+}
+
 export async function getMemberAddresses(id: string) {
-  return list((await request<unknown>({ url: user(id) + '/addresses' })).data, decodeAddress);
+  const rows = list((await request<unknown>({ url: user(id) + '/addresses' })).data, decodeAddress);
+  if (rows.some((v) => v.memberId !== id)) throw Error('返回的地址不属于当前会员');
+  return rows;
 }
 const metadataPaths: Record<MetadataKind, string> = {
   levels: '/member/growth/levels',
@@ -276,7 +325,14 @@ export async function getMemberRecords(kind: RecordKind, q: MemberPageQuery) {
         ...(kind === 'point-records' && q.pointBizType !== undefined
           ? { pointBizType: q.pointBizType }
           : {}),
-        ...(kind === 'point-records' && q.title?.trim() ? { title: q.title.trim() } : {}),
+        ...(kind === 'point-records'
+          ? {
+              ...(q.title?.trim() ? { title: q.title.trim() } : {}),
+              ...(q.addStatus !== undefined ? { addStatus: q.addStatus } : {}),
+              ...(q.startTime ? { startTime: q.startTime } : {}),
+              ...(q.endTime ? { endTime: q.endTime } : {}),
+            }
+          : {}),
         ...(kind === 'experience-records'
           ? {
               experienceBizType: q.experienceBizType,

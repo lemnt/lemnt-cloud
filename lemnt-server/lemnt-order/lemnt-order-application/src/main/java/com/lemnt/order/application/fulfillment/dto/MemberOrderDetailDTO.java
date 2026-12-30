@@ -22,7 +22,9 @@ public record MemberOrderDetailDTO(
         String pickUpStoreName,
         String pickUpStorePhone,
         String pickUpStoreAddress,
-        String pickUpVerifyCode)
+        String pickUpVerifyCode,
+        String confirmedPaymentChannel,
+        LocalDateTime paymentBookedAt)
         implements Serializable {
     public MemberOrderDetailDTO {
         items = items == null ? List.of() : List.copyOf(items);
@@ -52,6 +54,8 @@ public record MemberOrderDetailDTO(
                 shipment,
                 commentStatus,
                 finishTime,
+                null,
+                null,
                 null,
                 null,
                 null,

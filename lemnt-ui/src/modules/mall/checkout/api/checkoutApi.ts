@@ -21,6 +21,39 @@ export async function getCouponTemplates() {
     decodeTemplate,
   );
 }
+export interface CouponTemplateFilter {
+  templateId?: string;
+  keyword?: string;
+  kind?: 'FIXED' | 'PERCENT';
+  takeType?: 'USER' | 'ADMIN' | 'REGISTER';
+  enabled?: boolean;
+  giftEligible?: boolean;
+  pageNum: number;
+  pageSize: number;
+}
+export async function getCouponTemplatePage(params: CouponTemplateFilter) {
+  const response = await request<unknown>({
+    url: '/mall/admin/coupon-templates',
+    params: {
+      ...params,
+      keyword: params.keyword?.trim() || undefined,
+      templateId: params.templateId ? positiveId(params.templateId) : undefined,
+    },
+  });
+  if (
+    typeof response.total !== 'number' ||
+    !Number.isSafeInteger(response.total) ||
+    response.total < 0
+  )
+    throw Error('模板分页总数不合法，请确认营销服务已升级');
+  const records = decodeArray(response.rows, decodeTemplate);
+  if (
+    params.templateId &&
+    (response.total > 1 || records.some((row) => row.id !== params.templateId))
+  )
+    throw Error('模板编号与查询不一致');
+  return { records, total: response.total };
+}
 export async function createCouponTemplate(data: CouponTemplateCreateRequest) {
   return decodeTemplate(
     (await request<unknown>({ url: '/mall/admin/coupon-templates', method: 'POST', data })).data,
@@ -102,6 +135,9 @@ export async function deleteCouponTemplate(id: string) {
 export async function getCouponRecords(params: {
   memberId?: string;
   templateId?: string;
+  couponName?: string;
+  issuedFrom?: string;
+  issuedThrough?: string;
   status?: string;
   pageNum: number;
   pageSize: number;

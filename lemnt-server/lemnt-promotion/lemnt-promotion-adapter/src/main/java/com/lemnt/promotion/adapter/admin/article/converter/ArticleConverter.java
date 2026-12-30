@@ -36,7 +36,7 @@ public final class ArticleConverter {
         return new ArticleCategorySaveCmd(id, v.name(), v.picUrl(), v.sort(), v.status());
     }
 
-    public static ArticlePageQry page(ArticlePageReq v) {
+    public static ArticlePageQry page(ArticlePageReq v, boolean summaryOnly) {
         return new ArticlePageQry(
                 v.title(),
                 v.categoryId(),
@@ -44,7 +44,8 @@ public final class ArticleConverter {
                 v.recommendHot(),
                 v.recommendBanner(),
                 v.pageNum() == null ? 1 : v.pageNum(),
-                v.pageSize() == null ? 20 : v.pageSize());
+                v.pageSize() == null ? 20 : v.pageSize(),
+                summaryOnly);
     }
 
     public static ArticleCategoryPageQry categoryPage(ArticleCategoryPageReq v) {

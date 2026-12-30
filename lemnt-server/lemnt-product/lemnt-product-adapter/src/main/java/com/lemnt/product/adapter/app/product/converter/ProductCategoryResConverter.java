@@ -92,6 +92,8 @@ public final class ProductCategoryResConverter {
                         v.deliveryTypes(),
                         v.deliveryTemplateId(),
                         v.displaySalesCount(),
-                        v.purchaseEnabled());
+                        v.purchaseEnabled(),
+                        v.parameters() == null ? java.util.List.of() : v.parameters().stream()
+                                .map(p -> new StoreDetailRes.Parameter(p.name(), p.value())).toList());
     }
 }

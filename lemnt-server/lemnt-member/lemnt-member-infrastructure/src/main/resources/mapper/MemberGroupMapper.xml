@@ -11,6 +11,9 @@
         <result column="update_time" property="updateTime"/>
         <result column="update_by" property="updateBy"/>
     </resultMap>
+    <select id="lockById" useCache="false" flushCache="true" resultMap="GroupMap">
+        SELECT * FROM member_group WHERE id=#{id} FOR UPDATE
+    </select>
     <delete id="groupDelete">
         DELETE FROM member_group WHERE id=#{id} AND NOT EXISTS(SELECT 1 FROM member_user WHERE group_id=#{id})
     </delete>

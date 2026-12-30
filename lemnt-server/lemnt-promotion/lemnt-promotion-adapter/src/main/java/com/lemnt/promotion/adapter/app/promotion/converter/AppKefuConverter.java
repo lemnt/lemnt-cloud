@@ -10,9 +10,7 @@ import com.lemnt.promotion.application.promotion.qry.AppKefuMessageQry;
 
 import java.time.LocalDateTime;
 
-/**
- * 小程序客服请求及响应转换。
- */
+/** 小程序客服请求及响应转换。 */
 public final class AppKefuConverter {
     private AppKefuConverter() {}
 
@@ -21,8 +19,8 @@ public final class AppKefuConverter {
     }
 
     public static AppKefuMessageQry messages(
-            Long memberId, LocalDateTime beforeTime, Integer limit) {
-        return new AppKefuMessageQry(memberId, beforeTime, limit);
+            Long memberId, LocalDateTime beforeTime, Long beforeId, Integer limit) {
+        return new AppKefuMessageQry(memberId, beforeTime, beforeId, limit);
     }
 
     public static AppKefuConversationRes conversation(AppKefuConversationDTO value) {

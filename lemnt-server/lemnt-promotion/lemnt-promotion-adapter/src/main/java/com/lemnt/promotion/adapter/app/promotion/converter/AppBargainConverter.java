@@ -37,6 +37,10 @@ public final class AppBargainConverter {
     }
 
     public static AppBargainRecordRes record(BargainRecordDTO dto) {
+        return ownRecord(dto, null);
+    }
+
+    public static AppBargainRecordRes ownRecord(BargainRecordDTO dto, Long memberId) {
         return new AppBargainRecordRes(
                 dto.id(),
                 dto.userId(),
@@ -49,18 +53,19 @@ public final class AppBargainConverter {
                 dto.bargainPrice(),
                 dto.status(),
                 dto.endTime(),
-                dto.orderId());
+                memberId != null && memberId.equals(dto.userId()) ? dto.orderId() : null);
     }
 
     public static AppBargainHelpRes help(BargainHelpDTO dto) {
         return new AppBargainHelpRes(dto.id(), dto.userId(), dto.reducePrice());
     }
 
-    public static AppBargainDetailRes detail(BargainDetailDTO dto) {
+    public static AppBargainDetailRes detail(BargainDetailDTO dto, Long memberId) {
         return new AppBargainDetailRes(
                 activity(dto.activity()),
-                record(dto.record()),
+                ownRecord(dto.record(), memberId),
                 dto.helps().stream().map(AppBargainConverter::help).toList(),
-                dto.helped());
+                dto.helped(),
+                memberId != null && memberId.equals(dto.record().userId()));
     }
 }

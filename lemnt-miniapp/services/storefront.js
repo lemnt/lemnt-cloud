@@ -38,7 +38,7 @@ function product(v) {
     minPrice: money(v.minPrice),
     maxPrice: money(v.maxPrice),
     available: v.available,
-    displaySalesCount: v.displaySalesCount == null ? null : integer(v.displaySalesCount),
+    salesCount: v.salesCount == null ? null : integer(v.salesCount),
   };
 }
 /** 重量/体积只作展示，保留服务端小数文本；历史NULL不补零。 */
@@ -53,6 +53,20 @@ function ids(values) {
   if (!Array.isArray(values) || values.length > 100) throw Error('分类编号集合不合法');
   return [...new Set(values.map(id))].join(',');
 }
+function displayParameters(rows) {
+  if (rows == null) return [];
+  if (!Array.isArray(rows) || rows.length > 30) throw Error('商品参数响应不合法');
+  const names = new Set();
+  return rows.map((row) => {
+    obj(row);
+    const name = text(row.name).trim(),
+      value = text(row.value).trim();
+    if (!name || !value || name.length > 40 || value.length > 200 || names.has(name))
+      throw Error('商品参数响应不合法');
+    names.add(name);
+    return { name, value };
+  });
+}
 function detail(v, key) {
   obj(v);
   if (id(v.id) !== key) throw Error('商品详情编号不一致');
@@ -60,12 +74,13 @@ function detail(v, key) {
     throw Error('商品购买状态不合法');
   const seen = new Set();
   return {
+    parameters: displayParameters(v.parameters),
     purchaseEnabled: v.purchaseEnabled === true,
     id: key,
     name: text(v.name),
     description: v.description == null ? '' : text(v.description),
     image: image(v.image),
-    displaySalesCount: v.displaySalesCount == null ? null : integer(v.displaySalesCount),
+    salesCount: v.salesCount == null ? null : integer(v.salesCount),
     introduction: v.introduction == null ? null : text(v.introduction),
     sliderPicUrls: v.sliderPicUrls == null ? null : list(v.sliderPicUrls, image).filter(Boolean),
     deliveryTypes:
@@ -119,7 +134,7 @@ function decodeBanner(v) {
   return { id: banner, title: text(v.title), url: text(v.url), picUrl: pic };
 }
 function createStoreClient({ request, baseUrl, ready = false, getMemberToken = () => null }) {
-  async function call(path, data) {
+  async function call(path, data, method = 'GET') {
     if (!ready) throw Error('商城服务暂未启用');
     if (!/^https:\/\/[^/?#]+(?:\/[^?#]*)?$/.test(baseUrl)) throw Error('请配置合法HTTPS服务地址');
     const memberToken = /^\/products\/[1-9]\d*$/.test(path) ? getMemberToken() : null;
@@ -129,7 +144,7 @@ function createStoreClient({ request, baseUrl, ready = false, getMemberToken = (
         // 商品资源已迁出/mall前缀；装修Banner仍归promotion
         (/^\/(products|categories)(\/|$)/.test(path) ? '/app' : '/mall/app') +
         path,
-      method: 'GET',
+      method,
       ...(memberToken ? { header: { Authorization: 'Bearer ' + memberToken } } : {}),
       data,
       timeout: 15000,
@@ -142,6 +157,10 @@ function createStoreClient({ request, baseUrl, ready = false, getMemberToken = (
     banners: (position) => {
       if (![1, 2, 3, 4, 5].includes(position)) throw Error('Banner 位置不合法');
       return call('/banners', { position }).then((v) => list(v, decodeBanner));
+    },
+    browseBanner: async (value) => {
+      const ok = await call('/banners/' + id(value) + '/browse', undefined, 'PUT');
+      if (ok !== true) throw Error('点击未确认');
     },
     categories: (values) =>
       call('/categories', values == null ? undefined : { ids: ids(values) }).then((v) =>

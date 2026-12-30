@@ -52,6 +52,11 @@ public class BargainHelpGatewayImpl implements BargainHelpGateway {
     }
 
     @Override
+    public long countByRecord(Long recordId) {
+        return mapper.selectCount(Wrappers.<BargainHelpDO>lambdaQuery().eq(BargainHelpDO::getRecordId, recordId));
+    }
+
+    @Override
     public long countByUserAndActivity(Long userId, Long activityId) {
         return mapper.selectCount(
                 Wrappers.<BargainHelpDO>lambdaQuery()

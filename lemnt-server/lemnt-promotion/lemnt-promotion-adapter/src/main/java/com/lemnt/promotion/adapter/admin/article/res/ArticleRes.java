@@ -1,6 +1,7 @@
 package com.lemnt.promotion.adapter.admin.article.res;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.io.Serializable;
 
@@ -17,6 +18,7 @@ public record ArticleRes(
         @Schema(description = "0启用，1停用") Integer status,
         @Schema(description = "热门推荐") Boolean recommendHot,
         @Schema(description = "轮播推荐") Boolean recommendBanner,
-        @Schema(description = "文章正文") String content,
+        @Schema(description = "文章正文；摘要列表不返回") @JsonInclude(JsonInclude.Include.NON_NULL)
+                String content,
         @Schema(description = "累计浏览次数") Long browseCount)
         implements Serializable {}

@@ -1,3 +1,5 @@
+import { ProductParameterFields } from './ProductParameterFields';
+import { checkedParameters, type ProductParameter } from '../productParameters';
 import { useEffect, useRef, useState } from 'react';
 import {
   ProFormText,
@@ -44,6 +46,7 @@ import { CatalogImageInput } from './CatalogImageInput';
 import styles from './spuEditor.module.css';
 
 export interface SpuFormValues {
+  parameters?: ProductParameter[];
   deliveryTypes: number[];
   deliveryTemplateId?: string;
   code?: string;
@@ -52,7 +55,6 @@ export interface SpuFormValues {
   introduction?: string;
   sliderPictures: { url: string }[];
   sort: number;
-  virtualSalesCount?: number;
   giveIntegral?: number;
   subCommissionType?: boolean;
   specType: SpecMode;
@@ -67,15 +69,16 @@ const STEPS = ['基础信息', '规格库存', '商品详情', '物流设置', '
 const STEP_FIELDS: (keyof SpuFormValues)[][] = [
   ['name', 'categoryId', 'brandId', 'introduction', 'image', 'sliderPictures'],
   ['specType', 'skus'],
-  ['description'],
+  ['description', 'parameters'],
   ['deliveryTypes', 'deliveryTemplateId'],
-  ['subCommissionType', 'virtualSalesCount', 'giveIntegral'],
+  ['subCommissionType', 'giveIntegral'],
   ['code', 'keyword', 'sort'],
 ];
 
 export function initialSpuValues(value?: Spu): Partial<SpuFormValues> {
   return value
     ? {
+        parameters: value.parameters ?? [],
         code: value.code,
         name: value.name,
         keyword: value.keyword ?? '',
@@ -84,7 +87,6 @@ export function initialSpuValues(value?: Spu): Partial<SpuFormValues> {
         brandId: value.brandId,
         sliderPictures: value.sliderPicUrls.map((url) => ({ url })),
         sort: value.sort ?? 0,
-        virtualSalesCount: value.virtualSalesCount ?? undefined,
         giveIntegral: value.giveIntegral ?? undefined,
         subCommissionType: value.subCommissionType ?? false,
         specType:
@@ -102,10 +104,10 @@ export function initialSpuValues(value?: Spu): Partial<SpuFormValues> {
         skus: value.skus.map(skuValues),
       }
     : {
+        parameters: [],
         deliveryTypes: [1],
         sliderPictures: [],
         sort: 0,
-        virtualSalesCount: 0,
         giveIntegral: 0,
         subCommissionType: false,
         specType: 'single',
@@ -147,7 +149,9 @@ export function spuPayload(
       specs: selectedSpecs(specSelections),
     };
   });
+  const parameters = checkedParameters(values.parameters);
   const common = {
+    ...(editing || parameters.length ? { parameters } : {}),
     deliveryTypes: values.deliveryTypes,
     deliveryTemplateId: values.deliveryTemplateId,
     name: values.name,
@@ -156,7 +160,6 @@ export function spuPayload(
     categoryId: values.categoryId,
     brandId: values.brandId,
     sort: values.sort,
-    virtualSalesCount: values.virtualSalesCount,
     giveIntegral: values.giveIntegral,
     subCommissionType: values.subCommissionType,
     specType: values.specType === 'multiple',
@@ -605,6 +608,12 @@ export function SpuEditor({
           />
         </section>
         <section className={formStyles.section} aria-label={STEPS[2]} hidden={step !== 2}>
+          <ProductParameterFields
+            form={form}
+            disabled={blocked || save.isPending}
+            allowCopy={can('product:spu:query') && can('product:spu:list')}
+            onDirty={guard.markDirty}
+          />
           <Form.Item
             name="description"
             label="图文详情"
@@ -653,13 +662,6 @@ export function SpuEditor({
                   ? '在规格库存中设置每件固定佣金，留空按 0 元计算。'
                   : '按推广关系和全局一、二级比例分佣。'
               }
-            />
-            <ProFormDigit
-              name="virtualSalesCount"
-              label="虚拟展示销量"
-              min={0}
-              max={2147483647}
-              fieldProps={{ precision: 0 }}
             />
             <ProFormDigit
               name="giveIntegral"

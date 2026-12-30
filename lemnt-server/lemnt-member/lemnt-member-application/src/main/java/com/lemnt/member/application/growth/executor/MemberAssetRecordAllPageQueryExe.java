@@ -10,7 +10,9 @@ import com.lemnt.member.domain.growth.gateway.MemberPointRecordGateway;
 import com.lemnt.member.domain.growth.model.AssetRecordPageFilter;
 import com.lemnt.member.domain.growth.model.PointRecordMetadata;
 import com.lemnt.member.domain.shared.model.MemberRules;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
@@ -52,6 +54,10 @@ public class MemberAssetRecordAllPageQueryExe {
             throw new ServiceException("积分标题筛选不合法", 400);
         }
         var title = qry.title() == null || qry.title().isBlank() ? null : qry.title().trim();
+        if (qry.startTime() != null
+                && qry.endTime() != null
+                && qry.startTime().isAfter(qry.endTime()))
+            throw new ServiceException("起始时间不能晚于结束时间", 400);
         var filter =
                 new AssetRecordPageFilter(
                         qry.memberId(),
@@ -64,8 +70,9 @@ public class MemberAssetRecordAllPageQueryExe {
                         null,
                         null,
                         title,
-                        null,
-                        null);
+                        qry.startTime(),
+                        qry.endTime(),
+                        qry.addStatus());
         return new PageResult<>(
                 ("POINT".equals(qry.assetType())
                                 ? pointRecords.page(filter)

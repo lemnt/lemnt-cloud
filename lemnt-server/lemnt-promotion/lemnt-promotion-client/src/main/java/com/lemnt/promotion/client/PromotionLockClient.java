@@ -9,6 +9,9 @@ import com.lemnt.promotion.client.exception.SeckillSoldOutException;
  * 同步冻结原券/活动资源，支付确认与释放也由本库幂等凭证保护。
  */
 public interface PromotionLockClient {
+    /** 只读核实本订单真实参团记录及团长均已成团，其他情况不允许履约。 */
+    boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId);
+
     boolean refundApplied(String afterSaleNo);
 
     /** 全退拼团需核实原订单已不占用进行中的名额，兼容只有售后回执的历史订单。 */

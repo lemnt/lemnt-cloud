@@ -9,6 +9,21 @@ public final class MemberUserReqConverter {
 
     private MemberUserReqConverter() {}
 
+    public static BatchGroupAssignCmd batchGroup(BatchGroupAssignReq req) {
+        return new BatchGroupAssignCmd(
+                req.groupId(),
+                req.members().stream()
+                        .map(
+                                v ->
+                                        new BatchGroupAssignCmd.Selected(
+                                                v.memberId(), v.expectedGroupId()))
+                        .toList());
+    }
+
+    public static BatchTagsAppendCmd batchTags(BatchTagsAppendReq req) {
+        return new BatchTagsAppendCmd(req.memberIds(), req.tagIds());
+    }
+
     /** 资料。 */
     public static MemberUserUpdateCmd profile(Long id, MemberProfileUpdateReq r) {
         return new MemberUserUpdateCmd(
@@ -32,7 +47,7 @@ public final class MemberUserReqConverter {
 
     /** 查询标签。 */
     public static TagsAssignCmd tags(Long id, TagsAssignReq r) {
-        return new TagsAssignCmd(id, r.tagIds());
+        return new TagsAssignCmd(id, r.tagIds(), r.expectedTagIds());
     }
 
     /** 分组。 */

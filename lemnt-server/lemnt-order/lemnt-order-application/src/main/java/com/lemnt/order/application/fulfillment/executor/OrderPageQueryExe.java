@@ -38,7 +38,10 @@ public class OrderPageQueryExe {
                                 query.to(),
                                 (query.pageNum() - 1) * query.pageSize(),
                                 query.pageSize(),
-                                query.trackingNo()));
+                                query.trackingNo(),
+                                query.deliveryType(),
+                                query.receiverName(),
+                                query.receiverMobile()));
         return new OrderPageDTO(
                 page.records().stream().map(FulfillmentDTOConverter::summary).toList(),
                 page.total());
@@ -55,7 +58,10 @@ public class OrderPageQueryExe {
                         query.to(),
                         0,
                         1,
-                        query.trackingNo());
+                        query.trackingNo(),
+                        query.deliveryType(),
+                        query.receiverName(),
+                        query.receiverMobile());
         var counts = new LinkedHashMap<String, Long>();
         long total = 0L;
         for (var row : tradeOrderGateway.adminStatusCounts(filter)) {

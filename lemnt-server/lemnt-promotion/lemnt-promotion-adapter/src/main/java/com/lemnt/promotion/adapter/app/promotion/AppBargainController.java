@@ -79,20 +79,21 @@ public class AppBargainController {
             @RequestParam(required = false) Integer status,
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "20") Integer pageSize) {
+        var memberId = SecurityUtils.getUserId();
         var result =
                 records.execute(
                         new BargainRecordPageQry(
-                                SecurityUtils.getUserId(), activityId, status, pageNum, pageSize));
+                                memberId, activityId, status, pageNum, pageSize));
         return R.page(
-                result.getRecords().stream().map(AppBargainConverter::record).toList(),
+                result.getRecords().stream().map(row -> AppBargainConverter.ownRecord(row, memberId)).toList(),
                 result.getTotal());
     }
 
     @GetMapping("/records/{id}")
     @Operation(summary = "砍价详情")
     public R<AppBargainDetailRes> record(@PathVariable Long id) {
-        return R.ok(
-                AppBargainConverter.detail(recordDetail.execute(id, SecurityUtils.getUserId())));
+        var memberId = SecurityUtils.getUserId();
+        return R.ok(AppBargainConverter.detail(recordDetail.execute(id, memberId), memberId));
     }
 
     @GetMapping("/records/{id}/helps")

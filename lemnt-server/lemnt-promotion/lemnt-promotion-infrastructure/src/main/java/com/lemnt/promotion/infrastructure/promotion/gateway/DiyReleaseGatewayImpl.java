@@ -5,6 +5,7 @@ import com.lemnt.promotion.domain.promotion.model.DiyPage;
 import com.lemnt.promotion.domain.promotion.model.DiyRelease;
 import com.lemnt.promotion.domain.promotion.model.DiyReleaseVersion;
 import com.lemnt.promotion.domain.promotion.model.DiyTemplate;
+import com.lemnt.promotion.infrastructure.promotion.dataobject.DiyPublicationStateDO;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.DiyReleaseDO;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.DiyReleasePageDO;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.DiyStateDO;
@@ -34,11 +35,36 @@ public class DiyReleaseGatewayImpl implements DiyReleaseGateway {
         if (state.lockPublication() == null) {
             throw new IllegalStateException("装修发布状态未初始化，请先执行数据库迁移");
         }
+        publication();
+    }
+
+    private DiyPublicationStateDO publication() {
+        var current = state.publicationState();
+        if (current == null || Boolean.TRUE.equals(current.getMissingBootstrap())) {
+            throw new IllegalStateException("装修发布状态缺失或未初始化，请核对迁移及已发布版本");
+        }
+        if (current.getReleaseId() != null && current.getExistingTemplateId() == null) {
+            throw new IllegalStateException("装修发布指针引用的版本或模板不存在，请先修复数据");
+        }
+        return current;
+    }
+
+    @Override
+    public Long activeTemplateId() {
+        return publication().getExistingTemplateId();
     }
 
     @Override
     public DiyRelease active() {
-        return model(releases.selectActive());
+        var current = publication();
+        if (current.getReleaseId() == null) {
+            return null;
+        }
+        var row = releases.selectById(current.getReleaseId());
+        if (row == null || !current.getExistingTemplateId().equals(row.getTemplateId())) {
+            throw new IllegalStateException("装修发布版本不完整，请先修复数据");
+        }
+        return model(row);
     }
 
     @Override

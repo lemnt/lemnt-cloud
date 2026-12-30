@@ -8,4 +8,5 @@ public record ArticlePageQry(
         Boolean recommendHot,
         Boolean recommendBanner,
         int pageNum,
-        int pageSize) {}
+        int pageSize,
+        boolean summaryOnly) {}

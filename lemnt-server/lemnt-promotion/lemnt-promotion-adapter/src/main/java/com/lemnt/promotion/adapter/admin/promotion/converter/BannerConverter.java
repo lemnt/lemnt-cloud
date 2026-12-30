@@ -42,6 +42,7 @@ public final class BannerConverter {
         return new BannerPageQry(
                 req.title(),
                 req.status(),
+                req.position(),
                 req.pageNum() == null ? 1 : req.pageNum(),
                 req.pageSize() == null ? 20 : req.pageSize());
     }

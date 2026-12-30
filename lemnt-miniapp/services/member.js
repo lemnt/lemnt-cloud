@@ -227,6 +227,7 @@ function createMemberClient({ request, baseUrl, ready = false, getSession, setSe
         detailAddress: text(v.detailAddress),
         defaultStatus: !!v.defaultStatus,
       }).then((v) => owned(address(v))),
+    setDefaultAddress: (key) => call('/addresses/' + id(key) + '/default', 'PUT').then(yes),
     deleteAddress: (key) => call('/addresses/' + id(key), 'DELETE').then(yes),
     levels: () =>
       call('/growths/levels').then((v) =>

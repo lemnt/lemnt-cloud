@@ -10,10 +10,13 @@ public record OrderStatisticsQry(
         Long memberId,
         LocalDate from,
         LocalDate to,
-        String trackingNo)
+        String trackingNo,
+        Integer deliveryType,
+        String receiverName,
+        String receiverMobile)
         implements Serializable {
     public OrderStatisticsQry(
             String orderNo, String status, Long memberId, LocalDate from, LocalDate to) {
-        this(orderNo, status, memberId, from, to, null);
+        this(orderNo, status, memberId, from, to, null, null, null, null);
     }
 }

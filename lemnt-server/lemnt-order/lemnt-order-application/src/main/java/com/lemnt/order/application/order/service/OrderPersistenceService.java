@@ -91,7 +91,9 @@ public class OrderPersistenceService {
                         value.pricingSnapshotVersion(),
                         "COMPLETE".equals(value.pricingSnapshotStatus())
                                 ? promotions.find(value.id())
-                                : List.of());
+                                : List.of(),
+                        value.confirmedPaymentChannel(),
+                        value.paymentBookedAt());
     }
 
     /**

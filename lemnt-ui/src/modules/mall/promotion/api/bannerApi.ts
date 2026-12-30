@@ -67,6 +67,7 @@ export async function getBannerPage(q: BannerFilter) {
     params: {
       title: q.title?.trim() || undefined,
       status: q.status,
+      position: q.position,
       pageNum: q.pageNum,
       pageSize: q.pageSize,
     },
@@ -84,8 +85,14 @@ export async function createBanner(value: BannerSave) {
   return id((await request<unknown>({ url: path, method: 'POST', data: payload(value) })).data);
 }
 export async function updateBanner(bannerId: string, value: BannerSave) {
-  await request<unknown>({ url: `${path}/${id(bannerId)}`, method: 'PUT', data: payload(value) });
+  const result = await request<unknown>({
+    url: `${path}/${id(bannerId)}`,
+    method: 'PUT',
+    data: payload(value),
+  });
+  if (result.data !== true) throw Error('轮播图更新结果未确认，请刷新核验');
 }
 export async function deleteBanner(bannerId: string) {
-  await request<unknown>({ url: `${path}/${id(bannerId)}`, method: 'DELETE' });
+  const result = await request<unknown>({ url: `${path}/${id(bannerId)}`, method: 'DELETE' });
+  if (result.data !== true) throw Error('轮播图删除结果未确认，请刷新核验');
 }

@@ -2,6 +2,8 @@ package com.lemnt.product.application.product.cmd;
 
 import com.lemnt.product.domain.product.model.ProductSku;
 
+import com.lemnt.product.domain.product.model.ProductParameter;
+
 import java.io.Serializable;
 import java.util.List;
 
@@ -22,8 +24,8 @@ public record ProductSpuUpdateCmd(
         String introduction,
         List<String> sliderPicUrls,
         Integer sort,
-        Integer virtualSalesCount,
         Boolean specType,
         Integer giveIntegral,
-        Boolean subCommissionType)
+        Boolean subCommissionType,
+        List<ProductParameter> parameters)
         implements Serializable {}

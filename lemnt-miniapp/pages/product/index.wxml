@@ -23,7 +23,7 @@
       </view>
       <view class="title">{{product.name}}</view>
       <view wx:if="{{product.introduction}}" class="description">{{product.introduction}}</view>
-      <view wx:if="{{product.displaySalesCount != null}}" class="description">销量 {{product.displaySalesCount}}</view>
+      <view wx:if="{{product.salesCount != null}}" class="description">销量 {{product.salesCount}}</view>
       <view wx:if="{{product.deliveryTypes && product.deliveryTypes.length}}" class="row">
         <text wx:for="{{product.deliveryTypes}}" wx:key="*this" class="tag ok">{{item === 1 ? '支持快递' : '支持自提'}}</text>
       </view>
@@ -40,12 +40,7 @@
     <view class="card">
       <view class="navigator-row" bindtap="openSku">
         <text>规格</text>
-        <text class="grow description">{{selected.label || '无可选规格'}}</text>
-        <text class="chevron">›</text>
-      </view>
-      <view class="navigator-row" bindtap="openSku">
-        <text>库存</text>
-        <text class="grow description">{{selected ? '当前可用 ' + selected.stock + ' 件' : '暂无可选规格'}}</text>
+        <text class="grow description">{{selected ? selected.label + ' · 可用 ' + selected.stock + ' 件' : '无可选规格'}}</text>
         <text class="chevron">›</text>
       </view>
       <view wx:if="{{selected && selected.weight != null}}" class="row between list-row">
@@ -74,6 +69,13 @@
         <view wx:if="{{commission.enabled}}" class="price">¥{{commission.min}}{{commission.min !== commission.max ? ' ～ ¥' + commission.max : ''}}</view>
         <view wx:else class="description">当前暂无可预估佣金。</view>
       </block>
+    </view>
+    <view wx:if="{{product.parameters.length}}" class="card">
+      <view class="section-title">商品参数</view>
+      <view wx:for="{{product.parameters}}" wx:key="name" class="product-parameter">
+        <text class="description">{{item.name}}</text>
+        <text>{{item.value}}</text>
+      </view>
     </view>
     <view class="card">
       <view class="section-title">商品详情</view>

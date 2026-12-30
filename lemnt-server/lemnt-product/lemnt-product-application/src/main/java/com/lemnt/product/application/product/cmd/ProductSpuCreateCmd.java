@@ -1,5 +1,7 @@
 package com.lemnt.product.application.product.cmd;
 
+import com.lemnt.product.domain.product.model.ProductParameter;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -9,6 +11,7 @@ public record ProductSpuCreateCmd(
         Long operatorId,
         String requestNo,
         String fingerprint,
+        String legacyDefaultFingerprint,
         String code,
         String name,
         Long categoryId,
@@ -22,10 +25,10 @@ public record ProductSpuCreateCmd(
         String introduction,
         List<String> sliderPicUrls,
         Integer sort,
-        Integer virtualSalesCount,
         Boolean specType,
         Integer giveIntegral,
-        Boolean subCommissionType)
+        Boolean subCommissionType,
+        List<ProductParameter> parameters)
         implements Serializable {
     /**
      * 商品商品SKU草稿。

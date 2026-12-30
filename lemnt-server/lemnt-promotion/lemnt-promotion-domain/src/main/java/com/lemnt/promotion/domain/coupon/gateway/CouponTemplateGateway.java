@@ -1,5 +1,7 @@
 package com.lemnt.promotion.domain.coupon.gateway;
 
+import com.lemnt.common.domain.model.PageResult;
+import com.lemnt.promotion.domain.coupon.model.CouponTemplateFilter;
 import com.lemnt.promotion.domain.coupon.model.CouponTemplate;
 
 import java.time.LocalDateTime;
@@ -13,6 +15,8 @@ public interface CouponTemplateGateway {
      * 查询模板。
      */
     List<CouponTemplate> templates();
+
+    PageResult<CouponTemplate> page(CouponTemplateFilter filter);
 
     /**
      * 模板。

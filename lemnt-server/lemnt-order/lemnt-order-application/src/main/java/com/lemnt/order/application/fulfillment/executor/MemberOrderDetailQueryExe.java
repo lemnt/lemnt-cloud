@@ -57,6 +57,8 @@ public class MemberOrderDetailQueryExe {
                 store == null ? null : store.name(),
                 store == null ? null : store.phone(),
                 store == null ? null : store.detailAddress(),
-                delivery == null ? null : delivery.pickUpVerifyCode());
+                delivery == null ? null : delivery.pickUpVerifyCode(),
+                value.confirmedPaymentChannel(),
+                value.paymentBookedAt());
     }
 }

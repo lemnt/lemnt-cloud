@@ -73,7 +73,8 @@ public final class ProductCatalogConverter {
                         row.getSubCommissionType(),
                         row.getSalesCount(),
                         row.getCreateTime(),
-                        row.getEditVersion());
+                        row.getEditVersion(),
+                        JSON.parseArray(row.getParameters(), ProductParameter.class));
     }
 
     /**
@@ -163,6 +164,7 @@ public final class ProductCatalogConverter {
         row.setIntroduction(value.introduction());
         row.setSliderPicUrls(
                 value.sliderPicUrls() == null ? null : JSON.toJSONString(value.sliderPicUrls()));
+        row.setParameters(value.parameters() == null ? null : JSON.toJSONString(value.parameters()));
         row.setVirtualSalesCount(value.virtualSalesCount());
         row.setSpecType(value.specType());
         row.setGiveIntegral(value.giveIntegral());

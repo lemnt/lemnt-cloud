@@ -137,13 +137,18 @@ public class PromotionResourceService {
         action("rollback", plan);
     }
 
+    @Transactional(readOnly = true)
+    public boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId) {
+        return combination.combinationFulfillable(memberId, activityId, orderId, recordId);
+    }
+
     public boolean refundApplied(String afterSaleNo) {
         return receipts.existsByBizKey(afterSaleNo, "AFTER_SALE");
     }
 
     /** 已成团保留成交事实，仍在进行中的记录需由全退事件撤销。 */
     public boolean combinationReleased(Long memberId, Long activityId, Long orderId) {
-        var record = participation(memberId, activityId, orderId);
+        var record = combinationRecords.participation(memberId, activityId, orderId);
         return record != null && (record.status() == 1 || record.status() == 2);
     }
 
@@ -169,7 +174,7 @@ public class PromotionResourceService {
             throw new IllegalArgumentException("售后行不属于原资源计划");
         // 旧版本可能只写了售后回执。全退重放先核实退团，券与库存仍只按售后号返还一次。
         if (full && "COMBINATION".equals(plan.activityType())) {
-            var record = participation(plan.memberId(), plan.activityId(), plan.orderId());
+            var record = combinationRecords.participation(plan.memberId(), plan.activityId(), plan.orderId());
             if (record == null) throw new IllegalStateException("原订单参团记录缺失");
             combination.leave(record);
         }
@@ -239,18 +244,12 @@ public class PromotionResourceService {
 
     private Long recordId(PromotionOrderResources plan) {
         if (!"COMBINATION".equals(plan.activityType())) return plan.activityRecordId();
-        var record = participation(plan.memberId(), plan.activityId(), plan.orderId());
+        var record = combinationRecords.participation(plan.memberId(), plan.activityId(), plan.orderId());
         return record == null || record.status() == CombinationRecord.RESERVED ? null : record.id();
     }
 
     /** 同一会员允许多次参团，只按订单绑定定位本次权益。 */
-    private CombinationRecord participation(Long memberId, Long activityId, Long orderId) {
-        if (orderId == null) return null;
-        return combinationRecords.byUserAndActivity(memberId, activityId).stream()
-                .filter(v -> orderId.equals(v.orderId()))
-                .findFirst()
-                .orElse(null);
-    }
+
 
     private void decrease(String type, Long id, Long sku, int quantity) {
         switch (type) {

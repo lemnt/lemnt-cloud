@@ -25,6 +25,7 @@ export function bargainEditorValues(loaded?: BargainActivity): BargainActivitySa
         bargainFirstPrice: loaded.bargainFirstPrice,
         bargainMinPrice: loaded.bargainMinPrice,
         stock: loaded.stock,
+        expectedStock: loaded.stock,
         helpMaxCount: loaded.helpMaxCount,
         bargainCount: loaded.bargainCount,
         totalLimitCount: loaded.totalLimitCount,

@@ -29,11 +29,17 @@ const value: BannerSave = {
 
 it('Banner 分页与保存走促销路径并校验响应', async () => {
   mockedRequest.mockResolvedValue({ rows: [row], total: 1 });
-  const page = await api.getBannerPage({ title: ' 首页 ', status: 0, pageNum: 1, pageSize: 20 });
+  const page = await api.getBannerPage({
+    title: ' 首页 ',
+    status: 0,
+    position: 2,
+    pageNum: 1,
+    pageSize: 20,
+  });
   expect(page.records[0]).toMatchObject({ id: '1', position: 1, browseCount: 7 });
   expect(mockedRequest).toHaveBeenLastCalledWith({
     url: '/mall/promotion/banners',
-    params: { title: '首页', status: 0, pageNum: 1, pageSize: 20 },
+    params: { title: '首页', status: 0, position: 2, pageNum: 1, pageSize: 20 },
   });
   mockedRequest.mockResolvedValue({ data: '2' });
   expect(await api.createBanner(value)).toBe('2');
@@ -42,6 +48,7 @@ it('Banner 分页与保存走促销路径并校验响应', async () => {
     method: 'POST',
     data: { ...value },
   });
+  mockedRequest.mockResolvedValue({ data: true });
   await api.updateBanner('2', { ...value, position: 5, status: 1 });
   expect(mockedRequest).toHaveBeenLastCalledWith({
     url: '/mall/promotion/banners/2',
@@ -65,4 +72,9 @@ it('Banner 非法位置、状态、金额格式和列表响应被拒绝', async 
   await expect(api.getBannerPage({ pageNum: 1, pageSize: 20 })).rejects.toThrow('位置');
   mockedRequest.mockResolvedValue({ rows: [], total: -1 });
   await expect(api.getBannerPage({ pageNum: 1, pageSize: 20 })).rejects.toThrow('总数');
+});
+it('写入结果为 false 时不能提示成功', async () => {
+  mockedRequest.mockResolvedValue({ data: false });
+  await expect(api.updateBanner('2', value)).rejects.toThrow('未确认');
+  await expect(api.deleteBanner('2')).rejects.toThrow('未确认');
 });

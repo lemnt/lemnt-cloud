@@ -103,7 +103,9 @@ CREATE TABLE IF NOT EXISTS member_address (
     update_time DATETIME NULL COMMENT '修改时间',
     update_by VARCHAR(64) NULL COMMENT '修改人',
     FOREIGN KEY(user_id) REFERENCES member_user(id),
-    KEY idx_member_address_owner(user_id)
+    KEY idx_member_address_owner(user_id),
+    CONSTRAINT chk_member_address_default CHECK(default_status IN (0,1)),
+    UNIQUE KEY uk_member_address_one_default ((CASE WHEN default_status = 1 THEN user_id ELSE NULL END))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员收货地址';
 
 CREATE TABLE IF NOT EXISTS member_tag_link (
@@ -220,6 +222,7 @@ CREATE TABLE IF NOT EXISTS member_benefit_action (
     snapshot_hash CHAR(64) NOT NULL COMMENT '请求内容规范化SHA256，同号不同内容拒绝',
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录时间',
     UNIQUE KEY uk_member_benefit_action(order_no,biz_key,action),
-    KEY idx_member_benefit_order(order_no)
+    KEY idx_member_benefit_order(order_no),
+    KEY idx_member_benefit_probe(biz_key,action)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '订单会员权益处理流水；替代通用消息收件箱承担权益幂等与探针';
 

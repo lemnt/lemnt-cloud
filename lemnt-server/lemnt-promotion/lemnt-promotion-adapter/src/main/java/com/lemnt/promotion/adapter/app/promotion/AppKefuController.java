@@ -20,9 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 小程序客服会话与消息。
- */
+/** 小程序客服会话与消息。 */
 @Tag(name = "小程序客服")
 @RestController
 @RequestMapping("/mall/app/kefu")
@@ -44,12 +42,13 @@ public class AppKefuController {
     public R<List<AppKefuMessageRes>> messages(
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
                     LocalDateTime beforeTime,
+            @RequestParam(required = false) Long beforeId,
             @RequestParam(required = false) Integer limit) {
         return R.ok(
                 messages
                         .execute(
                                 AppKefuConverter.messages(
-                                        SecurityUtils.getUserId(), beforeTime, limit))
+                                        SecurityUtils.getUserId(), beforeTime, beforeId, limit))
                         .stream()
                         .map(AppKefuConverter::message)
                         .toList());

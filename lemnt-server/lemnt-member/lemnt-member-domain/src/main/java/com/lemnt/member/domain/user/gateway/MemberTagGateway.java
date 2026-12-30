@@ -21,6 +21,9 @@ public interface MemberTagGateway {
      */
     Tag tag(Long id);
 
+    /** 锁定目录记录，避免批量分配期间删除或停用。 */
+    Tag lockTag(Long id);
+
     /**
      * 标签保存。
      */

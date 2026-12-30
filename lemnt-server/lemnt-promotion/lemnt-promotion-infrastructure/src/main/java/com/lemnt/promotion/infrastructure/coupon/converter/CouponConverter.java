@@ -90,7 +90,8 @@ public final class CouponConverter {
                         terms(row),
                         row.getUseTime(),
                         row.getSourceOrderNo(),
-                        row.getGiftSequence());
+                        row.getGiftSequence(),
+                        row.getCreateTime());
     }
 
     private static CouponTerms terms(CouponDO row) {

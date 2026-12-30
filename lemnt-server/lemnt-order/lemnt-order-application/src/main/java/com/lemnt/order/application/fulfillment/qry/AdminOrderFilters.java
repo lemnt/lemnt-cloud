@@ -18,7 +18,7 @@ public final class AdminOrderFilters {
             LocalDate to,
             int offset,
             int limit) {
-        return create(orderNo, status, memberId, from, to, offset, limit, null);
+        return create(orderNo, status, memberId, from, to, offset, limit, null, null, null, null);
     }
 
     public static FulfillmentFilter create(
@@ -29,7 +29,17 @@ public final class AdminOrderFilters {
             LocalDate to,
             int offset,
             int limit,
-            String trackingNo) {
+            String trackingNo,
+            Integer deliveryType,
+            String receiverName,
+            String receiverMobile) {
+        if (deliveryType != null && deliveryType != 1 && deliveryType != 2) {
+            throw new IllegalArgumentException("配送方式不合法");
+        }
+        String phone = optional(receiverMobile, 32);
+        if (phone != null && !phone.matches("[+0-9() -]{5,32}")) {
+            throw new IllegalArgumentException("收件电话格式不合法");
+        }
         String no = orderNo == null || orderNo.isBlank() ? null : OrderRules.text(orderNo, 40);
         String state = status == null || status.isBlank() ? null : status;
         if (state != null
@@ -65,11 +75,15 @@ public final class AdminOrderFilters {
                 memberId,
                 offset,
                 limit,
-                null,
+                deliveryType,
                 from == null ? null : from.atStartOfDay(),
                 to == null ? null : to.plusDays(1).atStartOfDay(),
-                trackingNo == null || trackingNo.isBlank()
-                        ? null
-                        : OrderRules.text(trackingNo, 100));
+                optional(trackingNo, 100),
+                optional(receiverName, 100),
+                phone);
+    }
+
+    private static String optional(String value, int max) {
+        return value == null || value.isBlank() ? null : OrderRules.text(value, max);
     }
 }

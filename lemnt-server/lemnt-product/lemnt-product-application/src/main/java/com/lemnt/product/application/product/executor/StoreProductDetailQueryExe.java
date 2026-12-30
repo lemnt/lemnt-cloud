@@ -1,6 +1,7 @@
 package com.lemnt.product.application.product.executor;
 
 import com.lemnt.product.application.product.cmd.ProductBrowseHistoryCreateCmd;
+import com.lemnt.product.application.product.dto.ProductParameterDTO;
 import com.lemnt.product.application.product.dto.StoreDetailDTO;
 import com.lemnt.product.application.product.dto.StoreSkuDTO;
 import com.lemnt.product.application.product.service.ProductBrowseHistoryService;
@@ -87,7 +88,8 @@ public class StoreProductDetailQueryExe {
                 v.sliderPicUrls(),
                 v.deliveryTypes(),
                 v.deliveryTemplateId(),
-                v.virtualSalesCount() == null ? null : (long) sales + v.virtualSalesCount(),
-                productSpuGateway.purchaseEnabled(id));
+                (long) sales, // 旧客户端读展示销量别名，和实际净销量一致。
+                productSpuGateway.purchaseEnabled(id),
+                ProductParameterDTO.from(v.parameters()));
     }
 }

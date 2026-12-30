@@ -1,3 +1,4 @@
+import { buyerSourced } from '../commentTypes';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from './commentApi';
 const { mockedRequest } = vi.hoisted(() => ({ mockedRequest: vi.fn() }));
@@ -87,19 +88,14 @@ it('组合评价筛选保留真实订单长ID、时间边界与未回复false', 
   expect(mockedRequest).toHaveBeenCalledWith({ url: '/comments', params: query });
 });
 
-it('后台自评只发送编辑字段，不伪造订单或会员编号', async () => {
-  mockedRequest.mockResolvedValue({ data: { id: '9223372036854775807' } });
-  const data = {
-    skuId: '3',
-    userNickname: '展示昵称',
-    userAvatar: 'https://example.test/a.png',
-    descriptionScores: 5,
-    benefitScores: 4,
-    content: '自评',
-    picUrls: [],
-  };
-  expect(await api.createSelfComment(data)).toBe('9223372036854775807');
-  expect(mockedRequest).toHaveBeenCalledWith({ url: '/comments', method: 'POST', data });
+it('评价管理保留历史记录但不再提供创建自评的请求函数', () => {
+  expect('createSelfComment' in api).toBe(false);
+  const historical = api.decodeComment({ ...row, memberId: 0, orderNo: null });
+  expect(buyerSourced(historical)).toBe(false);
+  expect(buyerSourced({ ...historical, memberId: '7', orderNo: 'LEGACY' })).toBe(true);
+  expect(buyerSourced({ ...historical, memberId: '7', orderItemId: null, orderNo: ' ' })).toBe(
+    false,
+  );
 });
 
 it('后台自评没有订单号，会员0保持源语义', () => {

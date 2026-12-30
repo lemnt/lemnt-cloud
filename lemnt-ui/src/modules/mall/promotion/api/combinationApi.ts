@@ -86,7 +86,10 @@ function record(raw: unknown): CombinationRecord {
     picUrl: v.picUrl == null ? null : text(v.picUrl),
     skuId: combinationId(v.skuId),
     count: integer(v.count),
-    userId: combinationId(v.userId),
+    userId:
+      virtual && (v.userId === 0 || v.userId === '0') && v.orderId == null && v.status === 1
+        ? '0'
+        : combinationId(v.userId),
     nickname: v.nickname == null ? null : text(v.nickname),
     avatar: v.avatar == null ? null : text(v.avatar),
     headId: v.headId === 0 || v.headId === '0' ? '0' : combinationId(v.headId),
@@ -160,6 +163,7 @@ export function deleteCombinationActivity(id: string) {
 }
 export async function getCombinationRecordPage(q: {
   userId?: string;
+  spuName?: string;
   activityId?: string;
   status?: 0 | 1 | 2;
   headId?: string;
@@ -170,8 +174,9 @@ export async function getCombinationRecordPage(q: {
     await request<unknown>({
       url: '/mall/promotion/combination-records',
       params: {
-        userId: q.userId,
-        activityId: q.activityId,
+        userId: q.userId == null ? undefined : combinationId(q.userId),
+        spuName: q.spuName?.trim() || undefined,
+        activityId: q.activityId == null ? undefined : combinationId(q.activityId),
         status: q.status,
         headId: q.headId,
         pageNum: q.pageNum,

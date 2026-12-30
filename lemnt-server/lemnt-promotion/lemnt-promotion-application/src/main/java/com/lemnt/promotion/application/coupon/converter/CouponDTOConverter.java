@@ -24,7 +24,9 @@ public final class CouponDTOConverter {
                 value.status(),
                 value.orderNo(),
                 terms(value.terms()),
-                value.useTime());
+                value.useTime(),
+                value.createTime(),
+                value.sourceOrderNo() != null ? "GIFT" : value.terms() == null ? null : value.terms().takeType());
     }
 
     /**

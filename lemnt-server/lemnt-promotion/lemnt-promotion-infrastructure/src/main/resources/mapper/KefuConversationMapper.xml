@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.promotion.infrastructure.promotion.mapper.KefuConversationMapper">
+    <!-- 并发首发沿 user_id 唯一约束汇合；命中旧会话时不重置摘要或未读数。 -->
+    <insert id="ensureExists">
+        INSERT INTO promotion_kefu_conversation (id, user_id, last_message_time, last_message_content, last_message_content_type)
+        VALUES (#{id}, #{userId}, #{now}, '', 1)
+        ON DUPLICATE KEY UPDATE id = promotion_kefu_conversation.id
+    </insert>
+    <select id="lockId" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO" flushCache="true" useCache="false">
+        SELECT * FROM promotion_kefu_conversation WHERE id = #{id} FOR UPDATE
+    </select>
+    <select id="lockUser" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO" flushCache="true" useCache="false">
+        SELECT * FROM promotion_kefu_conversation WHERE user_id = #{userId} FOR UPDATE
+    </select>
+</mapper>

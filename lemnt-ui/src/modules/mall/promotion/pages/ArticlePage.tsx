@@ -1,3 +1,5 @@
+import { useSession } from '@/stores/userStore';
+import { homeShortcuts } from '@/modules/home/homeNavigation';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { LIST_ACTION } from '@/shared/components/listActions';
 import { useRef, useState } from 'react';
@@ -21,7 +23,7 @@ import {
 } from '../api/articleApi';
 
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import type { Article, ArticleCategory, ArticleCategoryInput } from '../api/articleApi';
+import type { ArticleListItem, ArticleCategory, ArticleCategoryInput } from '../api/articleApi';
 
 const statusOptions = [
   { label: '启用', value: 0 },
@@ -52,7 +54,7 @@ function Articles() {
     queryFn: () => getArticlePage({ ...page, ...filters }),
     enabled: can('mall:promotion:list'),
   });
-  const columns: ProColumns<Article>[] = [
+  const columns: ProColumns<ArticleListItem>[] = [
     {
       title: '文章标题',
       dataIndex: 'title',
@@ -149,7 +151,7 @@ function Articles() {
   ];
   return (
     <>
-      <AdminProTable<Article>
+      <AdminProTable<ArticleListItem>
         fitContent
         loadError={
           articles.isError
@@ -323,17 +325,24 @@ function Categories() {
 
 export function ArticlePage() {
   const { can } = usePermission();
+  const menus = useSession((state) => state.menus);
+  const hasCategoryPage =
+    homeShortcuts(menus, ['mall/promotion/article-category/index']).length > 0;
   if (!can('mall:promotion:list')) return <Result status="403" title="没有文章列表权限" />;
   return (
     <AdminListPage title="商城文章">
-      <Tabs
-        className="admin-section-tabs"
-        destroyOnHidden
-        items={[
-          { key: 'articles', label: '文章', children: <Articles /> },
-          { key: 'categories', label: '文章分类', children: <Categories /> },
-        ]}
-      />
+      {hasCategoryPage ? (
+        <Articles />
+      ) : (
+        <Tabs
+          className="admin-section-tabs"
+          destroyOnHidden
+          items={[
+            { key: 'articles', label: '文章', children: <Articles /> },
+            { key: 'categories', label: '文章分类', children: <Categories /> },
+          ]}
+        />
+      )}
     </AdminListPage>
   );
 }

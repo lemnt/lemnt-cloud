@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
+import com.lemnt.promotion.adapter.admin.coupon.req.CouponTemplatePageReq;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import java.util.List;
 
 /**
@@ -46,13 +48,22 @@ public class CouponTemplateController {
     private final CouponTemplateDeleteCmdExe couponTemplateDeleteCmdExe;
 
     @Operation(summary = "查询模板，超过1000条时拒绝截断")
-    @GetMapping("/coupon-templates")
+    @GetMapping(value = "/coupon-templates", params = "!pageNum")
     @RequiresPermissions("mall:coupon-template:list")
     public R<List<MallCouponTemplateTemplatesRes>> templates() {
         return R.ok(
                 couponTemplateListQueryExe.execute().stream()
                         .map(CouponResConverter::couponTemplateToMallCouponTemplateTemplatesRes)
                         .toList());
+    }
+
+    @Operation(summary = "分页查询模板，按真实条件返回全量总数")
+    @GetMapping(value = "/coupon-templates", params = "pageNum")
+    @RequiresPermissions("mall:coupon-template:list")
+    public R<MallCouponTemplateTemplatesRes> page(@Valid @ModelAttribute CouponTemplatePageReq req) {
+        var page = couponTemplateListQueryExe.page(CouponReqConverter.templatePage(req));
+        return R.page(page.getRecords().stream()
+                .map(CouponResConverter::couponTemplateToMallCouponTemplateTemplatesRes).toList(), page.getTotal());
     }
 
     @Operation(summary = "创建优惠券模板")

@@ -23,7 +23,8 @@ public record OrderPageReq(
                 LocalDate to,
         @Schema(description = "页码，从1开始，默认1") @Min(1) @Max(1000000) Integer pageNum,
         @Schema(description = "每页数量，默认20，最大100") @Min(1) @Max(100) Integer pageSize,
-        @Schema(description = "精确运单号，可空") @Size(max = 100) String trackingNo)
+        @Schema(description = "精确运单号，可空") @Size(max = 100) String trackingNo,
+        @Schema(description = "配送方式：1快递（含历史未指定）、2自提") @Min(1) @Max(2) Integer deliveryType)
         implements Serializable {
     public OrderPageReq(
             String orderNo,
@@ -33,7 +34,7 @@ public record OrderPageReq(
             LocalDate to,
             Integer pageNum,
             Integer pageSize) {
-        this(orderNo, status, memberId, from, to, pageNum, pageSize, null);
+        this(orderNo, status, memberId, from, to, pageNum, pageSize, null, null);
     }
 
     public OrderPageReq(String orderNo, String status, Integer pageNum, Integer pageSize) {

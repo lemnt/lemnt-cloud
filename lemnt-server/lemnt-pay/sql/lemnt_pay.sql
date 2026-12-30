@@ -235,6 +235,7 @@ CREATE TABLE IF NOT EXISTS pay_payment_refund (
     superseded_by VARCHAR(40) NULL COMMENT '充值原终败退款由该新退款号接替；历史记录保留',
     UNIQUE KEY uk_payment_refund_after_sale_active ((IF(superseded_by IS NULL,after_sale_no,NULL))),
     KEY idx_payment_refund_after_sale(after_sale_no),
+    KEY idx_payment_refund_order_created(order_no,create_time),
     CONSTRAINT chk_payment_refund_superseded CHECK(superseded_by IS NULL OR (status='FAILED' AND superseded_by<>refund_no)),
     KEY idx_payment_refund_payment(payment_no),
     KEY idx_payment_refund_status_time(status,create_time),

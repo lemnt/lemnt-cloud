@@ -261,3 +261,46 @@ test('传输明确发送服务端读取的长订单项ID，不生成或改写为
   assert.equal(x.calls[0].data.orderItemId, '9223372036854775807');
   assert.equal(x.calls[0].data.skuId, '3');
 });
+
+test('评价汇总只向公开 GET 发送真实 SPU，按全部/好/中/差计数，未知不充当零', async () => {
+  const counts = { total: 6, good: 3, neutral: 2, poor: 1 };
+  const x = client(async () => ({ statusCode: 200, data: { code: 200, data: counts } }));
+  assert.deepEqual(await x.api.summary('9223372036854775807'), counts);
+  assert.equal(x.calls[0].url, 'https://example.test/app/comments/summary');
+  assert.equal(x.calls[0].method, 'GET');
+  assert.deepEqual(x.calls[0].data, { spuId: '9223372036854775807' });
+  assert.equal(x.calls[0].header, undefined);
+  counts.total = 7;
+  await assert.rejects(x.api.summary('2'), /统计不合法/);
+});
+
+test('评价页从汇总显示四个数；旧服务没有汇总时保留筛选和列表，不显示假零', async () => {
+  let page;
+  global.Page = (definition) => {
+    page = definition;
+  };
+  const path = require.resolve('../pages/comments/index');
+  delete require.cache[path];
+  require(path);
+  const context = {
+    ...page,
+    data: { ...page.data, ready: true },
+    spuId: '2',
+    setData(v) {
+      Object.assign(this.data, v);
+    },
+    client: {
+      summary: async () => ({ total: 3, good: 2, neutral: 1, poor: 0 }),
+      page: async () => ({ records: [row], total: 1 }),
+    },
+  };
+  await context.refresh();
+  assert.deepEqual(context.data.types, ['全部（3）', '好评（2）', '中评（1）', '差评（0）']);
+  context.client.summary = async () => {
+    throw Error('旧服务');
+  };
+  await context.refresh();
+  assert.deepEqual(context.data.types, ['全部', '好评', '中评', '差评']);
+  assert.equal(context.data.rows[0].id, row.id);
+  delete global.Page;
+});

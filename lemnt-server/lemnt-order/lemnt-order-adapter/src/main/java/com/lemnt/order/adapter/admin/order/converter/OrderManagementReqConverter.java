@@ -17,7 +17,10 @@ public final class OrderManagementReqConverter {
                 req.memberId(),
                 req.from(),
                 req.to(),
-                req.trackingNo());
+                req.trackingNo(),
+                req.deliveryType(),
+                null,
+                null);
     }
 
     /** 转换备注修改命令。 */

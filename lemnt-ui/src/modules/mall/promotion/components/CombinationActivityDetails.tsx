@@ -38,7 +38,11 @@ export function CombinationActivityDetails({ value }: { value: CombinationActivi
                 title="成团与限购规则"
                 items={[
                   { key: 'size', label: '成团人数', children: value.userSize },
-                  { key: 'virtual', label: '虚拟成团', children: value.virtualGroup ? '是' : '否' },
+                  {
+                    key: 'virtual',
+                    label: '到期自动成团',
+                    children: value.virtualGroup ? '是' : '否',
+                  },
                   { key: 'duration', label: '拼团时限', children: `${value.limitDuration} 小时` },
                   { key: 'total-limit', label: '总限购数量', children: value.totalLimitCount },
                   { key: 'single-limit', label: '单次限购数量', children: value.singleLimitCount },

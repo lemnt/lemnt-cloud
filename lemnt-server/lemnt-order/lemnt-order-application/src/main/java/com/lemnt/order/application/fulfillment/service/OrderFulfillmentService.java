@@ -29,6 +29,7 @@ public class OrderFulfillmentService {
     private final TradeOrderGateway tradeOrderGateway;
     private final DeliveryExpressGateway deliveryExpressGateway;
     private final OrderLogService logs;
+    private final CombinationFulfillmentGuard groupFulfillment;
 
     /**
      * 发货。
@@ -86,6 +87,7 @@ public class OrderFulfillmentService {
         if (refundRequestGateway.activeRefund(orderNo)) {
             throw new IllegalStateException("订单有待处理退款申请，不能发货");
         }
+        groupFulfillment.requireReady(order);
         var company = deliveryExpressGateway.byCode(carrier);
         if (company == null || !Integer.valueOf(0).equals(company.status())) {
             throw new ServiceException("快递公司不存在或已停用", 400);

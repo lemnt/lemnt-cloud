@@ -268,7 +268,8 @@ public final class ProductCatalogValidation {
                 input.virtualSalesCount(),
                 input.specType(),
                 input.giveIntegral(),
-                input.subCommissionType());
+                input.subCommissionType(),
+                input.parameters());
     }
 
     /**

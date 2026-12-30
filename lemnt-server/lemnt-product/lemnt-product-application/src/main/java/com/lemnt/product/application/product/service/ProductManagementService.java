@@ -65,7 +65,8 @@ public class ProductManagementService {
                                     value.virtualSalesCount(),
                                     value.specType(),
                                     value.giveIntegral(),
-                                    value.subCommissionType());
+                                    value.subCommissionType(),
+                                    value.parameters());
                         })
                 .toList();
     }

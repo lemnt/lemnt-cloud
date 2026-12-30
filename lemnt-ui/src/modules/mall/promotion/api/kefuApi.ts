@@ -60,11 +60,11 @@ export async function getConversations() {
   if (!Array.isArray(r.data)) throw Error('客服会话列表不合法');
   return (r.data as unknown[]).map(conversation);
 }
-export async function getMessages(conversationId: string, limit = 50) {
+export async function getMessages(conversationId: string, limit = 50, beforeId?: string) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw Error('消息条数不合法');
   const r = await request<unknown>({
     url: `${path}/${id(conversationId)}/messages`,
-    params: { limit },
+    params: beforeId === undefined ? { limit } : { limit, beforeId: id(beforeId, '消息游标') },
   });
   if (!Array.isArray(r.data)) throw Error('客服消息列表不合法');
   return (r.data as unknown[]).map(message);

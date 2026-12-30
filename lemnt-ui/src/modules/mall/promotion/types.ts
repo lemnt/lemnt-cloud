@@ -257,6 +257,7 @@ export interface BargainActivity {
   lifecycle?: ActivityLifecycle;
 }
 export interface BargainActivitySave {
+  expectedStock?: number;
   name: string;
   startTime: string;
   endTime: string;
@@ -356,6 +357,7 @@ export interface BannerSave {
   memo?: string | null;
 }
 export interface BannerFilter {
+  position?: Banner['position'];
   title?: string;
   status?: 0 | 1;
   pageNum: number;

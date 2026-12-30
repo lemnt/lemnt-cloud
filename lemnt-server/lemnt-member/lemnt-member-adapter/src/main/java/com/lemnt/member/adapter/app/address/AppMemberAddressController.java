@@ -8,6 +8,7 @@ import com.lemnt.member.adapter.app.address.req.AppMemberAddressCreateReq;
 import com.lemnt.member.adapter.app.address.req.AppMemberAddressUpdateReq;
 import com.lemnt.member.adapter.app.address.res.*;
 import com.lemnt.member.application.address.cmd.AddressDeleteCmd;
+import com.lemnt.member.application.address.cmd.AddressSetDefaultCmd;
 import com.lemnt.member.application.address.executor.*;
 import com.lemnt.member.application.address.qry.AddressDefaultQry;
 import com.lemnt.member.application.address.qry.AddressDetailQry;
@@ -33,6 +34,7 @@ public class AppMemberAddressController {
     private final MemberAddressDetailQueryExe memberAddressDetailQueryExe;
     private final MemberAddressListQueryExe memberAddressListQueryExe;
     private final MemberAddressSaveCmdExe memberAddressSaveCmdExe;
+    private final MemberAddressSetDefaultCmdExe memberAddressSetDefaultCmdExe;
     private final MemberAddressDefaultQueryExe memberAddressDefaultQueryExe;
 
     @GetMapping
@@ -83,6 +85,14 @@ public class AppMemberAddressController {
                         memberAddressSaveCmdExe.execute(
                                 MemberAddressReqConverter.address(
                                         SecurityUtils.getUserId(), id, req))));
+    }
+
+    @PutMapping("/{id}/default")
+    @Operation(summary = "设为本人默认地址，不覆盖收货资料")
+    public R<Boolean> setDefault(@PathVariable Long id) {
+        return R.ok(
+                memberAddressSetDefaultCmdExe.execute(
+                        new AddressSetDefaultCmd(SecurityUtils.getUserId(), id)));
     }
 
     @DeleteMapping("/{id}")

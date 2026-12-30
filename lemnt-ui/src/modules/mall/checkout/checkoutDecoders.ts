@@ -181,6 +181,8 @@ export function decodeCouponManagementRecord(value: unknown): CouponManagementRe
   return {
     ...decodeCoupon(value),
     useTime: optionalText(row.useTime),
+    issueSource: optionalText(row.issueSource),
+    issuedAt: optionalText(row.issuedAt),
     terms:
       terms == null
         ? null

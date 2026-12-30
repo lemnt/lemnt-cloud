@@ -30,7 +30,7 @@ export function MemberProfileDetails({ value, areaText, tagsText }: MemberProfil
       />
       <AdminDetailSection
         compact
-        title="会员权益"
+        title="分组与标签"
         items={[
           {
             key: 'group',

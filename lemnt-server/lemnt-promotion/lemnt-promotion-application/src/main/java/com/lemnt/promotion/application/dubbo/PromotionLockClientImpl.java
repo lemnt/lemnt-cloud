@@ -20,6 +20,11 @@ public class PromotionLockClientImpl implements PromotionLockClient {
     private final PromotionResourceService service;
     private final RewardGiftService gifts;
 
+    public boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId) {
+        return service.combinationFulfillable(memberId, activityId, orderId, recordId);
+    }
+
+    @Override
     public boolean refundApplied(String no) {
         return service.refundApplied(no);
     }

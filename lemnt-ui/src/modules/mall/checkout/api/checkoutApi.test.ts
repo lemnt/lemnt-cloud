@@ -109,3 +109,49 @@ it('发券预览只读取当前模板；同次提交及查询保留请求编号�
   mockedRequest.mockResolvedValueOnce({ data: { ...result, templateId: '1' } });
   await expect(api.issueCouponBatch(data)).rejects.toThrow('原批次不符');
 });
+
+it('模板按服务端总数分页，指定模板时拒绝其他编号，不把旧全量协议误当新数据', async () => {
+  const api = await import('./checkoutApi');
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 1002 });
+  const filter = { keyword: '  满减 ', pageNum: 51, pageSize: 20, enabled: true };
+  expect(await api.getCouponTemplatePage(filter)).toEqual({ records: [], total: 1002 });
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/mall/admin/coupon-templates',
+    params: { ...filter, keyword: '满减', templateId: undefined },
+  });
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 2 });
+  await expect(
+    api.getCouponTemplatePage({ pageNum: 1, pageSize: 1, templateId: '9007199254740993' }),
+  ).rejects.toThrow('编号');
+  mockedRequest.mockResolvedValueOnce({ data: [] });
+  await expect(api.getCouponTemplatePage(filter)).rejects.toThrow('升级');
+});
+it('领取记录保留真实时间和赠券来源；旧服务不从规则生效时间推测获取时间', async () => {
+  const api = await import('./checkoutApi');
+  const base = {
+    id: '9223372036854775807',
+    templateId: '19',
+    memberId: '8',
+    status: 'AVAILABLE',
+    terms: null,
+  };
+  mockedRequest.mockResolvedValueOnce({
+    rows: [{ ...base, issueSource: 'GIFT', issuedAt: '2026-12-30 15:45:00' }, base],
+    total: 2,
+  });
+  const filters = {
+    pageNum: 2,
+    pageSize: 20,
+    couponName: '礼券',
+    issuedFrom: '2026-12-01',
+    issuedThrough: '2026-12-30',
+  };
+  const r = await api.getCouponRecords(filters);
+  expect(mockedRequest).toHaveBeenCalledWith({ url: '/mall/admin/coupons', params: filters });
+  expect(r.data[0]).toMatchObject({
+    id: base.id,
+    issueSource: 'GIFT',
+    issuedAt: '2026-12-30 15:45:00',
+  });
+  expect(r.data[1]).toMatchObject({ issueSource: null, issuedAt: null });
+});

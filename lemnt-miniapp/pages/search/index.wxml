@@ -2,7 +2,7 @@
 <view class="container">
   <view class="row tight">
     <view class="search-box grow">
-      <input value="{{name}}" maxlength="200" bindinput="input" bindconfirm="search" confirm-type="search" placeholder="输入商品名称" disabled="{{loading}}"/>
+      <input value="{{name}}" maxlength="200" bindinput="input" bindconfirm="search" confirm-type="search" placeholder="输入商品名称或关键字" disabled="{{loading}}"/>
     </view>
     <button class="text-button" bindtap="search" disabled="{{loading || !ready}}">搜索</button>
   </view>

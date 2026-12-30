@@ -10,6 +10,9 @@
         <result column="update_time" property="updateTime"/>
         <result column="update_by" property="updateBy"/>
     </resultMap>
+    <select id="lockById" useCache="false" flushCache="true" resultMap="TagMap">
+        SELECT * FROM member_tag WHERE id=#{id} FOR UPDATE
+    </select>
     <delete id="tagDelete">
         DELETE FROM member_tag WHERE id=#{id} AND NOT EXISTS(SELECT 1 FROM member_tag_link WHERE tag_id=#{id})
     </delete>

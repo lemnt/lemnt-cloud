@@ -13,7 +13,7 @@ import java.io.Serializable;
 @Schema(description = "ProductSpuPageReq")
 public record ProductSpuPageReq(
         @Schema(description = "商品名称包含匹配") @Size(max = 200) String name,
-        @Schema(description = "商品名称、编码包含匹配或精确SPU编号") @Size(max = 200) String keyword,
+        @Schema(description = "商品名称、关键字、编码包含匹配或精确SPU编号") @Size(max = 200) String keyword,
         @Schema(description = "ON_SHELF、OFF_SHELF或RECYCLED，可不传") String status,
         @Schema(description = "页码，默认1") @Min(1) @Max(1000000) Integer pageNum,
         @Schema(description = "每页条数，默认10，最大100") @Min(1) @Max(100) Integer pageSize,

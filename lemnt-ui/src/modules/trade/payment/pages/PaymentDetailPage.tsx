@@ -35,12 +35,7 @@ function TransactionDetailPage({ refund }: { refund: boolean }) {
   const { back, backText } = useBusinessBack(listPath);
   const detail = useQuery<PaymentRecord | RefundRecord>({
     queryKey: ['trade-payment', refund, 'detail', key],
-    queryFn: async () => {
-      const value = refund ? await getRefund(key!) : await getPayment(key!);
-      if (('refundNo' in value ? value.refundNo : value.paymentNo) !== key)
-        throw Error('返回的交易编号不匹配');
-      return value;
-    },
+    queryFn: () => (refund ? getRefund(key!) : getPayment(key!)),
     enabled: allowed && !!key,
   });
   const title = refund ? '支付退款详情' : '支付单详情';
@@ -147,7 +142,7 @@ function TransactionDetailPage({ refund }: { refund: boolean }) {
                     },
                     {
                       key: 'channelNo',
-                      label: '渠道交易号',
+                      label: 'refundNo' in value ? '渠道退款号' : '渠道交易号',
                       children:
                         ('refundNo' in value ? value.channelRefundNo : value.channelTradeNo) || '—',
                     },

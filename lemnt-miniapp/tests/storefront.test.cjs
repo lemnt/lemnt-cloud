@@ -441,3 +441,47 @@ test('商品详情保留禁购标记，旧接口缺少标记时不默认可购�
     /购买状态/,
   );
 });
+
+test('商品参数只展示商品事实，不制造参数、售价或销售规格', async () => {
+  const v = {
+    id: '1',
+    name: '布料',
+    skus: [],
+    parameters: [
+      { name: '材质', value: '棉' },
+      { name: '产地', value: '杭州' },
+    ],
+  };
+  const result = await store(v).client.product('1');
+  assert.deepEqual(result.parameters, v.parameters);
+  assert.deepEqual(result.skus, []);
+  assert.deepEqual((await store({ ...v, parameters: null }).client.product('1')).parameters, []);
+  for (const parameters of [
+    [{ name: '空', value: ' ' }],
+    [...v.parameters, v.parameters[0]],
+    'bad',
+  ]) {
+    await assert.rejects(store({ ...v, parameters }).client.product('1'));
+  }
+});
+
+test('列表与详情只取真实净销量：兼容旧响应时不把展示销量当实际值', async () => {
+  const item = {
+    id: 1,
+    name: '商品',
+    categoryId: 2,
+    brandId: 3,
+    minPrice: '1.00',
+    maxPrice: '1.00',
+    available: true,
+  };
+  for (const actual of [0, 7, null]) {
+    const payload = { ...item, salesCount: actual, displaySalesCount: 3000, skus: [] };
+    const page = await store({ records: [payload], total: 1 }).client.products({ pageNum: 1 });
+    const detail = await store(payload).client.product('1');
+    for (const shown of [page.records[0], detail]) {
+      assert.equal(shown.salesCount, actual);
+      assert.equal(shown.displaySalesCount, undefined);
+    }
+  }
+});

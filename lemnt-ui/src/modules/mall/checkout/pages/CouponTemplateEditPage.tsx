@@ -26,7 +26,11 @@ import { FormSection } from '@/shared/components/FormSection';
 import formStyles from '@/shared/components/formSection.module.css';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
-import { createCouponTemplate, getCouponTemplates, updateCouponTemplate } from '../api/checkoutApi';
+import {
+  createCouponTemplate,
+  getCouponTemplatePage,
+  updateCouponTemplate,
+} from '../api/checkoutApi';
 import { couponKindOptions, MAX_COUPON_AMOUNT } from '../constants';
 import { checkoutKeys } from '../hooks/checkoutKeys';
 import { CouponTemplateDetails } from '../components/CouponTemplateDetails';
@@ -54,14 +58,15 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
   const businessBack = useBusinessBack(listPath);
   const back = readOnly ? businessBack.back : () => navigate(listPath);
   const backText = readOnly ? businessBack.backText : undefined;
+  const params = { templateId: id, pageNum: 1, pageSize: 1 };
   const templates = useQuery({
-    queryKey: checkoutKeys.templates(),
-    queryFn: getCouponTemplates,
-    enabled: isEditing && allowed,
+    queryKey: checkoutKeys.templatePage(params),
+    queryFn: () => getCouponTemplatePage(params),
+    enabled: isEditing && !!id && allowed,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-  const current = isEditing ? templates.data?.find((row) => row.id === id) : undefined;
+  const current = isEditing ? templates.data?.records.find((row) => row.id === id) : undefined;
   const scopeAccess = { spu: can('product:spu:list'), category: can('product:category:list') };
   const save = useMutation({
     mutationFn: async (values: CouponTemplateCreateRequest) => {
@@ -84,7 +89,7 @@ function CouponTemplateEditor({ id, viewOnly }: CouponTemplateEditorProps) {
         <Result status="403" title="没有优惠券模板操作权限" />
       </AdminEditPage>
     );
-  if (isEditing && (templates.isFetching || templates.isPending))
+  if (id && templates.isPending && !templates.isError)
     return (
       <AdminEditPage title={title} onBack={back} backText={backText} saving={save.isPending}>
         <Spin tip="正在读取模板…">

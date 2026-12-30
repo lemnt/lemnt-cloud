@@ -6,7 +6,7 @@
     <picker range="{{types}}" value="{{type}}" bindchange="type" disabled="{{loading}}">
       <view class="filter-label">{{types[type]}} ›</view>
     </picker>
-    <button class="text-button" bindtap="load" loading="{{loading}}" disabled="{{loading || !ready}}">刷新</button>
+    <button class="text-button" bindtap="refresh" loading="{{loading}}" disabled="{{loading || !ready}}">刷新</button>
   </view>
   <view wx:if="{{loading && !rows.length}}" class="loading">正在读取评价…</view>
   <view wx:elif="{{!error && !rows.length}}" class="empty">暂无可见评价</view>

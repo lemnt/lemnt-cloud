@@ -54,6 +54,13 @@ public class BannerManagementService {
         require(sort != null, "排序不能为空");
         require(status != null && (status == 0 || status == 1), "状态只能为0开启或1关闭");
         require(position != null && POSITIONS.contains(position), "Banner 位置不合法");
+        // 关闭时允许停用历史不兼容素材；重新投放则须使用当前小程序能够展示的地址。
+        if (status == 0) {
+            require(DiyPropertyValidator.publishedHttps(picUrl.trim()), "开启投放须使用有效HTTPS图片地址");
+            require(DiyPropertyValidator.publishedHttps(url.trim())
+                            || DiyPropertyValidator.publishedMiniappLink(url.trim()),
+                    "开启投放须使用有效HTTPS或受支持的小程序链接");
+        }
         require(memo == null || memo.length() <= 255, "备注不超过255字");
     }
 
@@ -130,9 +137,10 @@ public class BannerManagementService {
                         && qry.pageSize() <= 100,
                 "分页参数不合法");
         require(qry.status() == null || qry.status() == 0 || qry.status() == 1, "状态只能为0或1");
+        require(qry.position() == null || POSITIONS.contains(qry.position()), "Banner 位置不合法");
         var result =
                 banners.page(
-                        new BannerFilter(qry.title(), qry.status(), qry.pageNum(), qry.pageSize()));
+                        new BannerFilter(qry.title(), qry.status(), qry.position(), qry.pageNum(), qry.pageSize()));
         return PageResult.of(
                 result.getRecords().stream().map(this::dto).toList(), result.getTotal());
     }
@@ -149,8 +157,7 @@ public class BannerManagementService {
 
     public Boolean addBrowseCount(Long id) {
         require(id != null && id > 0, "Banner 编号不合法");
-        banner(id);
-        require(banners.increaseBrowseCount(id), "Banner 点击量更新失败");
+        require(banners.increaseBrowseCount(id), "轮播图未开启或计数已达上限");
         return true;
     }
 

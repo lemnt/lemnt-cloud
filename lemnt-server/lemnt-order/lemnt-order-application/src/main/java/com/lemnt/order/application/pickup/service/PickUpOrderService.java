@@ -1,6 +1,7 @@
 package com.lemnt.order.application.pickup.service;
 
 import com.lemnt.common.core.exception.ServiceException;
+import com.lemnt.order.application.fulfillment.service.CombinationFulfillmentGuard;
 import com.lemnt.order.application.order.service.OrderLogService;
 import com.lemnt.order.application.order.service.OrderPersistenceService;
 import com.lemnt.order.application.pickup.cmd.PickUpAssignCmd;
@@ -34,6 +35,7 @@ public class PickUpOrderService {
     private final PickUpStoreGateway stores;
     private final AfterSaleGateway afterSales;
     private final OrderLogService logs;
+    private final CombinationFulfillmentGuard groupFulfillment;
 
     private void require(boolean condition, String message) {
         if (!condition) {
@@ -118,6 +120,7 @@ public class PickUpOrderService {
         require(store.verifyUserIds().contains(cmd.operatorId()), "当前账号不是该门店核销店员");
         require(orderGateway.paidEffectsApplied(order.orderNo()), "支付后处理尚未完成，请稍后核销");
         require(!afterSales.activeRefund(order.orderNo()), "订单有处理中售后，不能核销");
+        groupFulfillment.requireReady(order);
         var now = orderGateway.databaseNow();
         require(orderGateway.completePickUp(order.orderNo(), now), "订单状态已变化，请重试");
         logs.record(

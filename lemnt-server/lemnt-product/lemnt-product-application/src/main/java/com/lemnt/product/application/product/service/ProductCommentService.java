@@ -8,7 +8,9 @@ import com.lemnt.product.domain.product.gateway.ProductCommentGateway;
 import com.lemnt.product.domain.product.gateway.ProductSkuGateway;
 import com.lemnt.product.domain.product.model.ProductComment;
 import com.lemnt.product.domain.product.model.ProductCommentOrderLink;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,25 +19,19 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 评价来自本人完成订单；订单、会员资料失败时不写入半份评价。
- */
+/** 评价来自本人完成订单；订单、会员资料失败时不写入半份评价。 */
 @Component
 @RequiredArgsConstructor
 public class ProductCommentService {
     private final ProductCommentGateway productCommentGateway;
     private final ProductSkuGateway productSkuGateway;
 
-    /**
-     * 私有RPC只接收交易已验证的订单事实，不回查持锁中的交易订单。
-     */
+    /** 私有RPC只接收交易已验证的订单事实，不回查持锁中的交易订单。 */
     public ProductComment saveVerified(ProductCommentSaveCmd purchase) {
         return savePurchase(purchase, false);
     }
 
-    /**
-     * 独立私有系统入口，不能由会员HTTP输入开启空正文模式。
-     */
+    /** 独立私有系统入口，不能由会员HTTP输入开启空正文模式。 */
     public ProductComment saveSystem(ProductCommentSaveCmd purchase) {
         require(
                 purchase != null
@@ -121,7 +117,7 @@ public class ProductCommentService {
                             cmd.memberId(),
                             input.score(),
                             input.content(),
-                            true,
+                            !system,
                             null,
                             null,
                             null,
@@ -191,9 +187,7 @@ public class ProductCommentService {
         return value;
     }
 
-    /**
-     * 两项评分取平均向下取整；旧单分输入明确作为两项相同分数。
-     */
+    /** 两项评分取平均向下取整；旧单分输入明确作为两项相同分数。 */
     private Input normalize(ProductCommentCreateCmd cmd) {
         return normalize(cmd, false);
     }
@@ -242,9 +236,7 @@ public class ProductCommentService {
                 cmd.content().trim());
     }
 
-    /**
-     * 商家回复不更新评价快照；相同内容重试保留首次回复时间。
-     */
+    /** 商家回复不更新评价快照；相同内容重试保留首次回复时间。 */
     @Transactional(rollbackFor = Exception.class)
     public ProductComment reply(ProductCommentReplyCmd cmd) {
         require(cmd != null && cmd.id() != null && cmd.id() > 0, "评价编号不合法", 400);

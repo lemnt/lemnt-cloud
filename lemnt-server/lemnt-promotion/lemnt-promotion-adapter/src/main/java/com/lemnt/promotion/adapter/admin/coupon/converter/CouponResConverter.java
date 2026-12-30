@@ -134,6 +134,8 @@ public final class CouponResConverter {
                 value.status(),
                 value.orderNo(),
                 rule,
-                value.useTime());
+                value.useTime(),
+                value.issuedAt(),
+                value.issueSource());
     }
 }

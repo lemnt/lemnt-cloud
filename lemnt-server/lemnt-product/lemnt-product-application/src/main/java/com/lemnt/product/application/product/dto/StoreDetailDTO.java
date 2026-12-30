@@ -18,7 +18,8 @@ public record StoreDetailDTO(
         List<Integer> deliveryTypes,
         Long deliveryTemplateId,
         Long displaySalesCount,
-        boolean purchaseEnabled)
+        boolean purchaseEnabled,
+        List<ProductParameterDTO> parameters)
         implements Serializable {
     /** 兼容旧调用，新增字段保持未知。 */
     public StoreDetailDTO(
@@ -48,7 +49,8 @@ public record StoreDetailDTO(
                 deliveryTypes,
                 deliveryTemplateId,
                 null,
-                false);
+                false,
+                List.of());
     }
 
     /** 兼容未携带展示及配送字段的内部调用；未知字段保持null。 */

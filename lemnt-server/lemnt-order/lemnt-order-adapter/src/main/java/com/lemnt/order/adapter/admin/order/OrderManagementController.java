@@ -3,6 +3,7 @@ package com.lemnt.order.adapter.admin.order;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.common.security.utils.SecurityUtils;
+import com.lemnt.order.adapter.admin.fulfillment.req.OrderContactSearchReq;
 import com.lemnt.order.adapter.admin.order.converter.OrderManagementReqConverter;
 import com.lemnt.order.adapter.admin.order.converter.OrderManagementResConverter;
 import com.lemnt.order.adapter.admin.order.req.OrderAdjustAddressReq;
@@ -15,6 +16,7 @@ import com.lemnt.order.adapter.admin.order.res.OrderWorkloadRes;
 import com.lemnt.order.application.order.cmd.OrderAdjustAddressCmd;
 import com.lemnt.order.application.order.cmd.OrderAdjustPriceCmd;
 import com.lemnt.order.application.order.executor.*;
+import com.lemnt.order.application.order.qry.OrderStatisticsQry;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -45,6 +47,30 @@ public class OrderManagementController {
         return R.ok(
                 OrderManagementResConverter.statistics(
                         statistics.executeFiltered(OrderManagementReqConverter.statistics(req))));
+    }
+
+    @PostMapping("/contact-search/summary")
+    @Operation(summary = "按收件快照汇总订单，不返回联系人或电话")
+    @RequiresPermissions({
+        "trade:fulfillment:list",
+        "trade:fulfillment:query",
+        "trade:order:summary"
+    })
+    public R<OrderStatisticsRes> contactStatistics(@Valid @RequestBody OrderContactSearchReq req) {
+        req.requireContact();
+        var f = req.filter();
+        var query =
+                new OrderStatisticsQry(
+                        f.orderNo(),
+                        f.status(),
+                        f.memberId(),
+                        f.from(),
+                        f.to(),
+                        f.trackingNo(),
+                        f.deliveryType(),
+                        req.receiverName(),
+                        req.receiverMobile());
+        return R.ok(OrderManagementResConverter.statistics(statistics.executeFiltered(query)));
     }
 
     /** 返回四项实时待办，要求各数据来源的列表权限。 */

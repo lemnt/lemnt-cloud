@@ -13,7 +13,9 @@ public record FulfillmentFilter(
         Integer deliveryType,
         LocalDateTime createdFrom,
         LocalDateTime createdBefore,
-        String trackingNo) {
+        String trackingNo,
+        String receiverName,
+        String receiverMobile) {
     public FulfillmentFilter(
             String orderNo,
             String status,
@@ -34,6 +36,8 @@ public record FulfillmentFilter(
                 deliveryType,
                 createdFrom,
                 createdBefore,
+                null,
+                null,
                 null);
     }
 
@@ -45,17 +49,7 @@ public record FulfillmentFilter(
             int offset,
             int limit,
             Integer deliveryType) {
-        this(
-                orderNo,
-                status,
-                commentStatus,
-                memberId,
-                offset,
-                limit,
-                deliveryType,
-                null,
-                null,
-                null);
+        this(orderNo, status, commentStatus, memberId, offset, limit, deliveryType, null, null);
     }
 
     /** 兼容未区分配送方式的既有查询。 */

@@ -13,5 +13,6 @@ public record AppBargainDetailRes(
         @Schema(description = "砍价活动") AppBargainActivityRes activity,
         @Schema(description = "砍价记录") AppBargainRecordRes record,
         @Schema(description = "助力列表") List<AppBargainHelpRes> helps,
-        @Schema(description = "本人是否已助力") Boolean helped)
+        @Schema(description = "本人是否已助力") Boolean helped,
+        @Schema(description = "当前登录会员是该砍价发起人") Boolean owned)
         implements Serializable {}

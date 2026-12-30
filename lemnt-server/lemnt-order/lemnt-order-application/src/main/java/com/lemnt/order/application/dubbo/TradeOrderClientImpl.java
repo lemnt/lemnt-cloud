@@ -274,7 +274,9 @@ public class TradeOrderClientImpl implements TradeOrderClient {
                         value.adjustmentAmount(),
                         value.pricingSnapshotStatus(),
                         value.pricingSnapshotVersion(),
-                        value.promotions().stream().map(PromotionClientConverter::from).toList());
+                        value.promotions().stream().map(PromotionClientConverter::from).toList(),
+                        null,
+                        null);
         return submissionLock.execute(order.orderNo(), () -> submit(order));
     }
 

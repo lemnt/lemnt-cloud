@@ -13,8 +13,34 @@ public record AssetRecordAllPageQry(
         String nickname,
         String bizType,
         Integer pointBizType,
-        String title)
+        String title,
+        Boolean addStatus,
+        java.time.LocalDateTime startTime,
+        java.time.LocalDateTime endTime)
         implements Serializable {
+    public AssetRecordAllPageQry(
+            String assetType,
+            Long memberId,
+            int pageNum,
+            int pageSize,
+            String nickname,
+            String bizType,
+            Integer pointBizType,
+            String title) {
+        this(
+                assetType,
+                memberId,
+                pageNum,
+                pageSize,
+                nickname,
+                bizType,
+                pointBizType,
+                title,
+                null,
+                null,
+                null);
+    }
+
     /**
      * 旧查询不附加标题条件。
      */

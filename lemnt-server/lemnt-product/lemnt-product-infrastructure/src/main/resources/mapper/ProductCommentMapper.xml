@@ -34,6 +34,59 @@
         <result property="updateTime" column="update_time"/>
     </resultMap>
 
+    <resultMap id="publicCounts" type="com.lemnt.product.domain.product.model.ProductCommentCounts">
+        <constructor>
+            <arg column="total_count" javaType="_long"/>
+            <arg column="good_count" javaType="_long"/>
+            <arg column="neutral_count" javaType="_long"/>
+            <arg column="poor_count" javaType="_long"/>
+        </constructor>
+    </resultMap>
+
+    <!-- 独立的来源约束；旧订单可只有业务单号，不把历史后台自评当买家评价。 -->
+    <sql id="buyerSource">
+        member_id&gt;0 AND content REGEXP '[^[:space:]]'
+        AND (COALESCE(order_item_id,0)&gt;0 OR COALESCE(order_no,'') REGEXP '[^[:space:]]')
+    </sql>
+    <sql id="buyerVisible">visible=TRUE AND (<include refid="buyerSource"/>)</sql>
+
+    <select id="visiblePage" resultMap="productCommentResult">
+        SELECT <include refid="baseColumn"/> FROM product_comment
+        WHERE deleted=FALSE AND spu_id=#{f.spuId} AND <include refid="buyerVisible"/>
+        <choose>
+            <when test="f.type == 1">AND score &gt;= 4</when>
+            <when test="f.type == 2">AND score = 3</when>
+            <when test="f.type == 3">AND score &lt; 3</when>
+        </choose>
+        ORDER BY create_time DESC,id DESC
+    </select>
+
+    <select id="adminPage" resultMap="productCommentResult">
+        SELECT <include refid="baseColumn"/> FROM product_comment WHERE deleted=FALSE
+        <if test="f.spuId != null">AND spu_id=#{f.spuId}</if>
+        <if test="f.memberId != null">AND member_id=#{f.memberId}</if>
+        <if test="f.score != null">AND score=#{f.score}</if>
+        <if test="f.visible != null"><choose>
+            <when test="f.visible">AND (<include refid="buyerVisible"/>)</when>
+            <otherwise>AND NOT (<include refid="buyerVisible"/>)</otherwise>
+        </choose></if>
+        <if test="f.replied != null">AND reply_status=#{f.replied}</if>
+        <if test="f.userNickname != null">AND user_nickname LIKE CONCAT('%',#{f.userNickname},'%')</if>
+        <if test="f.orderId != null">AND order_id=#{f.orderId}</if>
+        <if test="f.orderNo != null">AND order_no=#{f.orderNo}</if>
+        <if test="f.spuName != null">AND spu_name LIKE CONCAT('%',#{f.spuName},'%')</if>
+        <if test="f.createTimeStart != null">AND create_time &gt;= #{f.createTimeStart}</if>
+        <if test="f.createTimeEnd != null">AND create_time &lt;= #{f.createTimeEnd}</if>
+        ORDER BY id DESC
+    </select>
+
+    <select id="countVisible" resultMap="publicCounts">
+        SELECT COUNT(*) AS total_count, COUNT(CASE WHEN score &gt;= 4 THEN 1 END) AS good_count,
+               COUNT(CASE WHEN score = 3 THEN 1 END) AS neutral_count,
+               COUNT(CASE WHEN score &lt; 3 THEN 1 END) AS poor_count
+        FROM product_comment WHERE spu_id=#{spuId} AND deleted=FALSE AND <include refid="buyerVisible"/>
+    </select>
+
     <sql id="baseColumn">
         id, spu_id, sku_id, order_no, member_id, score, content, visible, reply_content, reply_user_id, reply_time,
         description_scores, benefit_scores, pic_urls, anonymous, user_nickname, user_avatar, order_id, order_item_id,

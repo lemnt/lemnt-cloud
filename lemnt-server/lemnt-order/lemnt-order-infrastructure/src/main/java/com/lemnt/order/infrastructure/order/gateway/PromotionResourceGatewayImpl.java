@@ -21,6 +21,11 @@ public class PromotionResourceGatewayImpl implements PromotionResourceGateway {
     private PromotionLockClient client;
 
     @Override
+    public boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId) {
+        return client.combinationFulfillable(memberId, activityId, orderId, recordId);
+    }
+
+    @Override
     public boolean lock(OrderResourcePlan v) {
         var input =
                 new PromotionLockBo(

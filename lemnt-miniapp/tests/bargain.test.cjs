@@ -116,4 +116,5 @@ test('砍价详情包含助力与本人助力状态', async () => {
   assert.equal(detail.record.bargainPrice, '9.00');
   assert.equal(detail.helps.length, 1);
   assert.equal(detail.helped, true);
+  assert.equal(detail.owned, false); // 历史响应没有明确所有权，不能显示购买或原订单。
 });

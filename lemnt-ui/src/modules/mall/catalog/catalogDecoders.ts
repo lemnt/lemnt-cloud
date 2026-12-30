@@ -1,3 +1,4 @@
+import { checkedParameters } from './productParameters';
 import type {
   Brand,
   Category,
@@ -150,6 +151,7 @@ export function decodeSpu(value: unknown): Spu {
     throw new Error('商品分佣方式不合法');
   return {
     id: decodeId(row.id),
+    ...(row.parameters == null ? {} : { parameters: checkedParameters(row.parameters) }),
     ...(row.editVersion == null ? {} : { editVersion: decodeEditVersion(row.editVersion) }),
     code: text(row.code),
     name: text(row.name),

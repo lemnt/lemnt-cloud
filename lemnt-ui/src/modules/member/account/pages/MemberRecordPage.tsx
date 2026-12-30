@@ -170,16 +170,23 @@ function MemberRecordList({ kind }: { kind: RecordKind }) {
         (kind === 'experience-records' &&
           ['experienceBizType', 'bizNo', 'title'].includes(c.dataIndex)),
     })),
-    ...(['experience-records', 'level-records', 'signin-records'].includes(kind)
+    ...(kind === 'point-records'
       ? [
           {
-            title: '创建时间范围',
-            dataIndex: 'createTimeRange',
-            valueType: 'dateTimeRange' as const,
+            title: '收支方向',
+            dataIndex: 'direction',
+            valueType: 'select' as const,
+            valueEnum: { income: '收入', expense: '支出' },
             hideInTable: true,
           },
         ]
       : []),
+    {
+      title: '创建时间范围',
+      dataIndex: 'createTimeRange',
+      valueType: 'dateTimeRange',
+      hideInTable: true,
+    },
   ];
   return (
     <AdminProTable<MemberRecord>
@@ -238,16 +245,12 @@ function MemberRecordList({ kind }: { kind: RecordKind }) {
             ['point-records', 'experience-records'].includes(kind) && typeof v.title === 'string'
               ? v.title
               : undefined,
-          startTime:
-            ['experience-records', 'level-records', 'signin-records'].includes(kind) &&
-            Array.isArray(v.createTimeRange)
-              ? v.createTimeRange[0]
+          addStatus:
+            kind === 'point-records' && (v.direction === 'income' || v.direction === 'expense')
+              ? v.direction === 'income'
               : undefined,
-          endTime:
-            ['experience-records', 'level-records', 'signin-records'].includes(kind) &&
-            Array.isArray(v.createTimeRange)
-              ? v.createTimeRange[1]
-              : undefined,
+          startTime: Array.isArray(v.createTimeRange) ? v.createTimeRange[0] : undefined,
+          endTime: Array.isArray(v.createTimeRange) ? v.createTimeRange[1] : undefined,
           day:
             kind === 'signin-records' && v.day != null && v.day !== '' ? Number(v.day) : undefined,
           levelId:

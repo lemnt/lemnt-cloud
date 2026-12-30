@@ -172,3 +172,28 @@ test('装修页把首页组件转换为可渲染列表', async () => {
   assert.equal(p.data.items[0].items[0].imgUrl, 'https://example.test/a.png');
   assert.equal(p.data.items[1].text, '公告');
 });
+
+test('客服历史加载携带完整游标，浏览历史时不被轮询覆盖', async () => {
+  globals();
+  const cursor = '9223372036854775807';
+  const x = client(createKefuClient, []);
+  await x.value.messages(50, cursor);
+  assert.deepEqual(x.calls[0].data, { limit: 50, beforeId: cursor });
+  assert.throws(() => x.value.messages(50, '9223372036854775808'), /游标/);
+  const p = page('../pages/kefu/index');
+  p.kefu = {
+    conversation: async () => ({ id: '1' }),
+    messages: async (limit, id) => id ? [{ id: '12', contentType: 1 }] :
+      Array.from({ length: 50 }, (_, n) => ({ id: n ? String(n) : cursor, contentType: 1 })),
+    read: async () => true,
+  };
+  await p.load();
+  await p.older();
+  assert.equal(p.data.browsingHistory, true);
+  assert.equal(p.data.hasOlder, false);
+  await p.silentRefresh();
+  assert.equal(p.data.messages[0].id, '12');
+  await p.reload();
+  assert.equal(p.data.browsingHistory, false);
+  assert.equal(p.data.messages[0].id, cursor);
+});

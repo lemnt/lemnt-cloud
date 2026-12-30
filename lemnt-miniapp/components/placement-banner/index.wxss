@@ -1,0 +1,2 @@
+.placement { height:240rpx; margin: 16rpx 0; overflow:hidden; border-radius:20rpx; }
+.placement image { width:100%; height:100%; }

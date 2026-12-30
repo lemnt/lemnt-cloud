@@ -2,6 +2,7 @@ package com.lemnt.order.adapter.admin.order.req;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
@@ -20,11 +21,12 @@ public record OrderStatisticsReq(
                 LocalDate from,
         @Schema(description = "下单结束日期，包含当天") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                 LocalDate to,
-        @Schema(description = "精确运单号，可空") @Size(max = 100) String trackingNo)
+        @Schema(description = "精确运单号，可空") @Size(max = 100) String trackingNo,
+        @Schema(description = "配送方式：1快递（含历史未指定）、2自提") @Min(1) @Max(2) Integer deliveryType)
         implements Serializable {
     public OrderStatisticsReq(
             String orderNo, String status, Long memberId, LocalDate from, LocalDate to) {
-        this(orderNo, status, memberId, from, to, null);
+        this(orderNo, status, memberId, from, to, null, null);
     }
 
     public OrderStatisticsReq(String orderNo) {

@@ -72,6 +72,20 @@ public class MemberAddressService {
         return memberAddressGateway.address(input.memberId(), id);
     }
 
+    /** 在会员锁内先校验归属，再切换默认项；重试不重写联系人或已有审计。 */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean setDefaultAddress(Long memberId, Long id) {
+        active(memberId);
+        var target = memberAddressGateway.address(memberId, MemberRules.id(id));
+        if (target == null) throw new ServiceException("地址不存在", 404);
+        if (Boolean.TRUE.equals(target.defaultStatus())) return true;
+        memberAddressGateway.clearDefaultAddress(memberId, id);
+        if (!memberAddressGateway.markDefaultAddress(memberId, id)) {
+            throw new ServiceException("地址不存在", 404);
+        }
+        return true;
+    }
+
     /**
      * 删除地址。
      */

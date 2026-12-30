@@ -29,6 +29,7 @@ test('文章使用公开入口保留推荐条件和长ID，详情支持标题查
     ],
   );
   assert.equal(calls[1].data.recommendHot, true);
+  assert.equal(calls[1].data.summaryOnly, true);
   assert.equal(calls[1].data.pageNum, 2);
   assert.equal(calls[2].method, 'PUT');
   assert.ok(calls.every((call) => call.header === undefined));

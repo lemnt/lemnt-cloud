@@ -7,7 +7,9 @@ import com.lemnt.member.domain.user.gateway.*;
 import com.lemnt.member.domain.user.model.Group;
 import com.lemnt.member.domain.user.model.Member;
 import com.lemnt.member.domain.user.model.Tag;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -202,8 +204,19 @@ public class MemberUserService {
      * 校验并替换会员关联标签。
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean assignTags(Long memberId, List<Long> tags) {
+    public boolean assignTags(Long memberId, List<Long> tags, List<Long> expectedTags) {
         lock(memberId);
+        if (expectedTags != null
+                && (expectedTags.size() > 100
+                        || !memberTagLinkGateway
+                                .memberTags(memberId)
+                                .equals(
+                                        expectedTags.stream()
+                                                .map(MemberRules::id)
+                                                .sorted()
+                                                .toList()))) {
+            throw new ServiceException("原有标签已变化，请重新打开并核对后保存", 409);
+        }
         if (tags == null || tags.size() > 100 || tags.stream().distinct().count() != tags.size()) {
             throw new ServiceException("标签不合法或重复", 400);
         }

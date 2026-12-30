@@ -9,6 +9,10 @@
       <view class="description" wx:if="{{conversation}}">最后消息：{{conversation.lastMessageContent || '暂无'}} · {{conversation.lastMessageTime || ''}}</view>
       <view class="description" wx:if="{{conversation && conversation.unreadCount}}">未读 {{conversation.unreadCount}} 条</view>
     </view>
+    <view class="switch-row" wx:if="{{hasOlder || browsingHistory}}">
+      <button wx:if="{{hasOlder}}" class="text-button" bindtap="older" disabled="{{loading}}">更早消息</button>
+      <button wx:if="{{browsingHistory}}" class="text-button" bindtap="refresh" disabled="{{loading}}">返回最新</button>
+    </view>
     <scroll-view scroll-y class="messages" scroll-into-view="{{messages.length ? 'm' + (messages.length - 1) : ''}}">
       <view wx:for="{{messages}}" wx:key="id" id="m{{index}}" class="msg {{item.senderType === 2 ? 'admin' : 'mine'}}">
         <view wx:if="{{item.contentType === 2}}" class="bubble" data-url="{{item.content}}" bindtap="goImage">

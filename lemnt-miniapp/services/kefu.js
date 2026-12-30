@@ -5,7 +5,7 @@ function object(value) {
 }
 function id(value, field = '编号') {
   const text = typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : value;
-  if (typeof text !== 'string' || !/^[1-9]\d{0,18}$/.test(text)) throw new Error(`${field}不合法`);
+  if (typeof text !== 'string' || !/^[1-9]\d{0,18}$/.test(text) || (text.length === 19 && text > '9223372036854775807')) throw new Error(`${field}不合法`);
   return text;
 }
 function text(value, field) {
@@ -62,9 +62,9 @@ function createKefuClient({ request, baseUrl, ready = false, getMemberToken }) {
   }
   return {
     conversation: () => call('/conversation').then(conversation),
-    messages: (limit) => {
+    messages: (limit, beforeId) => {
       if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw new Error('消息条数不合法');
-      return call('/messages', 'GET', { limit }).then((value) => {
+      return call('/messages', 'GET', beforeId === undefined ? { limit } : { limit, beforeId: id(beforeId, '消息游标') }).then((value) => {
         if (!Array.isArray(value)) throw new Error('客服消息列表不合法');
         return value.map(message);
       });

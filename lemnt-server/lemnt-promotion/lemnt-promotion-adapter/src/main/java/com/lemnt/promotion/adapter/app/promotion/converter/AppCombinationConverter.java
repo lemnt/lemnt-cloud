@@ -53,6 +53,14 @@ public final class AppCombinationConverter {
     }
 
     public static AppCombinationRecordRes record(CombinationRecordDTO dto) {
+        return record(dto, null);
+    }
+
+    public static AppCombinationRecordRes ownRecord(CombinationRecordDTO dto, Long memberId) {
+        return record(dto, memberId != null && memberId.equals(dto.userId()) ? dto.orderId() : null);
+    }
+
+    private static AppCombinationRecordRes record(CombinationRecordDTO dto, Long ownOrderId) {
         return new AppCombinationRecordRes(
                 dto.id(),
                 dto.activityId(),
@@ -67,7 +75,7 @@ public final class AppCombinationConverter {
                 dto.avatar(),
                 dto.headId(),
                 dto.status(),
-                dto.orderId(),
+                ownOrderId,
                 dto.userSize(),
                 dto.userCount(),
                 dto.virtualGroup(),

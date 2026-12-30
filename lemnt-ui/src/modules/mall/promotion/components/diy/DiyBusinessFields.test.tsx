@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
-import { DiyBusinessFields, diyBusinessOptions } from './DiyBusinessFields';
+import { DiyBusinessFields, diyBusinessOptions, getBusinessPage } from './DiyBusinessFields';
+
+import { getCouponTemplatePage } from '@/modules/mall/checkout/api/checkoutApi';
+vi.mock('@/modules/mall/checkout/api/checkoutApi', () => ({ getCouponTemplatePage: vi.fn() }));
 
 const { permissions } = vi.hoisted(() => ({ permissions: new Set<string>() }));
 vi.mock('@/shared/hooks/usePermission', () => ({
@@ -39,4 +42,16 @@ it('无商品列表权限时原编号仍显示且不会读取缓存的商品名�
   expect(denied).not.toContain('真实商品名称');
   permissions.add('product:spu:list');
   expect(render()).toContain('真实商品名称');
+});
+
+it('装修选券按服务端页、关键词和领取方式查询，不因模板超过一千条而截断', async () => {
+  vi.mocked(getCouponTemplatePage).mockResolvedValueOnce({ records: [], total: 1205 });
+  expect(await getBusinessPage('CouponList', '年终', 51)).toEqual({ records: [], total: 1205 });
+  expect(getCouponTemplatePage).toHaveBeenCalledWith({
+    pageNum: 51,
+    pageSize: 20,
+    keyword: '年终',
+    enabled: true,
+    takeType: 'USER',
+  });
 });

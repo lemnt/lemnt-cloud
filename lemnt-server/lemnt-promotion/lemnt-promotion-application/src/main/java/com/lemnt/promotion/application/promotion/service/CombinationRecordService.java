@@ -138,7 +138,7 @@ public class CombinationRecordService {
     public Long confirm(Long memberId, Long activityId, Long orderId, Long skuId, int count,
             BigDecimal orderPrice) {
         require(activities.lockById(activityId) != null, "原拼团活动不存在");
-        var participant = participation(memberId, activityId, orderId);
+        var participant = records.participation(memberId, activityId, orderId);
         require(participant != null, "原订单未冻结拼团资格，请核对历史订单后恢复");
         require(Objects.equals(participant.skuId(), skuId) && participant.count() == count
                 && orderPrice != null && participant.combinationPrice().compareTo(orderPrice) == 0,
@@ -165,11 +165,14 @@ public class CombinationRecordService {
         return participant.id();
     }
 
-    private CombinationRecord participation(Long memberId, Long activityId, Long orderId) {
-        return records.byUserAndActivity(memberId, activityId).stream()
-                .filter(v -> Objects.equals(v.orderId(), orderId))
-                .findFirst().orElse(null);
+    @Transactional(readOnly = true)
+    public boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId) {
+        return memberId != null && memberId > 0 && activityId != null && activityId > 0
+                && orderId != null && orderId > 0 && recordId != null && recordId > 0
+                && records.combinationFulfillable(memberId, activityId, orderId, recordId);
     }
+
+
 
     private long headId(CombinationRecord participant) {
         return participant.headId() == CombinationRecord.HEAD_ID_GROUP
@@ -201,7 +204,7 @@ public class CombinationRecordService {
     public void cancel(Long memberId, Long activityId, Long orderId) {
         // 旧待付订单无席位时没有待释放资源；原订单资源锁保证与支付确认互斥。
         activities.lockById(activityId);
-        var participant = participation(memberId, activityId, orderId);
+        var participant = records.participation(memberId, activityId, orderId);
         if (participant == null) return;
         require(participant.status() == CombinationRecord.RESERVED, "已付款拼团资格不能按关单释放");
         removeSeat(participant, true);
@@ -236,8 +239,8 @@ public class CombinationRecordService {
         var head = records.find(headId);
         require(head != null && head.status() == 0, "已付团长记录不存在");
         var members = activeMembers(headId);
-        int count = virtual ? head.userSize() : members.size() + 1;
-        boolean success = count >= head.userSize();
+        int count = members.size() + 1;
+        boolean success = virtual || count >= head.userSize();
         require(records.finish(headId, success ? 1 : 0, count, virtual, success ? now : null), "团长状态同步失败");
         for (var item : members) {
             require(records.finish(item.id(), success ? 1 : 0, count, virtual, success ? now : null), "团员状态同步失败");
@@ -266,7 +269,8 @@ public class CombinationRecordService {
             if (!records.reservedByHeadId(head.id()).isEmpty()) continue;
             require(activity != null, "拼团活动不存在，请审核历史团");
             if (Boolean.TRUE.equals(activity.virtualGroup())) {
-                virtualGroup(head, activity);
+                // 商家配置允许到期自动成团，不创建不存在的用户/订单；成团人数保留真实值。
+                finishGroup(head.id(), true);
             } else {
                 var expiredAt = LocalDateTime.now();
                 require(records.finish(head.id(), 2, head.userCount(), false, expiredAt), "团长过期同步失败");
@@ -277,38 +281,6 @@ public class CombinationRecordService {
             handled++;
         }
         return handled;
-    }
-
-    /**
-     * 虚拟成团补齐差额记录后整团成功。
-     */
-    private void virtualGroup(CombinationRecord head, CombinationActivity activity) {
-        var current = activeMembers(head.id()).size() + 1;
-        for (int index = current; index < head.userSize(); index++) {
-            records.save(
-                    new CombinationRecord(
-                            null,
-                            head.activityId(),
-                            head.combinationPrice(),
-                            head.spuId(),
-                            head.spuName(),
-                            head.picUrl(),
-                            head.skuId(),
-                            1,
-                            0L,
-                            "虚拟用户",
-                            null,
-                            head.id(),
-                            1,
-                            null,
-                            head.userSize(),
-                            head.userSize(),
-                            true,
-                            head.expireTime(),
-                            head.startTime(),
-                            LocalDateTime.now()));
-        }
-        finishGroup(head.id(), true);
     }
 
     @Transactional(readOnly = true)
@@ -327,25 +299,29 @@ public class CombinationRecordService {
                                 qry.activityId(),
                                 qry.status(),
                                 qry.headId(),
+                                qry.spuName() == null || qry.spuName().isBlank() ? null : qry.spuName().strip(),
                                 qry.pageNum(),
                                 qry.pageSize()));
-        return PageResult.of(page.getRecords().stream().map(this::dto).toList(), page.getTotal());
+        return PageResult.of(dtos(page.getRecords()), page.getTotal());
     }
 
     @Transactional(readOnly = true)
     public CombinationRecordDetailDTO detail(Long id, Long userId) {
         var value = record(id);
-        require(value.status() != CombinationRecord.RESERVED, "拼团记录不存在");
+        require(value.status() != CombinationRecord.RESERVED && value.userId() != null && value.userId() > 0, "拼团记录不存在");
         var headId =
                 Objects.equals(value.headId(), CombinationRecord.HEAD_ID_GROUP)
                         ? value.id()
                         : value.headId();
         var head = record(headId);
-        require(head.status() != CombinationRecord.RESERVED, "拼团尚未支付");
-        var members = records.byHeadId(headId);
+        require(head.status() != CombinationRecord.RESERVED && head.userId() != null && head.userId() > 0, "拼团尚未支付");
+        var members = records.byHeadId(headId).stream().filter(v -> v.userId() != null && v.userId() > 0).toList();
         var orderId = Objects.equals(value.userId(), userId) ? value.orderId() : null;
-        return new CombinationRecordDetailDTO(
-                dto(head), members.stream().map(this::dto).toList(), orderId);
+        var group = new ArrayList<CombinationRecord>();
+        group.add(head);
+        group.addAll(members);
+        var display = dtos(group);
+        return new CombinationRecordDetailDTO(display.get(0), display.subList(1, display.size()), orderId);
     }
 
     /**
@@ -363,7 +339,7 @@ public class CombinationRecordService {
                                 CombinationRecord.HEAD_ID_GROUP,
                                 1,
                                 count));
-        return page.getRecords().stream().map(this::dto).toList();
+        return dtos(page.getRecords());
     }
 
     @Transactional(readOnly = true)
@@ -377,7 +353,17 @@ public class CombinationRecordService {
         return new CombinationSummaryDTO(total, avatars);
     }
 
-    private CombinationRecordDTO dto(CombinationRecord value) {
+    /** 按当前页团长批量查历史政策成团的真实人数，不用标记成团时写入的目标人数。 */
+    private List<CombinationRecordDTO> dtos(List<CombinationRecord> values) {
+        var visible = values.stream().filter(v -> v.userId() != null && v.userId() > 0).toList();
+        var ids = visible.stream().filter(v -> Boolean.TRUE.equals(v.virtualGroup()) && v.status() == 1)
+                .map(this::headId).collect(java.util.stream.Collectors.toSet());
+        var counts = records.policyCounts(ids);
+        return visible.stream().map(v -> dto(v, ids.contains(headId(v)) ? counts.getOrDefault(headId(v), 0)
+                : v.userCount())).toList();
+    }
+
+    private CombinationRecordDTO dto(CombinationRecord value, int realCount) {
         return new CombinationRecordDTO(
                 value.id(),
                 value.activityId(),
@@ -394,7 +380,7 @@ public class CombinationRecordService {
                 value.status(),
                 value.orderId(),
                 value.userSize(),
-                value.userCount(),
+                realCount,
                 value.virtualGroup(),
                 value.expireTime(),
                 value.startTime(),
@@ -411,6 +397,6 @@ public class CombinationRecordService {
         if (head != null && head.status() != CombinationRecord.RESERVED) {
             result.add(0, head);
         }
-        return result.stream().map(this::dto).toList();
+        return dtos(result);
     }
 }

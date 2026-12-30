@@ -3,8 +3,6 @@ import { AdminDetailLink } from '@/shared/components/AdminDetailLink';
 import { useRef, useState } from 'react';
 import {
   ProFormTextArea,
-  ProFormText,
-  ProFormDigit,
   ProDescriptions,
   type ActionType,
   type ProColumns,
@@ -16,7 +14,7 @@ import { AdminListPage } from '@/shared/components/AdminListPage';
 import { AdminModalForm } from '@/shared/components/AdminModalForm';
 import { usePermission } from '@/shared/hooks/usePermission';
 import * as api from '../api/commentApi';
-import type { ProductCommentRecord, ProductCommentQuery } from '../commentTypes';
+import { buyerSourced, type ProductCommentRecord, type ProductCommentQuery } from '../commentTypes';
 function filterFlag(value: unknown) {
   return value === true || value === 'true'
     ? true
@@ -33,9 +31,6 @@ export default function CommentPage() {
   const client = useQueryClient();
   const action = useRef<ActionType | undefined>(undefined);
   const operation = useRef(false);
-  const [creating, setCreating] = useState(false);
-  const [createPending, setCreatePending] = useState(false);
-  const [createUnknown, setCreateUnknown] = useState(false);
   const [error, setError] = useState('');
   const [detail, setDetail] = useState<ProductCommentRecord>();
   const [replying, setReplying] = useState<ProductCommentRecord>();
@@ -140,7 +135,7 @@ export default function CommentPage() {
         <Space orientation="vertical" size={2}>
           {row.userNickname ?? '未记录'}
           {row.memberId === '0' ? (
-            '后台自评'
+            '历史后台自评（不公开）'
           ) : (
             <BusinessDetailLink target="member" value={row.memberId} />
           )}
@@ -164,7 +159,7 @@ export default function CommentPage() {
       dataIndex: 'visible',
       render: (_, row) => (
         <Space orientation="vertical" size={2}>
-          {row.visible ? '显示' : '隐藏'}
+          {!buyerSourced(row) ? '仅后台可见' : row.visible ? '显示' : '隐藏'}
           {row.replyStatus ? '已回复' : '未回复'}
         </Space>
       ),
@@ -196,12 +191,12 @@ export default function CommentPage() {
       width: 145,
       fixed: 'right',
       render: (_, row) => [
-        can('product:comment:query') && can('product:comment:reply') ? (
+        buyerSourced(row) && can('product:comment:query') && can('product:comment:reply') ? (
           <Button key="reply" type="link" disabled={busy} onClick={() => show(row, true)}>
             回复
           </Button>
         ) : null,
-        can('product:comment:edit') ? (
+        buyerSourced(row) && can('product:comment:edit') ? (
           <Popconfirm
             key="visible"
             title={row.visible ? '隐藏此评价？' : '显示此评价？'}
@@ -238,22 +233,6 @@ export default function CommentPage() {
       <AdminProTable<ProductCommentRecord>
         fitContent
         rememberContext="main"
-        toolBarRender={() =>
-          can('product:comment:create')
-            ? [
-                <Button
-                  key="create"
-                  type="primary"
-                  onClick={() => {
-                    setCreateUnknown(false);
-                    setCreating(true);
-                  }}
-                >
-                  新增自评
-                </Button>,
-              ]
-            : []
-        }
         columns={columns}
         actionRef={action}
         rowKey="id"
@@ -288,97 +267,7 @@ export default function CommentPage() {
           }
         }}
       />
-      <AdminModalForm<{
-        userNickname: string;
-        userAvatar: string;
-        skuId: string;
-        descriptionScores: number;
-        benefitScores: number;
-        content: string;
-        pictures?: string;
-      }>
-        title="添加后台自评"
-        open={creating}
-        onOpenChange={setCreating}
-        loading={createPending}
-        modalProps={{ destroyOnHidden: true, maskClosable: false }}
-        onFinish={async (values) => {
-          if (operation.current || createUnknown) return false;
-          const picUrls = values.pictures?.split(/\s+/).filter(Boolean) ?? [];
-          if (picUrls.length > 9 || picUrls.some((url) => !/^https:\/\/[^\s]+$/.test(url))) {
-            message.error('最多9张图片，填写HTTPS地址');
-            return false;
-          }
-          operation.current = true;
-          setCreatePending(true);
-          try {
-            await api.createSelfComment({
-              userNickname: values.userNickname,
-              userAvatar: values.userAvatar,
-              skuId: values.skuId,
-              descriptionScores: values.descriptionScores,
-              benefitScores: values.benefitScores,
-              content: values.content,
-              picUrls,
-            });
-            setCreating(false);
-            message.success('自评已创建');
-            try {
-              await refresh();
-            } catch {
-              message.warning('已创建，刷新失败，请手动刷新');
-            }
-            return true;
-          } catch (reason) {
-            setCreateUnknown(true);
-            message.error('创建未确认，请先关闭并查询评价列表核对，勿重复提交：' + String(reason));
-            return false;
-          } finally {
-            operation.current = false;
-            setCreatePending(false);
-          }
-        }}
-      >
-        <p>后台自评不关联真实会员、订单，也不更新订单评价状态。</p>
-        {createUnknown ? <Alert type="warning" message="结果未确认，请先查询列表核对" /> : null}
-        <ProFormText
-          name="skuId"
-          label="SKU编号"
-          rules={[{ required: true, pattern: /^[1-9]\d*$/ }]}
-        />
-        <ProFormText
-          name="userNickname"
-          label="评价人昵称"
-          rules={[{ required: true, whitespace: true, max: 80 }]}
-        />
-        <ProFormText
-          name="userAvatar"
-          label="头像HTTPS地址"
-          rules={[{ required: true, pattern: /^https:\/\/[^\s]+$/, max: 1024 }]}
-        />
-        <ProFormDigit
-          name="descriptionScores"
-          label="描述评分"
-          min={1}
-          max={5}
-          fieldProps={{ precision: 0 }}
-          rules={[{ required: true }]}
-        />
-        <ProFormDigit
-          name="benefitScores"
-          label="服务评分"
-          min={1}
-          max={5}
-          fieldProps={{ precision: 0 }}
-          rules={[{ required: true }]}
-        />
-        <ProFormTextArea
-          name="content"
-          label="评价内容"
-          rules={[{ required: true, whitespace: true, max: 1000 }]}
-        />
-        <ProFormTextArea name="pictures" label="图片HTTPS地址（每行一项，最多9张）" />
-      </AdminModalForm>
+
       <Drawer
         title="评价详情"
         open={!!detail}
@@ -407,7 +296,7 @@ export default function CommentPage() {
                   title: '会员编号',
                   render: () =>
                     detail.memberId === '0' ? (
-                      '后台自评'
+                      '历史后台自评（不公开）'
                     ) : (
                       <BusinessDetailLink target="member" value={detail.memberId} />
                     ),

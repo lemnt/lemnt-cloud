@@ -6,6 +6,4 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
-public interface DiyReleaseMapper extends BaseMapper<DiyReleaseDO> {
-    DiyReleaseDO selectActive();
-}
+public interface DiyReleaseMapper extends BaseMapper<DiyReleaseDO> {}

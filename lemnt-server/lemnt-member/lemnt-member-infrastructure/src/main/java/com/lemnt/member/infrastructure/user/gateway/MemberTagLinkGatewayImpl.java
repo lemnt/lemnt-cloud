@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.member.domain.user.gateway.MemberTagLinkGateway;
 import com.lemnt.member.infrastructure.user.dataobject.MemberTagLinkDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberTagLinkMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -35,6 +37,11 @@ public class MemberTagLinkGatewayImpl implements MemberTagLinkGateway {
     @Override
     public void memberTags(Long memberId, List<Long> tags) {
         clearTagsRow(memberId);
+        appendTags(memberId, tags);
+    }
+
+    @Override
+    public void appendTags(Long memberId, List<Long> tags) {
         for (Long tag : tags) {
             addTagRow(memberId, tag);
         }

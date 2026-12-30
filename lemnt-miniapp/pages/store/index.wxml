@@ -8,7 +8,7 @@
   <view wx:if="{{diyError}}" class="notice">部分装修内容暂不可用，仍可浏览商城。</view>
   <diy-renderer wx:if="{{diyItems.length}}" items="{{diyItems}}" theme="{{themeName}}"/>
   <swiper wx:if="{{!diyHasHero && banners.length}}" class="home-banner" autoplay circular indicator-dots>
-    <swiper-item wx:for="{{banners}}" wx:key="id" data-url="{{item.url}}" bindtap="banner">
+    <swiper-item wx:for="{{banners}}" wx:key="id" data-id="{{item.id}}" bindtap="banner">
       <image class="hero-cover" src="{{item.picUrl}}" mode="aspectFill"/>
     </swiper-item>
   </swiper>

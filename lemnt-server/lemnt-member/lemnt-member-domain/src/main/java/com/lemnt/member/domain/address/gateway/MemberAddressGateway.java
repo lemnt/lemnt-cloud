@@ -29,6 +29,9 @@ public interface MemberAddressGateway {
      */
     Long saveAddress(Address value);
 
+    /** 只写本人的默认标记。 */
+    boolean markDefaultAddress(Long memberId, Long id);
+
     /**
      * 删除地址。
      */

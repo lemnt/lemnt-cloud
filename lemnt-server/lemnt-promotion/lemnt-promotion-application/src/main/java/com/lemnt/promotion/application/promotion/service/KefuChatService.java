@@ -22,9 +22,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 客服会话编排：会员端自动建会话，管理端回复并维护未读数。
- */
+/** 客服会话编排：会员端自动建会话，管理端回复并维护未读数。 */
 @Component
 @RequiredArgsConstructor
 @Transactional(rollbackFor = Exception.class)
@@ -72,14 +70,28 @@ public class KefuChatService {
         return limit;
     }
 
-    private KefuConversation getOrCreate(Long memberId) {
-        var value = conversations.findByUserId(memberId);
-        if (value != null) {
-            return value;
+    private KefuConversation lock(Long id) {
+        var value = conversations.lock(id);
+        require(value != null, "客服会话不存在");
+        return value;
+    }
+
+    private List<KefuMessageDTO> history(
+            Long conversationId, LocalDateTime beforeTime, Long beforeId, Integer size) {
+        int count = limit(size);
+        if (beforeId != null) {
+            require(beforeTime == null && beforeId > 0, "请选择一种有效的客服消息游标");
+            beforeTime = messages.cursorTime(conversationId, beforeId);
+            require(beforeTime != null, "客服消息游标无效");
         }
-        return conversations.save(
-                new KefuConversation(
-                        null, memberId, LocalDateTime.now(), "", CONTENT_TEXT, false, false, 0));
+        return dto(messages.list(conversationId, beforeTime, beforeId, count));
+    }
+
+    // 保留完整正文，仅将会话列表的摘要限制在 500 个 Unicode 码点内。
+    private String preview(String text) {
+        return text.substring(
+                0,
+                text.offsetByCodePoints(0, Math.min(500, text.codePointCount(0, text.length()))));
     }
 
     public AppKefuConversationDTO appConversation(Long memberId) {
@@ -96,22 +108,23 @@ public class KefuChatService {
                 messages.unreadCount(value.id(), USER_TYPE_MEMBER));
     }
 
-    /**
-     * 消息按时间正序返回，方便客户端直接追加展示。
-     */
+    /** 消息按时间正序返回，方便客户端直接追加展示。 */
     public List<KefuMessageDTO> appMessages(AppKefuMessageQry qry) {
         require(qry != null && qry.memberId() != null && qry.memberId() > 0, "会员编号不合法");
         var conversation = conversations.findByUserId(qry.memberId());
         if (conversation == null) {
+            require(qry.beforeId() == null, "客服消息游标无效");
+            limit(qry.limit());
             return List.of();
         }
-        return dto(messages.list(conversation.id(), qry.beforeTime(), limit(qry.limit())));
+        return history(conversation.id(), qry.beforeTime(), qry.beforeId(), qry.limit());
     }
 
     public Long appSend(AppKefuMessageSendCmd cmd) {
         require(cmd != null && cmd.memberId() != null && cmd.memberId() > 0, "会员编号不合法");
         String text = content(cmd.content(), cmd.contentType());
-        var conversation = getOrCreate(cmd.memberId());
+        var conversation = conversations.lockOrCreate(cmd.memberId(), LocalDateTime.now());
+        require(conversation != null, "客服会话创建失败");
         var now = LocalDateTime.now();
         var saved =
                 messages.save(
@@ -128,7 +141,7 @@ public class KefuChatService {
                                 now));
         require(
                 conversations.updateLastMessage(
-                        conversation.id(), now, text, cmd.contentType(), true),
+                        conversation.id(), now, preview(text), cmd.contentType(), true),
                 "客服会话消息更新失败");
         return saved.id();
     }
@@ -137,6 +150,7 @@ public class KefuChatService {
         require(memberId != null && memberId > 0, "会员编号不合法");
         var conversation = conversations.findByUserId(memberId);
         if (conversation != null) {
+            lock(conversation.id());
             messages.markRead(conversation.id(), USER_TYPE_MEMBER);
         }
         return true;
@@ -156,7 +170,7 @@ public class KefuChatService {
                 qry != null && qry.conversationId() != null && qry.conversationId() > 0,
                 "客服会话编号不合法");
         conversation(qry.conversationId());
-        return dto(messages.list(qry.conversationId(), qry.beforeTime(), limit(qry.limit())));
+        return history(qry.conversationId(), qry.beforeTime(), qry.beforeId(), qry.limit());
     }
 
     public Long adminSend(KefuMessageSendCmd cmd) {
@@ -168,7 +182,7 @@ public class KefuChatService {
                         && cmd.senderId() > 0,
                 "客服消息参数不合法");
         String text = content(cmd.content(), cmd.contentType());
-        var conversation = conversation(cmd.conversationId());
+        var conversation = lock(cmd.conversationId());
         var now = LocalDateTime.now();
         var saved =
                 messages.save(
@@ -185,13 +199,13 @@ public class KefuChatService {
                                 now));
         require(
                 conversations.updateLastMessage(
-                        conversation.id(), now, text, cmd.contentType(), false),
+                        conversation.id(), now, preview(text), cmd.contentType(), false),
                 "客服会话消息更新失败");
         return saved.id();
     }
 
     public Boolean adminRead(Long id) {
-        conversation(id);
+        lock(id);
         messages.markRead(id, USER_TYPE_ADMIN);
         conversations.clearAdminUnread(id);
         return true;

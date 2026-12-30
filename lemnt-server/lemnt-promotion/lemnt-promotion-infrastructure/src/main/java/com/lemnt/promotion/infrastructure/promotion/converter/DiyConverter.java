@@ -9,9 +9,7 @@ import com.alibaba.fastjson2.JSON;
 
 import java.util.List;
 
-/**
- * 装修领域对象与表结构转换，预览图按 JSON 数组保存。
- */
+/** 装修领域对象与表结构转换，预览图按 JSON 数组保存。 */
 public final class DiyConverter {
     private DiyConverter() {}
 
@@ -33,7 +31,6 @@ public final class DiyConverter {
         return new DiyTemplate(
                 row.getId(),
                 row.getName(),
-                row.getUsed(),
                 row.getUsedTime(),
                 row.getRemark(),
                 previews(row.getPreviewPicUrls()),
@@ -44,8 +41,6 @@ public final class DiyConverter {
         var row = new DiyTemplateDO();
         row.setId(value.id());
         row.setName(value.name());
-        row.setUsed(value.used());
-        row.setUsedTime(value.usedTime());
         row.setRemark(value.remark());
         row.setPreviewPicUrls(previews(value.previewPicUrls()));
         row.setProperty(value.property());

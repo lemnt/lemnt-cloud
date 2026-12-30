@@ -6,6 +6,7 @@ import com.lemnt.promotion.infrastructure.promotion.converter.KefuConverter;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO;
 import com.lemnt.promotion.infrastructure.promotion.mapper.KefuConversationMapper;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.stereotype.Component;
 
@@ -14,9 +15,7 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 客服会话仅操作对应表，未读数使用原子自增。
- */
+/** 客服会话仅操作对应表，未读数使用原子自增。 */
 @Component
 @RequiredArgsConstructor
 public class KefuConversationGatewayImpl implements KefuConversationGateway {
@@ -37,14 +36,18 @@ public class KefuConversationGatewayImpl implements KefuConversationGateway {
     }
 
     @Override
-    public KefuConversation save(KefuConversation value) {
-        var row = KefuConverter.row(value);
-        if (row.getId() == null) {
-            mapper.insert(row);
-        } else {
-            mapper.updateById(row);
+    public KefuConversation lock(Long id) {
+        return KefuConverter.model(mapper.lockId(id));
+    }
+
+    @Override
+    public KefuConversation lockOrCreate(Long userId, LocalDateTime now) {
+        var existing = findByUserId(userId);
+        if (existing != null) {
+            return lock(existing.id());
         }
-        return KefuConverter.model(row);
+        mapper.ensureExists(IdWorker.getId(), userId, now);
+        return KefuConverter.model(mapper.lockUser(userId));
     }
 
     @Override
@@ -63,26 +66,17 @@ public class KefuConversationGatewayImpl implements KefuConversationGateway {
     @Override
     public boolean updateLastMessage(
             Long id, LocalDateTime time, String content, Integer contentType, boolean fromMember) {
-        int updated =
-                mapper.update(
-                        null,
-                        Wrappers.<KefuConversationDO>lambdaUpdate()
-                                .eq(KefuConversationDO::getId, id)
-                                .set(KefuConversationDO::getLastMessageTime, time)
-                                .set(KefuConversationDO::getLastMessageContent, content)
-                                .set(KefuConversationDO::getLastMessageContentType, contentType)
-                                .set(KefuConversationDO::getAdminDeleted, false));
-        if (updated != 1) {
-            return false;
-        }
+        var change =
+                Wrappers.<KefuConversationDO>lambdaUpdate()
+                        .eq(KefuConversationDO::getId, id)
+                        .set(KefuConversationDO::getLastMessageTime, time)
+                        .set(KefuConversationDO::getLastMessageContent, content)
+                        .set(KefuConversationDO::getLastMessageContentType, contentType)
+                        .set(KefuConversationDO::getAdminDeleted, false);
         if (fromMember) {
-            mapper.update(
-                    null,
-                    Wrappers.<KefuConversationDO>lambdaUpdate()
-                            .eq(KefuConversationDO::getId, id)
-                            .setIncrBy(KefuConversationDO::getAdminUnreadMessageCount, 1));
+            change.setIncrBy(KefuConversationDO::getAdminUnreadMessageCount, 1);
         }
-        return true;
+        return mapper.update(null, change) == 1;
     }
 
     @Override

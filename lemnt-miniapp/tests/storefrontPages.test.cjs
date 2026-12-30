@@ -245,8 +245,12 @@ test('首页 Banner 点击只跳转站内页面，外链复制后提示', () => 
     setClipboardData: (o) => copies.push(o.data),
     showToast() {},
   };
-  p.banner({ currentTarget: { dataset: { url: '/pages/seckill/index' } } });
-  p.banner({ currentTarget: { dataset: { url: 'https://example.test/act' } } });
+  p.data.banners = [
+    { id: '1', url: '/pages/seckill/index' },
+    { id: '2', url: 'https://example.test/act' },
+  ];
+  p.banner({ currentTarget: { dataset: { id: '1' } } });
+  p.banner({ currentTarget: { dataset: { id: '2' } } });
   assert.deepEqual(navigations, ['/pages/seckill/index']);
   assert.deepEqual(copies, ['https://example.test/act']);
 });

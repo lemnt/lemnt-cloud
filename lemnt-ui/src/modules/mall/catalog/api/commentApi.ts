@@ -121,19 +121,3 @@ export async function setCommentVisible(id: string, visible: boolean) {
     if (object(result.data).success !== true) throw Error('显隐修改未确认，请刷新核验');
   });
 }
-
-/** 后台自评不接收会员或订单编号。 */
-export async function createSelfComment(data: {
-  userNickname: string;
-  userAvatar: string;
-  skuId: string;
-  descriptionScores: number;
-  benefitScores: number;
-  content: string;
-  picUrls: string[];
-}) {
-  return call(async () => {
-    const result = await request<unknown>({ url: '/comments', method: 'POST', data });
-    return decodeId(object(result.data).id);
-  });
-}

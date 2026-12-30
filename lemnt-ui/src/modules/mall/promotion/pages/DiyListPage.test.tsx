@@ -62,7 +62,8 @@ it('模板列表和页面列表不堆叠，深链只定位所属模板、保留�
   expect(detail).toContain('返回模板列表');
   expect(detail).toContain('卡片');
   expect(detail).toContain(page.id);
-  expect(detail).toContain('预览草稿');
+  expect(detail).toContain('查看详情：首页');
+  expect(detail).not.toContain('>预览草稿<');
   expect(detail).toContain('核心页');
   expect(detail).not.toContain('全部模板');
   expect(render('?templateId=9223372036854775808')).toContain('模板编号不合法');

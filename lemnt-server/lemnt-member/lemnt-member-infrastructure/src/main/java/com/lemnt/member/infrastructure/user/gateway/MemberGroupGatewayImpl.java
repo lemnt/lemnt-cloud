@@ -10,7 +10,9 @@ import com.lemnt.member.domain.user.model.GroupPageFilter;
 import com.lemnt.member.infrastructure.user.converter.GroupConverter;
 import com.lemnt.member.infrastructure.user.dataobject.GroupDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberGroupMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
@@ -44,6 +46,11 @@ public class MemberGroupGatewayImpl implements MemberGroupGateway {
     @Override
     public Group group(Long id) {
         return GroupConverter.toEntity(memberGroupMapper.selectById(id));
+    }
+
+    @Override
+    public Group lockGroup(Long id) {
+        return GroupConverter.toEntity(memberGroupMapper.lockById(id));
     }
 
     /**

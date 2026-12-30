@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.*;
+import com.lemnt.product.domain.product.model.ProductRelationSpu;
 import com.lemnt.product.infrastructure.product.converter.ProductCatalogConverter;
 import com.lemnt.product.infrastructure.product.dataobject.ProductSpuDO;
 import com.lemnt.product.infrastructure.product.mapper.ProductSpuMapper;
@@ -105,6 +106,9 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                 .selectPage(
                         new Page<>(1, limit, false),
                         query(filter)
+                                .select(
+                                        ProductSpuDO.class,
+                                        field -> !"parameters".equals(field.getProperty()))
                                 .orderByDesc(ProductSpuDO::getSort)
                                 .orderByDesc(ProductSpuDO::getId))
                 .getRecords()
@@ -123,6 +127,9 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                         ? productSpuMapper.selectPage(
                                 pagination,
                                 query(filter)
+                                        .select(
+                                                ProductSpuDO.class,
+                                                field -> !"parameters".equals(field.getProperty()))
                                         .orderByDesc(ProductSpuDO::getSort)
                                         .orderByDesc(ProductSpuDO::getId))
                         : productSpuMapper.selectStockPage(
@@ -166,6 +173,10 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                                         row.getSliderPicUrls() != null,
                                         ProductSpuDO::getSliderPicUrls,
                                         row.getSliderPicUrls())
+                                .set(
+                                        row.getParameters() != null,
+                                        ProductSpuDO::getParameters,
+                                        row.getParameters())
                                 .set(row.getSort() != null, ProductSpuDO::getSort, row.getSort())
                                 .set(
                                         row.getVirtualSalesCount() != null,
@@ -328,6 +339,21 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
     }
 
     @Override
+    public Map<Long, ProductRelationSpu> publicRelations(List<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return productSpuMapper.publicPrices(ids).stream()
+                .collect(
+                        Collectors.toMap(
+                                row -> row.getId(),
+                                row ->
+                                        new ProductRelationSpu(
+                                                row.getId(),
+                                                row.getName(),
+                                                row.getImage(),
+                                                row.getMinPrice())));
+    }
+
+    @Override
     public Map<Long, BigDecimal> publicPrices(List<Long> ids) {
         if (ids.isEmpty()) return Map.of();
         return productSpuMapper.publicPrices(ids).stream()
@@ -341,9 +367,10 @@ public class ProductSpuGatewayImpl implements ProductSpuGateway {
                 .and(
                         filter.keyword() != null,
                         wrapper -> {
-                            wrapper.like(ProductSpuDO::getName, filter.keyword())
-                                    .or()
-                                    .like(ProductSpuDO::getCode, filter.keyword());
+                            wrapper.apply(
+                                    "(LOCATE({0},name)>0 OR LOCATE({0},keyword)>0 OR"
+                                        + " LOCATE({0},code)>0)",
+                                    filter.keyword());
                             if (filter.keywordId() != null) {
                                 wrapper.or().eq(ProductSpuDO::getId, filter.keywordId());
                             }

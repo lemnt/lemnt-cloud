@@ -182,6 +182,9 @@ spring:
                     _genkey_84: /trade/admin/orders/workload
                     _genkey_85: /trade/admin/orders/status-counts
                     _genkey_86: /trade/admin/orders/by-id/{orderId}/reference
+                    _genkey_87: /trade/admin/orders/contact-search
+                    _genkey_88: /trade/admin/orders/contact-search/summary
+                    _genkey_89: /trade/admin/orders/contact-search/status-counts
             - id: commerce-order-post
               uri: lb://lemnt-order
               order: -8
@@ -223,6 +226,9 @@ spring:
                     _genkey_29: /trade/app/orders/{orderNo}/cancel
                     _genkey_30: /trade/app/orders/{orderNo}/receive
                     _genkey_31: /mall/app/comments
+                    _genkey_32: /trade/admin/orders/contact-search
+                    _genkey_33: /trade/admin/orders/contact-search/summary
+                    _genkey_34: /trade/admin/orders/contact-search/status-counts
             - id: commerce-order-put
               uri: lb://lemnt-order
               order: -8
@@ -428,6 +434,7 @@ spring:
                     _genkey_29: /spus/simple
                     _genkey_30: /spus/{id}
                     _genkey_31: /spec-values/summaries
+                    _genkey_32: /app/comments/summary
             - id: commerce-product-options
               uri: lb://lemnt-product
               order: -8
@@ -478,6 +485,7 @@ spring:
                     _genkey_38: /spus/{id}/category
                     _genkey_39: /spus/{id}/stock-adjustments/{skuId}
                     _genkey_40: /spec-values/summaries
+                    _genkey_41: /app/comments/summary
             - id: commerce-product-post
               uri: lb://lemnt-product
               order: -8

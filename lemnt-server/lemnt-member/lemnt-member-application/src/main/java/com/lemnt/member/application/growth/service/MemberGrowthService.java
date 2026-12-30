@@ -255,7 +255,7 @@ public class MemberGrowthService {
                 || v.experience() == null
                 || v.experience() < 1
                 || v.discountPercent() == null
-                || v.discountPercent() < 0
+                || v.discountPercent() < 1
                 || v.discountPercent() > 100
                 || v.status() == null
                 || (v.status() != 0 && v.status() != 1)) {
@@ -499,6 +499,10 @@ public class MemberGrowthService {
                 }
             }
             case "PAID" -> {
+                // 支付、未支付关闭是互斥终态。迟到支付不可在已释放积分后再发奖励。
+                if (assetRequest(cmd.memberId(), "POINT", "TRADE_CLOSED", orderNo) != null) {
+                    throw new ServiceException("订单已按关闭释放权益，不能确认支付", 409);
+                }
                 if (cmd.usePoint() > 0
                         && assetRequest(cmd.memberId(), "POINT", "TRADE_USE", orderNo) == null) {
                     throw new ServiceException("订单抵扣积分尚未确认", 409);
@@ -527,6 +531,11 @@ public class MemberGrowthService {
                 }
             }
             case "CLOSED" -> {
+                // 已存在的关单重放走原有幂等核对；不修改或掩盖历史账本。
+                if (assetRequest(cmd.memberId(), "POINT", "TRADE_CLOSED", orderNo) == null
+                        && benefitReceipts.exists(orderNo, "PAID")) {
+                    throw new ServiceException("订单已确认支付，不能按未支付关单释放权益", 409);
+                }
                 // 零变更终态记录阻止迟到的创建调用，不增加技术表。
                 adjust(cmd.memberId(), "POINT", 0, "TRADE_CLOSED", orderNo, reason, true, false);
                 var used = assetRequest(cmd.memberId(), "POINT", "TRADE_USE", orderNo);

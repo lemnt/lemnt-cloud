@@ -1,6 +1,7 @@
 const config = require('../../config');
 const { createStoreClient } = require('../../services/storefront');
-const { loadDiy, id, goTo } = require('../../services/diyRender');
+const { tapBanner } = require('../../services/placementBanner');
+const { loadDiy, id } = require('../../services/diyRender');
 function createPage(screen = 'home') {
   return {
     data: {
@@ -140,7 +141,7 @@ function createPage(screen = 'home') {
       }
     },
     banner(e) {
-      goTo(e.currentTarget.dataset.url);
+      tapBanner(this, this.data.banners, e.currentTarget.dataset.id);
     },
     product(e) {
       wx.navigateTo({

@@ -38,12 +38,23 @@ public class CouponManagementPageQueryExe {
         if (query.templateId() != null) {
             CouponRules.id(query.templateId());
         }
+        String name = query.couponName() == null ? null : query.couponName().strip();
+        if ((name != null && name.length() > 100)
+                || (query.issuedFrom() != null && (query.issuedFrom().getYear() < 1000 || query.issuedFrom().getYear() > 9998))
+                || (query.issuedThrough() != null && (query.issuedThrough().getYear() < 1000 || query.issuedThrough().getYear() > 9998))
+                || (query.issuedFrom() != null && query.issuedThrough() != null
+                        && query.issuedFrom().isAfter(query.issuedThrough()))) {
+            throw new ServiceException("券名或领取日期范围不合法", 400);
+        }
         var page =
                 coupons.page(
                         new CouponFilter(
                                 query.memberId(),
                                 query.templateId(),
                                 query.status(),
+                                name == null || name.isEmpty() ? null : name,
+                                query.issuedFrom() == null ? null : query.issuedFrom().atStartOfDay(),
+                                query.issuedThrough() == null ? null : query.issuedThrough().plusDays(1).atStartOfDay(),
                                 query.pageNum(),
                                 query.pageSize()));
         return new CouponManagementPageDTO(
