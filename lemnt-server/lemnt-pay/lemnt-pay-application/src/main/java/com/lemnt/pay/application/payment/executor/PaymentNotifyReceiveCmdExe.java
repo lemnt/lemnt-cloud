@@ -32,10 +32,9 @@ public class PaymentNotifyReceiveCmdExe {
                 channels.listAll().stream()
                         .filter(
                                 value ->
-                                        channel.equals(value.code())
-                                                && Integer.valueOf(0).equals(value.status()))
-                        .findFirst()
-                        .orElseThrow(() -> new ServiceException("支付渠道未启用", 400));
+                                        channel.equals(value.code()))
+                        .reduce((left, right) -> { throw new IllegalStateException("支付渠道配置不唯一"); })
+                        .orElseThrow(() -> new ServiceException("原支付渠道配置缺失", 400));
         var verified =
                 channelGateway.verify(
                         channel,

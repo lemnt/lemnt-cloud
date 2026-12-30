@@ -19,6 +19,12 @@ public interface PaymentRefundMapper extends BaseMapper<PaymentRefundDO> {
             @Param("status") String status,
             @Param("channelRefundNo") String channelRefundNo);
 
+    /** 仅将原终败交易标为已被新充值退款尝试接替。 */
+    int supersedeFailed(
+            @Param("refundNo") String refundNo,
+            @Param("nextNo") String nextNo,
+            @Param("channelRefundNo") String channelRefundNo);
+
     /** 聚合成功支付退款记录。 */
     PaymentRefundTotalDO total(@Param("orderNo") String orderNo);
 

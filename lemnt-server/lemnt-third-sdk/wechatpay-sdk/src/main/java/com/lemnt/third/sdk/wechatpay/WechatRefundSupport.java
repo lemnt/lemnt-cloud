@@ -13,7 +13,7 @@ import com.wechat.pay.java.service.refund.model.Status;
 import java.util.Set;
 
 /**
- * 微信退款：本地退款单号即渠道幂等键，状态归并为成功、处理中、失败。
+ * 微信退款：本地退款单号即渠道幂等键，保留关闭与异常状态而不是将两者归并为失败。
  */
 final class WechatRefundSupport {
     /**
@@ -108,7 +108,8 @@ final class WechatRefundSupport {
         return switch (status) {
             case SUCCESS -> WechatRefundStatus.SUCCESS;
             case PROCESSING -> WechatRefundStatus.PROCESSING;
-            case CLOSED, ABNORMAL -> WechatRefundStatus.FAILED;
+            case CLOSED -> WechatRefundStatus.CLOSED;
+            case ABNORMAL -> WechatRefundStatus.ABNORMAL;
         };
     }
 

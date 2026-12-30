@@ -29,6 +29,8 @@ public class TradePaymentDO extends BaseDO {
 
     /** 支付创建时的应用回调地址。 */
     private String notifyUrl;
+    private String refundNotifyUrl;
+    private Boolean refundNotifySnapshot;
 
     private String channelTradeNo;
     private BigDecimal amount;

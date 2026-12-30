@@ -20,6 +20,12 @@ public interface PayChannelConfigGateway {
      */
     PayChannelConfig find(Long id);
 
+    /** 锁定未删除的渠道记录，串行化新支付尝试与配置修改。 */
+    PayChannelConfig lock(Long id);
+
+    /** 判断是否有历史交易引用该编码（含关闭单）。 */
+    boolean referenced(String code);
+
     /**
      * 查询全部渠道，供选择使用。
      */

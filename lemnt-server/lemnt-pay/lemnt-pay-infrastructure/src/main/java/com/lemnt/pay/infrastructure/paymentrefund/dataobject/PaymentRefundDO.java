@@ -28,6 +28,7 @@ public class PaymentRefundDO extends BaseDO {
     private BigDecimal amount;
     private String status;
     private String channelRefundNo;
+    private String supersededBy;
 
     /** 退款创建时的应用回调地址。 */
     private String notifyUrl;

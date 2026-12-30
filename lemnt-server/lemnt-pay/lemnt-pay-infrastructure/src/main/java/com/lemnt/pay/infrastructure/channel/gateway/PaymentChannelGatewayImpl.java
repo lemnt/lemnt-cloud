@@ -27,9 +27,9 @@ public class PaymentChannelGatewayImpl implements PaymentChannelGateway {
 
     @Override
     public VerifiedPaymentNotification query(PaymentRecord payment) {
-        var config = configs.resolve(payment.channel());
+        var config = configs.resolveExisting(payment.channel());
         if (config == null) {
-            throw new IllegalStateException("支付单所属渠道配置未启用或不唯一");
+            throw new IllegalStateException("支付单所属渠道配置缺失或不唯一");
         }
         return channels.getChannel(payment.channel()).paymentQuery(payment, config);
     }

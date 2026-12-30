@@ -148,6 +148,7 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
         if (!"WAITING".equals(master.getStatus())) {
             throw new IllegalStateException("支付主单已结束或待对账");
         }
+        var config = channelConfigs.lockEnabled(channel);
         var previous = tradePaymentMapper.findPreferredAttempt(orderNo, channel);
         if (previous != null) {
             verifyAttempt(previous, amount);
@@ -157,14 +158,15 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
             }
         }
         boolean expiring = PaymentChannel.WECHAT.name().equals(channel);
-        var config = channelConfigs.resolve(channel);
         TradePaymentDO row =
                 new TradePaymentDO()
                         .setPaymentNo(paymentNo)
                         .setOrderNo(orderNo)
                         .setMemberId(memberId)
                         .setChannel(channel)
-                        .setNotifyUrl(config == null ? null : config.orderNotifyUrl())
+                        .setNotifyUrl(config.orderNotifyUrl())
+                        .setRefundNotifyUrl(config.refundNotifyUrl())
+                        .setRefundNotifySnapshot(true)
                         .setAmount(amount)
                         .setAttemptNo(previous == null ? 1 : previous.getAttemptNo() + 1)
                         .setExpiresAtEpochSecond(
@@ -237,7 +239,7 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     /** 钱包为内部扣款。其他渠道只按原已知费率保存，缺失配置留空。 */
     private BigDecimal feeRate(PaymentRecord payment) {
         if (PaymentChannel.WALLET.name().equals(payment.channel())) return BigDecimal.ZERO;
-        var config = channelConfigs.resolve(payment.channel());
+        var config = channelConfigs.resolveExisting(payment.channel());
         return config == null ? null : config.feeRate();
     }
 
@@ -319,6 +321,8 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         row.getChannelFeeRate(),
                         row.getChannelFeeAmount(),
                         row.getExpiresAtEpochSecond(),
-                        row.getNotifyUrl());
+                        row.getNotifyUrl(),
+                        row.getRefundNotifyUrl(),
+                        Boolean.TRUE.equals(row.getRefundNotifySnapshot()));
     }
 }

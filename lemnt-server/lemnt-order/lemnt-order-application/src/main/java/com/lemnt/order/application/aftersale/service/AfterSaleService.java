@@ -254,8 +254,8 @@ public class AfterSaleService {
         }
         String paymentNo = null;
         if (order.totalAmount().signum() == 0) {
-            if (order.usePoint() <= 0 || amount.signum() != 0) {
-                throw new IllegalStateException("零元订单售后金额或积分不合法");
+            if (amount.signum() != 0) {
+                throw new IllegalStateException("零元订单售后金额不合法");
             }
         } else {
             if (amount.signum() < 0) {

@@ -55,9 +55,9 @@ public class PaymentRefundChannelGatewayImpl implements PaymentRefundChannelGate
     }
 
     private PayChannelConfig config(String channel) {
-        var config = configs.resolve(channel);
+        var config = configs.resolveExisting(channel);
         if (config == null) {
-            throw new IllegalStateException("退款渠道配置未启用或不唯一");
+            throw new IllegalStateException("退款渠道配置缺失或不唯一");
         }
         return config;
     }

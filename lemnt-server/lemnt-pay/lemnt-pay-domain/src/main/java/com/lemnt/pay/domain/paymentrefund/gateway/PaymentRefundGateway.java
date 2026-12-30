@@ -32,6 +32,9 @@ public interface PaymentRefundGateway {
     /** 保存首次退款交易，调用方持有本库原支付行锁。 */
     void save(PaymentRefund refund);
 
+    /** 封存明确关闭的原充值退款尝试，保留原流水及通知目标，在同一事务写入新尝试。 */
+    void replaceFailedRecharge(PaymentRefund previous, PaymentRefund next);
+
     /** 更新未成功交易的渠道处理结果，不允许覆盖成功结果。 */
     boolean updateResult(PaymentRefund refund);
 

@@ -7,6 +7,7 @@ import com.lemnt.pay.application.payment.support.PayConfigRules;
 import com.lemnt.pay.application.payment.support.ChannelDefinitions;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
+import com.lemnt.pay.domain.channel.model.PaymentChannel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +32,9 @@ public class PayChannelCreateCmdExe {
         String custom = ChannelDefinitions.validate(code, cmd.customFields(), null);
         if (channels.exists(code, null)) {
             throw new IllegalStateException("渠道编码已存在");
+        }
+        if (!PaymentChannel.WALLET.name().equals(code) && channels.referenced(code)) {
+            throw new IllegalStateException("该渠道仍存在历史支付，必须先核对恢复原商户配置");
         }
         var value =
                 new PayChannelConfig(

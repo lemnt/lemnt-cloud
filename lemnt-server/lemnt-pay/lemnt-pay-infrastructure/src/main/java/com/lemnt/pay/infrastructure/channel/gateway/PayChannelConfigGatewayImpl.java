@@ -48,6 +48,16 @@ public class PayChannelConfigGatewayImpl implements PayChannelConfigGateway {
     }
 
     @Override
+    public PayChannelConfig lock(Long id) {
+        return PayChannelConfigConverter.toEntity(mapper.lock(id));
+    }
+
+    @Override
+    public boolean referenced(String code) {
+        return mapper.referenced(code);
+    }
+
+    @Override
     public List<PayChannelConfig> listAll() {
         return mapper
                 .selectList(

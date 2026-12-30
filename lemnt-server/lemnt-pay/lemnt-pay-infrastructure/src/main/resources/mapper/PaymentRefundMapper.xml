@@ -6,6 +6,10 @@
         SET status=#{status}, channel_refund_no=#{channelRefundNo}, update_time=CURRENT_TIMESTAMP
         WHERE refund_no=#{refundNo} AND status&lt;&gt;'SUCCESS'
     </update>
+    <update id="supersedeFailed">
+        UPDATE pay_payment_refund SET superseded_by=#{nextNo}, update_time=CURRENT_TIMESTAMP
+        WHERE refund_no=#{refundNo} AND status='FAILED' AND superseded_by IS NULL
+    </update>
     <select id="total" resultType="com.lemnt.pay.infrastructure.paymentrefund.dataobject.PaymentRefundTotalDO">
         SELECT COUNT(*) AS refund_count, COALESCE(SUM(amount),0) AS refund_amount FROM pay_payment_refund WHERE
         status='SUCCESS'
