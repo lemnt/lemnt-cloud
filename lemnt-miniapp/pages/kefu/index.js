@@ -12,6 +12,8 @@ registerPage({
     loggedIn: false,
     conversation: null,
     messages: [],
+    browsingHistory: false,
+    hasOlder: false,
     content: '',
     imageMode: false,
   },
@@ -35,8 +37,9 @@ registerPage({
     const token = runtime.current()?.accessToken;
     const loggedIn = !!runtime.current();
     if (token !== this.ownerToken) {
+      this.sequence = (this.sequence || 0) + 1;
       this.ownerToken = token;
-      this.setData({ conversation: null, messages: [], content: '', imageMode: false, error: '' });
+      this.setData({ conversation: null, messages: [], browsingHistory: false, hasOlder: false, content: '', imageMode: false, error: '' });
     }
     this.setData({ loggedIn });
     if (!loggedIn) return;
@@ -50,6 +53,7 @@ registerPage({
     clearInterval(this.timer);
   },
   onSessionLost() {
+    this.sequence = (this.sequence || 0) + 1;
     this.ownerToken = null;
     this.setData({
       content: '',
@@ -57,6 +61,8 @@ registerPage({
       conversation: null,
       messages: [],
       loggedIn: false,
+      browsingHistory: false,
+      hasOlder: false,
       error: '会员已切换，请重新登录',
     });
   },
@@ -70,27 +76,43 @@ registerPage({
     });
   },
   async silentRefresh() {
-    if (this.data.loading) return;
+    if (this.data.loading || this.data.browsingHistory || this.pendingPoll) return;
+    this.pendingPoll = true;
     try {
       await this.load();
     } catch (e) {
       /* 轮询失败不覆盖现有消息 */
+    } finally {
+      this.pendingPoll = false;
     }
   },
-  async load() {
+  async load(beforeId) {
+    const sequence = this.sequence = (this.sequence || 0) + 1;
     const token = runtime.current()?.accessToken;
     const conversation = await this.kefu.conversation();
     if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
-    const messages = conversation ? await this.kefu.messages(50) : [];
+    const messages = conversation ? await this.kefu.messages(50, beforeId) : [];
     if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
+    if (sequence !== this.sequence) return;
+    if (beforeId && !messages.length) {
+      this.setData({ hasOlder: false });
+      return;
+    }
     this.setData({
       conversation,
+      browsingHistory: !!beforeId,
+      hasOlder: messages.length === 50,
       messages: messages.map((item) => {
         const url = item.contentType === 2 ? safeLink(item.content) : '';
         return { ...item, imageUrl: url.startsWith('https://') ? url : '' };
       }),
       error: '',
     });
+  },
+  older() {
+    if (this.data.loading || !this.data.hasOlder || !this.data.messages.length) return;
+    const cursor = this.data.messages[0].id;
+    return runtime.run(this, () => this.load(cursor));
   },
   input(event) {
     this.setData({ content: event.detail.value });

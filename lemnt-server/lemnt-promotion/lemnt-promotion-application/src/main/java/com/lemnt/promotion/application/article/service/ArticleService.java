@@ -42,6 +42,7 @@ public class ArticleService {
                         q.recommendHot(),
                         q.recommendBanner(),
                         published,
+                        q.summaryOnly(),
                         q.pageNum(),
                         q.pageSize());
         return PageResult.of(

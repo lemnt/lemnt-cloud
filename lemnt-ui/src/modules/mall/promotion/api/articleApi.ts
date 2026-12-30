@@ -22,12 +22,13 @@ export interface ArticleInput {
 }
 export type ArticleCategory = ArticleCategoryInput & { id: string };
 export type Article = ArticleInput & { id: string; browseCount: number };
+export type ArticleListItem = Omit<Article, 'content'>;
 type PageQuery = { pageNum: number; pageSize: number };
 
 function category(row: ArticleCategory): ArticleCategory {
   return { ...row, id: decodeId(row.id) };
 }
-function article(row: Article): Article {
+function article<T extends ArticleListItem>(row: T): T {
   return {
     ...row,
     id: decodeId(row.id),
@@ -47,9 +48,12 @@ export async function getArticlePage(
     status?: 0 | 1;
   },
 ) {
-  const result = await request<Article[]>({ url: articles, params });
+  const result = await request<ArticleListItem[]>({
+    url: articles,
+    params: { ...params, summaryOnly: true },
+  });
   return {
-    data: ((result.rows ?? []) as Article[]).map(article),
+    data: ((result.rows ?? []) as ArticleListItem[]).map(article),
     total: result.total ?? 0,
     success: true,
   };

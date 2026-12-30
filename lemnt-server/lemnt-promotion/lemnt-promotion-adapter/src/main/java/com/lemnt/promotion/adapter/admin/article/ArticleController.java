@@ -2,6 +2,7 @@ package com.lemnt.promotion.adapter.admin.article;
 
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
+import com.lemnt.common.security.auth.AuthUtil;
 import com.lemnt.promotion.adapter.admin.article.converter.ArticleConverter;
 import com.lemnt.promotion.adapter.admin.article.req.ArticlePageReq;
 import com.lemnt.promotion.adapter.admin.article.req.ArticleSaveReq;
@@ -21,7 +22,11 @@ public class ArticleController {
     @GetMapping
     @RequiresPermissions("mall:promotion:list")
     public R<ArticleRes> page(@Valid @ModelAttribute ArticlePageReq req) {
-        var result = service.page(ArticleConverter.page(req), false);
+        // 旧版带正文列表只保留给本就获准查看详情的用户。
+        boolean summary =
+                Boolean.TRUE.equals(req.summaryOnly())
+                        || !AuthUtil.hasPermi("mall:promotion:query");
+        var result = service.page(ArticleConverter.page(req, summary), false);
         return R.page(
                 result.getRecords().stream().map(ArticleConverter::article).toList(),
                 result.getTotal());

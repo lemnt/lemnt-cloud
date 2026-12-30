@@ -14,9 +14,7 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 客服消息表查询与已读状态更新。
- */
+/** 客服消息表查询与已读状态更新。 */
 @Component
 @RequiredArgsConstructor
 public class KefuMessageGatewayImpl implements KefuMessageGateway {
@@ -30,12 +28,32 @@ public class KefuMessageGatewayImpl implements KefuMessageGateway {
     }
 
     @Override
-    public List<KefuMessage> list(Long conversationId, LocalDateTime beforeTime, int limit) {
+    public LocalDateTime cursorTime(Long conversationId, Long id) {
+        var row =
+                mapper.selectOne(
+                        Wrappers.<KefuMessageDO>lambdaQuery()
+                                .select(KefuMessageDO::getCreateTime)
+                                .eq(KefuMessageDO::getConversationId, conversationId)
+                                .eq(KefuMessageDO::getId, id));
+        return row == null ? null : row.getCreateTime();
+    }
+
+    @Override
+    public List<KefuMessage> list(
+            Long conversationId, LocalDateTime beforeTime, Long beforeId, int limit) {
         return mapper
                 .selectList(
                         Wrappers.<KefuMessageDO>lambdaQuery()
                                 .eq(KefuMessageDO::getConversationId, conversationId)
-                                .lt(beforeTime != null, KefuMessageDO::getCreateTime, beforeTime)
+                                .and(
+                                        beforeTime != null,
+                                        w -> {
+                                            w.lt(KefuMessageDO::getCreateTime, beforeTime);
+                                            if (beforeId != null) {
+                                                w.or().eq(KefuMessageDO::getCreateTime, beforeTime)
+                                                        .lt(KefuMessageDO::getId, beforeId);
+                                            }
+                                        })
                                 .orderByDesc(KefuMessageDO::getCreateTime)
                                 .orderByDesc(KefuMessageDO::getId)
                                 .last("LIMIT " + limit))

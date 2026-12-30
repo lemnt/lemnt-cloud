@@ -17,7 +17,7 @@ import {
   Space,
   Tag,
 } from 'antd';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import styles from './kefuPage.module.css';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -49,11 +49,14 @@ export function KefuPage() {
     enabled: can('mall:promotion:list'),
   });
   const queryAllowed = can('mall:promotion:query');
-  const messages = useQuery({
+  const messages = useInfiniteQuery({
     queryKey: ['kefu', 'messages', selected],
-    queryFn: () => api.getMessages(selected!, 50),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => api.getMessages(selected!, 50, pageParam),
+    getNextPageParam: (oldestPage) => (oldestPage.length === 50 ? oldestPage[0].id : undefined),
     enabled: !!selected && queryAllowed,
   });
+  const rows = messages.data?.pages.slice().reverse().flat() ?? [];
   const send = useMutation({
     mutationFn: ({ id, content }: { id: string; content: string }) => api.sendMessage(id, content),
   });
@@ -302,7 +305,16 @@ export function KefuPage() {
                 <Alert type="error" title="消息读取失败" description={String(messages.error)} />
               )}
               <div className={styles.messageList}>
-                {(queryAllowed && !messages.isError ? (messages.data ?? []) : []).map((row) => (
+                {queryAllowed && messages.hasNextPage && (
+                  <Button
+                    loading={messages.isFetchingNextPage}
+                    disabled={messages.isFetching}
+                    onClick={() => void messages.fetchNextPage()}
+                  >
+                    加载更早消息
+                  </Button>
+                )}
+                {(queryAllowed ? rows : []).map((row) => (
                   <div
                     key={row.id}
                     style={{ textAlign: row.senderType === 2 ? 'right' : 'left', marginBottom: 12 }}
@@ -327,10 +339,9 @@ export function KefuPage() {
                     </div>
                   </div>
                 ))}
-                {queryAllowed &&
-                  messages.isSuccess &&
-                  !messages.isFetching &&
-                  !messages.data.length && <Empty description="暂无消息" />}
+                {queryAllowed && messages.isSuccess && !messages.isFetching && !rows.length && (
+                  <Empty description="暂无消息" />
+                )}
               </div>
               <Input.TextArea
                 value={content}

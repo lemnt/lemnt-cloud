@@ -33,6 +33,7 @@ function createArticleClient({ request, baseUrl, ready }) {
       const result = await call('articles', {
         pageNum,
         pageSize: 20,
+        summaryOnly: true,
         categoryId,
         recommendHot,
         recommendBanner,

@@ -21,7 +21,9 @@ public class AppArticleController {
 
     @GetMapping("/articles")
     public R<ArticleRes> page(@Valid @ModelAttribute ArticlePageReq req) {
-        var result = service.page(ArticleConverter.page(req), true);
+        var result =
+                service.page(
+                        ArticleConverter.page(req, Boolean.TRUE.equals(req.summaryOnly())), true);
         return R.page(
                 result.getRecords().stream().map(ArticleConverter::article).toList(),
                 result.getTotal());

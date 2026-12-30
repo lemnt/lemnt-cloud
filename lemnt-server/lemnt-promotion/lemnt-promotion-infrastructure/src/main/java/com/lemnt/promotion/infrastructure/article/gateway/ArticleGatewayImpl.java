@@ -53,13 +53,30 @@ public class ArticleGatewayImpl implements ArticleGateway {
             Boolean hot,
             Boolean banner,
             boolean published,
+            boolean summaryOnly,
             int pageNum,
             int pageSize) {
+        var query = Wrappers.<ArticleDO>lambdaQuery();
+        if (summaryOnly) {
+            // 显式列举元数据列，后续新增的详情字段不自动进入列表。
+            query.select(
+                    ArticleDO::getId,
+                    ArticleDO::getCategoryId,
+                    ArticleDO::getSpuId,
+                    ArticleDO::getTitle,
+                    ArticleDO::getAuthor,
+                    ArticleDO::getPicUrl,
+                    ArticleDO::getIntroduction,
+                    ArticleDO::getSort,
+                    ArticleDO::getStatus,
+                    ArticleDO::getRecommendHot,
+                    ArticleDO::getRecommendBanner,
+                    ArticleDO::getBrowseCount);
+        }
         var rows =
                 articles.selectPage(
                         new Page<ArticleDO>(pageNum, pageSize),
-                        Wrappers.<ArticleDO>lambdaQuery()
-                                .like(title != null && !title.isBlank(), ArticleDO::getTitle, title)
+                        query.like(title != null && !title.isBlank(), ArticleDO::getTitle, title)
                                 .eq(categoryId != null, ArticleDO::getCategoryId, categoryId)
                                 .eq(published, ArticleDO::getStatus, 0)
                                 .eq(!published && status != null, ArticleDO::getStatus, status)

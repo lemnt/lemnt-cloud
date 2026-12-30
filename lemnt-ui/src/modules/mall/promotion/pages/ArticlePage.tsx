@@ -23,7 +23,7 @@ import {
 } from '../api/articleApi';
 
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import type { Article, ArticleCategory, ArticleCategoryInput } from '../api/articleApi';
+import type { ArticleListItem, ArticleCategory, ArticleCategoryInput } from '../api/articleApi';
 
 const statusOptions = [
   { label: '启用', value: 0 },
@@ -54,7 +54,7 @@ function Articles() {
     queryFn: () => getArticlePage({ ...page, ...filters }),
     enabled: can('mall:promotion:list'),
   });
-  const columns: ProColumns<Article>[] = [
+  const columns: ProColumns<ArticleListItem>[] = [
     {
       title: '文章标题',
       dataIndex: 'title',
@@ -151,7 +151,7 @@ function Articles() {
   ];
   return (
     <>
-      <AdminProTable<Article>
+      <AdminProTable<ArticleListItem>
         fitContent
         loadError={
           articles.isError

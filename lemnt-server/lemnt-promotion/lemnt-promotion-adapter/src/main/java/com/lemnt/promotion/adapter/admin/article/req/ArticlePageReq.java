@@ -16,5 +16,6 @@ public record ArticlePageReq(
         @Schema(description = "轮播推荐条件") Boolean recommendBanner,
         @Schema(description = "0启用，1停用") @Min(0) @Max(1) Integer status,
         @Schema(description = "页码，默认1") @Min(1) @Max(1000000) Integer pageNum,
-        @Schema(description = "每页条数，默认20，最多100") @Min(1) @Max(100) Integer pageSize)
+        @Schema(description = "每页条数，默认20，最多100") @Min(1) @Max(100) Integer pageSize,
+        @Schema(description = "true 仅取列表元数据，不读取正文") Boolean summaryOnly)
         implements Serializable {}
