@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import type { Spu } from './types';
 import { checkedParameters, appendParameters } from './productParameters';
 import { initialSpuValues, spuPayload, type SpuFormValues } from './components/SpuEditor';
 
@@ -48,4 +49,25 @@ it('实际编辑提交 [] 清空，默认新建不改变旧草稿请求摘要，
   expect(result.parameters).toEqual([{ name: '成分', value: '棉' }]);
   expect(result.skus).toHaveLength(1);
   expect(result.skus[0].specs).toEqual([]);
+});
+
+it('表单不编辑或提交历史虚拟销量；旧草稿残留字段也不会写回', () => {
+  const legacy = {
+    virtualSalesCount: 950,
+    categoryId: '1',
+    deliveryTypes: [2],
+    sliderPicUrls: [],
+    skus: [],
+  } as unknown as Spu;
+  expect(initialSpuValues(legacy)).not.toHaveProperty('virtualSalesCount');
+  expect(initialSpuValues()).not.toHaveProperty('virtualSalesCount');
+  const stale = {
+    ...initialSpuValues(),
+    virtualSalesCount: 950,
+    name: '鞋子',
+    categoryId: '1',
+    skus: [{ price: 1, stock: 1, specSelections: [] }],
+  } as SpuFormValues;
+  for (const editing of [false, true])
+    expect(spuPayload(stale, [], editing)).not.toHaveProperty('virtualSalesCount');
 });

@@ -24,7 +24,6 @@ public record ProductSpuUpdateCmd(
         String introduction,
         List<String> sliderPicUrls,
         Integer sort,
-        Integer virtualSalesCount,
         Boolean specType,
         Integer giveIntegral,
         Boolean subCommissionType,

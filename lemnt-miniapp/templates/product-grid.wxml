@@ -11,7 +11,7 @@
       <view class="product-name">{{item.name}}</view>
       <view class="price">¥{{item.minPrice}}<text wx:if="{{item.minPrice !== item.maxPrice}}" class="description"> 起</text></view>
       <view class="row between">
-        <text wx:if="{{item.displaySalesCount != null}}" class="description">销量 {{item.displaySalesCount}}</text>
+        <text wx:if="{{item.salesCount != null}}" class="description">销量 {{item.salesCount}}</text>
         <text class="tag {{item.available ? 'ok' : 'muted'}}">{{item.available ? '有货' : '暂不可购'}}</text>
       </view>
     </view>

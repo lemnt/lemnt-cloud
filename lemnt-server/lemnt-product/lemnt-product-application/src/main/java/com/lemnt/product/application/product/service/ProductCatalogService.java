@@ -112,9 +112,7 @@ public class ProductCatalogService {
                                 ? original.sliderPicUrls()
                                 : value.sliderPicUrls(),
                         value.sort() == null ? original.sort() : value.sort(),
-                        value.virtualSalesCount() == null
-                                ? original.virtualSalesCount()
-                                : value.virtualSalesCount(),
+                        original.virtualSalesCount(), // 历史列只读；包括显式传值的旧客户端也不覆盖。
                         value.specType() == null ? original.specType() : value.specType(),
                         value.giveIntegral() == null
                                 ? original.giveIntegral()

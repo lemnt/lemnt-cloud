@@ -24,7 +24,7 @@ public record ProductSpuDetailRes(
         @Schema(description = "商品简介") String introduction,
         @Schema(description = "轮播图地址，按显示顺序返回") List<String> sliderPicUrls,
         @Schema(description = "排序，数值越大越靠前") Integer sort,
-        @Schema(description = "虚拟展示销量，历史未知为null") Integer virtualSalesCount,
+        @Schema(description = "只读历史值；不计入商城展示、排序或实际净销量", deprecated = true) Integer virtualSalesCount,
         @Schema(description = "规格模式：false单规格、true多规格，历史未知为null") Boolean specType,
         @Schema(description = "每个订单行赠送积分，历史未设置为空") Integer giveIntegral,
         @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType,

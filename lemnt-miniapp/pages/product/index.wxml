@@ -23,7 +23,7 @@
       </view>
       <view class="title">{{product.name}}</view>
       <view wx:if="{{product.introduction}}" class="description">{{product.introduction}}</view>
-      <view wx:if="{{product.displaySalesCount != null}}" class="description">销量 {{product.displaySalesCount}}</view>
+      <view wx:if="{{product.salesCount != null}}" class="description">销量 {{product.salesCount}}</view>
       <view wx:if="{{product.deliveryTypes && product.deliveryTypes.length}}" class="row">
         <text wx:for="{{product.deliveryTypes}}" wx:key="*this" class="tag ok">{{item === 1 ? '支持快递' : '支持自提'}}</text>
       </view>

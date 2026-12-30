@@ -146,7 +146,6 @@ export interface SpuCreateRequest {
   introduction?: string;
   sliderPicUrls: string[];
   sort: number;
-  virtualSalesCount?: number;
   giveIntegral?: number;
   subCommissionType?: boolean;
   specType?: boolean;
@@ -166,7 +165,6 @@ export interface SpuUpdateRequest {
   introduction?: string;
   sliderPicUrls: string[];
   sort: number;
-  virtualSalesCount?: number;
   giveIntegral?: number;
   subCommissionType?: boolean;
   specType?: boolean;

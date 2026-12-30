@@ -55,7 +55,6 @@ export interface SpuFormValues {
   introduction?: string;
   sliderPictures: { url: string }[];
   sort: number;
-  virtualSalesCount?: number;
   giveIntegral?: number;
   subCommissionType?: boolean;
   specType: SpecMode;
@@ -72,7 +71,7 @@ const STEP_FIELDS: (keyof SpuFormValues)[][] = [
   ['specType', 'skus'],
   ['description', 'parameters'],
   ['deliveryTypes', 'deliveryTemplateId'],
-  ['subCommissionType', 'virtualSalesCount', 'giveIntegral'],
+  ['subCommissionType', 'giveIntegral'],
   ['code', 'keyword', 'sort'],
 ];
 
@@ -88,7 +87,6 @@ export function initialSpuValues(value?: Spu): Partial<SpuFormValues> {
         brandId: value.brandId,
         sliderPictures: value.sliderPicUrls.map((url) => ({ url })),
         sort: value.sort ?? 0,
-        virtualSalesCount: value.virtualSalesCount ?? undefined,
         giveIntegral: value.giveIntegral ?? undefined,
         subCommissionType: value.subCommissionType ?? false,
         specType:
@@ -110,7 +108,6 @@ export function initialSpuValues(value?: Spu): Partial<SpuFormValues> {
         deliveryTypes: [1],
         sliderPictures: [],
         sort: 0,
-        virtualSalesCount: 0,
         giveIntegral: 0,
         subCommissionType: false,
         specType: 'single',
@@ -163,7 +160,6 @@ export function spuPayload(
     categoryId: values.categoryId,
     brandId: values.brandId,
     sort: values.sort,
-    virtualSalesCount: values.virtualSalesCount,
     giveIntegral: values.giveIntegral,
     subCommissionType: values.subCommissionType,
     specType: values.specType === 'multiple',
@@ -666,13 +662,6 @@ export function SpuEditor({
                   ? '在规格库存中设置每件固定佣金，留空按 0 元计算。'
                   : '按推广关系和全局一、二级比例分佣。'
               }
-            />
-            <ProFormDigit
-              name="virtualSalesCount"
-              label="虚拟展示销量"
-              min={0}
-              max={2147483647}
-              fieldProps={{ precision: 0 }}
             />
             <ProFormDigit
               name="giveIntegral"

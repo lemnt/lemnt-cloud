@@ -88,7 +88,7 @@ public class StoreProductDetailQueryExe {
                 v.sliderPicUrls(),
                 v.deliveryTypes(),
                 v.deliveryTemplateId(),
-                v.virtualSalesCount() == null ? null : (long) sales + v.virtualSalesCount(),
+                (long) sales, // 旧客户端读展示销量别名，和实际净销量一致。
                 productSpuGateway.purchaseEnabled(id),
                 ProductParameterDTO.from(v.parameters()));
     }

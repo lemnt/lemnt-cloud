@@ -114,7 +114,7 @@
         product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0) AS max_price,(<include refid="storePurchaseEnabled"/> AND EXISTS(SELECT
         1 FROM product_sku p WHERE p.spu_id=s.id AND p.status='ON_SHELF' AND p.visible=TRUE AND p.price>=0 AND p.stock>0)) AS
         available,
-        s.sales_count, (s.sales_count + s.virtual_sales_count) AS display_sales_count
+        s.sales_count, s.sales_count AS display_sales_count
         <include refid="storeCatalogJoins"/>
         WHERE
         <include refid="storeCatalogVisible"/>
@@ -123,7 +123,7 @@
         ORDER BY
         <choose>
             <when test='sortField == "price"'>min_price <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,</when>
-            <when test='sortField == "salesCount"'>(s.sales_count + COALESCE(s.virtual_sales_count, 0)) <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,</when>
+            <when test='sortField == "salesCount"'>s.sales_count <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,</when>
             <when test='sortField == "createTime"'>
                 CASE WHEN s.create_time IS NULL THEN 1 ELSE 0 END,
                 s.create_time <choose><when test="sortAsc">ASC</when><otherwise>DESC</otherwise></choose>,

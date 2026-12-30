@@ -31,10 +31,18 @@ public record ProductSpuCreateReq(
         @Schema(description = "商品轮播图，最多5张") @NotNull @Size(max = 5)
                 List<@NotBlank @Size(max = 500) String> sliderPicUrls,
         @Schema(description = "排序，数值越大越靠前") @NotNull @Min(0) Integer sort,
-        @Schema(description = "虚拟展示销量，历史未知为null") @Min(0) Integer virtualSalesCount,
+        @Schema(description = "兼容旧请求，忽略传值，不计入实际净销量", deprecated = true) @Min(0) Integer virtualSalesCount,
         @Schema(description = "规格模式：false单规格、true多规格，历史未知为null") Boolean specType,
         @Schema(description = "每个订单行赠送积分数量，0不赠送") @Min(0) Integer giveIntegral,
         @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType,
         @Schema(description = "有序展示参数；旧请求省略保留原值，空列表清空") @Size(max = 30)
                 List<@NotNull @Valid ProductParameterReq> parameters)
-        implements Serializable {}
+        implements Serializable {
+    /** 只为已完成回执匹配旧页面默认 0 与新页面未传值；不改客户端原始请求。 */
+    public ProductSpuCreateReq withLegacySalesDefault(Integer value) {
+        return new ProductSpuCreateReq(
+                requestNo, code, name, categoryId, brandId, description, image, skus, deliveryTypes,
+                deliveryTemplateId, keyword, introduction, sliderPicUrls, sort, value, specType,
+                giveIntegral, subCommissionType, parameters);
+    }
+}

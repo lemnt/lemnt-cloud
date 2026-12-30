@@ -47,7 +47,7 @@ public class ProductSpuUpdateCmdExe {
                         cmd.introduction(),
                         cmd.sliderPicUrls(),
                         cmd.sort(),
-                        cmd.virtualSalesCount(),
+                        null, // 历史值由持锁更新保留。
                         cmd.specType(),
                         cmd.giveIntegral(),
                         cmd.subCommissionType(),

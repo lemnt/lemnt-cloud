@@ -64,6 +64,9 @@ public final class ProductCatalogReqConverter {
                 operatorId,
                 req.requestNo(),
                 createFingerprint(req),
+                req.virtualSalesCount() == null || req.virtualSalesCount() == 0
+                        ? createFingerprint(req.withLegacySalesDefault(req.virtualSalesCount() == null ? 0 : null))
+                        : null,
                 code(req.code(), "SPU"),
                 req.name(),
                 req.categoryId(),
@@ -112,7 +115,6 @@ public final class ProductCatalogReqConverter {
                 req.introduction(),
                 req.sliderPicUrls(),
                 req.sort(),
-                req.virtualSalesCount(),
                 req.specType(),
                 req.giveIntegral(),
                 req.subCommissionType(),
@@ -187,7 +189,6 @@ public final class ProductCatalogReqConverter {
                 req.introduction(),
                 req.sliderPicUrls(),
                 req.sort(),
-                req.virtualSalesCount(),
                 req.specType(),
                 req.giveIntegral(),
                 req.subCommissionType(),

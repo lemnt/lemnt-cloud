@@ -38,7 +38,7 @@ function product(v) {
     minPrice: money(v.minPrice),
     maxPrice: money(v.maxPrice),
     available: v.available,
-    displaySalesCount: v.displaySalesCount == null ? null : integer(v.displaySalesCount),
+    salesCount: v.salesCount == null ? null : integer(v.salesCount),
   };
 }
 /** 重量/体积只作展示，保留服务端小数文本；历史NULL不补零。 */
@@ -80,7 +80,7 @@ function detail(v, key) {
     name: text(v.name),
     description: v.description == null ? '' : text(v.description),
     image: image(v.image),
-    displaySalesCount: v.displaySalesCount == null ? null : integer(v.displaySalesCount),
+    salesCount: v.salesCount == null ? null : integer(v.salesCount),
     introduction: v.introduction == null ? null : text(v.introduction),
     sliderPicUrls: v.sliderPicUrls == null ? null : list(v.sliderPicUrls, image).filter(Boolean),
     deliveryTypes:

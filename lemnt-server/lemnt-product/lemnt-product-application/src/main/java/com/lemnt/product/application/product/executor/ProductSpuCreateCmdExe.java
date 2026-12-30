@@ -49,7 +49,10 @@ public class ProductSpuCreateCmdExe {
         }
         receipts.createIfAbsent(cmd.operatorId(), cmd.requestNo(), cmd.fingerprint());
         var receipt = receipts.lock(cmd.operatorId(), cmd.requestNo());
-        if (!cmd.fingerprint().equals(receipt.fingerprint())) {
+        // 已完成回执允许旧页面默认 0 与新页面省略值互重放。其他字段和非零旧值仍须原样匹配。
+        boolean legacyDefaultReplay = receipt.result() != null
+                && receipt.fingerprint().equals(cmd.legacyDefaultFingerprint());
+        if (!cmd.fingerprint().equals(receipt.fingerprint()) && !legacyDefaultReplay) {
             throw new ServiceException("商品创建请求内容已变化，请核验原请求后再新建", 409);
         }
         if (receipt.result() != null) {
@@ -111,7 +114,7 @@ public class ProductSpuCreateCmdExe {
                         cmd.introduction(),
                         cmd.sliderPicUrls(),
                         cmd.sort(),
-                        cmd.virtualSalesCount() == null ? 0 : cmd.virtualSalesCount(),
+                        null, // 不再录入虚拟销量；旧创建请求的原始字段仅参与幂等识别。
                         cmd.specType(),
                         cmd.giveIntegral() == null ? 0 : cmd.giveIntegral(),
                         Boolean.TRUE.equals(cmd.subCommissionType()),
