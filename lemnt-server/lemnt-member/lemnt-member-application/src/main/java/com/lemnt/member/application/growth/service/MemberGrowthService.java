@@ -4,6 +4,7 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.member.application.growth.cmd.MemberTradeAssetCmd;
 import com.lemnt.member.domain.growth.gateway.*;
 import com.lemnt.member.domain.growth.model.*;
+import com.lemnt.member.domain.member.gateway.MemberBenefitReceiptGateway;
 import com.lemnt.member.domain.shared.model.MemberRules;
 import com.lemnt.member.domain.user.gateway.MemberUserGateway;
 import com.lemnt.member.domain.user.model.Member;
@@ -32,6 +33,8 @@ public class MemberGrowthService {
     private final MemberSignConfigGateway memberSignConfigGateway;
     private final MemberSignRecordGateway memberSignRecordGateway;
     private final MemberUserGateway memberUserGateway;
+    private final MemberBenefitReceiptGateway benefitReceipts;
+    private final MemberLevelAssignReceiptGateway levelAssignReceipts;
 
     /**
      * 应用编排直接选择逐表网关，不保留泛化领域存储接口。
@@ -186,6 +189,14 @@ public class MemberGrowthService {
         String key = MemberRules.text(requestNo, 64);
         String audit =
                 MemberRules.text("[level=" + levelId + "] " + MemberRules.text(reason, 450), 500);
+        String previousAudit = levelAssignReceipts.findAudit(memberId, key);
+        if (previousAudit != null) {
+            if (!audit.equals(previousAudit)) {
+                throw new ServiceException("业务编号已用于不同等级操作", 409);
+            }
+            return true;
+        }
+        // 升级前的实际等级变动继续按原经验流水识别，无需回填或改写历史。
         var previous = assetRequest(memberId, "EXPERIENCE", "ADMIN_LEVEL", key);
         if (previous != null) {
             if (!audit.equals(previous.reason())) {
@@ -193,6 +204,8 @@ public class MemberGrowthService {
             }
             return true;
         }
+        // 同一会员行锁内登记命令（含无变更结果），失败与等级/经验更新一起回滚。
+        levelAssignReceipts.record(memberId, key, audit);
         // 与源规则一致：等级未变化时保留经验，不生成经验或等级流水。
         if (Objects.equals(user.levelId(), levelId)) {
             return true;
@@ -439,7 +452,7 @@ public class MemberGrowthService {
      * 订单创建、支付、关闭和售后资产写入同一会员事务，重复回调按业务编号核对。
      */
     @Transactional(rollbackFor = Exception.class)
-    public void tradeAsset(MemberTradeAssetCmd cmd) {
+    public void tradeAsset(MemberTradeAssetCmd cmd, String originalSnapshot) {
         if (cmd == null
                 || cmd.usePoint() < 0
                 || cmd.givePoint() < 0
@@ -450,7 +463,23 @@ public class MemberGrowthService {
             throw new ServiceException("交易权益参数不合法", 400);
         }
         String orderNo = MemberRules.text(cmd.orderNo(), 40);
-        var member = lock(cmd.memberId());
+        lock(cmd.memberId());
+        // 同一会员行锁内处理权益和回执。Spring 本地事务提交之前，外部探针不可见。
+        // 原有摘要输入/业务键保持不变，避免历史成功消息重放时因格式变化而冲突。
+        String action =
+                switch (cmd.operation()) {
+                    case "PAID" -> "PAID";
+                    case "REFUND" -> "AFTER_SALE";
+                    default -> null;
+                };
+        if (action != null
+                && !benefitReceipts.record(
+                        cmd.orderNo(),
+                        cmd.refundNo() == null ? cmd.orderNo() : cmd.refundNo(),
+                        action,
+                        originalSnapshot)) {
+            return;
+        }
         String reason = "订单权益:" + cmd.usePoint() + ":" + cmd.givePoint() + ":" + cmd.paidFen();
         switch (cmd.operation()) {
             case "CREATE" -> {

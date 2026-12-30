@@ -68,14 +68,10 @@ public class MemberBenefitReceiptGatewayImpl implements MemberBenefitReceiptGate
     }
 
     private void requireSameHash(String orderNo, String bizKey, String action, String hash) {
-        var row =
-                benefitActionMapper.selectOne(
-                        Wrappers.<BenefitActionDO>lambdaQuery()
-                                .eq(BenefitActionDO::getOrderNo, orderNo)
-                                .eq(BenefitActionDO::getBizKey, bizKey)
-                                .eq(BenefitActionDO::getAction, action)
-                                .last("LIMIT 1"));
-        if (row != null && !hash.equals(row.getSnapshotHash())) {
+        var row = benefitActionMapper.lockReceipt(orderNo, bizKey, action);
+        // 唯一键冲突后的普通一致性读可能仍看不到对方刚提交的记录（REPEATABLE READ）。
+        // 使用当前读，并且未找到记录绝不能假定已处理。
+        if (row == null || !hash.equals(row.getSnapshotHash())) {
             throw new IllegalStateException("订单权益事实与原记录不一致，拒绝迟到或篡改请求");
         }
     }

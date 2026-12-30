@@ -34,6 +34,42 @@ function setup(name) {
   };
   return { p, switch: () => (session = { memberId: '2', accessToken: 'two' }), get: () => session };
 }
+test('会员中心和资料页使用真实客户端读取 ProfileRes，保留会员 id 和可编辑资料', async () => {
+  const { createMemberClient } = require('../services/member');
+  const { readFileSync } = require('node:fs');
+  const path = require('node:path');
+  for (const name of ['member', 'profile']) {
+    const { p, get } = setup(name);
+    p.client = createMemberClient({
+      baseUrl: 'https://api.example.test',
+      ready: true,
+      getSession: get,
+      setSession: () => {},
+      request: async () => ({
+        statusCode: 200,
+        data: {
+          code: 200,
+          data: {
+            id: 1,
+            nickname: '测试会员',
+            email: 'member@example.test',
+            status: 1,
+            points: 30,
+            experience: 40,
+          },
+        },
+      }),
+    });
+    await p.reload();
+    assert.equal(p.data.error, '');
+    assert.equal(p.data.loggedIn, true);
+    assert.equal(p.data.profile.id, '1');
+    assert.equal(p.data.form.email, 'member@example.test');
+    const template = readFileSync(path.join(__dirname, '../pages', name, 'index.wxml'), 'utf8');
+    assert.match(template, /profile\.id/);
+    assert.doesNotMatch(template, /profile\.memberNo/);
+  }
+});
 test('个人资料保存成功但刷新失败时保持成功信息，不诱导重复保存', async () => {
   const { p } = setup('member');
   p.data.profile = { id: '1' };

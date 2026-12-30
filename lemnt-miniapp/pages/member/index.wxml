@@ -9,7 +9,7 @@
       <view wx:else class="avatar">会员</view>
       <view class="grow">
         <view class="title">{{loggedIn && profile ? profile.nickname : '欢迎来到 LEMNT'}}</view>
-        <view class="description">{{loggedIn && profile ? '会员编号 ' + profile.memberNo : '登录后使用会员权益'}}</view>
+        <view class="description">{{loggedIn && profile ? '会员编号 ' + profile.id : '登录后使用会员权益'}}</view>
       </view>
       <button wx:if="{{!loggedIn}}" size="mini" type="primary" bindtap="login" disabled="{{!ready || loading}}">登录</button>
       <navigator wx:else url="/pages/profile/index" class="button small secondary">设置</navigator>

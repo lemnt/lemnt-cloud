@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.member.infrastructure.member.mapper.BenefitActionMapper">
+    <select id="lockReceipt" resultType="com.lemnt.member.infrastructure.member.dataobject.BenefitActionDO"
+            useCache="false" flushCache="true">
+        SELECT snapshot_hash AS snapshotHash
+        FROM member_benefit_action
+        WHERE order_no = #{orderNo} AND biz_key = #{bizKey} AND action = #{action}
+        FOR UPDATE
+    </select>
+</mapper>

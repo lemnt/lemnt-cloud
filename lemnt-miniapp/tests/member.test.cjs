@@ -21,6 +21,31 @@ function client(transport, ready = true) {
   });
   return { c, calls, get: () => session, set: (v) => (session = v) };
 }
+test('会员资料按真实 ProfileRes 字段解析，会员编号只使用精确 id，不依赖 memberNo', async () => {
+  const x = client(async () => ({
+    id: '9223372036854775806',
+    nickname: '昵称',
+    mobile: null,
+    email: null,
+    avatar: null,
+    status: 1,
+    points: 8,
+    experience: 12,
+    levelId: '9223372036854775805',
+    groupId: null,
+    sex: null,
+    birthday: null,
+    createTime: '2026-12-30 08:00:00',
+  }));
+  x.set(token('9223372036854775806'));
+  const result = await x.c.profile();
+  assert.equal(result.id, '9223372036854775806');
+  assert.equal(result.points, 8);
+  assert.equal(result.levelId, '9223372036854775805');
+  assert.equal(Object.hasOwn(result, 'memberNo'), false);
+  x.set(token('1'));
+  await assert.rejects(x.c.profile(), /身份不匹配/);
+});
 test('会员请求从独立令牌取身份，资料写入不发送调用方memberId或余额', async () => {
   const { c, calls } = client(async () => true);
   await c.updateProfile({
