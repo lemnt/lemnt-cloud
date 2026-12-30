@@ -214,8 +214,14 @@ export function bargainPayload(v: BargainActivitySave): BargainActivitySave {
     throw Error('随机最大砍价不能小于随机最小砍价');
   if (BigInt(randomMax.replace('.', '')) > BigInt(first.replace('.', '')))
     throw Error('随机最大砍价不能超过起始价');
+  if (!Number.isSafeInteger(v.stock) || v.stock < (v.expectedStock === undefined ? 1 : 0))
+    throw Error('砍价库存不合法');
+  if (
+    v.expectedStock !== undefined &&
+    (!Number.isSafeInteger(v.expectedStock) || v.expectedStock < 0)
+  )
+    throw Error('编辑时库存快照无效，请刷新');
   for (const [label, value] of [
-    ['库存', v.stock],
     ['砍价人数', v.helpMaxCount],
     ['帮砍次数', v.bargainCount],
     ['总限购数量', v.totalLimitCount],
@@ -231,6 +237,7 @@ export function bargainPayload(v: BargainActivitySave): BargainActivitySave {
     bargainFirstPrice: first,
     bargainMinPrice: min,
     stock: v.stock,
+    ...(v.expectedStock === undefined ? {} : { expectedStock: v.expectedStock }),
     helpMaxCount: v.helpMaxCount,
     bargainCount: v.bargainCount,
     totalLimitCount: v.totalLimitCount,

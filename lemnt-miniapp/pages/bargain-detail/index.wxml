@@ -22,7 +22,7 @@
       <view class="price big">¥{{detail.record.bargainPrice}}</view>
       <view class="description">原 ¥{{detail.record.bargainFirstPrice}}</view>
       <view wx:if="{{detail.record.orderId}}" class="description">订单编号 {{detail.record.orderId}}</view>
-      <button wx:if="{{detail.record.status === 1}}" type="primary" bindtap="help" disabled="{{loading || detail.helped}}">{{detail.helped ? '您已助力' : '帮 TA 砍一刀'}}</button>
+      <button wx:if="{{!detail.owned && detail.record.status === 1}}" type="primary" bindtap="help" disabled="{{loading || detail.helped}}">{{detail.helped ? '您已助力' : '帮 TA 砍一刀'}}</button>
     </view>
     <include src="../../templates/activity-address.wxml"/>
     <view class="card">
@@ -43,7 +43,7 @@
   </view>
   <button type="primary" bindtap="start" disabled="{{loading || activity.stock === 0}}">{{activity.stock === 0 ? '已抢光' : '发起砍价'}}</button>
 </view>
-<view wx:if="{{ready && detail && detail.record.status === 2 && !detail.record.orderId && !order && !pendingOrder}}" class="action-bar">
+<view wx:if="{{ready && detail && detail.owned && detail.record.status === 2 && !detail.record.orderId && !order && !pendingOrder}}" class="action-bar">
   <view class="grow">
     <view class="description">当前砍价</view>
     <view class="price">¥{{detail.record.bargainPrice}}</view>

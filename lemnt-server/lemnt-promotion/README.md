@@ -50,3 +50,9 @@ Relay。先完成旧写入方停用和原任务审核，再按 Nacos 配置启�
    关单与迟到支付不能重复激活/释放；退款迁移团长，过期任务等待待付席位处理；秒杀同一会员总限1的两单只允许一单；
    关单重放只返还一次；修改活动备注时并发销售不会补回库存，显式库存冲突409；砍价关闭后可用原资格重新下单。
    需要 MySQL/Redis/Dubbo 及真实测试支付环境验证，不能用 mock 结果代替。
+
+### CRMEB 后端对照：砍价库存与拼团履约
+
+- 砍价的业务键现在由营销库保证：上线前核查同 SPU 同时启用的活动，若重复先停止并人工确认，而非脚本替运营关闭。旧库一次性执行 [migrate_bargain_active_spu.sql](../sql/upgrade/migrate_bargain_active_spu.sql)；新库初始化已含约束。后台编辑建议始终携带详情时的 `expectedStock`，仅改配置不覆盖实时库存。
+- 拼团到期政策可令真实已付团员成团，但不再生成虚拟用户，不把目标人数显示为实际人数。履约消费方核实 `PromotionLockClient.combinationFulfillable(memberId,activityId,orderId,recordId)` 后仍须检查订单/售后状态；先部署提供方，失败/不明不放行。跨域退款不是营销服务直接支付。
+- 逐域表、字段、索引、接口、剩余缺口与测试边界见 [营销数据库与服务对照](../../lemnt-ui/docs/crmeb-backend-marketing.md)。

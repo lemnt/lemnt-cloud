@@ -272,7 +272,8 @@ export function CombinationRecordPage() {
       render: (_, row) => (
         <div>
           <Typography.Text>
-            {row.userCount}/{row.userSize} 人
+            {row.userCount}/{row.userSize} 人{' '}
+            {row.status === 1 && row.virtualGroup ? '（到期自动成团）' : ''}
           </Typography.Text>
           {row.userSize > 0 && (
             <Progress

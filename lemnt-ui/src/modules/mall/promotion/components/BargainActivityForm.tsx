@@ -39,7 +39,7 @@ export function BargainActivityForm({ value }: { value?: BargainActivity }) {
         <FormSection
           number={3}
           title="砍价、助力与库存规则"
-          description="金额以元填写，底价必须小于起始价，助力、限购和库存为正整数。"
+          description="金额以元填写，底价必须小于起始价，已有活动可售罄；有参与记录后不能更换商品、SKU或助力规则。"
         >
           <div className={formStyles.grid}>
             <ProFormText
@@ -83,10 +83,11 @@ export function BargainActivityForm({ value }: { value?: BargainActivity }) {
               fieldProps={{ precision: 0 }}
               rules={[{ required: true }]}
             />
+            {value && <ProFormDigit name="expectedStock" hidden />}
             <ProFormDigit
               name="stock"
               label="砍价库存"
-              min={1}
+              min={value ? 0 : 1}
               fieldProps={{ precision: 0 }}
               rules={[{ required: true }]}
             />

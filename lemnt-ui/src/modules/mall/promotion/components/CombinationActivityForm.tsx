@@ -53,7 +53,7 @@ export function CombinationActivityForm({
             />
             <ProFormSelect
               name="virtualGroup"
-              label="虚拟成团"
+              label="到期自动成团"
               options={[
                 { label: '是', value: 'true' },
                 { label: '否', value: 'false' },

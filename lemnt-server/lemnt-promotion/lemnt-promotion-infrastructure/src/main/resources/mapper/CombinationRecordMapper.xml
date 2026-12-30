@@ -10,4 +10,26 @@
         SELECT COUNT(DISTINCT user_id) FROM promotion_combination_record
         WHERE user_id &gt; 0 AND user_count &gt; 0 AND status IN (0,1,2)
     </select>
+    <!-- 旧版本可能填充 user_id=0，显示只承认可追溯的真人参团订单，不回写历史。 -->
+    <select id="policyCounts" resultType="com.lemnt.promotion.infrastructure.promotion.mapper.CombinationRecordMapper$PolicyCount">
+        SELECT h.id AS headId,
+          CASE WHEN h.user_id&gt;0 AND h.order_id&gt;0 THEN 1 ELSE 0 END +
+          COUNT(DISTINCT CASE WHEN m.user_id&gt;0 AND m.user_id&lt;&gt;h.user_id AND m.order_id&gt;0 THEN m.user_id END) AS realCount
+        FROM promotion_combination_record h
+        LEFT JOIN promotion_combination_record m ON m.head_id=h.id AND m.activity_id=h.activity_id AND m.status=1
+        WHERE h.head_id=0 AND h.status=1 AND h.id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+        GROUP BY h.id, h.user_id, h.order_id
+    </select>
+    <!-- 订单行和团长都以已成团、真实且绑定订单的事实为准，单次一致读，不引用运营开关。 -->
+    <select id="combinationFulfillable" resultType="boolean" useCache="false" flushCache="true">
+        SELECT EXISTS (
+            SELECT 1 FROM promotion_combination_record r
+            JOIN promotion_combination_record h ON h.id = CASE WHEN r.head_id = 0 THEN r.id ELSE r.head_id END
+            WHERE r.id=#{recordId} AND r.activity_id=#{activityId} AND r.order_id=#{orderId}
+              AND r.user_id=#{memberId} AND r.user_id&gt;0 AND r.status=1 AND r.user_count&gt;0
+              AND h.activity_id=r.activity_id AND h.head_id=0 AND h.status=1 AND h.user_count&gt;0
+              AND h.user_id&gt;0 AND h.order_id&gt;0
+        )
+    </select>
 </mapper>

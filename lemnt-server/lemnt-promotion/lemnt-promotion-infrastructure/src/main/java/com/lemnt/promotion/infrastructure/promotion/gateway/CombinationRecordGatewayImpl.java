@@ -26,8 +26,29 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
     private final CombinationRecordMapper mapper;
 
     @Override
+    public java.util.Map<Long, Integer> policyCounts(java.util.Set<Long> headIds) {
+        if (headIds.isEmpty()) return java.util.Map.of();
+        return mapper.policyCounts(headIds).stream().collect(java.util.stream.Collectors.toMap(
+                CombinationRecordMapper.PolicyCount::headId, CombinationRecordMapper.PolicyCount::realCount));
+    }
+
+    @Override
+    public boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId) {
+        return mapper.combinationFulfillable(memberId, activityId, orderId, recordId);
+    }
+
+    @Override
     public CombinationRecord find(Long id) {
         return CombinationConverter.model(mapper.selectById(id));
+    }
+
+    @Override
+    public CombinationRecord participation(Long memberId, Long activityId, Long orderId) {
+        if (memberId == null || activityId == null || orderId == null) return null;
+        return CombinationConverter.model(mapper.selectOne(Wrappers.<CombinationRecordDO>lambdaQuery()
+                .eq(CombinationRecordDO::getOrderId, orderId)
+                .eq(CombinationRecordDO::getUserId, memberId)
+                .eq(CombinationRecordDO::getActivityId, activityId)));
     }
 
     @Override
@@ -93,6 +114,7 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                 mapper.selectPage(
                         new Page<CombinationRecordDO>(filter.pageNum(), filter.pageSize()),
                         Wrappers.<CombinationRecordDO>lambdaQuery()
+                                .gt(CombinationRecordDO::getUserId, 0)
                                 .ne(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
                                 .apply(filter.spuName() != null, "LOCATE({0}, spu_name) > 0", filter.spuName())
                                 .eq(
@@ -207,6 +229,7 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
                 mapper.selectPage(
                         new Page<CombinationRecordDO>(1, count),
                         Wrappers.<CombinationRecordDO>lambdaQuery()
+                                .gt(CombinationRecordDO::getUserId, 0)
                                 .gt(CombinationRecordDO::getUserId, 0)
                                 .ne(CombinationRecordDO::getStatus, CombinationRecord.RESERVED)
                                 .gt(CombinationRecordDO::getUserCount, 0)

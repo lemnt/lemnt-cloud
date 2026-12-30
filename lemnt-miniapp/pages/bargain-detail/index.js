@@ -143,7 +143,8 @@ registerPage({
   buy() {
     return this.run(async () => {
       if (this.data.order || this.data.pendingOrder) throw Error('原订单已存在或未确认，请先核验');
-      if (!this.data.detail || this.data.detail.record.status !== 2) throw Error('砍价尚未成功');
+      if (!this.data.detail?.owned) throw Error('仅发起人可购买');
+      if (this.data.detail.record.status !== 2) throw Error('砍价尚未成功');
       const address = await this.helper.loadAddress(this.data.address?.id);
       if (!address) throw Error('请先在会员中心添加收货地址');
       const order = await this.helper.submit({

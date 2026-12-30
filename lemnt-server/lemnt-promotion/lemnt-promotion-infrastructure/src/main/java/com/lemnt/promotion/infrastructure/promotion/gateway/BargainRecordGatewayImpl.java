@@ -50,6 +50,7 @@ public class BargainRecordGatewayImpl implements BargainRecordGateway {
                         Wrappers.<BargainRecordDO>lambdaUpdate()
                                 .eq(BargainRecordDO::getId, id)
                                 .eq(BargainRecordDO::getBargainPrice, expected)
+                                .eq(BargainRecordDO::getStatus, 1)
                                 .set(BargainRecordDO::getBargainPrice, price)
                                 .set(BargainRecordDO::getStatus, status)
                                 .set(BargainRecordDO::getEndTime, endTime))
@@ -62,6 +63,7 @@ public class BargainRecordGatewayImpl implements BargainRecordGateway {
                         null,
                         Wrappers.<BargainRecordDO>lambdaUpdate()
                                 .eq(BargainRecordDO::getId, id)
+                                .eq(BargainRecordDO::getStatus, 2)
                                 .isNull(BargainRecordDO::getOrderId)
                                 .set(BargainRecordDO::getOrderId, orderId))
                 == 1;

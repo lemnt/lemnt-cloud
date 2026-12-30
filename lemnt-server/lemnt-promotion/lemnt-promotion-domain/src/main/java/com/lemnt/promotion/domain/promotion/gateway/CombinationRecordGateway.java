@@ -11,7 +11,13 @@ import java.util.List;
  * 拼团记录存储契约。
  */
 public interface CombinationRecordGateway {
+    java.util.Map<Long, Integer> policyCounts(java.util.Set<Long> headIds);
+
+    boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId);
+
     CombinationRecord find(Long id);
+
+    CombinationRecord participation(Long memberId, Long activityId, Long orderId);
 
     /**
      * 锁定团长记录，串行更新成团人数。

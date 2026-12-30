@@ -90,6 +90,9 @@ it('仅查询、显式查看及关闭活动均展示只读详情', () => {
 it('回填和提交保留单个雪花 SKU、两位小数及后端时间格式', () => {
   const values = bargainEditorValues(activity);
   const payload = bargainPayload(values);
+  expect(payload.expectedStock).toBe(activity.stock);
+  expect(bargainPayload({ ...values, stock: 0 }).stock).toBe(0);
+  expect(() => bargainPayload({ ...values, expectedStock: -1 })).toThrow('快照');
   expect(payload.spuId).toBe(activity.spuId);
   expect(payload.skuId).toBe(activity.skuId);
   expect(payload.bargainFirstPrice).toBe('10.00');

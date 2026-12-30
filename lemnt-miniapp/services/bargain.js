@@ -128,6 +128,7 @@ function createBargainClient({ request, baseUrl, getMemberToken, ready = false }
           return { id: id(h.id), userId: id(h.userId), reducePrice: money(h.reducePrice) };
         }),
         helped: r.data.helped === true,
+        owned: r.data.owned === true,
       };
       if (detail.record.id !== value) throw Error('砍价记录编号不一致');
       return detail;

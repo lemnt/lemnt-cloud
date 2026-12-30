@@ -15,6 +15,8 @@ public interface BargainHelpGateway {
 
     List<BargainHelp> byRecordId(Long recordId);
 
+    long countByRecord(Long recordId);
+
     long countByUserAndActivity(Long userId, Long activityId);
 
     PageResult<BargainHelp> page(

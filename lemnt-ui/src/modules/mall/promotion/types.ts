@@ -257,6 +257,7 @@ export interface BargainActivity {
   lifecycle?: ActivityLifecycle;
 }
 export interface BargainActivitySave {
+  expectedStock?: number;
   name: string;
   startTime: string;
   endTime: string;

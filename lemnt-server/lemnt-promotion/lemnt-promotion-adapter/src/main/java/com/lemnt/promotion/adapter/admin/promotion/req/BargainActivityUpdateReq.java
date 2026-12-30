@@ -26,5 +26,6 @@ public record BargainActivityUpdateReq(
         @Schema(description = "每人可帮砍次数") @NotNull Integer bargainCount,
         @Schema(description = "总限购数量") @NotNull Integer totalLimitCount,
         @Schema(description = "单次随机最小砍价") @NotNull BigDecimal randomMinPrice,
-        @Schema(description = "单次随机最大砍价") @NotNull BigDecimal randomMaxPrice)
+        @Schema(description = "单次随机最大砍价") @NotNull BigDecimal randomMaxPrice,
+        @Schema(description = "编辑时读取的可用库存；显式调库存时必传") Integer expectedStock)
         implements Serializable {}

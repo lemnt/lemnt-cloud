@@ -179,6 +179,8 @@ CREATE TABLE IF NOT EXISTS promotion_bargain_activity (
     total_limit_count INT NOT NULL COMMENT '每会员累计购买数量上限',
     random_min_price DECIMAL(19,2) NOT NULL COMMENT '单次助力随机减免金额下限，单位元',
     random_max_price DECIMAL(19,2) NOT NULL COMMENT '单次助力随机减免金额上限，单位元',
+    active_spu_id BIGINT GENERATED ALWAYS AS (CASE WHEN status=0 THEN spu_id ELSE NULL END) VIRTUAL,
+    UNIQUE KEY uk_bargain_active_spu(active_spu_id),
     KEY idx_bargain_activity_sweep(status,start_time,end_time),
     CONSTRAINT chk_bargain_activity_status CHECK(status IN (0,1)),
     CONSTRAINT chk_bargain_activity_time CHECK(end_time>start_time),

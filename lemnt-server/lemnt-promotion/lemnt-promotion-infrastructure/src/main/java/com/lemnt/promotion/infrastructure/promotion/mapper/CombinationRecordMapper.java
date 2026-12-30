@@ -18,4 +18,10 @@ public interface CombinationRecordMapper extends BaseMapper<CombinationRecordDO>
 
     /** 真实参团人数按会员去重，不包含待付、退团及历史虚拟席位。 */
     long distinctParticipantCount();
+
+    record PolicyCount(Long headId, Integer realCount) {}
+
+    java.util.List<PolicyCount> policyCounts(@org.apache.ibatis.annotations.Param("ids") java.util.Set<Long> ids);
+
+    boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId);
 }

@@ -78,7 +78,7 @@ export function CombinationRulePreview() {
         valid
           ? `团长发起后 ${hours} 小时内需累计 ${count} 人（团长 + ${count - 1} 人）成团。${
               virtual === 'true'
-                ? '到期未满时，服务端过期任务尝试虚拟补足成团。'
+                ? '到期未满按商家规则成团，人数只显示真实参团会员。'
                 : virtual === 'false'
                   ? '到期未满时，服务端过期任务将整团标记失败。'
                   : '请选择到期策略。'
