@@ -10,7 +10,9 @@ import com.lemnt.member.domain.user.model.TagPageFilter;
 import com.lemnt.member.infrastructure.user.converter.TagConverter;
 import com.lemnt.member.infrastructure.user.dataobject.TagDO;
 import com.lemnt.member.infrastructure.user.mapper.MemberTagMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
@@ -44,6 +46,11 @@ public class MemberTagGatewayImpl implements MemberTagGateway {
     @Override
     public Tag tag(Long id) {
         return TagConverter.toEntity(memberTagMapper.selectById(id));
+    }
+
+    @Override
+    public Tag lockTag(Long id) {
+        return TagConverter.toEntity(memberTagMapper.lockById(id));
     }
 
     /**

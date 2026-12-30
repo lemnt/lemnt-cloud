@@ -50,7 +50,10 @@ registerPage({
     });
   },
   sign() {
+    if (!this.data.summary || this.data.summary.signedToday) return;
     return runtime.run(this, async () => {
+      // 写结果未确认前不允许再次签到，需刷新服务端汇总。
+      this.setData({ summary: null });
       const result = await this.client.sign();
       this.setData({ success: `签到已确认：积分${result.point}，经验${result.experience}。` });
       try {
@@ -61,7 +64,7 @@ registerPage({
         ]);
         this.setData({ profile, summary, records: page.records, total: page.total, pageNum: 1 });
       } catch (e) {
-        this.setData({ error: '签到已确认，刷新失败：' + e.message });
+        this.setData({ summary: null, error: '签到已确认，刷新失败：' + e.message });
       }
     });
   },

@@ -21,6 +21,9 @@ public interface MemberGroupGateway {
      */
     Group group(Long id);
 
+    /** 锁定目录记录，避免批量分配期间删除或停用。 */
+    Group lockGroup(Long id);
+
     /**
      * 分组保存。
      */

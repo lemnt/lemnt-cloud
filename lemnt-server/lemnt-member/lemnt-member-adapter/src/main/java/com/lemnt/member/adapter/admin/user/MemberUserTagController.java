@@ -3,14 +3,20 @@ package com.lemnt.member.adapter.admin.user;
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.member.adapter.admin.user.converter.MemberUserReqConverter;
+import com.lemnt.member.adapter.admin.user.req.BatchTagsAppendReq;
 import com.lemnt.member.adapter.admin.user.req.TagsAssignReq;
+import com.lemnt.member.application.user.executor.MemberBatchClassifyCmdExe;
 import com.lemnt.member.application.user.executor.MemberTagIdListQueryExe;
 import com.lemnt.member.application.user.executor.MemberTagsAssignCmdExe;
 import com.lemnt.member.application.user.qry.MemberTagIdListQry;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +32,14 @@ public class MemberUserTagController {
 
     private final MemberTagsAssignCmdExe memberTagsAssignCmdExe;
     private final MemberTagIdListQueryExe memberTagIdListQueryExe;
+    private final MemberBatchClassifyCmdExe batchClassify;
+
+    @PutMapping("/batch/tags")
+    @Operation(summary = "批量追加会员标签")
+    @RequiresPermissions({"member:user:query", "member:user:update", "member:tag:query"})
+    public R<Boolean> batchTags(@Valid @RequestBody BatchTagsAppendReq req) {
+        return R.ok(batchClassify.execute(MemberUserReqConverter.batchTags(req)));
+    }
 
     @GetMapping("/{id}/tags")
     @Operation(summary = "会员标签编号")

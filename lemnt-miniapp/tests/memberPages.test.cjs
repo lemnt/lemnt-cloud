@@ -141,6 +141,7 @@ test('签到未确认不伪造奖励，确认成功但刷新失败保留明确�
       throw Error('unknown');
     },
   };
+  p.data.summary = { signedToday: false };
   await p.sign();
   assert.equal(p.data.summary, null);
   assert.equal(p.data.success, '');
@@ -152,6 +153,7 @@ test('签到未确认不伪造奖励，确认成功但刷新失败保留明确�
     summary: async () => null,
     records: async () => null,
   };
+  p.data.summary = { signedToday: false };
   await p.sign();
   assert.match(p.data.success, /积分5/);
   assert.match(p.data.error, /已确认，刷新失败/);
@@ -231,4 +233,14 @@ test('切换经验记录清空积分筛选与日期', async () => {
   assert.deepEqual(p.data.pointFilters, {});
   assert.equal(p.data.pointStartDate, '');
   assert.equal(p.data.pointAddStatus, 'all');
+});
+
+test('签到状态未确认或今日已签时不发送写请求', async () => {
+  const { p } = setup('member-benefits');
+  let writes = 0;
+  p.client = {sign:async () => { writes++; }};
+  await p.sign();
+  p.data.summary={signedToday:true};
+  await p.sign();
+  assert.equal(writes, 0);
 });

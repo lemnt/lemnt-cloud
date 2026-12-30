@@ -39,6 +39,7 @@ interface Values {
   levelId?: string;
   groupId?: string;
   tagIds?: string[];
+  expectedTagIds?: string[];
 }
 const labels: Record<ActionKind, string> = {
   points: '调整积分',
@@ -64,6 +65,11 @@ export default function MemberUserPage() {
     pageNum: 1,
     pageSize: 20,
   });
+  const [selected, setSelected] = useState<MemberProfile[]>([]);
+  const [bulk, setBulk] = useState<{ kind: 'group' | 'tags'; members: MemberProfile[] }>();
+  const [uncertain, setUncertain] = useState(false);
+  const bulkGroup = can('member:user:update') && can('member:group:query');
+  const bulkTags = can('member:user:update') && can('member:tag:query');
   const [statisticsOpen, setStatisticsOpen] = useState(false);
   const [action, setAction] = useState<Action>();
   const [frozen, setFrozen] = useState<Values>();
@@ -75,7 +81,7 @@ export default function MemberUserPage() {
   const areas = useQuery({
     queryKey: ['system-area-tree'],
     queryFn: getAreas,
-    enabled: can('member:user:query'),
+    enabled: can('member:user:query') && statisticsOpen,
     staleTime: Infinity,
   });
   const levels = useQuery({
@@ -114,7 +120,8 @@ export default function MemberUserPage() {
         case 'group':
           return api.assignMemberGroup(id!, v.groupId || null);
         case 'tags':
-          return api.assignMemberTags(id!, v.tagIds ?? []);
+          if (!v.expectedTagIds) throw Error('原有标签未加载，请关闭重试');
+          return api.assignMemberTags(id!, v.tagIds ?? [], v.expectedTagIds);
       }
     },
   });
@@ -130,6 +137,15 @@ export default function MemberUserPage() {
       : action?.kind === 'group'
         ? can('member:group:query')
         : can('member:tag:query');
+  const selectedRows = selected.filter((v) => users.data?.records.some((r) => r.id === v.id));
+  const selectionReady =
+    selectedRows.length > 0 && selectedRows.length <= 20 && users.isSuccess && !users.isFetching;
+  const resetQuery = (next: MemberUserPageQuery) => {
+    setSelected([]);
+    setQuery(next);
+  };
+  const bulkOptions = bulk?.kind === 'group' ? groups : tags;
+  const bulkAllowed = bulk?.kind === 'group' ? bulkGroup : bulkTags;
   const columns: ProColumns<MemberProfile>[] = [
     {
       title: '会员编号',
@@ -182,7 +198,18 @@ export default function MemberUserPage() {
     },
     { title: '手机号', dataIndex: 'mobile', order: 4, width: 116 },
     {
+      title: '会员等级',
+      dataIndex: 'levelId',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        options: (levels.data ?? []).map((v) => ({ label: v.name, value: v.id })),
+        disabled: !can('member:level:query'),
+      },
+    },
+    {
       title: '等级/标签',
+      key: 'classification',
       dataIndex: 'levelId',
       width: 126,
       render: (_, row) => (
@@ -191,11 +218,7 @@ export default function MemberUserPage() {
           description={memberTagsText(row)}
         />
       ),
-      valueType: 'select',
-      fieldProps: {
-        options: (levels.data ?? []).map((v) => ({ label: v.name, value: v.id })),
-        disabled: !can('member:level:query'),
-      },
+      search: false,
     },
     { title: '积分', dataIndex: 'points', search: false, align: 'right', width: 82 },
     { title: '经验', dataIndex: 'experience', search: false, align: 'right', width: 82 },
@@ -292,6 +315,49 @@ export default function MemberUserPage() {
         knownTotal={users.isSuccess && !users.isFetching ? users.data?.total : undefined}
         rememberContext="main"
         rowKey="id"
+        rowSelection={
+          bulkGroup || bulkTags
+            ? {
+                selectedRowKeys: selectedRows.map((v) => v.id),
+                preserveSelectedRowKeys: false,
+                onChange: (_keys, rows) =>
+                  setSelected(rows.map((row) => selected.find((v) => v.id === row.id) ?? row)),
+                getCheckboxProps: () => ({ disabled: users.isFetching }),
+              }
+            : false
+        }
+        tableAlertOptionRender={() => (
+          <Space wrap>
+            {bulkGroup && (
+              <Button
+                size="small"
+                disabled={!selectionReady || !groups.isSuccess || groups.isFetching}
+                onClick={() => {
+                  setUncertain(false);
+                  setBulk({ kind: 'group', members: selectedRows });
+                }}
+              >
+                批量迁组
+              </Button>
+            )}
+            {bulkTags && (
+              <Button
+                size="small"
+                disabled={!selectionReady || !tags.isSuccess || tags.isFetching}
+                onClick={() => {
+                  setUncertain(false);
+                  setBulk({ kind: 'tags', members: selectedRows });
+                }}
+              >
+                批量追加标签
+              </Button>
+            )}
+            {selectedRows.length > 20 && <span>每次最多选择20人</span>}
+            <Button type="link" size="small" onClick={() => setSelected([])}>
+              取消选择
+            </Button>
+          </Space>
+        )}
         columns={columns}
         dataSource={users.isError ? [] : (users.data?.records ?? [])}
         loading={users.isFetching}
@@ -315,7 +381,7 @@ export default function MemberUserPage() {
         ]}
         dateFormatter="string"
         onSubmit={(v) =>
-          setQuery({
+          resetQuery({
             ...query,
             pageNum: 1,
             memberId: typeof v.id === 'string' ? v.id.trim() || undefined : undefined,
@@ -333,14 +399,89 @@ export default function MemberUserPage() {
             loginEndTime: Array.isArray(v.loginRange) ? v.loginRange[1] : undefined,
           })
         }
-        onReset={() => setQuery({ pageNum: 1, pageSize: 20 })}
+        onReset={() => resetQuery({ pageNum: 1, pageSize: 20 })}
         pagination={{
           current: query.pageNum,
           pageSize: query.pageSize,
           total: users.isError ? 0 : (users.data?.total ?? 0),
-          onChange: (pageNum, pageSize) => setQuery({ ...query, pageNum, pageSize }),
+          onChange: (pageNum, pageSize) => resetQuery({ ...query, pageNum, pageSize }),
         }}
       />
+      {bulk && bulkAllowed && (
+        <AdminModalForm<{ group?: string; tags?: string[] }>
+          title={bulk.kind === 'group' ? '批量迁组' : '批量追加标签'}
+          description={
+            bulk.kind === 'group'
+              ? '每位会员仅属于一个分组；原分组已变化时整批不写入。'
+              : '只追加新标签，不替换已有标签。'
+          }
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setBulk(undefined);
+              if (uncertain) setSelected([]);
+            }
+          }}
+          modalProps={{ maskClosable: false, destroyOnHidden: true }}
+          submitter={{
+            searchConfig: { submitText: '确认应用' },
+            submitButtonProps: {
+              disabled: uncertain || !bulkOptions.isSuccess || bulkOptions.isFetching,
+            },
+          }}
+          onFinish={async (values) => {
+            if (uncertain || !bulkAllowed || !bulkOptions.isSuccess || bulkOptions.isFetching)
+              return false;
+            try {
+              if (bulk.kind === 'group') {
+                if (!values.group) return false;
+                await api.moveMemberGroup(bulk.members, values.group);
+              } else {
+                if (!values.tags?.length) return false;
+                await api.appendMemberTags(
+                  bulk.members.map((v) => v.id),
+                  values.tags,
+                );
+              }
+            } catch (e) {
+              setUncertain(true);
+              message.error(String(e));
+              await users.refetch();
+              return false;
+            }
+            message.success('已应用至选中会员');
+            setBulk(undefined);
+            setSelected([]);
+            await cache.invalidateQueries({ queryKey: memberKeys.all });
+            return true;
+          }}
+        >
+          <Alert
+            type="info"
+            title={`仅更新本页选中的 ${bulk.members.length} 位会员`}
+            description={bulk.members.map((v) => `${v.nickname || '会员'}（${v.id}）`).join('、')}
+          />
+          {uncertain && (
+            <Alert
+              type="warning"
+              title="结果未确认或数据已变化，请关闭后核对最新会员资料；不会自动重试。"
+            />
+          )}
+          <ProFormSelect
+            name={bulk.kind === 'group' ? 'group' : 'tags'}
+            label={bulk.kind === 'group' ? '目标分组' : '追加标签（最多10个）'}
+            options={(bulkOptions.data ?? [])
+              .filter((v) => bulk.kind === 'tags' || v.status === 1)
+              .map((v) => ({ value: v.id, label: v.name }))}
+            fieldProps={{
+              mode: bulk.kind === 'tags' ? 'multiple' : undefined,
+              maxCount: bulk.kind === 'tags' ? 10 : undefined,
+              disabled: uncertain,
+            }}
+            rules={[{ required: true }]}
+          />
+        </AdminModalForm>
+      )}
       {action && (
         <AdminModalForm<Values>
           key={
@@ -359,6 +500,7 @@ export default function MemberUserPage() {
             levelId: action.row?.levelId ?? undefined,
             groupId: action.row?.groupId ?? undefined,
             tagIds: selectedTags.data ?? [],
+            expectedTagIds: selectedTags.data,
           }}
           modalProps={{ destroyOnHidden: true, maskClosable: false, closable: !mutation.isPending }}
           submitter={{
@@ -399,6 +541,7 @@ export default function MemberUserPage() {
             }
           }}
         >
+          {action.kind === 'tags' && <ProFormSelect hidden name="expectedTagIds" mode="multiple" />}
           {frozen && (
             <Alert
               type="warning"

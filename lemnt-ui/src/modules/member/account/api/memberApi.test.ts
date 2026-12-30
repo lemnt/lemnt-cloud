@@ -178,7 +178,7 @@ it('经验筛选完整发送，类型0有效且不污染积分查询', async () 
   });
   await api.getMemberRecords('point-records', filters);
   expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('experienceBizType');
-  expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('startTime');
+  expect(mockedRequest.mock.calls[1][0].params).toHaveProperty('startTime', filters.startTime);
   expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('bizNo');
 });
 
@@ -212,7 +212,7 @@ it('等级筛选保留大编号字符串与时间，隔离于经验和积分', a
   expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('levelId');
   await api.getMemberRecords('point-records', filters);
   expect(mockedRequest.mock.calls[2][0].params).not.toHaveProperty('levelId');
-  expect(mockedRequest.mock.calls[2][0].params).not.toHaveProperty('startTime');
+  expect(mockedRequest.mock.calls[2][0].params).toHaveProperty('startTime', filters.startTime);
 });
 
 it('等级筛选拒绝非正编号，未填写时不默认一个等级', async () => {
@@ -235,7 +235,7 @@ it('积分标题按包含匹配传参，空白不筛选且等级不接收标题'
   expect(mockedRequest.mock.calls[2][0].params).not.toHaveProperty('title');
 });
 
-it('签到天数及真实时间参数不传给积分和等级', async () => {
+it('签到天数不传给其他流水，创建范围可用于积分与等级', async () => {
   mockedRequest.mockResolvedValue({ rows: [], total: 0 });
   const filters = {
     pageNum: 2,
@@ -249,7 +249,7 @@ it('签到天数及真实时间参数不传给积分和等级', async () => {
   expect(mockedRequest.mock.calls[0][0].params).toMatchObject({ ...filters, nickname: '会员' });
   await api.getMemberRecords('point-records', filters);
   expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('day');
-  expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('startTime');
+  expect(mockedRequest.mock.calls[1][0].params).toHaveProperty('startTime', filters.startTime);
   await api.getMemberRecords('level-records', filters);
   expect(mockedRequest.mock.calls[2][0].params).not.toHaveProperty('day');
   await expect(
@@ -520,4 +520,85 @@ it('关联会员摘要只发送明确批量ID、保留长ID，拒绝额外或重
     ],
   });
   await expect(api.getMemberBriefs([id])).rejects.toThrow('编号不一致');
+});
+
+it('勾选编号和迁组快照保留完整 Long，追加标签只发送新增目标', async () => {
+  mockedRequest.mockResolvedValue({ data: true });
+  const id = '9223372036854775806';
+  await api.moveMemberGroup(
+    [
+      { id, groupId: null },
+      { id: '2', groupId: '3' },
+    ],
+    '9',
+  );
+  expect(mockedRequest.mock.calls[0][0]).toEqual({
+    url: '/member/member-users/batch/group',
+    method: 'PUT',
+    data: {
+      groupId: '9',
+      members: [
+        { memberId: id, expectedGroupId: null },
+        { memberId: '2', expectedGroupId: '3' },
+      ],
+    },
+  });
+  await api.appendMemberTags([id], ['8', '9']);
+  expect(mockedRequest.mock.calls[1][0]).toEqual({
+    url: '/member/member-users/batch/tags',
+    method: 'PUT',
+    data: { memberIds: [id], tagIds: ['8', '9'] },
+  });
+});
+it('批量重复/超限/空关系不发送，服务端 false 不算成功', async () => {
+  await expect(api.appendMemberTags(['1', '1'], ['7'])).rejects.toThrow();
+  await expect(api.appendMemberTags(['1'], [])).rejects.toThrow();
+  await expect(
+    api.moveMemberGroup(
+      Array.from({ length: 21 }, (_, i) => ({ id: String(i + 1), groupId: null })),
+      '7',
+    ),
+  ).rejects.toThrow();
+  expect(mockedRequest).not.toHaveBeenCalled();
+  mockedRequest.mockResolvedValue({ data: false });
+  await expect(api.appendMemberTags(['1'], ['3'])).rejects.toThrow();
+});
+it('积分收支保留 false 和日期，其他记录不附加方向', async () => {
+  mockedRequest.mockResolvedValue({ rows: [], total: 0 });
+  const q = {
+    pageNum: 1,
+    pageSize: 20,
+    addStatus: false,
+    startTime: '2026-12-01 00:00:00',
+    endTime: '2026-12-10 23:59:59',
+  };
+  await api.getMemberRecords('point-records', q);
+  expect(mockedRequest.mock.calls[0][0].params).toMatchObject(q);
+  await api.getMemberRecords('experience-records', q);
+  expect(mockedRequest.mock.calls[1][0].params).not.toHaveProperty('addStatus');
+});
+it('地址归属不匹配时拒绝显示其他会员地址', async () => {
+  mockedRequest.mockResolvedValue({
+    data: [
+      {
+        id: '7',
+        memberId: '100',
+        name: 'A',
+        mobile: '1',
+        areaId: 1,
+        detailAddress: 'B',
+        defaultStatus: false,
+      },
+    ],
+  });
+  await expect(api.getMemberAddresses('99')).rejects.toThrow('不属于');
+});
+
+it('单人整体替换发送打开时快照，防止覆盖其他人追加的标签', async () => {
+  mockedRequest.mockResolvedValue({ data: true });
+  await api.assignMemberTags('9', ['4'], ['9223372036854775806']);
+  expect(mockedRequest.mock.calls[0][0].data).toEqual({
+    tagIds: ['4'],
+    expectedTagIds: ['9223372036854775806'],
+  });
 });

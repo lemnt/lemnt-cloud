@@ -59,6 +59,7 @@ export interface MemberUserPageQuery {
   pageSize: number;
 }
 export interface MemberPageQuery {
+  addStatus?: boolean;
   mobile?: string;
   memberId?: string;
   levelId?: string;
