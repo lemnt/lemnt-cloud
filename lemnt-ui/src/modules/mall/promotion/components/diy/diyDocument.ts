@@ -1,3 +1,4 @@
+import { diyAllowedPages } from './diyLinkCatalog';
 export const MAX_DIY_COMPONENTS = 100;
 export const MAX_DIY_PROPERTY_LENGTH = 60000;
 
@@ -207,43 +208,6 @@ export function redoDiyHistory(history: DiyHistory): DiyHistory {
   return { past: [...history.past, history.present], present: next, future };
 }
 
-// 与小程序 services/diyRender.js 的可导航页面白名单保持一致。
-const DIY_ALLOWED_PAGES = new Set([
-  'store',
-  'search',
-  'category',
-  'index',
-  'member',
-  'member-login',
-  'product',
-  'diy',
-  'coupons',
-  'articles',
-  'article-detail',
-  'pickup-stores',
-  'promotion-hub',
-  'promotion-rule',
-  'seckill',
-  'seckill-detail',
-  'combination',
-  'combination-detail',
-  'combination-records',
-  'bargain',
-  'bargain-detail',
-  'bargain-records',
-  'point-mall',
-  'point-mall-detail',
-  'member-addresses',
-  'member-benefits',
-  'favorites',
-  'browse-history',
-  'order-list',
-  'after-sale-list',
-  'member-wallet',
-  'kefu',
-  'brokerage',
-]);
-
 function containsControl(value: string) {
   return Array.from(value).some((character) => {
     const code = character.charCodeAt(0);
@@ -295,7 +259,7 @@ function internalPage(value: unknown) {
 export function safeDiyLink(value: unknown): value is string {
   if (safeDiyImageUrl(value)) return true;
   const page = internalPage(value);
-  return page !== undefined && DIY_ALLOWED_PAGES.has(page);
+  return page !== undefined && diyAllowedPages.has(page);
 }
 
 export interface DiyValidation {

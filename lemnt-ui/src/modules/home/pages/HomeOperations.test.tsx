@@ -39,6 +39,11 @@ it('今日按浏览器本地年月日生成，且只有权限允许的真实指�
     );
   expect(render()).not.toContain('今日交易经营');
   expect(render()).not.toContain('商品库存预警');
+  cache.setQueryData(['member', 'growth', localTodayRange()], { newCount: 17 });
+  expect(render()).not.toContain('今日新增会员');
+  permissions.add('member:user:query');
+  expect(render()).toContain('今日新增会员');
+  expect(render()).toContain('17');
   permissions.add('trade:statistics:query');
   expect(render()).toContain('9,007,199,254,740,993.01');
   permissions.add('product:spu:list');

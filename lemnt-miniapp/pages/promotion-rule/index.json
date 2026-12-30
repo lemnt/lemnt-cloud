@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "活动详情" }
+{
+  "navigationBarTitleText": "活动详情",
+  "usingComponents": {
+    "placement-banner": "/components/placement-banner/index"
+  }
+}

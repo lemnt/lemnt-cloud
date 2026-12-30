@@ -56,6 +56,7 @@ public class BannerGatewayImpl implements BannerGateway {
                                         BannerDO::getTitle,
                                         filter.title())
                                 .eq(filter.status() != null, BannerDO::getStatus, filter.status())
+                                .eq(filter.position() != null, BannerDO::getPosition, filter.position())
                                 .orderByDesc(BannerDO::getSort)
                                 .orderByDesc(BannerDO::getId));
         return PageResult.of(
@@ -82,6 +83,8 @@ public class BannerGatewayImpl implements BannerGateway {
                         null,
                         Wrappers.<BannerDO>lambdaUpdate()
                                 .eq(BannerDO::getId, id)
+                                .eq(BannerDO::getStatus, 0)
+                                .lt(BannerDO::getBrowseCount, Integer.MAX_VALUE)
                                 .setIncrBy(BannerDO::getBrowseCount, 1))
                 == 1;
     }

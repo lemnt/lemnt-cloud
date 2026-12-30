@@ -48,10 +48,11 @@ export function KefuPage() {
     queryFn: api.getConversations,
     enabled: can('mall:promotion:list'),
   });
+  const queryAllowed = can('mall:promotion:query');
   const messages = useQuery({
     queryKey: ['kefu', 'messages', selected],
     queryFn: () => api.getMessages(selected!, 50),
-    enabled: !!selected && can('mall:promotion:query'),
+    enabled: !!selected && queryAllowed,
   });
   const send = useMutation({
     mutationFn: ({ id, content }: { id: string; content: string }) => api.sendMessage(id, content),
@@ -75,7 +76,7 @@ export function KefuPage() {
   async function open(row: KefuConversation) {
     if (composer.getSnapshot().deleting.has(row.id)) return;
     setSelected(row.id);
-    if (can('mall:promotion:update') && row.adminUnreadMessageCount > 0) {
+    if (queryAllowed && can('mall:promotion:update') && row.adminUnreadMessageCount > 0) {
       try {
         await read.mutateAsync(row.id);
         await cache.invalidateQueries({ queryKey: ['kefu', 'conversations'] });
@@ -149,7 +150,7 @@ export function KefuPage() {
           key="refresh"
           onClick={() => {
             conversations.refetch();
-            if (selected) messages.refetch();
+            if (selected && queryAllowed) messages.refetch();
           }}
           loading={conversations.isFetching || messages.isFetching}
         >
@@ -161,7 +162,16 @@ export function KefuPage() {
         <Alert type="error" title="会话读取失败" description={String(conversations.error)} />
       )}
       <div className={styles.layout}>
-        <Card title={`会话（${conversations.data?.length ?? 0}）`} className={styles.conversations}>
+        <Card
+          title={
+            conversations.isSuccess
+              ? keyword.trim() || unreadOnly
+                ? `会话（${visibleConversations.length}/${conversations.data.length}）`
+                : `会话（${conversations.data.length}）`
+              : '会话'
+          }
+          className={styles.conversations}
+        >
           <Space orientation="vertical" style={{ width: '100%', marginBottom: 12 }}>
             <Input.Search
               placeholder="搜索会话、会员或消息"
@@ -210,6 +220,7 @@ export function KefuPage() {
                       key="pin"
                       type="link"
                       size="small"
+                      disabled={pin.isPending}
                       onClick={(event) => {
                         event.stopPropagation();
                         togglePin(row);
@@ -286,11 +297,12 @@ export function KefuPage() {
           {!current && <Empty description="请选择左侧会话" />}
           {current && (
             <>
-              {messages.isError && (
+              {!queryAllowed && <Alert type="info" title="没有会话消息查询权限" />}
+              {queryAllowed && messages.isError && (
                 <Alert type="error" title="消息读取失败" description={String(messages.error)} />
               )}
               <div className={styles.messageList}>
-                {(messages.data ?? []).map((row) => (
+                {(queryAllowed && !messages.isError ? (messages.data ?? []) : []).map((row) => (
                   <div
                     key={row.id}
                     style={{ textAlign: row.senderType === 2 ? 'right' : 'left', marginBottom: 12 }}
@@ -315,9 +327,10 @@ export function KefuPage() {
                     </div>
                   </div>
                 ))}
-                {!messages.isFetching && !(messages.data ?? []).length && (
-                  <Empty description="暂无消息" />
-                )}
+                {queryAllowed &&
+                  messages.isSuccess &&
+                  !messages.isFetching &&
+                  !messages.data.length && <Empty description="暂无消息" />}
               </div>
               <Input.TextArea
                 value={content}
@@ -373,11 +386,6 @@ export function KefuPage() {
                   },
                 ]}
               />
-              {can('mall:promotion:update') && (
-                <Button block onClick={() => togglePin(current)} loading={pin.isPending}>
-                  {current.adminPinned ? '取消置顶' : '置顶会话'}
-                </Button>
-              )}
             </>
           ) : (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="选择会话查看信息" />

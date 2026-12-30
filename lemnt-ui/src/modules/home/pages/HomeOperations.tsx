@@ -1,3 +1,4 @@
+import { getMemberGrowth } from '@/modules/member/account/api/memberApi';
 import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useState } from 'react';
 import { Alert, Button, Spin } from 'antd';
@@ -9,7 +10,6 @@ import {
   OrderedListOutlined as OrderedIcon,
 } from '@ant-design/icons';
 import { AdminEntityCell } from '@/shared/components/AdminEntityCell';
-import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import { HomeTradeTrend } from './HomeTradeTrend';
 import styles from './homePage.module.css';
 import { useQuery } from '@tanstack/react-query';
@@ -51,6 +51,12 @@ export function HomeOperations() {
   const range = localTodayRange();
   const [trendDays, setTrendDays] = useState<7 | 30>(7);
   const trendRange = recentDateRange(trendDays);
+  const hasMember = can('member:user:query');
+  const members = useQuery({
+    queryKey: ['member', 'growth', range],
+    queryFn: () => getMemberGrowth(range),
+    enabled: hasMember,
+  });
   const hasTrade = can('trade:statistics:query');
   const hasPay = can('trade:payment-statistics:query');
   const hasWorkload =
@@ -97,8 +103,8 @@ export function HomeOperations() {
   };
   return (
     <AdminStatisticsContent>
-      {hasTrade && (
-        <section aria-label="今日交易经营">
+      {(hasTrade || hasMember) && (
+        <section aria-label={hasTrade ? '今日交易经营' : '今日会员经营'}>
           {trade.isError && (
             <Alert
               type="error"
@@ -106,32 +112,51 @@ export function HomeOperations() {
               action={<Button onClick={() => void trade.refetch()}>重试</Button>}
             />
           )}
+          {hasMember && members.isError && (
+            <Alert
+              type="error"
+              title="今日新增会员读取失败"
+              action={<Button onClick={() => void members.refetch()}>重试</Button>}
+            />
+          )}
           <AdminStatisticGrid columns={4}>
-            <AdminStatisticCard
-              title="支付金额（元）"
-              value={formatStatisticAmount(tradeValue?.paidPrice)}
-              loading={trade.isLoading}
-              icon={<DollarOutlined />}
-              description={`今日 · ${range.from}`}
-            />
-            <AdminStatisticCard
-              title="订单数"
-              value={tradeValue?.orderCount}
-              loading={trade.isLoading}
-              icon={<ShoppingCartOutlined />}
-            />
-            <AdminStatisticCard
-              title="已支付订单数"
-              value={tradeValue?.paidOrderCount}
-              loading={trade.isLoading}
-              icon={<CheckCircleOutlined />}
-            />
-            <AdminStatisticCard
-              title="下单会员数"
-              value={tradeValue?.buyerCount}
-              loading={trade.isLoading}
-              icon={<UserOutlined />}
-            />
+            {hasTrade && (
+              <>
+                <AdminStatisticCard
+                  title="订单实付金额（元）"
+                  value={formatStatisticAmount(tradeValue?.paidPrice)}
+                  loading={trade.isLoading}
+                  icon={<DollarOutlined />}
+                  description={`按订单创建日 · ${range.from}`}
+                />
+                <AdminStatisticCard
+                  title="订单数"
+                  description={
+                    tradeValue?.paidOrderCount == null
+                      ? undefined
+                      : `其中已支付 ${tradeValue.paidOrderCount} 笔`
+                  }
+                  value={tradeValue?.orderCount}
+                  loading={trade.isLoading}
+                  icon={<ShoppingCartOutlined />}
+                />
+                <AdminStatisticCard
+                  title="下单会员数"
+                  value={tradeValue?.buyerCount}
+                  loading={trade.isLoading}
+                  icon={<UserOutlined />}
+                />
+              </>
+            )}
+            {hasMember && (
+              <AdminStatisticCard
+                title="今日新增会员"
+                value={members.isError ? undefined : members.data?.newCount}
+                loading={members.isLoading}
+                description={'注册日期 · ' + range.from}
+                icon={<UserOutlined />}
+              />
+            )}
           </AdminStatisticGrid>
         </section>
       )}
@@ -249,7 +274,7 @@ export function HomeOperations() {
               loading={pay.isLoading}
             />
             <AdminStatisticCard
-              title="支付金额（元）"
+              title="支付渠道收款（元）"
               value={formatStatisticAmount(payValue?.payAmount)}
               loading={pay.isLoading}
             />
@@ -322,10 +347,6 @@ export function HomeOperations() {
                 dataIndex: 'stock',
                 render: (value) => value ?? '—',
                 align: 'right',
-              },
-              {
-                title: '状态',
-                render: () => <AdminStateTag tone="warning">警戒库存</AdminStateTag>,
               },
             ]}
           />

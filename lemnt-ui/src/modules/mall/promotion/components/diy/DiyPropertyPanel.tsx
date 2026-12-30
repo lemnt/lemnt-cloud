@@ -1,6 +1,8 @@
 import { Alert, Button, Card, Form, Input, Space, Typography } from 'antd';
 import type { ChangeEvent } from 'react';
 import { DiyImageUploadButton } from './DiyImageUploadButton';
+import { DraftImagePicker } from './DraftImagePicker';
+import { DiyLinkInput } from './DiyLinkInput';
 import { DiyBusinessFields } from './DiyBusinessFields';
 import {
   diyComponentLabel,
@@ -26,6 +28,7 @@ interface FieldProps extends UploadEvents {
   placeholder?: string;
   multiline?: boolean;
   image?: boolean;
+  link?: boolean;
 }
 
 function TextField({
@@ -37,6 +40,7 @@ function TextField({
   placeholder,
   multiline,
   image,
+  link,
   onUploadStart,
   onUploadEnd,
 }: FieldProps) {
@@ -51,15 +55,20 @@ function TextField({
   return (
     <Form.Item label={label} htmlFor={id}>
       {image ? (
-        <Space.Compact block>
+        <Space orientation="vertical" size="small" className={styles.itemStack}>
           <Input {...props} />
-          <DiyImageUploadButton
-            disabled={disabled}
-            onChange={onChange}
-            onUploadStart={onUploadStart}
-            onUploadEnd={onUploadEnd}
-          />
-        </Space.Compact>
+          <Space wrap>
+            <DiyImageUploadButton
+              disabled={disabled}
+              onChange={onChange}
+              onUploadStart={onUploadStart}
+              onUploadEnd={onUploadEnd}
+            />
+            <DraftImagePicker disabled={disabled} onChange={onChange} />
+          </Space>
+        </Space>
+      ) : link ? (
+        <DiyLinkInput id={id} value={diyString(value)} disabled={disabled} onChange={onChange} />
       ) : multiline ? (
         <Input.TextArea {...props} autoSize={{ minRows: 2, maxRows: 5 }} />
       ) : (
@@ -150,6 +159,7 @@ function ItemEditor({
                 placeholder={field.placeholder}
                 multiline={field.multiline}
                 image={field.image}
+                link={field.key === 'url'}
                 onUploadStart={onUploadStart}
                 onUploadEnd={onUploadEnd}
                 onChange={(next) => change(index, field.key, next)}
@@ -210,6 +220,7 @@ export function DiyPropertyPanel({
       placeholder={placeholder}
       multiline={multiline}
       image={image}
+      link={key === 'url'}
       onUploadStart={onUploadStart}
       onUploadEnd={onUploadEnd}
       onChange={(value) => change(key, value)}

@@ -1,5 +1,6 @@
 <page-meta page-style="{{themeStyle}}"/>
 <view class="container">
+  <placement-banner wx:if="{{ready}}" position="2"/>
   <view class="hero promo">
     <view class="hero-label">LEMNT / 活动精选</view>
     <view class="title">限时秒杀</view>

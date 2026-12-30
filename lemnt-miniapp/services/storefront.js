@@ -134,7 +134,7 @@ function decodeBanner(v) {
   return { id: banner, title: text(v.title), url: text(v.url), picUrl: pic };
 }
 function createStoreClient({ request, baseUrl, ready = false, getMemberToken = () => null }) {
-  async function call(path, data) {
+  async function call(path, data, method = 'GET') {
     if (!ready) throw Error('商城服务暂未启用');
     if (!/^https:\/\/[^/?#]+(?:\/[^?#]*)?$/.test(baseUrl)) throw Error('请配置合法HTTPS服务地址');
     const memberToken = /^\/products\/[1-9]\d*$/.test(path) ? getMemberToken() : null;
@@ -144,7 +144,7 @@ function createStoreClient({ request, baseUrl, ready = false, getMemberToken = (
         // 商品资源已迁出/mall前缀；装修Banner仍归promotion
         (/^\/(products|categories)(\/|$)/.test(path) ? '/app' : '/mall/app') +
         path,
-      method: 'GET',
+      method,
       ...(memberToken ? { header: { Authorization: 'Bearer ' + memberToken } } : {}),
       data,
       timeout: 15000,
@@ -157,6 +157,10 @@ function createStoreClient({ request, baseUrl, ready = false, getMemberToken = (
     banners: (position) => {
       if (![1, 2, 3, 4, 5].includes(position)) throw Error('Banner 位置不合法');
       return call('/banners', { position }).then((v) => list(v, decodeBanner));
+    },
+    browseBanner: async (value) => {
+      const ok = await call('/banners/' + id(value) + '/browse', undefined, 'PUT');
+      if (ok !== true) throw Error('点击未确认');
     },
     categories: (values) =>
       call('/categories', values == null ? undefined : { ids: ids(values) }).then((v) =>

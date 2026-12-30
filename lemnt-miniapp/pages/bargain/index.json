@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "砍价活动" }
+{
+  "navigationBarTitleText": "砍价活动",
+  "usingComponents": {
+    "placement-banner": "/components/placement-banner/index"
+  }
+}

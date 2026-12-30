@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AppstoreOutlined,
   EyeOutlined,
@@ -30,6 +30,8 @@ import { useStandaloneEditGuard } from '@/shared/hooks/useStandaloneEditGuard';
 import { updateDiyPageProperty } from '../../api/diyApi';
 import type { DiyPage } from '../../types';
 import { DiyComponentPreview } from './DiyComponentPreview';
+import { DraftImageContext } from './DraftImagePicker';
+import { draftImages } from './diyMedia';
 import { DiyPropertyPanel } from './DiyPropertyPanel';
 import {
   appendDiyComponent,
@@ -106,6 +108,10 @@ export function DiyDesigner({ page, editable, onBack }: DiyDesignerProps) {
   const save = useMutation({ mutationFn: (text: string) => updateDiyPageProperty(page.id, text) });
   const guard = useStandaloneEditGuard(save.isPending || uploading);
   const document = history?.present;
+  const images = useMemo(
+    () => (document && editable ? draftImages(document) : []),
+    [document, editable],
+  );
   const serialized = document ? serializeDiyDocument(document) : page.property;
   const dirty = serialized !== savedText;
   const validation = document ? validateDiyDocument(document) : undefined;
@@ -179,22 +185,31 @@ export function DiyDesigner({ page, editable, onBack }: DiyDesignerProps) {
     }
   }
 
+  const preview = document?.components.length ? (
+    document.components.map((component) => (
+      <DiyComponentPreview key={component.key} component={component} />
+    ))
+  ) : (
+    <Empty description="当前草稿尚无组件" />
+  );
   return (
     <AdminEditPage
       title={`${editable ? '装修设计' : '装修草稿预览'} · ${page.name}`}
-      subTitle="保存草稿不等于发布"
+      subTitle={editable ? '保存草稿不等于发布' : '预览尚未发布的页面内容'}
       onBack={onBack}
       saving={busy}
       wide
       extra={
         <Space wrap>
-          <Button
-            icon={<EyeOutlined />}
-            disabled={!document || busy}
-            onClick={() => setPreviewOpen(true)}
-          >
-            预览草稿
-          </Button>
+          {editable && (
+            <Button
+              icon={<EyeOutlined />}
+              disabled={!document || busy}
+              onClick={() => setPreviewOpen(true)}
+            >
+              预览草稿
+            </Button>
+          )}
           {editable && (
             <Button
               type="primary"
@@ -287,239 +302,250 @@ export function DiyDesigner({ page, editable, onBack }: DiyDesignerProps) {
                 description={<ValidationList messages={validation.warnings} />}
               />
             )}
-            <div className={styles.layout}>
-              <Card title="组件库" size="small" className={styles.library}>
-                <Typography.Text type="secondary">基础组件</Typography.Text>
-                <div className={styles.libraryButtons}>
-                  {DIY_BASIC_COMPONENT_TYPES.map((type) => (
-                    <Button
-                      key={type}
-                      disabled={disabled || document.components.length >= MAX_DIY_COMPONENTS}
-                      onClick={() => add(type)}
-                    >
-                      <AppstoreOutlined /> {diyComponentLabel(type)}
-                    </Button>
-                  ))}
-                </div>
-                <Typography.Text type="secondary">业务组件</Typography.Text>
-                <div className={styles.libraryButtons}>
-                  {DIY_BUSINESS_COMPONENT_TYPES.map((type) => (
-                    <Button
-                      key={type}
-                      disabled={disabled || document.components.length >= MAX_DIY_COMPONENTS}
-                      onClick={() => add(type)}
-                    >
-                      <PlusOutlined /> {diyComponentLabel(type)}
-                    </Button>
-                  ))}
-                </div>
-                <Typography.Text strong>页面结构</Typography.Text>
-                <div className={styles.structure}>
-                  {document.components.length ? (
-                    document.components.map((component, index) => (
-                      <Button
-                        key={component.key}
-                        type={component.key === selectedKey ? 'primary' : 'text'}
-                        disabled={busy}
-                        onClick={() => {
-                          setSelectedKey(component.key);
-                          const target = Array.from(
-                            window.document.querySelectorAll<HTMLElement>('[data-diy-component]'),
-                          ).find((node) => node.dataset.diyComponent === component.key);
-                          target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                        }}
-                      >
-                        {index + 1}. {diyComponentLabel(component.id)}
-                      </Button>
-                    ))
-                  ) : (
-                    <Typography.Text type="secondary">暂无组件</Typography.Text>
-                  )}
-                </div>
-              </Card>
-              <div className={styles.canvas}>
-                <div className={styles.canvasCaption}>
-                  375 px 小程序手机预览 · 点击选中组件{editable ? '，拖拽或上下移动排序' : ''}
-                </div>
+            {!editable ? (
+              <div className={styles.previewCanvas}>
                 <div className={styles.phone}>
                   <div className={styles.phoneHeader}>{page.name}</div>
-                  <div className={styles.phoneBody}>
-                    {!document.components.length && (
-                      <Empty
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        description={editable ? '从组件库添加第一个组件' : '当前草稿尚无组件'}
-                      />
-                    )}
-                    {document.components.map((component, index) => {
-                      const label = diyComponentLabel(component.id);
-                      return (
-                        <div
+                  <div className={styles.phoneBody}>{preview}</div>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.layout}>
+                <Card title="组件库" size="small" className={styles.library}>
+                  <Typography.Text type="secondary">基础组件</Typography.Text>
+                  <div className={styles.libraryButtons}>
+                    {DIY_BASIC_COMPONENT_TYPES.map((type) => (
+                      <Button
+                        key={type}
+                        disabled={disabled || document.components.length >= MAX_DIY_COMPONENTS}
+                        onClick={() => add(type)}
+                      >
+                        <AppstoreOutlined /> {diyComponentLabel(type)}
+                      </Button>
+                    ))}
+                  </div>
+                  <Typography.Text type="secondary">业务组件</Typography.Text>
+                  <div className={styles.libraryButtons}>
+                    {DIY_BUSINESS_COMPONENT_TYPES.map((type) => (
+                      <Button
+                        key={type}
+                        disabled={disabled || document.components.length >= MAX_DIY_COMPONENTS}
+                        onClick={() => add(type)}
+                      >
+                        <PlusOutlined /> {diyComponentLabel(type)}
+                      </Button>
+                    ))}
+                  </div>
+                  <Typography.Text strong>页面结构</Typography.Text>
+                  <div className={styles.structure}>
+                    {document.components.length ? (
+                      document.components.map((component, index) => (
+                        <Button
                           key={component.key}
-                          data-diy-component={component.key}
-                          className={`${styles.component} ${selectedKey === component.key ? styles.selected : ''} ${dragTarget === component.key && draggingKey !== component.key ? styles.dragTarget : ''}`}
-                          role="group"
-                          aria-label={`画布组件 ${index + 1} ${label}`}
-                          tabIndex={0}
+                          type={component.key === selectedKey ? 'primary' : 'text'}
+                          disabled={busy}
                           onClick={() => {
-                            if (!busy) setSelectedKey(component.key);
-                          }}
-                          onKeyDown={(event) => {
-                            if (
-                              !busy &&
-                              event.currentTarget === event.target &&
-                              (event.key === 'Enter' || event.key === ' ')
-                            ) {
-                              event.preventDefault();
-                              setSelectedKey(component.key);
-                            }
-                          }}
-                          onDragOver={(event) => {
-                            if (!disabled && draggingKey) {
-                              event.preventDefault();
-                              event.dataTransfer.dropEffect = 'move';
-                              setDragTarget(component.key);
-                            }
-                          }}
-                          onDrop={(event) => {
-                            event.preventDefault();
-                            if (draggingKey && !disabled)
-                              change(
-                                moveDiyComponent(document, draggingKey, component.key),
-                                draggingKey,
-                              );
-                            setDraggingKey(undefined);
-                            setDragTarget(undefined);
+                            setSelectedKey(component.key);
+                            const target = Array.from(
+                              window.document.querySelectorAll<HTMLElement>('[data-diy-component]'),
+                            ).find((node) => node.dataset.diyComponent === component.key);
+                            target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                           }}
                         >
-                          <div className={styles.componentToolbar}>
-                            {editable && (
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<HolderOutlined />}
-                                title="拖拽排序"
-                                aria-label={`拖拽${label} ${index + 1}`}
-                                disabled={disabled}
-                                draggable={!disabled}
-                                onDragStart={(event) => {
-                                  event.dataTransfer.effectAllowed = 'move';
-                                  event.dataTransfer.setData('text/plain', component.key);
-                                  setDraggingKey(component.key);
-                                  setSelectedKey(component.key);
-                                }}
-                                onDragEnd={() => {
-                                  setDraggingKey(undefined);
-                                  setDragTarget(undefined);
-                                }}
-                              />
-                            )}
-                            <span className={styles.componentName}>
-                              {index + 1}. {label}
-                            </span>
-                            {editable && (
-                              <Space size={0}>
+                          {index + 1}. {diyComponentLabel(component.id)}
+                        </Button>
+                      ))
+                    ) : (
+                      <Typography.Text type="secondary">暂无组件</Typography.Text>
+                    )}
+                  </div>
+                </Card>
+                <div className={styles.canvas}>
+                  <div className={styles.canvasCaption}>
+                    375 px 小程序手机预览 · 点击选中组件{editable ? '，拖拽或上下移动排序' : ''}
+                  </div>
+                  <div className={styles.phone}>
+                    <div className={styles.phoneHeader}>{page.name}</div>
+                    <div className={styles.phoneBody}>
+                      {!document.components.length && (
+                        <Empty
+                          image={Empty.PRESENTED_IMAGE_SIMPLE}
+                          description={editable ? '从组件库添加第一个组件' : '当前草稿尚无组件'}
+                        />
+                      )}
+                      {document.components.map((component, index) => {
+                        const label = diyComponentLabel(component.id);
+                        return (
+                          <div
+                            key={component.key}
+                            data-diy-component={component.key}
+                            className={`${styles.component} ${selectedKey === component.key ? styles.selected : ''} ${dragTarget === component.key && draggingKey !== component.key ? styles.dragTarget : ''}`}
+                            role="group"
+                            aria-label={`画布组件 ${index + 1} ${label}`}
+                            tabIndex={0}
+                            onClick={() => {
+                              if (!busy) setSelectedKey(component.key);
+                            }}
+                            onKeyDown={(event) => {
+                              if (
+                                !busy &&
+                                event.currentTarget === event.target &&
+                                (event.key === 'Enter' || event.key === ' ')
+                              ) {
+                                event.preventDefault();
+                                setSelectedKey(component.key);
+                              }
+                            }}
+                            onDragOver={(event) => {
+                              if (!disabled && draggingKey) {
+                                event.preventDefault();
+                                event.dataTransfer.dropEffect = 'move';
+                                setDragTarget(component.key);
+                              }
+                            }}
+                            onDrop={(event) => {
+                              event.preventDefault();
+                              if (draggingKey && !disabled)
+                                change(
+                                  moveDiyComponent(document, draggingKey, component.key),
+                                  draggingKey,
+                                );
+                              setDraggingKey(undefined);
+                              setDragTarget(undefined);
+                            }}
+                          >
+                            <div className={styles.componentToolbar}>
+                              {editable && (
                                 <Button
                                   type="text"
                                   size="small"
-                                  icon={<ArrowUpOutlined />}
-                                  aria-label={`上移${label} ${index + 1}`}
-                                  disabled={disabled || index === 0}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    change(
-                                      moveDiyComponent(
-                                        document,
-                                        component.key,
-                                        document.components[index - 1].key,
-                                      ),
-                                      component.key,
-                                    );
-                                  }}
-                                />
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  icon={<ArrowDownOutlined />}
-                                  aria-label={`下移${label} ${index + 1}`}
-                                  disabled={disabled || index === document.components.length - 1}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    change(
-                                      moveDiyComponent(
-                                        document,
-                                        component.key,
-                                        document.components[index + 1].key,
-                                      ),
-                                      component.key,
-                                    );
-                                  }}
-                                />
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  icon={<CopyOutlined />}
-                                  aria-label={`复制${label} ${index + 1}`}
-                                  disabled={
-                                    disabled || document.components.length >= MAX_DIY_COMPONENTS
-                                  }
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    const next = copyDiyComponent(document, component.key);
-                                    change(next, next.components[index + 1]?.key);
-                                  }}
-                                />
-                                <Popconfirm
-                                  title="删除此组件？可撤销"
+                                  icon={<HolderOutlined />}
+                                  title="拖拽排序"
+                                  aria-label={`拖拽${label} ${index + 1}`}
                                   disabled={disabled}
-                                  onConfirm={() =>
-                                    change(removeDiyComponent(document, component.key))
-                                  }
-                                >
+                                  draggable={!disabled}
+                                  onDragStart={(event) => {
+                                    event.dataTransfer.effectAllowed = 'move';
+                                    event.dataTransfer.setData('text/plain', component.key);
+                                    setDraggingKey(component.key);
+                                    setSelectedKey(component.key);
+                                  }}
+                                  onDragEnd={() => {
+                                    setDraggingKey(undefined);
+                                    setDragTarget(undefined);
+                                  }}
+                                />
+                              )}
+                              <span className={styles.componentName}>
+                                {index + 1}. {label}
+                              </span>
+                              {editable && (
+                                <Space size={0}>
                                   <Button
                                     type="text"
                                     size="small"
-                                    danger
-                                    icon={<DeleteOutlined />}
-                                    aria-label={`删除${label} ${index + 1}`}
-                                    disabled={disabled}
-                                    onClick={(event) => event.stopPropagation()}
+                                    icon={<ArrowUpOutlined />}
+                                    aria-label={`上移${label} ${index + 1}`}
+                                    disabled={disabled || index === 0}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      change(
+                                        moveDiyComponent(
+                                          document,
+                                          component.key,
+                                          document.components[index - 1].key,
+                                        ),
+                                        component.key,
+                                      );
+                                    }}
                                   />
-                                </Popconfirm>
-                              </Space>
-                            )}
+                                  <Button
+                                    type="text"
+                                    size="small"
+                                    icon={<ArrowDownOutlined />}
+                                    aria-label={`下移${label} ${index + 1}`}
+                                    disabled={disabled || index === document.components.length - 1}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      change(
+                                        moveDiyComponent(
+                                          document,
+                                          component.key,
+                                          document.components[index + 1].key,
+                                        ),
+                                        component.key,
+                                      );
+                                    }}
+                                  />
+                                  <Button
+                                    type="text"
+                                    size="small"
+                                    icon={<CopyOutlined />}
+                                    aria-label={`复制${label} ${index + 1}`}
+                                    disabled={
+                                      disabled || document.components.length >= MAX_DIY_COMPONENTS
+                                    }
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      const next = copyDiyComponent(document, component.key);
+                                      change(next, next.components[index + 1]?.key);
+                                    }}
+                                  />
+                                  <Popconfirm
+                                    title="删除此组件？可撤销"
+                                    disabled={disabled}
+                                    onConfirm={() =>
+                                      change(removeDiyComponent(document, component.key))
+                                    }
+                                  >
+                                    <Button
+                                      type="text"
+                                      size="small"
+                                      danger
+                                      icon={<DeleteOutlined />}
+                                      aria-label={`删除${label} ${index + 1}`}
+                                      disabled={disabled}
+                                      onClick={(event) => event.stopPropagation()}
+                                    />
+                                  </Popconfirm>
+                                </Space>
+                              )}
+                            </div>
+                            <div className={styles.componentPreview}>
+                              <DiyComponentPreview component={component} />
+                            </div>
                           </div>
-                          <div className={styles.componentPreview}>
-                            <DiyComponentPreview component={component} />
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
+                <Card
+                  title={selected ? `属性 · ${diyComponentLabel(selected.id)}` : '组件属性'}
+                  size="small"
+                  className={styles.propertyPanel}
+                >
+                  <DraftImageContext.Provider value={images}>
+                    <DiyPropertyPanel
+                      key={selected?.key}
+                      component={selected}
+                      disabled={disabled}
+                      onUploadStart={() => {
+                        guard.markDirty();
+                        setUploading(true);
+                      }}
+                      onUploadEnd={(changed) => {
+                        setUploading(false);
+                        if (!changed && !dirty) guard.markSaved();
+                      }}
+                      onChange={(property: DiyRecord) =>
+                        selected && change(updateDiyProperty(document, selected.key, property))
+                      }
+                    />
+                  </DraftImageContext.Provider>
+                </Card>
               </div>
-              <Card
-                title={selected ? `属性 · ${diyComponentLabel(selected.id)}` : '组件属性'}
-                size="small"
-                className={styles.propertyPanel}
-              >
-                <DiyPropertyPanel
-                  key={selected?.key}
-                  component={selected}
-                  disabled={disabled}
-                  onUploadStart={() => {
-                    guard.markDirty();
-                    setUploading(true);
-                  }}
-                  onUploadEnd={(changed) => {
-                    setUploading(false);
-                    if (!changed && !dirty) guard.markSaved();
-                  }}
-                  onChange={(property: DiyRecord) =>
-                    selected && change(updateDiyProperty(document, selected.key, property))
-                  }
-                />
-              </Card>
-            </div>
+            )}
           </>
         )}
       </div>
@@ -535,15 +561,7 @@ export function DiyDesigner({ page, editable, onBack }: DiyDesignerProps) {
         <div className={styles.previewCanvas}>
           <div className={styles.phone}>
             <div className={styles.phoneHeader}>{page.name}</div>
-            <div className={styles.phoneBody}>
-              {document?.components.length ? (
-                document.components.map((component) => (
-                  <DiyComponentPreview key={component.key} component={component} />
-                ))
-              ) : (
-                <Empty description="当前草稿尚无组件" />
-              )}
-            </div>
+            <div className={styles.phoneBody}>{preview}</div>
           </div>
         </div>
       </Modal>

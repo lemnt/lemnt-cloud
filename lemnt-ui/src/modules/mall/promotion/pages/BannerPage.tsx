@@ -1,8 +1,11 @@
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { activityStatusTabs } from '../components/activityListPresentation';
 import { LIST_ACTION } from '@/shared/components/listActions';
+import { DiyLinkInput } from '../components/diy/DiyLinkInput';
+import { safeDiyLink, safeDiyImageUrl } from '../components/diy/diyDocument';
 import { useState } from 'react';
 import {
+  ProForm,
   ProFormText,
   ProFormTextArea,
   ProFormSelect,
@@ -32,10 +35,9 @@ export function BannerPage() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
-  const [filters, setFilters] = useAdminListState<Pick<BannerFilter, 'title' | 'status'>>(
-    'filters',
-    {},
-  );
+  const [filters, setFilters] = useAdminListState<
+    Pick<BannerFilter, 'title' | 'status' | 'position'>
+  >('filters', {});
   const [page, setPage] = useAdminListState('page', { pageNum: 1, pageSize: 20 });
   const [editor, setEditor] = useState<{ id: string | null; readOnly: boolean }>();
   const rows = useQuery({
@@ -92,7 +94,7 @@ export function BannerPage() {
               : undefined
           }
           description={`编号：${row.id}`}
-          image={row.picUrl}
+          image={safeDiyImageUrl(row.picUrl) ? row.picUrl : null}
         />
       ),
     },
@@ -102,7 +104,7 @@ export function BannerPage() {
       dataIndex: 'position',
       valueType: 'select',
       valueEnum: POSITIONS,
-      search: false,
+      initialValue: filters.position,
     },
     {
       title: '跳转链接',
@@ -200,6 +202,9 @@ export function BannerPage() {
           setFilters({
             title: typeof value.title === 'string' ? value.title : undefined,
             status: filters.status,
+            position: Object.hasOwn(POSITIONS, String(value.position))
+              ? (Number(value.position) as Banner['position'])
+              : undefined,
           });
           setPage({ ...page, pageNum: 1 });
         }}
@@ -306,15 +311,37 @@ export function BannerPage() {
             ) : (
               <>
                 <ProFormText name="title" label="标题" rules={[{ required: true }, { max: 100 }]} />
-                <ProFormText
+                <ProForm.Item
                   name="url"
                   label="跳转链接"
-                  rules={[{ required: true }, { max: 500 }]}
-                />
+                  dependencies={['status']}
+                  rules={[
+                    { required: true },
+                    { max: 500 },
+                    ({ getFieldValue }) => ({
+                      validator: (_, v) =>
+                        getFieldValue('status') === 1 || !v || safeDiyLink(v)
+                          ? Promise.resolve()
+                          : Promise.reject(Error('请选择小程序页面或填写 HTTPS 链接')),
+                    }),
+                  ]}
+                >
+                  <DiyLinkInput maxLength={500} disabled={save.isPending} />
+                </ProForm.Item>
                 <ProFormText
                   name="picUrl"
                   label="图片地址"
-                  rules={[{ required: true }, { max: 500 }]}
+                  dependencies={['status']}
+                  rules={[
+                    { required: true },
+                    { max: 500 },
+                    ({ getFieldValue }) => ({
+                      validator: (_, v) =>
+                        getFieldValue('status') === 1 || !v || safeDiyImageUrl(v)
+                          ? Promise.resolve()
+                          : Promise.reject(Error('请填写有效的 HTTPS 图片地址')),
+                    }),
+                  ]}
                 />
                 <ProFormSelect
                   name="position"
@@ -357,7 +384,15 @@ function BannerDetails({ value }: { value: Banner }) {
       items={[
         { key: 'title', label: '标题', children: value.title },
         { key: 'url', label: '跳转链接', children: value.url },
-        { key: 'pic', label: '图片', children: <Image src={value.picUrl} width={240} /> },
+        {
+          key: 'pic',
+          label: '图片',
+          children: safeDiyImageUrl(value.picUrl) ? (
+            <Image src={value.picUrl} width={240} />
+          ) : (
+            value.picUrl
+          ),
+        },
         { key: 'position', label: '位置', children: POSITIONS[value.position].text },
         { key: 'status', label: '状态', children: value.status === 0 ? '开启' : '关闭' },
         { key: 'sort', label: '排序', children: value.sort },

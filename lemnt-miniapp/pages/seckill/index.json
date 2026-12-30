@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "限时秒杀" }
+{
+  "navigationBarTitleText": "限时秒杀",
+  "usingComponents": {
+    "placement-banner": "/components/placement-banner/index"
+  }
+}

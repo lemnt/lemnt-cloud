@@ -149,7 +149,7 @@ export function DiyPageView() {
   const templates = useQuery({
     queryKey: [...DIY_KEY, 'templates', templateFilter],
     queryFn: () => api.getDiyTemplatePage(templateFilter),
-    enabled: listAllowed,
+    enabled: listAllowed && (!isPageView || !queryAllowed),
   });
   // 深链按真实模板编号定位。查询权限不足时不请求模板详情接口。
   const activeTemplate = useQuery({
@@ -330,7 +330,7 @@ export function DiyPageView() {
     },
   ];
 
-  const pageActions = (row: DiyPage, includePreview = true) => [
+  const pageActions = (row: DiyPage) => [
     queryAllowed && editAllowed && (
       <Button
         key="design"
@@ -338,15 +338,6 @@ export function DiyPageView() {
         onClick={() => navigate(DESIGNER + '?id=' + encodeURIComponent(row.id))}
       >
         装修
-      </Button>
-    ),
-    includePreview && queryAllowed && (
-      <Button
-        key="preview"
-        type="link"
-        onClick={() => navigate(DESIGNER + '?id=' + encodeURIComponent(row.id) + '&view=1')}
-      >
-        {LIST_ACTION.previewDraft}
       </Button>
     ),
     editAllowed && (
@@ -418,7 +409,7 @@ export function DiyPageView() {
       valueType: 'option',
       fixed: 'right',
       width: 160,
-      render: (_, row) => pageActions(row, false),
+      render: (_, row) => pageActions(row),
     },
   ];
 
@@ -747,10 +738,7 @@ export function DiyPageView() {
                               <AdminStateTag>自定义页</AdminStateTag>
                             )}
                           </div>
-                          <Typography.Text
-                            type="secondary"
-                            ellipsis={{ tooltip: row.remark || row.id }}
-                          >
+                          <Typography.Text type="secondary" ellipsis={{ tooltip: row.id }}>
                             编号：{row.id}
                           </Typography.Text>
                           {row.remark && (

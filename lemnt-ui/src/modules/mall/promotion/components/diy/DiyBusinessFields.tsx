@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Input, Pagination, Select, Space, Typography } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { getCategoryList, getSpuList } from '@/modules/mall/catalog/api/catalogApi';
-import { getCouponTemplates } from '@/modules/mall/checkout/api/checkoutApi';
+import { getCouponTemplatePage } from '@/modules/mall/checkout/api/checkoutApi';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getSeckillActivityPage } from '../../api/seckillApi';
 import { getCombinationActivityPage } from '../../api/combinationApi';
@@ -32,12 +32,12 @@ const MAX_SELECTION = 20;
 const SOURCES = {
   ProductList: { label: '商品', permission: 'product:spu:list', paged: true },
   CategoryGrid: { label: '分类', permission: 'product:category:list', paged: false },
-  CouponList: { label: '优惠券模板', permission: 'mall:coupon-template:list', paged: false },
+  CouponList: { label: '优惠券模板', permission: 'mall:coupon-template:list', paged: true },
   SeckillList: { label: '秒杀活动', permission: 'mall:promotion:list', paged: true },
   CombinationList: { label: '拼团活动', permission: 'mall:promotion:list', paged: true },
 } as const;
 
-async function getBusinessPage(
+export async function getBusinessPage(
   type: DiyBusinessComponentType,
   keyword: string,
   pageNum: number,
@@ -53,8 +53,13 @@ async function getBusinessPage(
       return { records, total: records.length };
     }
     case 'CouponList': {
-      const records = (await getCouponTemplates()).filter((row) => row.enabled);
-      return { records, total: records.length };
+      return getCouponTemplatePage({
+        pageNum,
+        pageSize: PAGE_SIZE,
+        keyword: keyword || undefined,
+        enabled: true,
+        takeType: 'USER',
+      });
     }
     case 'SeckillList':
       return getSeckillActivityPage({ ...params, status: 0 });

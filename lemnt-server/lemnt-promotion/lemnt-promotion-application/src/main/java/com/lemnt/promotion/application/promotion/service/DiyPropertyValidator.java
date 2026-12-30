@@ -235,13 +235,13 @@ public final class DiyPropertyValidator {
         }
     }
 
-    private static boolean publishedHttps(String value) {
+    static boolean publishedHttps(String value) {
         return PUBLISHED_HTTPS.matcher(value).matches()
                 && safeHttp(value)
                 && URI.create(value).getHost() != null;
     }
 
-    private static boolean publishedMiniappLink(String value) {
+    static boolean publishedMiniappLink(String value) {
         var match = MINIAPP_LINK.matcher(value);
         if (!match.matches()
                 || !ALLOWED_PAGES.contains(match.group(1))

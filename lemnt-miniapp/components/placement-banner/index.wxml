@@ -1,0 +1,5 @@
+<swiper wx:if="{{rows.length}}" class="placement" circular="{{rows.length > 1}}" autoplay="{{rows.length > 1}}" indicator-dots="{{rows.length > 1}}">
+  <swiper-item wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open" aria-label="{{item.title}}">
+    <image src="{{item.picUrl}}" mode="aspectFill" />
+  </swiper-item>
+</swiper>

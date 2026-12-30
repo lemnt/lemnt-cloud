@@ -1,5 +1,6 @@
 <page-meta page-style="{{themeStyle}}"/>
 <view class="container">
+  <placement-banner wx:if="{{ready && type}}" position="{{type === 'REWARD' ? 5 : 4}}"/>
   <view class="hero promo">
     <view class="hero-label">活动规则</view>
     <view class="title">{{detail.name || (type === 'REWARD' ? '满减送' : '限时折扣')}}</view>
