@@ -30,5 +30,6 @@ public record CombinationRecordRes(
         @Schema(description = "是否虚拟成团") Boolean virtualGroup,
         @Schema(description = "过期时间") LocalDateTime expireTime,
         @Schema(description = "开始时间") LocalDateTime startTime,
-        @Schema(description = "结束时间") LocalDateTime endTime)
+        @Schema(description = "结束时间") LocalDateTime endTime,
+        @Schema(description = "失败团真实售后进度") String refundProgress)
         implements Serializable {}

@@ -86,7 +86,7 @@ public final class AppCombinationConverter {
         return new AppCombinationRecordDetailRes(
                 record(dto.headRecord()),
                 dto.memberRecords().stream().map(AppCombinationConverter::record).toList(),
-                dto.orderId());
+                dto.orderId(), dto.refundProgress());
     }
 
     public static AppCombinationSummaryRes summary(CombinationSummaryDTO dto) {

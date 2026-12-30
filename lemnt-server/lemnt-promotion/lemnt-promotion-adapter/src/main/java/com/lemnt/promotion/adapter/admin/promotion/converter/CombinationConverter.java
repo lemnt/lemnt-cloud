@@ -126,6 +126,6 @@ public final class CombinationConverter {
                 dto.virtualGroup(),
                 dto.expireTime(),
                 dto.startTime(),
-                dto.endTime());
+                dto.endTime(), dto.refundProgress());
     }
 }

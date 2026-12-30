@@ -194,6 +194,18 @@ export function CombinationActivityPage() {
   );
 }
 
+const refundProgressLabels: Record<string, string> = {
+  PENDING: '待处理',
+  NEXT_LINE: '处理中',
+  WAIT_ORDER: '核对订单中',
+  DELIVERY_UNCONFIRMED: '待重试',
+  WAIT_APPROVAL: '待商家审核',
+  WAIT_FUNDS: '待退款确认',
+  WAIT_EFFECTS: '待权益返还',
+  REVIEW: '需人工核对',
+  DONE: '退款及权益已确认',
+};
+
 /** 拼团记录只读查询。 */
 export function CombinationRecordPage() {
   const { can } = usePermission();
@@ -303,6 +315,13 @@ export function CombinationRecordPage() {
         1: { text: '成功', status: 'Success' },
         2: { text: '失败', status: 'Error' },
       },
+    },
+    {
+      title: '失败团售后',
+      dataIndex: 'refundProgress',
+      search: false,
+      width: 122,
+      render: (_, row) => refundProgressLabels[row.refundProgress ?? ''] ?? '—',
     },
     { title: '到期时间', dataIndex: 'expireTime', search: false, width: 172 },
     { title: '活动编号', dataIndex: 'activityId', width: 164 },

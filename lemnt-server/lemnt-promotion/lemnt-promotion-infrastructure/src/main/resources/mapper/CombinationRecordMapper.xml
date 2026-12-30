@@ -2,6 +2,19 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lemnt.promotion.infrastructure.promotion.mapper.CombinationRecordMapper">
 
+    <insert id="enqueueExpired">
+        INSERT INTO promotion_failed_group_refund_task(record_id,head_id,activity_id,member_id,order_id)
+        VALUES(#{recordId},#{headId},#{activityId},#{memberId},#{orderId})
+    </insert>
+    <select id="refundStates" resultType="com.lemnt.promotion.infrastructure.promotion.mapper.CombinationRecordMapper$RefundState">
+        SELECT record_id, IF(state='DONE','DONE',IF(state='REVIEW','REVIEW',COALESCE(last_result,'PENDING'))) AS state
+        FROM promotion_failed_group_refund_task WHERE record_id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </select>
+    <select id="refundState" resultType="string">
+        SELECT IF(state='DONE','DONE',IF(state='REVIEW','REVIEW',COALESCE(last_result,'PENDING')))
+        FROM promotion_failed_group_refund_task WHERE record_id=#{recordId} AND member_id=#{memberId}
+    </select>
     <select id="lockById" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.CombinationRecordDO"
             flushCache="true" useCache="false">
         SELECT * FROM promotion_combination_record WHERE id=#{id} FOR UPDATE

@@ -26,6 +26,7 @@ public class CombinationExpireScheduler {
             }
         } catch (RuntimeException exception) {
             log.error("拼团过期处理失败", exception);
+            throw exception;
         }
     }
 }

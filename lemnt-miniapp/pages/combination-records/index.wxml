@@ -9,6 +9,7 @@
         <view class="subtitle">{{detail.head.spuName}}</view>
         <view>{{'团长：' + (detail.head.nickname || '会员')}} · {{detail.head.userCount}}/{{detail.head.userSize}} 人 {{detail.head.status === 1 && detail.head.virtualGroup ? "· 到期自动成团" : ""}}</view>
         <view class="description">状态：{{detail.head.status === 1 ? '拼团成功' : detail.head.status === 2 ? '拼团失败' : '进行中'}}</view>
+        <view wx:if="{{detail.refundProgress}}" class="description">我的售后：{{detail.refundProgress}}</view>
         <view wx:if="{{detail.orderId}}" class="description">我的订单编号 {{detail.orderId}}</view>
       </view>
       <view wx:for="{{detail.members}}" wx:key="id" class="card">

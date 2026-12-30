@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.promotion.infrastructure.promotion.mapper.FailedGroupTaskMapper">
+    <sql id="duePredicate">state IN ('PENDING','LEASED','WAITING') AND next_attempt_at &lt;= CURRENT_TIMESTAMP(3)</sql>
+    <select id="due" resultType="long">SELECT record_id FROM promotion_failed_group_refund_task WHERE <include refid="duePredicate"/>
+        ORDER BY next_attempt_at, record_id LIMIT 32</select>
+    <update id="claim">
+        UPDATE promotion_failed_group_refund_task SET state='LEASED',lease_token=#{lease},
+          next_attempt_at=DATE_ADD(CURRENT_TIMESTAMP(3),INTERVAL 90 SECOND)
+        WHERE record_id=#{recordId} AND <include refid="duePredicate"/>
+    </update>
+    <select id="verify" resultType="com.lemnt.promotion.domain.promotion.model.FailedGroupProof" useCache="false" flushCache="true">
+        SELECT t.record_id,t.activity_id,t.member_id,t.order_id,r.sku_id,r.count AS quantity
+        FROM promotion_failed_group_refund_task t JOIN promotion_combination_record r ON r.id=t.record_id
+        JOIN promotion_combination_record h ON h.id=t.head_id AND h.id=IF(r.head_id=0,r.id,r.head_id)
+        WHERE t.record_id=#{recordId} AND t.state='LEASED' AND t.lease_token=#{lease}
+          AND t.next_attempt_at&gt;CURRENT_TIMESTAMP(3) AND r.activity_id=t.activity_id
+          AND r.order_id=t.order_id AND r.user_id=t.member_id AND r.status=2 AND r.user_count&gt;0
+          AND r.virtual_group=FALSE AND r.sku_id&gt;0 AND r.count&gt;0 AND r.end_time IS NOT NULL
+          AND h.activity_id=t.activity_id AND h.head_id=0 AND h.status=2 AND h.user_count&gt;0
+          AND h.user_id&gt;0 AND h.order_id&gt;0 AND h.virtual_group=FALSE AND h.end_time=r.end_time
+          AND h.end_time&gt;=h.expire_time AND h.user_count&lt;h.user_size
+    </select>
+    <update id="finish">
+        UPDATE promotion_failed_group_refund_task SET state=#{state},lease_token=NULL,last_result=#{result},failure_count=0,
+          next_attempt_at=TIMESTAMPADD(SECOND,#{delay},CURRENT_TIMESTAMP(3))
+        WHERE record_id=#{recordId} AND state='LEASED' AND lease_token=#{lease} AND next_attempt_at&gt;CURRENT_TIMESTAMP(3)
+    </update>
+    <update id="failed">
+        UPDATE promotion_failed_group_refund_task SET state=IF(failure_count&gt;=11,'REVIEW','WAITING'),
+          lease_token=NULL,last_result='DELIVERY_UNCONFIRMED',
+          next_attempt_at=TIMESTAMPADD(SECOND,LEAST(1800,30*POW(2,LEAST(6,failure_count))),CURRENT_TIMESTAMP(3)),
+          failure_count=failure_count+1
+        WHERE record_id=#{recordId} AND state='LEASED' AND lease_token=#{lease} AND next_attempt_at&gt;CURRENT_TIMESTAMP(3)
+    </update>
+</mapper>

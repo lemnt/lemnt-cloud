@@ -15,6 +15,15 @@ public class CombinationExpireCmdExe {
     private final CombinationRecordService service;
 
     public int execute() {
-        return service.expire();
+        int handled = 0, failures = 0;
+        for (var head : service.expiredCandidates()) {
+            try {
+                if (service.expireHead(head)) handled++;
+            } catch (RuntimeException error) {
+                failures++;
+            }
+        }
+        if (failures > 0) throw new IllegalStateException("有 " + failures + " 个到期团需核对或重试");
+        return handled;
     }
 }

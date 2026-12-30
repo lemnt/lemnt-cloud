@@ -15,6 +15,12 @@ public interface CombinationRecordGateway {
 
     boolean combinationFulfillable(Long memberId, Long activityId, Long orderId, Long recordId);
 
+    void enqueueExpired(CombinationRecord participant, Long headId);
+
+    java.util.Map<Long,String> refundStates(java.util.Set<Long> recordIds);
+
+    String refundState(Long recordId, Long memberId);
+
     CombinationRecord find(Long id);
 
     CombinationRecord participation(Long memberId, Long activityId, Long orderId);

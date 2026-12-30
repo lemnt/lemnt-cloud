@@ -27,3 +27,9 @@ dubbo:
     name: ${spring.application.name}-provider
   registry:
     address: nacos://@nacos.host.default@:${NACOS_PORT:8848}?namespace=@profile.active@&group=DEFAULT_GROUP&username=@nacos.username.default@&password=@nacos.password.default@
+
+lemnt:
+  trade:
+    failed-group:
+      # 默认只登记待审售后。自动审批及原路退款须先获得商家明确授权。
+      auto-refund: ${FAILED_GROUP_AUTO_REFUND:false}

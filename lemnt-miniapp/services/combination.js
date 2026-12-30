@@ -95,6 +95,21 @@ function record(v) {
     expireTime: text(v.expireTime),
   };
 }
+// 未核实的旧单不显示进度，不以拼团失败推断退款已到账。
+function refundProgress(value) {
+  const labels = new Map([
+    ['PENDING', '等待处理售后'],
+    ['WAIT_ORDER', '核对订单中'],
+    ['NEXT_LINE', '售后处理中'],
+    ['DELIVERY_UNCONFIRMED', '售后处理中'],
+    ['WAIT_APPROVAL', '已申请售后，待商家审核'],
+    ['WAIT_FUNDS', '原路退款待确认'],
+    ['WAIT_EFFECTS', '已退商品的权益返还处理中'],
+    ['REVIEW', '待人工核对，可联系商家'],
+    ['DONE', '退款及权益返还已确认'],
+  ]);
+  return labels.get(value) || '';
+}
 const orderRules = require('./promotionOrder');
 function createCombinationClient({ request, baseUrl, getMemberToken, ready = false }) {
   async function call(path, data, auth = false, method = 'GET') {
@@ -155,6 +170,7 @@ function createCombinationClient({ request, baseUrl, getMemberToken, ready = fal
         head: record(r.data.headRecord),
         members: list(r.data.memberRecords, record),
         orderId: r.data.orderId == null ? null : id(r.data.orderId),
+        refundProgress: r.data.orderId == null ? '' : refundProgress(r.data.refundProgress),
       };
     },
     order: async (p) => {
