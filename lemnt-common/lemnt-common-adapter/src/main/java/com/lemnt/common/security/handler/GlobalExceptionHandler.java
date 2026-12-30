@@ -166,7 +166,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public Object handleHttpMessageNotReadable(
         HttpMessageNotReadableException e, HttpServletRequest request) {
-        log.warn("请求体不可读 uri={}, message={}", request.getRequestURI(), e.getMessage());
+        // JSON 解析异常文本可能包含被拒绝的原始输入；只记录路径。
+        log.warn("请求体不可读 uri={}", request.getRequestURI());
         return respond(
             request, HttpStatus.BAD_REQUEST.value(), "BAD_REQUEST", "请求体错误", "请求体缺失或格式不正确");
     }
@@ -213,9 +214,8 @@ public class GlobalExceptionHandler {
         FieldError error = e.getFieldError();
         String message = Objects.nonNull(error) ? error.getDefaultMessage() : "参数绑定异常";
         log.error(
-            "参数绑定异常: field={}, rejectedValue={}, message={}",
+            "参数绑定异常: field={}, message={}",
             Objects.nonNull(error) ? error.getField() : null,
-            Objects.nonNull(error) ? error.getRejectedValue() : null,
             message);
         return validationProblem(request, message, e.getFieldErrors());
     }
@@ -229,9 +229,8 @@ public class GlobalExceptionHandler {
         FieldError error = e.getBindingResult().getFieldError();
         String message = Objects.nonNull(error) ? error.getDefaultMessage() : "参数校验失败";
         log.error(
-            "参数校验失败: field={}, rejectedValue={}, message={}",
+            "参数校验失败: field={}, message={}",
             Objects.nonNull(error) ? error.getField() : null,
-            Objects.nonNull(error) ? error.getRejectedValue() : null,
             message);
         return validationProblem(request, message, e.getBindingResult().getFieldErrors());
     }

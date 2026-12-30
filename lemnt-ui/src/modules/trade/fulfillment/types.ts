@@ -10,6 +10,9 @@ export interface OrderListFilter {
   from?: string;
   to?: string;
   trackingNo?: string;
+  deliveryType?: 1 | 2;
+  receiverName?: string;
+  receiverMobile?: string;
 }
 export interface AfterSaleFilter {
   orderNo?: string;

@@ -27,30 +27,52 @@ import type {
   ShipmentRequest,
 } from '../types';
 const orderPath = (no: string) => `/trade/admin/orders/${encodeURIComponent(no)}`;
+/** 收件快照只进只读请求体，普通筛选仍用原 GET。 */
+function orderRead(path: '' | '/summary' | '/status-counts', query: OrderListFilter | PageQuery) {
+  const { receiverName, receiverMobile, ...filter } = query;
+  if (receiverName || receiverMobile)
+    return request<unknown>({
+      url: '/trade/admin/orders/contact-search' + path,
+      method: 'POST',
+      data: { filter, receiverName, receiverMobile },
+    });
+  return request<unknown>({ url: '/trade/admin/orders' + path, params: filter });
+}
 export async function getOrders(params: PageQuery) {
-  return decodePage(await request<unknown>({ url: '/trade/admin/orders', params }), decodeOrder);
+  return decodePage(await orderRead('', params), decodeOrder);
 }
 /** 汇总与列表共用筛选字段，不包含分页。保留单号旧调用。 */
 export function orderStatisticsFilter(query: OrderListFilter): OrderListFilter {
-  const { orderNo, status, memberId, from, to, trackingNo } = query;
+  const {
+    orderNo,
+    status,
+    memberId,
+    from,
+    to,
+    trackingNo,
+    deliveryType,
+    receiverName,
+    receiverMobile,
+  } = query;
   return {
     ...(orderNo?.trim() ? { orderNo: orderNo.trim() } : {}),
     ...(status ? { status } : {}),
     ...(memberId ? { memberId } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
+    ...(deliveryType ? { deliveryType } : {}),
+    ...(receiverName?.trim() ? { receiverName: receiverName.trim() } : {}),
+    ...(receiverMobile?.trim() ? { receiverMobile: receiverMobile.trim() } : {}),
     ...(trackingNo?.trim() ? { trackingNo: trackingNo.trim() } : {}),
   };
 }
 export async function getOrderStatistics(filter?: string | OrderListFilter) {
   return decodeOrderStatistics(
     (
-      await request<unknown>({
-        url: '/trade/admin/orders/summary',
-        params: orderStatisticsFilter(
-          typeof filter === 'string' ? { orderNo: filter } : (filter ?? {}),
-        ),
-      })
+      await orderRead(
+        '/summary',
+        orderStatisticsFilter(typeof filter === 'string' ? { orderNo: filter } : (filter ?? {})),
+      )
     ).data,
   );
 }
@@ -60,12 +82,7 @@ export function orderStatusCountsFilter(query: OrderListFilter): OrderListFilter
 }
 export async function getOrderStatusCounts(query: OrderListFilter) {
   return decodeOrderStatusCounts(
-    (
-      await request<unknown>({
-        url: '/trade/admin/orders/status-counts',
-        params: orderStatusCountsFilter(query),
-      })
-    ).data,
+    (await orderRead('/status-counts', orderStatusCountsFilter(query))).data,
   );
 }
 /** 待办汇总独立于当前列表筛选。 */

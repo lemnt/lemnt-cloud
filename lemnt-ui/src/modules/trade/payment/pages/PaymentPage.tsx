@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { findComponentPath } from '@/layouts/navigationDomains';
+import { useSession } from '@/stores/userStore';
 import { BusinessTable as Table } from '@/shared/components/BusinessTable';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import {
@@ -32,6 +35,14 @@ function TransactionPage({ refund }: { refund: boolean }) {
   const prefix = refund ? 'trade:payment-refund' : 'trade:payment';
   const title = refund ? '支付退单' : '支付单';
   const states = refund ? refundStates : paymentStates;
+  const menus = useSession((s) => s.menus);
+  const menuPath = can(refund ? 'trade:payment:list' : 'trade:payment-refund:list')
+    ? findComponentPath(menus, refund ? 'trade/payment/index' : 'trade/payment-refund/index')
+    : undefined;
+  const otherPath =
+    menuPath?.startsWith('/') && !menuPath.startsWith('//') && !menuPath.includes('\\')
+      ? menuPath
+      : undefined;
   const [filters, setFilters] = useAdminListState<
     Omit<PaymentFilter & RefundFilter, 'pageNum' | 'pageSize'>
   >('filters', {});
@@ -51,7 +62,8 @@ function TransactionPage({ refund }: { refund: boolean }) {
             title: '退款交易号',
             width: 205,
             dataIndex: 'refundNo',
-            search: false,
+            order: 4,
+            fieldProps: { maxLength: 40 },
             render: (_: unknown, row: PaymentRecord | RefundRecord) =>
               'refundNo' in row ? (
                 <BusinessDetailLink target="paymentRefund" value={row.refundNo} />
@@ -83,11 +95,11 @@ function TransactionPage({ refund }: { refund: boolean }) {
       render: (_, row) => <BusinessDetailLink target="payment" value={row.paymentNo} />,
     },
     {
-      title: '订单号',
+      title: refund ? '原业务订单号' : '订单号',
       width: 198,
       dataIndex: 'orderNo',
       order: 2,
-      search: !refund,
+      fieldProps: { maxLength: 40 },
       render: (_, row) => (
         <BusinessDetailLink target={paymentOrderTarget(row.orderNo)} value={row.orderNo} />
       ),
@@ -97,18 +109,19 @@ function TransactionPage({ refund }: { refund: boolean }) {
       width: 110,
       dataIndex: 'channel',
       valueType: 'select',
-      search: !refund,
+      search: true,
       valueEnum: { ALIPAY: '支付宝', WECHAT: '微信支付', WALLET: '钱包余额', SANDBOX: '沙箱' },
     },
     {
       title: refund ? '退款金额（元）' : '支付金额（元）',
       width: 130,
       dataIndex: 'amount',
+      align: 'right',
       search: false,
     },
     { title: '状态', width: 118, dataIndex: 'status', search: false, valueEnum: states },
     {
-      title: '渠道交易号',
+      title: refund ? '渠道退款号' : '渠道交易号',
       key: 'channelTradeNo',
       width: 190,
       search: false,
@@ -139,6 +152,13 @@ function TransactionPage({ refund }: { refund: boolean }) {
         rememberContext="main"
         options={{ reload: false }}
         toolBarRender={() => [
+          ...(otherPath
+            ? [
+                <Link key="switch" to={otherPath}>
+                  {refund ? '查看支付单' : '查看支付退单'}
+                </Link>,
+              ]
+            : []),
           ...(canViewTrend
             ? [
                 <Button key="trend" onClick={() => setTrendOpen(true)}>
@@ -159,6 +179,7 @@ function TransactionPage({ refund }: { refund: boolean }) {
           setFilters({
             paymentNo: typeof v.paymentNo === 'string' ? v.paymentNo : undefined,
             orderNo: typeof v.orderNo === 'string' ? v.orderNo : undefined,
+            refundNo: typeof v.refundNo === 'string' ? v.refundNo : undefined,
             afterSaleNo: typeof v.afterSaleNo === 'string' ? v.afterSaleNo : undefined,
             status: filters.status,
             channel: typeof v.channel === 'string' ? v.channel : undefined,

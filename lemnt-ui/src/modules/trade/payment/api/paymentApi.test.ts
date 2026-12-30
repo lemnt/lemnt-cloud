@@ -66,13 +66,24 @@ it('支付退单按售后单和支付单筛选，状态不跨用支付单枚举�
         status: 'WAITING',
         pageNum: 1,
         pageSize: 20,
-        ...{ orderNo: 'ignored', channel: 'ignored' },
+        orderNo: ' ORDER1 ',
+        channel: 'WECHAT',
+        refundNo: ' PR1 ',
       })
     ).records[0],
   ).toEqual(refund);
   expect(mockedRequest).toHaveBeenLastCalledWith({
     url: '/trade/admin/payment-refunds',
-    params: { afterSaleNo: 'AS1', paymentNo: 'PAY1', status: 'WAITING', pageNum: 1, pageSize: 20 },
+    params: {
+      afterSaleNo: 'AS1',
+      paymentNo: 'PAY1',
+      status: 'WAITING',
+      refundNo: 'PR1',
+      orderNo: 'ORDER1',
+      channel: 'WECHAT',
+      pageNum: 1,
+      pageSize: 20,
+    },
   });
   mockedRequest.mockResolvedValueOnce({ data: refund });
   expect(await api.getRefund('PR1')).toEqual(refund);
@@ -94,4 +105,19 @@ it('到账趋势使用指定日期且保留账务精度', async () => {
   expect(mockedRequest).toHaveBeenLastCalledWith({ url: '/trade/admin/payments/trend', params });
   mockedRequest.mockResolvedValueOnce({ data: [{ ...days[0], recharged: 12.34 }] });
   await expect(api.getPaymentTrend(params)).rejects.toThrow('文本');
+});
+
+it('关联详情不可将另一笔资金交易当作目标单据展示', async () => {
+  mockedRequest.mockResolvedValueOnce({ data: { ...payment, paymentNo: 'OTHER' } });
+  await expect(api.getPayment('PAY1')).rejects.toThrow('不匹配');
+  mockedRequest.mockResolvedValueOnce({ data: { ...refund, refundNo: 'OTHER' } });
+  await expect(api.getRefund('PR1')).rejects.toThrow('不匹配');
+});
+
+it('历史退款未关联支付尝试时不应让整页解码失败或伪造支付号', async () => {
+  mockedRequest.mockResolvedValueOnce({ rows: [{ ...refund, paymentNo: null }], total: 1 });
+  const page = await api.getRefunds({ pageNum: 1, pageSize: 20 });
+  expect(page.records[0].paymentNo).toBeNull();
+  mockedRequest.mockResolvedValueOnce({ data: { ...refund, paymentNo: null } });
+  expect((await api.getRefund(refund.refundNo)).paymentNo).toBeNull();
 });

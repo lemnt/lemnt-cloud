@@ -4,6 +4,7 @@ import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.order.adapter.admin.fulfillment.converter.FulfillmentReqConverter;
 import com.lemnt.order.adapter.admin.fulfillment.converter.FulfillmentResConverter;
+import com.lemnt.order.adapter.admin.fulfillment.req.OrderContactSearchReq;
 import com.lemnt.order.adapter.admin.fulfillment.req.OrderPageReq;
 import com.lemnt.order.adapter.admin.fulfillment.res.AdminOrderStatusCountsRes;
 import com.lemnt.order.adapter.admin.fulfillment.res.OrderDetailRes;
@@ -12,6 +13,7 @@ import com.lemnt.order.adapter.admin.promotion.converter.OrderPromotionResConver
 import com.lemnt.order.adapter.admin.promotion.res.OrderPromotionDetailRes;
 import com.lemnt.order.application.fulfillment.executor.OrderDetailQueryExe;
 import com.lemnt.order.application.fulfillment.executor.OrderPageQueryExe;
+import com.lemnt.order.application.fulfillment.qry.OrderPageQry;
 import com.lemnt.order.application.promotion.executor.OrderPromotionDetailQueryExe;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +36,21 @@ public class FulfillmentOrderController {
     @Operation(summary = "分页查询订单，不含收件人信息")
     @RequiresPermissions("trade:fulfillment:list")
     public R<OrderSummaryRes> page(@Valid @ModelAttribute OrderPageReq req) {
-        var page = orderPageQueryExe.execute(FulfillmentReqConverter.orders(req));
+        return pageResult(FulfillmentReqConverter.orders(req));
+    }
+
+    @PostMapping("/contact-search")
+    @Operation(summary = "按收件快照精确查单：只读，不回显联系人")
+    @RequiresPermissions({"trade:fulfillment:list", "trade:fulfillment:query"})
+    public R<OrderSummaryRes> contactPage(@Valid @RequestBody OrderContactSearchReq req) {
+        req.requireContact();
+        return pageResult(
+                FulfillmentReqConverter.orders(
+                        req.filter(), req.receiverName(), req.receiverMobile()));
+    }
+
+    private R<OrderSummaryRes> pageResult(OrderPageQry query) {
+        var page = orderPageQueryExe.execute(query);
         return R.page(
                 page.records().stream().map(FulfillmentResConverter::summary).toList(),
                 page.total());
@@ -44,7 +60,22 @@ public class FulfillmentOrderController {
     @Operation(summary = "订单状态分组计数（忽略选中状态，保留其它列表筛选）")
     @RequiresPermissions("trade:fulfillment:list")
     public R<AdminOrderStatusCountsRes> statusCounts(@Valid @ModelAttribute OrderPageReq req) {
-        var value = orderPageQueryExe.statusCounts(FulfillmentReqConverter.orders(req));
+        return countsResult(FulfillmentReqConverter.orders(req));
+    }
+
+    @PostMapping("/contact-search/status-counts")
+    @Operation(summary = "收件快照条件的状态分组")
+    @RequiresPermissions({"trade:fulfillment:list", "trade:fulfillment:query"})
+    public R<AdminOrderStatusCountsRes> contactCounts(
+            @Valid @RequestBody OrderContactSearchReq req) {
+        req.requireContact();
+        return countsResult(
+                FulfillmentReqConverter.orders(
+                        req.filter(), req.receiverName(), req.receiverMobile()));
+    }
+
+    private R<AdminOrderStatusCountsRes> countsResult(OrderPageQry query) {
+        var value = orderPageQueryExe.statusCounts(query);
         return R.ok(new AdminOrderStatusCountsRes(value.total(), value.counts()));
     }
 

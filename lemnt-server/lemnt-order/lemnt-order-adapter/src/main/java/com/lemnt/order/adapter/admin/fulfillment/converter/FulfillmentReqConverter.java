@@ -26,6 +26,10 @@ public final class FulfillmentReqConverter {
 
     /** 查询订单。 */
     public static OrderPageQry orders(OrderPageReq r) {
+        return orders(r, null, null);
+    }
+
+    public static OrderPageQry orders(OrderPageReq r, String receiverName, String receiverMobile) {
         return new OrderPageQry(
                 r.orderNo(),
                 r.status(),
@@ -34,6 +38,9 @@ public final class FulfillmentReqConverter {
                 r.to(),
                 r.pageNum() == null ? 1 : r.pageNum(),
                 r.pageSize() == null ? 20 : r.pageSize(),
-                r.trackingNo());
+                r.trackingNo(),
+                r.deliveryType(),
+                receiverName,
+                receiverMobile);
     }
 }

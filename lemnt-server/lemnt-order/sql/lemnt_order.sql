@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS order_info (
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY(id),
     KEY idx_order_tracking(tracking_no),
+    KEY idx_order_receiver_name_created(receiver_name,create_time),
+    KEY idx_order_receiver_mobile_created(receiver_mobile,create_time),
     KEY idx_order_pending_receipt(receive_time,shipped_at),
     UNIQUE KEY uk_trade_order_no(order_no),
     KEY idx_trade_order_member_created(member_id,create_time),

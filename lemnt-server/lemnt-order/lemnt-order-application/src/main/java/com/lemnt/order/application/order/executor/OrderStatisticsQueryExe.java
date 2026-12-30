@@ -39,7 +39,10 @@ public class OrderStatisticsQueryExe {
                         query.to(),
                         0,
                         1,
-                        query.trackingNo());
+                        query.trackingNo(),
+                        query.deliveryType(),
+                        query.receiverName(),
+                        query.receiverMobile());
         var ordered = orders.totalFiltered(filter);
         return new OrderStatisticsDTO(ordered.orderCount(), ordered.orderPayPrice());
     }

@@ -94,13 +94,16 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
     @Override
     public void save(PaymentRefund refund) {
         var payment = payments.findByPaymentNo(refund.paymentNo());
-        var config = channels.listAll().stream()
-                .filter(channel -> channel.code().equals(payment.channel()))
-                .findFirst().orElse(null);
+        var config =
+                channels.listAll().stream()
+                        .filter(channel -> channel.code().equals(payment.channel()))
+                        .findFirst()
+                        .orElse(null);
         var row = PaymentRefundConverter.toDO(refund);
-        row.setNotifyUrl(payment.refundNotifySnapshot()
-                ? payment.refundNotifyUrl()
-                : (config == null ? null : config.refundNotifyUrl()));
+        row.setNotifyUrl(
+                payment.refundNotifySnapshot()
+                        ? payment.refundNotifyUrl()
+                        : (config == null ? null : config.refundNotifyUrl()));
         mapper.insert(row);
     }
 
@@ -116,7 +119,9 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
                 || previous.amount().compareTo(next.amount()) != 0
                 || previous.channelRefundNo() == null
                 || previous.channelRefundNo().isBlank()
-                || mapper.supersedeFailed(previous.refundNo(), next.refundNo(), previous.channelRefundNo()) != 1) {
+                || mapper.supersedeFailed(
+                                previous.refundNo(), next.refundNo(), previous.channelRefundNo())
+                        != 1) {
             throw new IllegalStateException("原充值退款重试状态冲突");
         }
         var row = PaymentRefundConverter.toDO(next);
@@ -136,6 +141,18 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
                 mapper.selectPage(
                         new Page<>(filter.pageNum(), filter.pageSize()),
                         Wrappers.lambdaQuery(PaymentRefundDO.class)
+                                .eq(
+                                        filter.refundNo() != null,
+                                        PaymentRefundDO::getRefundNo,
+                                        filter.refundNo())
+                                .eq(
+                                        filter.orderNo() != null,
+                                        PaymentRefundDO::getOrderNo,
+                                        filter.orderNo())
+                                .eq(
+                                        filter.channel() != null,
+                                        PaymentRefundDO::getChannel,
+                                        filter.channel())
                                 .eq(
                                         filter.afterSaleNo() != null,
                                         PaymentRefundDO::getAfterSaleNo,

@@ -397,3 +397,31 @@ it('拒绝错误的售后状态计数和订单专属状态', async () => {
     await expect(getAfterSaleStatusCounts()).rejects.toThrow();
   }
 });
+
+it('收件快照只进请求体，三个端点保留同口径并区分页码和状态', async () => {
+  const { getOrderStatusCounts } = await import('./fulfillmentApi');
+  const contact = { receiverName: '测试收件人', receiverMobile: '10000' };
+  const filter = { orderNo: 'TR1', deliveryType: 2 as const };
+  const q = { ...filter, ...contact, status: 'PAID', pageNum: 2, pageSize: 20 };
+  mockedRequest.mockResolvedValueOnce({ rows: [], total: 0 });
+  await getOrders(q);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/contact-search',
+    method: 'POST',
+    data: { ...contact, filter: { ...filter, status: 'PAID', pageNum: 2, pageSize: 20 } },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: { total: 0, counts: {} } });
+  await getOrderStatusCounts(q);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/contact-search/status-counts',
+    method: 'POST',
+    data: { ...contact, filter },
+  });
+  mockedRequest.mockResolvedValueOnce({ data: { orderCount: 0, orderPayPrice: '0.00' } });
+  await getOrderStatistics(q);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/trade/admin/orders/contact-search/summary',
+    method: 'POST',
+    data: { ...contact, filter: { ...filter, status: 'PAID' } },
+  });
+});

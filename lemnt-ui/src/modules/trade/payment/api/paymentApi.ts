@@ -15,7 +15,7 @@ export interface PaymentRecord {
 export interface RefundRecord {
   refundNo: string;
   afterSaleNo: string;
-  paymentNo: string;
+  paymentNo: string | null;
   orderNo: string;
   channel: string;
   channelRefundNo: string | null;
@@ -31,6 +31,9 @@ export interface PaymentFilter {
   pageSize: number;
 }
 export interface RefundFilter {
+  refundNo?: string;
+  orderNo?: string;
+  channel?: string;
   afterSaleNo?: string;
   paymentNo?: string;
   status?: string;
@@ -95,7 +98,7 @@ function refund(raw: unknown): RefundRecord {
   return {
     refundNo: text(v.refundNo),
     afterSaleNo: text(v.afterSaleNo),
-    paymentNo: text(v.paymentNo),
+    paymentNo: optional(v.paymentNo),
     orderNo: text(v.orderNo),
     channel: text(v.channel),
     channelRefundNo: optional(v.channelRefundNo),
@@ -126,9 +129,11 @@ export async function getPayments(q: PaymentFilter) {
   return { records: array(r.rows).map(payment), total: total(r.total) };
 }
 export async function getPayment(no: string) {
-  return payment(
+  const row = payment(
     (await request<unknown>({ url: '/trade/admin/payments/' + encodeURIComponent(no) })).data,
   );
+  if (row.paymentNo !== no) throw Error('返回的支付单号不匹配');
+  return row;
 }
 /** 按实付到账日读取支付和充值毛额，保留两位小数。 */
 export async function getPaymentTrend({ from, to }: PaymentTrendRange): Promise<PaymentTrendDay[]> {
@@ -150,6 +155,9 @@ export async function getRefunds(q: RefundFilter) {
   const r = await request<unknown>({
     url: '/trade/admin/payment-refunds',
     params: {
+      refundNo: q.refundNo?.trim() || undefined,
+      orderNo: q.orderNo?.trim() || undefined,
+      channel: q.channel || undefined,
       afterSaleNo: q.afterSaleNo?.trim() || undefined,
       paymentNo: q.paymentNo?.trim() || undefined,
       status: q.status || undefined,
@@ -160,8 +168,10 @@ export async function getRefunds(q: RefundFilter) {
   return { records: array(r.rows).map(refund), total: total(r.total) };
 }
 export async function getRefund(no: string) {
-  return refund(
+  const row = refund(
     (await request<unknown>({ url: '/trade/admin/payment-refunds/' + encodeURIComponent(no) }))
       .data,
   );
+  if (row.refundNo !== no) throw Error('返回的退款单号不匹配');
+  return row;
 }

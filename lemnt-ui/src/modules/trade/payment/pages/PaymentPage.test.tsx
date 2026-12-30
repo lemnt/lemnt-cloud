@@ -1,3 +1,5 @@
+import { MemoryRouter } from 'react-router-dom';
+import { useSession } from '@/stores/userStore';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { App } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,6 +8,18 @@ import { PaymentPage, PaymentRefundPage, PaymentChannelPage } from './PaymentPag
 import { pages } from '@/router/routes';
 import type { ReactNode } from 'react';
 const { permissions } = vi.hoisted(() => ({ permissions: new Set<string>() }));
+// 服务端静态渲染默认读 Zustand 启动快照；这里显式渲染给定登录态。
+vi.mock('@/stores/userStore', async (original) => {
+  const actual = await original<typeof import('@/stores/userStore')>();
+  return {
+    ...actual,
+    useSession: Object.assign(
+      <T,>(select: (state: ReturnType<typeof actual.useSession.getState>) => T) =>
+        select(actual.useSession.getState()),
+      actual.useSession,
+    ),
+  };
+});
 vi.mock('@/shared/hooks/usePermission', () => ({
   usePermission: () => ({ can: (key: string) => permissions.has(key) }),
 }));
@@ -46,4 +60,32 @@ it('到账趋势入口同时要求支付和充值列表权限', () => {
   expect(render(<PaymentPage />)).toContain('到账趋势');
   permissions.add('trade:payment-refund:list');
   expect(render(<PaymentRefundPage />)).not.toContain('到账趋势');
+});
+
+it('只连接到有授权的真实对侧菜单，支持自定义菜单路径', () => {
+  const old = useSession.getState().menus;
+  const element = (
+    <MemoryRouter>
+      <PaymentPage />
+    </MemoryRouter>
+  );
+  try {
+    useSession.setState({
+      menus: [{ path: '/finance/returns', component: 'trade/payment-refund/index' }],
+    });
+    permissions.clear();
+    permissions.add('trade:payment:list');
+    expect(render(element)).not.toContain('href="/finance/returns"');
+    permissions.add('trade:payment-refund:list');
+    expect(render(element)).toContain('href="/finance/returns"');
+    useSession.setState({
+      menus: [{ path: '//external.invalid', component: 'trade/payment-refund/index' }],
+    });
+    expect(render(element)).not.toContain('查看支付退单');
+    useSession.setState({ menus: [] });
+    expect(render(element)).not.toContain('查看支付退单');
+  } finally {
+    useSession.setState({ menus: old });
+    permissions.clear();
+  }
 });

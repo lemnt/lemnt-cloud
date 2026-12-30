@@ -20,6 +20,8 @@
         <if test="${prefix}createdFrom != null">AND o.create_time &gt;= #{${prefix}createdFrom}</if>
         <if test="${prefix}createdBefore != null">AND o.create_time &lt; #{${prefix}createdBefore}</if>
         <if test="${prefix}trackingNo != null">AND o.tracking_no=#{${prefix}trackingNo}</if>
+        <if test="${prefix}receiverName != null">AND o.receiver_name=#{${prefix}receiverName}</if>
+        <if test="${prefix}receiverMobile != null">AND o.receiver_mobile=#{${prefix}receiverMobile}</if>
     </sql>
 
     <select id="total" resultType="com.lemnt.order.infrastructure.order.dataobject.OrderTotalDO">
