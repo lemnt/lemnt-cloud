@@ -24,7 +24,7 @@ public class PaymentRefundChannelGatewayImpl implements PaymentRefundChannelGate
     @Override
     public PaymentRefundResult refund(PaymentRefund refund, PaymentRecord payment) {
         AbstractChannelAdapter adapter = channels.getChannel(refund.channel());
-        PayChannelConfig config = config(payment.appKey(), payment.channel());
+        PayChannelConfig config = config(payment.channel());
         var result = adapter.refundQuery(refund, payment, config);
         if (result != null) {
             return result;
@@ -45,17 +45,17 @@ public class PaymentRefundChannelGatewayImpl implements PaymentRefundChannelGate
     @Override
     public PaymentRefundResult query(PaymentRefund refund, PaymentRecord payment) {
         return channels.getChannel(refund.channel())
-                .refundQuery(refund, payment, config(payment.appKey(), payment.channel()));
+                .refundQuery(refund, payment, config(payment.channel()));
     }
 
     @Override
     public PaymentRefundResult verify(
-            String appKey, String channel, PaymentChannelNotification notification) {
-        return channels.getChannel(channel).refundCallback(config(appKey, channel), notification);
+            String channel, PaymentChannelNotification notification) {
+        return channels.getChannel(channel).refundCallback(config(channel), notification);
     }
 
-    private PayChannelConfig config(String appKey, String channel) {
-        var config = configs.resolve(appKey, channel);
+    private PayChannelConfig config(String channel) {
+        var config = configs.resolve(channel);
         if (config == null) {
             throw new IllegalStateException("退款渠道配置未启用或不唯一");
         }

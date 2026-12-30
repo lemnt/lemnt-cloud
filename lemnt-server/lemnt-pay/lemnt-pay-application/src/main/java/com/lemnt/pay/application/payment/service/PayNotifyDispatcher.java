@@ -1,7 +1,7 @@
 package com.lemnt.pay.application.payment.service;
 
 import com.lemnt.pay.domain.order.gateway.OrderPaymentGateway;
-import com.lemnt.pay.domain.payment.gateway.PayAppNotifyGateway;
+import com.lemnt.pay.domain.payment.gateway.PayBusinessNotifyGateway;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PayNotifyTask;
 import com.lemnt.pay.domain.payment.model.PayNotifyType;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
- * 依据原资金事实通知订单或支付应用，分别确认下游处理结果。
+ * 依据原资金事实通知订单或渠道配置的业务系统，分别确认下游处理结果。
  */
 @Component
 @RequiredArgsConstructor
@@ -20,7 +20,7 @@ public class PayNotifyDispatcher {
     private final TradePaymentGateway payments;
     private final PaymentRefundGateway refunds;
     private final OrderPaymentGateway orders;
-    private final PayAppNotifyGateway appNotify;
+    private final PayBusinessNotifyGateway businessNotify;
 
     public void dispatch(PayNotifyTask task) {
         var type = PayNotifyType.valueOf(task.type());
@@ -37,7 +37,7 @@ public class PayNotifyDispatcher {
             if (type == PayNotifyType.PAY) {
                 orders.notifyPaid(payment.orderNo(), payment.paymentNo());
             } else {
-                appNotify.post(
+                businessNotify.post(
                         payment.notifyUrl(),
                         Map.of(
                                 "orderNo",
@@ -57,7 +57,7 @@ public class PayNotifyDispatcher {
             if (type == PayNotifyType.REFUND) {
                 orders.notifyRefunded(refund.orderNo(), refund.afterSaleNo(), refund.refundNo());
             } else {
-                appNotify.post(
+                businessNotify.post(
                         refund.notifyUrl(),
                         Map.of(
                                 "orderNo",

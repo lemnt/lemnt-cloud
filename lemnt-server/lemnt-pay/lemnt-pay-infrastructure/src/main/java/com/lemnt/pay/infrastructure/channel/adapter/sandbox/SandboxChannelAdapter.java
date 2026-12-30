@@ -59,9 +59,7 @@ public class SandboxChannelAdapter implements AbstractChannelAdapter {
                         "paymentNo",
                         payment.paymentNo(),
                         "channel",
-                        channel(),
-                        "appKey",
-                        payment.appKey() == null ? "" : payment.appKey()));
+                        channel()));
     }
 
     @Override

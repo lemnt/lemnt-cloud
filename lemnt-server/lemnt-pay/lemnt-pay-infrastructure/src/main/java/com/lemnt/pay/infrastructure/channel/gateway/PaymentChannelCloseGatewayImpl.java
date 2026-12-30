@@ -21,7 +21,7 @@ public class PaymentChannelCloseGatewayImpl implements PaymentChannelCloseGatewa
     @Override
     public boolean closeUnpaid(PaymentRecord payment) {
         AbstractChannelAdapter adapter = channels.getChannel(payment.channel());
-        PayChannelConfig config = configs.resolve(payment.appKey(), payment.channel());
+        PayChannelConfig config = configs.resolve(payment.channel());
 
         // Missing configuration cannot authorize inventory release.
         return config != null && adapter.close(payment, config);

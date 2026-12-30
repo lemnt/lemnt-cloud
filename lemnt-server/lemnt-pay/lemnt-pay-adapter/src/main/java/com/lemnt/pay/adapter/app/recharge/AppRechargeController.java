@@ -17,8 +17,6 @@ import com.lemnt.pay.application.payment.executor.WalletRechargePrepayCmdExe;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,13 +39,12 @@ public class AppRechargeController {
     @PostMapping("/wallet/recharges/{rechargeNo}/payment")
     @Operation(summary = "发起本人充值单微信支付")
     public R<AppPaymentPrepayRes> prepay(
-            @PathVariable String rechargeNo, @Valid @RequestBody RechargePaymentReq req) {
+            @PathVariable String rechargeNo) {
         return R.ok(
                 MemberPaymentStatusConverter.prepay(
-                        prepay.execute(SecurityUtils.getUserId(), rechargeNo, req.appKey())));
+                        prepay.execute(SecurityUtils.getUserId(), rechargeNo)));
     }
 
-    public record RechargePaymentReq(@NotBlank @Size(max = 64) String appKey) {}
 
     /**
      * 启用中的充值套餐。

@@ -3,7 +3,6 @@ package com.lemnt.pay.infrastructure.payment.gateway;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.model.PaymentChannel;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.payment.model.PaymentFilter;
@@ -37,7 +36,6 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
     private final TradePaymentMapper tradePaymentMapper;
     private final PaymentOrderMapper orderMapper;
     private final PayChannelConfigResolver channelConfigs;
-    private final PayAppGateway apps;
 
     @Override
     public PaymentRecord lockByPaymentNo(String paymentNo) {
@@ -139,7 +137,6 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
             String orderNo,
             Long memberId,
             String channel,
-            String appKey,
             BigDecimal amount) {
         var master = lockFundingOrder(orderNo, memberId, amount);
         if (master.getAmount() == null
@@ -153,23 +150,21 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
         }
         var previous = tradePaymentMapper.findPreferredAttempt(orderNo, channel);
         if (previous != null) {
-            verifyAttempt(previous, appKey, amount);
+            verifyAttempt(previous, amount);
             if (!"CLOSED".equals(previous.getStatus())
-                    || previous.getExpiresAtEpochSecond() == null
-                    || appKey == null) {
+                    || previous.getExpiresAtEpochSecond() == null) {
                 return toRecord(previous);
             }
         }
-        boolean expiring = PaymentChannel.WECHAT.name().equals(channel) && appKey != null;
-        var app = appKey == null ? null : apps.findByAppKey(appKey);
+        boolean expiring = PaymentChannel.WECHAT.name().equals(channel);
+        var config = channelConfigs.resolve(channel);
         TradePaymentDO row =
                 new TradePaymentDO()
                         .setPaymentNo(paymentNo)
                         .setOrderNo(orderNo)
                         .setMemberId(memberId)
                         .setChannel(channel)
-                        .setAppKey(appKey)
-                        .setNotifyUrl(app == null ? null : app.orderNotifyUrl())
+                        .setNotifyUrl(config == null ? null : config.orderNotifyUrl())
                         .setAmount(amount)
                         .setAttemptNo(previous == null ? 1 : previous.getAttemptNo() + 1)
                         .setExpiresAtEpochSecond(
@@ -177,15 +172,14 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         .setStatus("WAITING");
         tradePaymentMapper.createWaiting(row);
         var saved = tradePaymentMapper.findPreferredAttempt(orderNo, channel);
-        verifyAttempt(saved, appKey, amount);
+        verifyAttempt(saved, amount);
         return toRecord(saved);
     }
 
-    private void verifyAttempt(TradePaymentDO row, String appKey, BigDecimal amount) {
+    private void verifyAttempt(TradePaymentDO row, BigDecimal amount) {
         if (row == null
-                || row.getAmount().compareTo(amount) != 0
-                || (appKey != null && !appKey.equals(row.getAppKey()))) {
-            throw new IllegalStateException("重复支付请求的金额或应用不一致");
+                || row.getAmount().compareTo(amount) != 0) {
+            throw new IllegalStateException("重复支付请求的金额不一致");
         }
     }
 
@@ -240,10 +234,10 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
         }
     }
 
-    /** 钱包为内部扣款。其他渠道只按原应用下已知费率保存，缺失配置留空。 */
+    /** 钱包为内部扣款。其他渠道只按原已知费率保存，缺失配置留空。 */
     private BigDecimal feeRate(PaymentRecord payment) {
         if (PaymentChannel.WALLET.name().equals(payment.channel())) return BigDecimal.ZERO;
-        var config = channelConfigs.resolve(payment.appKey(), payment.channel());
+        var config = channelConfigs.resolve(payment.channel());
         return config == null ? null : config.feeRate();
     }
 
@@ -272,7 +266,6 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                                 .gt(TradePaymentDO::getId, afterId)
                                 .eq(TradePaymentDO::getStatus, "WAITING")
                                 .eq(TradePaymentDO::getChannel, "WECHAT")
-                                .isNotNull(TradePaymentDO::getAppKey)
                                 .and(
                                         deadline ->
                                                 deadline.isNull(
@@ -319,7 +312,6 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         row.getPaymentNo(),
                         row.getOrderNo(),
                         row.getChannel(),
-                        row.getAppKey(),
                         row.getChannelTradeNo(),
                         row.getAmount(),
                         row.getStatus(),

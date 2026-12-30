@@ -7,7 +7,11 @@ import {
 } from '@/shared/components/BusinessDetailLink';
 import { useState } from 'react';
 import { type ProColumns } from '@ant-design/pro-components';
-import { Alert, Button, Card, Result } from 'antd';
+import * as config from '../api/payConfigApi';
+import { PayChannelConfigForm, payChannelEditorValues } from '../components/PayChannelConfigForm';
+import { DrawerForm } from '@ant-design/pro-components';
+import { useQueryClient } from '@tanstack/react-query';
+import { Alert, Button, Card, Result, App } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { AdminProTable } from '@/shared/components/AdminProTable';
 import { AdminListPage } from '@/shared/components/AdminListPage';
@@ -178,34 +182,139 @@ function TransactionPage({ refund }: { refund: boolean }) {
 }
 export function PaymentChannelPage() {
   const { can } = usePermission();
-  const rows = useQuery({
-    queryKey: ['trade-payment', 'channels'],
-    queryFn: api.getChannels,
-    enabled: can('trade:payment-channel:list'),
+  const { message } = App.useApp();
+  const cache = useQueryClient();
+  const [editing, setEditing] = useState<{
+    def: config.ChannelDefinition;
+    value?: config.PayChannelConfig;
+  }>();
+  const allowed = can('trade:payment-channel:list');
+  const configure = allowed && can('trade:pay-channel:list');
+  const rows = useQuery({ ...config.definitionsQuery, enabled: allowed });
+  const configs = useQuery({
+    queryKey: ['trade:pay-channel', 'supported'],
+    enabled: configure && !!rows.data,
+    queryFn: () => config.getPayChannels({ pageNum: 1, pageSize: 100 }, rows.data ?? []),
   });
-  if (!can('trade:payment-channel:list'))
-    return <Result status="403" title="没有支付渠道查询权限" />;
+  const saved = (code: string) => configs.data?.records.find((c) => c.code === code);
+  if (!allowed) return <Result status="403" title="没有支付渠道查询权限" />;
   return (
     <AdminListPage title="支持的支付渠道">
-      {rows.isError && (
+      {(rows.isError || configs.isError) && (
         <Alert
           type="error"
           title="渠道读取失败"
-          action={<Button onClick={() => rows.refetch()}>重试</Button>}
+          action={
+            <Button onClick={() => (rows.isError ? rows.refetch() : configs.refetch())}>
+              重试
+            </Button>
+          }
         />
       )}
       <Card size="small">
-        <Table
+        <Table<config.ChannelDefinition>
           rowKey="code"
-          loading={rows.isFetching}
-          dataSource={rows.isError ? [] : (rows.data ?? [])}
+          loading={rows.isFetching || configs.isFetching}
+          dataSource={rows.data?.filter((d) => d.selectable || saved(d.code)) ?? []}
           pagination={false}
           columns={[
+            {
+              title: '支付渠道',
+              dataIndex: 'name',
+              render: (_, d) => (
+                <>
+                  <img
+                    alt=""
+                    width={32}
+                    height={32}
+                    style={{ objectFit: 'contain', marginRight: 8, verticalAlign: 'middle' }}
+                    src={saved(d.code)?.iconUrl || d.defaultIcon}
+                  />
+                  {d.name}
+                </>
+              ),
+            },
             { title: '渠道编码', dataIndex: 'code' },
-            { title: '渠道名称', dataIndex: 'name' },
+            { title: '内置参数', render: (_, d) => d.fields.length + ' 项' },
+            ...(configure
+              ? [
+                  {
+                    title: '渠道别名',
+                    render: (_: unknown, d: config.ChannelDefinition) =>
+                      saved(d.code)?.alias || '—',
+                  },
+                  {
+                    title: '状态',
+                    render: (_: unknown, d: config.ChannelDefinition) =>
+                      !d.selectable
+                        ? '环境未开放'
+                        : !saved(d.code)
+                          ? '未配置'
+                          : saved(d.code)?.status === 0
+                            ? '启用'
+                            : '停用',
+                  },
+                  {
+                    title: '操作',
+                    render: (_: unknown, d: config.ChannelDefinition) => {
+                      const value = saved(d.code);
+                      if (
+                        configs.isError ||
+                        !configs.data ||
+                        !(value
+                          ? can('trade:pay-channel:update') && can('trade:pay-channel:query')
+                          : can('trade:pay-channel:create'))
+                      )
+                        return '—';
+                      return (
+                        <Button type="link" onClick={() => setEditing({ def: d, value })}>
+                          配置
+                        </Button>
+                      );
+                    },
+                  },
+                ]
+              : []),
           ]}
         />
       </Card>
+      {editing && (
+        <DrawerForm<config.PayChannelValues>
+          open
+          title={editing.def.name + ' · 渠道配置'}
+          width="min(760px, 100vw)"
+          drawerProps={{ maskClosable: false }}
+          onOpenChange={(open) => {
+            if (!open) setEditing(undefined);
+          }}
+          initialValues={{
+            ...payChannelEditorValues(editing.value, rows.data ?? []),
+            code: editing.def.code,
+          }}
+          onFinish={async (values) => {
+            try {
+              await config.savePayChannel(
+                editing.value?.id ?? null,
+                { ...values, code: editing.def.code },
+                rows.data ?? [],
+              );
+            } catch {
+              message.error('保存失败，请检查参数名称、必填项及图标地址');
+              return false;
+            }
+            message.success('渠道配置已保存');
+            await cache.invalidateQueries({ queryKey: ['trade:pay-channel'] });
+            return true;
+          }}
+        >
+          <PayChannelConfigForm
+            definitions={rows.data ?? []}
+            value={editing.value}
+            fixedCode={editing.def.code}
+            readOnly={false}
+          />
+        </DrawerForm>
+      )}
     </AdminListPage>
   );
 }

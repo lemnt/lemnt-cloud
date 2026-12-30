@@ -35,15 +35,13 @@ public class PaymentNotifyController {
     private final PaymentRecoveryService recovery;
 
     /** 微信退款回调完成验签和资金事务后返回渠道成功应答。 */
-    @PostMapping("/{appKey}/{channel}/refund")
+    @PostMapping("/{channel}/refund")
     @Operation(summary = "接收渠道退款通知")
     public ResponseEntity<Void> refund(
-            @PathVariable String appKey,
             @PathVariable String channel,
             @RequestHeader HttpHeaders headers,
             @RequestBody String body) {
         recovery.receiveRefund(
-                appKey,
                 channel,
                 new PaymentChannelNotification(
                         body,
@@ -55,17 +53,15 @@ public class PaymentNotifyController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{appKey}/{channel}")
+    @PostMapping("/{channel}")
     @Operation(summary = "接收渠道支付通知")
     public R<String> notify(
-            @PathVariable String appKey,
             @PathVariable String channel,
             @RequestHeader HttpHeaders headers,
             @RequestBody String body) {
         return R.ok(
                 receive.execute(
                         new PaymentNotifyReceiveCmd(
-                                appKey,
                                 channel,
                                 body,
                                 header(headers, GENERIC_SIGNATURE, WECHAT_SIGNATURE),

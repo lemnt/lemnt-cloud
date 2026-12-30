@@ -9,7 +9,11 @@ import java.time.LocalDateTime;
  */
 public record PayChannelConfigDTO(
         Long id,
-        Long appId,
+        String alias,
+        String iconUrl,
+        String customFields,
+        String orderNotifyUrl,
+        String refundNotifyUrl,
         String code,
         Integer status,
         BigDecimal feeRate,

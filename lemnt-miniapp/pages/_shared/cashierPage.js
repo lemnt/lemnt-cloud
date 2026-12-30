@@ -17,7 +17,6 @@ function createPage(screen = 'cashier') {
       error: '',
       loggedIn: false,
       orderNo: '',
-      appKey: '',
       channels: [],
       channel: '',
       prepay: null,
@@ -29,7 +28,6 @@ function createPage(screen = 'cashier') {
       runtime.attach(this);
       this.setData({
         orderNo: decodeURIComponent(query.orderNo || ''),
-        appKey: decodeURIComponent(query.appKey || config.paymentAppKey || ''),
         message: '',
       });
     },
@@ -40,7 +38,6 @@ function createPage(screen = 'cashier') {
       if (runtime.requireLogin()) {
         return this.run(async () => {
           if (!this.data.orderNo) throw new Error('缺少订单编号');
-          if (!this.data.appKey && this.data.screen !== 'result') throw new Error('未配置支付应用');
           if (this.data.screen !== 'result') await this.loadChannels();
           await this.loadStatus();
         });
@@ -63,7 +60,7 @@ function createPage(screen = 'cashier') {
       return runtime.run(this, work);
     },
     async loadChannels() {
-      const channels = decodeChannels(await this.client.paymentChannels(this.data.appKey));
+      const channels = decodeChannels(await this.client.paymentChannels());
       const channel =
         this.data.channel && channels.some((item) => item.code === this.data.channel)
           ? this.data.channel
@@ -71,6 +68,12 @@ function createPage(screen = 'cashier') {
             ? channels[0].code
             : '';
       this.setData({ channels, channel });
+    },
+    onIconError(event) {
+      const index = this.data.channels.findIndex(
+        (item) => item.code === event.currentTarget.dataset.code,
+      );
+      if (index >= 0) this.setData({ [`channels[${index}].iconUrl`]: '' });
     },
     async loadStatus() {
       const status = decodePaymentStatus(
@@ -94,7 +97,6 @@ function createPage(screen = 'cashier') {
         if (!this.data.channel) throw new Error('请选择支付渠道');
         const input = {
           orderNo: this.data.orderNo,
-          appKey: this.data.appKey,
           channel: this.data.channel,
         };
         // 微信小程序内支付需先把当前会员的 openid 绑定到会员服务，再由 pay 生成 JSAPI 参数。

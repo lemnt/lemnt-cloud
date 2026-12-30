@@ -12,9 +12,25 @@ vi.mock('@/shared/hooks/usePermission', () => ({
   usePermission: () => ({ can: (key: string) => permissions.has(key) }),
 }));
 
+const definitions = [
+  {
+    code: 'WECHAT',
+    name: '微信支付',
+    selectable: true,
+    defaultIcon: 'image',
+    fields: [
+      { key: 'merchant', label: '商户', required: true, sensitive: false, type: 'text' as const },
+    ],
+  },
+];
 const channel: PayChannelConfig = {
   id: '9007199254740993',
-  appId: '9007199254740995',
+  alias: null,
+  iconUrl: null,
+  customFields: [],
+  orderNotifyUrl: null,
+  refundNotifyUrl: null,
+  parameters: {},
   code: 'WECHAT',
   status: 0,
   feeRate: '1.50',
@@ -27,8 +43,8 @@ function render(search = '') {
   const cache = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
+  cache.setQueryData(['trade-payment', 'channels'], definitions);
   cache.setQueryData(['trade:pay-channel', 'detail', channel.id], channel);
-  cache.setQueryData(['trade-pay-app', 'options'], { records: [], total: 0 });
   const router = createMemoryRouter([{ path: '/edit', element: <PayChannelConfigEditPage /> }], {
     initialEntries: ['/edit' + search],
   });
@@ -64,23 +80,27 @@ it('只读详情不回显或编辑配置明文，明确 view=1 即使有修改�
   expect(render(query)).toContain('留空表示保留原配置');
 });
 
-it('新增需所属应用读取权限，既有渠道仍可读取不可变应用编号', () => {
+it('新增直接选择渠道，编辑不能换渠道', () => {
   permissions.add('trade:pay-channel:list');
   permissions.add('trade:pay-channel:create');
-  expect(render()).toContain('读取所属应用需要支付应用列表权限');
+  expect(render()).toContain('支付渠道');
   permissions.add('trade:pay-channel:query');
   permissions.add('trade:pay-channel:update');
-  expect(render('?id=' + channel.id)).toContain('所属应用创建后不可修改');
+  expect(render('?id=' + channel.id)).toContain('渠道编码创建后不可修改');
 });
 
 it('回填只保留白名单字段，确保大编号和空白渠道配置语义不变', () => {
   const unexpected = { ...channel, config: 'SYNTHETIC_SECRET_DO_NOT_DISPLAY' };
-  expect(payChannelEditorValues(unexpected)).toEqual({
-    appId: channel.appId,
+  expect(payChannelEditorValues(unexpected, definitions)).toEqual({
+    alias: null,
+    iconUrl: null,
+    customFields: [],
+    orderNotifyUrl: null,
+    refundNotifyUrl: null,
+    parameters: {},
     code: 'WECHAT',
     status: 0,
     feeRate: 1.5,
     remark: '测试渠道',
-    config: '',
   });
 });

@@ -7,13 +7,17 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
 import java.util.Arrays;
-import java.util.regex.Pattern;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import com.lemnt.pay.application.payment.dto.ChannelField;
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * 支付应用与渠道配置的入参校验，统一避免各执行器重复。
+ * 支付渠道配置的入参校验，统一避免各执行器重复。
  */
 public final class PayConfigRules {
-    private static final Pattern APP_KEY = Pattern.compile("^[A-Za-z0-9_-]{4,64}$");
 
     private PayConfigRules() {}
 
@@ -27,14 +31,6 @@ public final class PayConfigRules {
         if (status == null || (status != 0 && status != 1)) {
             throw new IllegalArgumentException("状态只能为0启用或1停用");
         }
-    }
-
-    public static String appKey(String value) {
-        String text = required(value, 64, "应用标识");
-        if (!APP_KEY.matcher(text).matches()) {
-            throw new IllegalArgumentException("应用标识须为4-64位字母、数字、下划线或中划线");
-        }
-        return text;
     }
 
     public static String required(String value, int max, String field) {
@@ -56,7 +52,11 @@ public final class PayConfigRules {
     }
 
     public static String url(String value, String field) {
-        String text = optional(value, 255, field);
+        return url(value, field, 255);
+    }
+
+    public static String url(String value, String field, int max) {
+        String text = optional(value, max, field);
         if (text == null) return null;
         URI uri;
         try {
@@ -98,19 +98,56 @@ public final class PayConfigRules {
         return value.setScale(2, RoundingMode.DOWN);
     }
 
-    /**
-     * 渠道配置必须为 JSON 对象文本，保存为不透明字符串，不在此处解析字段含义。
-     */
-    public static String config(String value) {
-        String text = optional(value, 4000, "渠道配置");
-        if (text == null) {
-            return null;
-        }
+    private static final String MASK = "********";
+
+    /** 只返回当前渠道明确声明的参数，敏感值统一替换。 */
+    public static Map<String, String> display(String code, List<ChannelField> custom,
+            String config, UnaryOperator<String> mask) {
+        var result = new LinkedHashMap<String, String>();
+        if (config == null || config.isBlank()) return result;
+        var values = JsonUtils.toMap(config);
+        Stream.concat(ChannelDefinitions.fields(code).stream(), custom.stream()).forEach(field -> {
+            if (values.get(field.key()) instanceof String text && !text.isBlank())
+                result.put(field.key(), field.sensitive() ? mask.apply(text) : text);
+        });
+        return result;
+    }
+
+    /** 用新定义合并参数，删除已移除的扩展值，避免再添加同名字段时泄露原值。 */
+    public static String config(String code, String input, String existing, int status, String custom) {
+        var fields = new LinkedHashMap<String, ChannelField>();
+        Stream.concat(ChannelDefinitions.fields(code).stream(), ChannelDefinitions.custom(custom).stream())
+                .forEach(field -> fields.put(field.key(), field));
+        var values = new LinkedHashMap<String, Object>();
+        Map<String, Object> patch;
         try {
-            JsonUtils.toMap(text);
-        } catch (RuntimeException error) {
-            throw new IllegalArgumentException("渠道配置必须是合法JSON对象");
+            if (existing != null && !existing.isBlank()) values.putAll(JsonUtils.toMap(existing));
+            patch = input == null || input.isBlank() ? Map.of() : JsonUtils.toMap(input);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("渠道配置格式不正确");
         }
-        return text;
+        if (patch == null) throw new IllegalArgumentException("渠道参数不能为空");
+        values.keySet().removeIf(key -> key.startsWith("ext_") && !fields.containsKey(key));
+        patch.forEach((key, raw) -> {
+            var field = fields.get(key);
+            if (field == null || !(raw instanceof String text))
+                throw new IllegalArgumentException("渠道参数不合法");
+            if (field.sensitive() && (text.isBlank() || MASK.equals(text.trim()))) return;
+            if (text.isBlank()) values.remove(key);
+            else values.put(key, text.trim());
+        });
+        for (var field : fields.values()) {
+            if (!(values.get(field.key()) instanceof String text) || text.isBlank()) {
+                if (status == 0 && field.required()) throw new IllegalArgumentException("缺少" + field.label());
+                continue;
+            }
+            if ((field.minLength() != null && text.length() < field.minLength())
+                    || (field.maxLength() != null && text.length() > field.maxLength()))
+                throw new IllegalArgumentException(field.label() + "长度不合法");
+            if ("url".equals(field.type())) url(text, field.label());
+            if ("number".equals(field.type()) && !text.matches("-?[0-9]+([.][0-9]+)?"))
+                throw new IllegalArgumentException(field.label() + "须为数字");
+        }
+        return values.isEmpty() ? null : optional(JsonUtils.toJsonStr(values), 16000, "渠道配置");
     }
 }

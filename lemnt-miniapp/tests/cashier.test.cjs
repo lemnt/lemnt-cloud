@@ -24,7 +24,6 @@ function makePage(client) {
     ...JSON.parse(JSON.stringify(page.data)),
     loading: false,
     orderNo: 'TR1',
-    appKey: 'lemnt-mall',
   };
   page.setData = function (value) {
     Object.assign(this.data, value);
@@ -65,7 +64,7 @@ test('收银台加载渠道、创建支付单并模拟沙箱支付', async () =>
   await page.loadChannels();
   assert.equal(page.data.channel, 'SANDBOX');
   await page.pay();
-  assert.deepEqual(submitted[0], { orderNo: 'TR1', appKey: 'lemnt-mall', channel: 'SANDBOX' });
+  assert.deepEqual(submitted[0], { orderNo: 'TR1', channel: 'SANDBOX' });
   assert.equal(page.data.prepay.paymentNo, prepay.paymentNo);
   assert.match(page.data.message, /模拟支付/);
   await page.sandboxPay();
@@ -119,7 +118,6 @@ test('微信渠道先绑定会员 openid 再唤起收银台，支付结果以服
   assert.deepEqual(logins, ['CODE1']);
   assert.deepEqual(submitted[0], {
     orderNo: 'TR1',
-    appKey: 'lemnt-mall',
     channel: 'WECHAT',
   });
   assert.equal(payments[0].paySign, 'SIGN');

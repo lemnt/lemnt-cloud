@@ -21,8 +21,7 @@ CREATE TABLE IF NOT EXISTS pay_payment (
     order_no VARCHAR(40) NOT NULL COMMENT '交易订单业务单号',
     member_id BIGINT NULL COMMENT '会员编号，创建支付单时来自订单可信快照写入，用于资金归属核对与审计',
     channel VARCHAR(32) NOT NULL COMMENT '支付渠道编码',
-    notify_url VARCHAR(255) NULL COMMENT '下单时的应用支付通知地址',
-    app_key VARCHAR(64) NULL COMMENT '支付应用标识',
+    notify_url VARCHAR(255) NULL COMMENT '下单时的业务支付通知地址',
     channel_trade_no VARCHAR(128) NULL COMMENT '渠道支付流水号',
     amount DECIMAL(19,2) NOT NULL COMMENT '业务金额，单位元',
     channel_fee_rate DECIMAL(6,2) NULL COMMENT '支付成功时渠道费率，百分比',
@@ -42,28 +41,10 @@ CREATE TABLE IF NOT EXISTS pay_payment (
     KEY idx_pay_payment_expiry(channel,status,expires_at_epoch_second),
     UNIQUE KEY uk_trade_payment_notify(notify_id),
     KEY idx_trade_payment_status(status,create_time),
-    KEY idx_trade_payment_app(app_key,channel),
     KEY idx_trade_payment_member(member_id,id),
     CONSTRAINT chk_trade_payment_amount CHECK(amount>0),
     CONSTRAINT chk_trade_payment_status CHECK(status IN ('WAITING','SUCCESS','CLOSED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付单';
-
-CREATE TABLE IF NOT EXISTS pay_app (
-    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键编号',
-    app_key VARCHAR(64) NOT NULL COMMENT '支付应用标识',
-    name VARCHAR(64) NOT NULL COMMENT '名称',
-    status TINYINT NOT NULL DEFAULT 0 COMMENT '启停状态：0启用、1停用',
-    remark VARCHAR(255) NULL COMMENT '备注说明',
-    order_notify_url VARCHAR(255) NULL COMMENT '支付成功业务通知地址',
-    refund_notify_url VARCHAR(255) NULL COMMENT '退款业务通知地址',
-    create_by VARCHAR(64) NULL COMMENT '创建人',
-    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by VARCHAR(64) NULL COMMENT '修改人',
-    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
-    deleted TINYINT NOT NULL DEFAULT 0 COMMENT '是否逻辑删除，0否、1是',
-    PRIMARY KEY(id),
-    UNIQUE KEY uk_trade_pay_app_key(app_key)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付应用';
 
 CREATE TABLE IF NOT EXISTS pay_notify_task (
     execute_version BIGINT NOT NULL DEFAULT 0 COMMENT '单调执行版本，领取和人工重置均递增，完成时按版本CAS',
@@ -125,7 +106,11 @@ CREATE TABLE IF NOT EXISTS pay_recharge_package (
 
 CREATE TABLE IF NOT EXISTS pay_channel (
     id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键编号',
-    app_id BIGINT NOT NULL COMMENT '支付应用编号',
+    alias VARCHAR(64) NULL COMMENT '收银台展示别名',
+    icon_url VARCHAR(500) NULL COMMENT '渠道自定义图标，留空使用默认图标',
+    custom_fields JSON NULL COMMENT '自定义参数定义，不存参数值',
+    order_notify_url VARCHAR(255) NULL COMMENT '支付成功业务通知地址',
+    refund_notify_url VARCHAR(255) NULL COMMENT '退款业务通知地址',
     code VARCHAR(32) NOT NULL COMMENT '业务编码',
     status TINYINT NOT NULL DEFAULT 0 COMMENT '启停状态：0启用、1停用',
     fee_rate DECIMAL(6,2) NULL COMMENT '渠道手续费百分比',
@@ -137,9 +122,7 @@ CREATE TABLE IF NOT EXISTS pay_channel (
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     deleted TINYINT NOT NULL DEFAULT 0 COMMENT '是否逻辑删除，0否、1是',
     PRIMARY KEY(id),
-    UNIQUE KEY uk_trade_pay_channel(app_id,code),
-    KEY idx_trade_pay_channel_app(app_id),
-    CONSTRAINT fk_trade_pay_channel_app FOREIGN KEY(app_id) REFERENCES pay_app(id),
+    UNIQUE KEY uk_pay_channel_active ((IF(deleted=0,code,NULL))),
     CONSTRAINT chk_trade_pay_channel_fee CHECK(fee_rate IS NULL OR (fee_rate>=0 AND fee_rate<=100))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付渠道配置';
 
@@ -234,7 +217,7 @@ CREATE TABLE IF NOT EXISTS pay_wallet_transfer (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='会员钱包转账';
 
 CREATE TABLE IF NOT EXISTS pay_payment_refund (
-    notify_url VARCHAR(255) NULL COMMENT '创建时的应用退款通知地址',
+    notify_url VARCHAR(255) NULL COMMENT '创建时的业务退款通知地址',
     refund_no VARCHAR(40) NOT NULL PRIMARY KEY COMMENT '退款业务单号',
     after_sale_no VARCHAR(40) NOT NULL COMMENT '售后业务单号',
     payment_no VARCHAR(40) NULL COMMENT '支付业务单号',

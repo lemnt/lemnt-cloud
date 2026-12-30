@@ -73,14 +73,14 @@ public class PayNotifyTaskService {
     }
 
     /** 原支付快照设置地址时，独立登记应用支付成功通知。 */
-    public void enqueueAppPayment(PaymentRecord payment) {
+    public void enqueueBusinessPayment(PaymentRecord payment) {
         if (payment.notifyUrl() != null) {
             enqueueForDelivery(PayNotifyType.PAY_HTTP, payment.paymentNo(), payment.orderNo());
         }
     }
 
     /** 退款成功和渠道明确失败分别去重，同编号后续重试成功仍可通知。 */
-    public void enqueueAppRefund(PaymentRefund refund) {
+    public void enqueueBusinessRefund(PaymentRefund refund) {
         if (refund.notifyUrl() == null) return;
         if ("SUCCESS".equals(refund.status())) {
             enqueueForDelivery(PayNotifyType.REFUND_HTTP, refund.refundNo(), refund.orderNo());

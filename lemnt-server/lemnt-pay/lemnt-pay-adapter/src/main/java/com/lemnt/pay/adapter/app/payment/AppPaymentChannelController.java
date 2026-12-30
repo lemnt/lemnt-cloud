@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -24,11 +23,11 @@ public class AppPaymentChannelController {
     private final MemberPaymentChannelQueryExe channels;
 
     @GetMapping
-    @Operation(summary = "查询支付应用下已启用的渠道")
-    public R<List<AppPaymentChannelRes>> list(@RequestParam String appKey) {
+    @Operation(summary = "查询支付已启用的渠道")
+    public R<List<AppPaymentChannelRes>> list() {
         return R.ok(
-                channels.execute(appKey).stream()
-                        .map(value -> new AppPaymentChannelRes(value.code(), value.name()))
+                channels.execute().stream()
+                        .map(value -> new AppPaymentChannelRes(value.code(), value.name(), value.iconUrl()))
                         .toList());
     }
 }

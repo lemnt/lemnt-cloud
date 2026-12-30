@@ -54,12 +54,20 @@ export function MemberProfileForm({
           <ProFormText
             name="mobile"
             label="手机号"
+            extra="保留掩码不修改，变更时请填写完整号码"
             rules={[
               { required: true },
-              { pattern: /^[+]?[0-9]{7,20}$/, message: '请输入有效手机号' },
+              { pattern: /^(?:[+]?[0-9]{7,20}|.{2}\*{4}.{3}|\*{4})$/, message: '请输入有效手机号' },
             ]}
           />
-          <ProFormText name="email" label="邮箱" rules={[{ type: 'email' }, { max: 254 }]} />
+          <ProFormText
+            name="email"
+            label="邮箱"
+            rules={[
+              { pattern: /^(?:\*{4}|[^@\s]+@[^@\s]+\.[^@\s]+)$/, message: '请输入有效邮箱' },
+              { max: 254 },
+            ]}
+          />
           <ProFormTreeSelect
             name="areaId"
             label="地区（留空保留原值）"

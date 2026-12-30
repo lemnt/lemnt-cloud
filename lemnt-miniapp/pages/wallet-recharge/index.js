@@ -1,5 +1,4 @@
 const { registerPage } = require('../../services/theme');
-const config = require('../../config');
 const runtime = require('../../services/orderRuntime');
 const { decodePrepay, loginCode, requestPayment } = require('../../services/payment');
 
@@ -135,9 +134,8 @@ registerPage({
       const no = event.currentTarget.dataset.no;
       if (!this.data.recharges.some((item) => item.rechargeNo === no && item.status === 'PENDING'))
         throw new Error('充值单无需支付');
-      if (!config.paymentAppKey) throw new Error('未配置支付应用');
       await this.memberClient.wechatLogin(await loginCode());
-      const payment = decodePrepay(await this.client.rechargePrepay(no, config.paymentAppKey), no);
+      const payment = decodePrepay(await this.client.rechargePrepay(no), no);
       if (payment.channel !== 'WECHAT' || !payment.params.paySign)
         throw new Error('微信支付参数不合法');
       await requestPayment(payment.params);

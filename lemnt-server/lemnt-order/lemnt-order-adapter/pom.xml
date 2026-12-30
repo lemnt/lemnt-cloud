@@ -15,6 +15,10 @@
     <dependencies>
         <dependency>
             <groupId>com.lemnt</groupId>
+            <artifactId>lemnt-common-sensitive</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.lemnt</groupId>
             <artifactId>lemnt-common-mq</artifactId>
         </dependency>
         <dependency>

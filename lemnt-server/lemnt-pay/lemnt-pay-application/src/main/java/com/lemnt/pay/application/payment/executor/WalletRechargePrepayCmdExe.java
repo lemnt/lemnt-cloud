@@ -4,7 +4,6 @@ import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.pay.application.payment.dto.PaymentPrepayDTO;
 import com.lemnt.pay.application.payment.service.PaymentAttemptService;
 import com.lemnt.pay.application.payment.service.RechargeService;
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelGateway;
 import com.lemnt.pay.domain.payment.gateway.PayerOpenIdGateway;
@@ -16,21 +15,17 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class WalletRechargePrepayCmdExe {
     private final RechargeService recharges;
-    private final PayAppGateway apps;
     private final PayChannelConfigGateway configurations;
     private final PaymentChannelGateway channels;
     private final PayerOpenIdGateway openIds;
     private final PaymentAttemptService attempts;
 
-    public PaymentPrepayDTO execute(Long memberId, String rechargeNo, String appKey) {
-        var app = apps.findByAppKey(appKey);
-        if (app == null
-                || !Integer.valueOf(0).equals(app.status())
-                || !channels.supports("WECHAT")) {
-            throw new ServiceException("微信充值应用未启用", 400);
+    public PaymentPrepayDTO execute(Long memberId, String rechargeNo) {
+        if (!channels.supports("WECHAT")) {
+            throw new ServiceException("微信充值渠道未启用", 400);
         }
         var config =
-                configurations.listByAppId(app.id()).stream()
+                configurations.listAll().stream()
                         .filter(
                                 item ->
                                         "WECHAT".equals(item.code())
@@ -39,7 +34,7 @@ public class WalletRechargePrepayCmdExe {
                         .orElseThrow(() -> new ServiceException("微信充值渠道未启用", 400));
         String openId = openIds.findOpenId(memberId);
         if (openId == null || openId.isBlank()) throw new ServiceException("请先完成微信登录", 400);
-        var payment = recharges.preparePayment(memberId, rechargeNo, app.appKey());
+        var payment = recharges.preparePayment(memberId, rechargeNo);
         var prepay = attempts.prepay(payment, config, openId);
         return new PaymentPrepayDTO(
                 payment.paymentNo(),

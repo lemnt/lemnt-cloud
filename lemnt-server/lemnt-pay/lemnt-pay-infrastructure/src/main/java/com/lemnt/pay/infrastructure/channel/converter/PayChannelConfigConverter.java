@@ -18,7 +18,11 @@ public final class PayChannelConfigConverter {
         }
         return new PayChannelConfig(
                 row.getId(),
-                row.getAppId(),
+                row.getAlias(),
+                row.getIconUrl(),
+                row.getCustomFields(),
+                row.getOrderNotifyUrl(),
+                row.getRefundNotifyUrl(),
                 row.getCode(),
                 row.getStatus(),
                 row.getFeeRate(),
@@ -33,7 +37,11 @@ public final class PayChannelConfigConverter {
     public static PayChannelConfigDO toDO(PayChannelConfig value) {
         var row = new PayChannelConfigDO();
         row.setId(value.id());
-        row.setAppId(value.appId());
+        row.setAlias(value.alias());
+        row.setIconUrl(value.iconUrl());
+        row.setCustomFields(value.customFields());
+        row.setOrderNotifyUrl(value.orderNotifyUrl());
+        row.setRefundNotifyUrl(value.refundNotifyUrl());
         row.setCode(value.code());
         row.setStatus(value.status());
         row.setFeeRate(value.feeRate());

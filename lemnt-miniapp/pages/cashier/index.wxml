@@ -15,7 +15,8 @@
       <view class="section-title">选择支付渠道</view>
       <view wx:if="{{!channels.length && !loading}}" class="description">当前未配置可用支付渠道。</view>
       <view wx:for="{{channels}}" wx:key="code" class="navigator-row" data-code="{{item.code}}" bindtap="chooseChannel">
-        <view class="shortcut-icon">{{item.code === 'WECHAT' ? '微' : item.code === 'WALLET' ? '钱' : '付'}}</view>
+        <image wx:if="{{item.iconUrl}}" class="shortcut-icon" mode="aspectFit" src="{{item.iconUrl}}" data-code="{{item.code}}" binderror="onIconError"/>
+        <view wx:else class="shortcut-icon">付</view>
         <text class="grow">{{item.name}}</text>
         <view class="check-indicator {{channel === item.code ? 'selected' : ''}}">✓</view>
       </view>

@@ -37,7 +37,7 @@ public final class MemberPaymentStatusConverter {
      * 会员编号取自会话，客户端只选择应用与渠道。
      */
     public static PaymentPrepayCmd prepay(Long memberId, String orderNo, AppPaymentCreateReq req) {
-        return new PaymentPrepayCmd(memberId, orderNo, req.appKey(), req.channel());
+        return new PaymentPrepayCmd(memberId, orderNo, req.channel());
     }
 
     /**

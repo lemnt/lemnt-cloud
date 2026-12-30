@@ -21,21 +21,21 @@ const ok = (data) => ({ statusCode: 200, data: { code: 200, data } });
 
 test('收银台渠道、预支付与沙箱支付走交易路径', async () => {
   const { client, calls } = setup(ok([{ code: 'SANDBOX', name: '沙箱' }]));
-  assert.deepEqual(await client.paymentChannels('lemnt-mall'), [{ code: 'SANDBOX', name: '沙箱' }]);
+  assert.deepEqual(await client.paymentChannels(), [{ code: 'SANDBOX', name: '沙箱' }]);
   assert.equal(calls[0].url, 'https://example.test/trade/app/payment-channels');
-  assert.deepEqual(calls[0].data, { appKey: 'lemnt-mall' });
+  assert.deepEqual(calls[0].data, {});
   const prepayResponse = {
     paymentNo: 'PAY1D1667178F2041E1BFD70474',
     orderNo: 'TR1',
     channel: 'SANDBOX',
     amount: '8.00',
     payUrl: null,
-    params: { paymentNo: 'PAY1D1667178F2041E1BFD70474', appKey: 'lemnt-mall' },
+    params: { paymentNo: 'PAY1D1667178F2041E1BFD70474' },
   };
   const { client: payClient, calls: payCalls } = setup(ok(prepayResponse));
-  const raw = await payClient.prepay({ orderNo: 'TR1', appKey: 'lemnt-mall', channel: 'SANDBOX' });
+  const raw = await payClient.prepay({ orderNo: 'TR1', channel: 'SANDBOX' });
   assert.equal(payCalls[0].url, 'https://example.test/trade/app/orders/TR1/payment');
-  assert.deepEqual(payCalls[0].data, { appKey: 'lemnt-mall', channel: 'SANDBOX' });
+  assert.deepEqual(payCalls[0].data, { channel: 'SANDBOX' });
   const prepay = decodePrepay(raw, 'TR1');
   assert.equal(prepay.channelLabel, '沙箱');
   assert.equal(prepay.payUrl, '');
@@ -49,8 +49,7 @@ test('收银台渠道、预支付与沙箱支付走交易路径', async () => {
 
 test('支付响应与渠道参数不合法时拒绝', async () => {
   const { client } = setup(ok([]));
-  assert.throws(() => client.paymentChannels(''));
-  assert.throws(() => client.prepay({ orderNo: 'TR1', appKey: 'lemnt-mall', channel: 'CASH' }));
+  assert.throws(() => client.prepay({ orderNo: 'TR1', channel: 'CASH' }));
   assert.throws(() => client.sandboxPay('bad'));
   assert.throws(() => decodeChannels([{ code: 'SANDBOX' }, { code: 'SANDBOX' }]));
   assert.throws(() => decodeChannels([{ code: 'CASH' }]));
@@ -90,4 +89,12 @@ test('支付响应与渠道参数不合法时拒绝', async () => {
       'TR1',
     ),
   );
+});
+
+test('收银台保留渠道别名和图标，不向页面传入额外参数', () => {
+  const channel = { code: 'WALLET', name: '我的余额', iconUrl: 'https://example.test/icon.png' };
+  assert.deepEqual(decodeChannels([{ ...channel, parameters: {} }]), [channel]);
+  assert.deepEqual(decodeChannels([{ code: 'WALLET', iconUrl: 'javascript:test' }]), [
+    { code: 'WALLET', name: '钱包余额' },
+  ]);
 });

@@ -58,7 +58,7 @@ public class PaymentNotificationService {
             }
         }
         tasks.enqueueForDelivery(PayNotifyType.PAY, payment.paymentNo(), payment.orderNo());
-        tasks.enqueueAppPayment(payment);
+        tasks.enqueueBusinessPayment(payment);
     }
 
     private boolean blank(String value) {

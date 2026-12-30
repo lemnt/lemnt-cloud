@@ -112,10 +112,8 @@ function createTradeClient({ request, baseUrl, getMemberToken, ready = false }) 
       });
     },
     order: (orderNo) => call('/orders/' + order(orderNo)),
-    paymentChannels: (appKey) => {
-      if (typeof appKey !== 'string' || !appKey.trim() || appKey.length > 64)
-        throw new Error('支付应用不合法');
-      return call('/payment-channels', 'GET', { appKey }, 'trade');
+    paymentChannels: () => {
+      return call('/payment-channels', 'GET', {}, 'trade');
     },
     prepay: (input) => {
       if (
@@ -125,14 +123,12 @@ function createTradeClient({ request, baseUrl, getMemberToken, ready = false }) 
         input.orderNo.length > 40
       )
         throw new Error('订单编号不合法');
-      if (typeof input.appKey !== 'string' || !input.appKey.trim() || input.appKey.length > 64)
-        throw new Error('支付应用不合法');
       if (!['WECHAT', 'WALLET', 'SANDBOX'].includes(input.channel))
         throw new Error('支付渠道不合法');
       return call(
         '/orders/' + order(input.orderNo) + '/payment',
         'POST',
-        { appKey: input.appKey, channel: input.channel },
+        { channel: input.channel },
         'trade',
       );
     },
@@ -231,15 +227,13 @@ function createTradeClient({ request, baseUrl, getMemberToken, ready = false }) 
         'trade',
       );
     },
-    rechargePrepay: (rechargeNo, appKey) => {
+    rechargePrepay: (rechargeNo) => {
       if (typeof rechargeNo !== 'string' || !/^RC[A-Z0-9]{4,38}$/.test(rechargeNo))
         throw new Error('充值单编号不合法');
-      if (typeof appKey !== 'string' || !appKey.trim() || appKey.length > 64)
-        throw new Error('支付应用不合法');
       return call(
         '/wallet/recharges/' + encodeURIComponent(rechargeNo) + '/payment',
         'POST',
-        { appKey },
+        {},
         'trade',
       );
     },

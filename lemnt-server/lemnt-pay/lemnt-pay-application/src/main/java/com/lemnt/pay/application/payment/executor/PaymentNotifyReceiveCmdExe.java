@@ -2,10 +2,8 @@ package com.lemnt.pay.application.payment.executor;
 
 import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.pay.application.payment.cmd.PaymentNotifyReceiveCmd;
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelGateway;
-import com.lemnt.pay.domain.channel.model.PayApp;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
 import com.lemnt.pay.domain.channel.model.PaymentChannel;
 import com.lemnt.pay.domain.channel.model.PaymentChannelNotification;
@@ -22,19 +20,16 @@ import java.util.Locale;
 @Component
 @RequiredArgsConstructor
 public class PaymentNotifyReceiveCmdExe {
-    private final PayAppGateway apps;
     private final PayChannelConfigGateway channels;
     private final TradePaymentGateway payments;
     private final PaymentChannelGateway channelGateway;
     private final PaymentNotifyCmdExe notify;
 
     public String execute(PaymentNotifyReceiveCmd cmd) {
-        require(cmd != null && cmd.appKey() != null && !cmd.appKey().isBlank(), "支付应用不能为空");
+        require(cmd != null, "支付通知不能为空");
         String channel = channel(cmd.channel());
-        PayApp app = apps.findByAppKey(cmd.appKey());
-        require(app != null && Integer.valueOf(0).equals(app.status()), "支付应用不存在或已停用");
         PayChannelConfig config =
-                channels.listByAppId(app.id()).stream()
+                channels.listAll().stream()
                         .filter(
                                 value ->
                                         channel.equals(value.code())
@@ -55,8 +50,7 @@ public class PaymentNotifyReceiveCmdExe {
         PaymentRecord payment = payments.findByPaymentNo(verified.paymentNo());
         require(
                 payment != null
-                        && channel.equals(payment.channel())
-                        && (payment.appKey() == null || app.appKey().equals(payment.appKey())),
+                        && channel.equals(payment.channel()),
                 "支付通知与本地支付单不匹配");
         notify.execute(verified);
         return verified.paymentNo();

@@ -83,10 +83,10 @@ test('小程序向支付服务请求本人充值单的微信参数', async () =>
     statusCode: 200,
     data: { code: 200, data: { paymentNo: 'PAY1234' } },
   });
-  await configured.client.rechargePrepay('RC1234', 'lemnt-mall');
+  await configured.client.rechargePrepay('RC1234');
   assert.match(configured.calls[0].url, /\/trade\/app\/wallet\/recharges\/RC1234\/payment$/);
   assert.equal(configured.calls[0].method, 'POST');
-  assert.deepEqual(configured.calls[0].data, { appKey: 'lemnt-mall' });
+  assert.deepEqual(configured.calls[0].data, {});
 });
 
 test('自定义充值提交精确金额，套餐与金额不能同时提交', async () => {

@@ -1,5 +1,6 @@
 package com.lemnt.order.adapter.admin.brokerage.res;
 
+import com.lemnt.common.sensitive.utils.DesensitizedUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
@@ -27,4 +28,12 @@ public record BrokerageWithdrawRes(
         @Schema(description = "审核说明") String auditReason,
         @Schema(description = "审核时间") LocalDateTime auditTime,
         @Schema(description = "创建时间") LocalDateTime createTime)
-        implements Serializable {}
+        implements Serializable {
+    /** 管理端仅输出脱敏信息，原始履约和结算资料保留在业务层。 */
+    public BrokerageWithdrawRes {
+        userName = DesensitizedUtil.person(userName);
+        userAccount = DesensitizedUtil.contact(userAccount);
+        bankAddress = DesensitizedUtil.hidden(bankAddress);
+        qrCodeUrl = null;
+    }
+}

@@ -22,7 +22,7 @@
 | POST | /mall/app/checkout | settlementId、requestNo，不提交金额 |
 | GET | /mall/app/checkout/requests/{requestNo} | 按原请求找回结算回执 |
 | GET | /trade/app/orders/{orderNo} | 本人订单完整详情 |
-| POST | /trade/app/orders/{orderNo}/payment | appKey、channel，不提交金额 |
+| POST | /trade/app/orders/{orderNo}/payment | channel，不提交金额 |
 | GET | /trade/app/orders/{orderNo}/payment | 服务端支付状态 |
 | GET | /trade/app/orders/{orderNo}/promotions | 原订单优惠快照 |
 | GET | /trade/app/after-sales/{no}/promotions | 冻结退款归因与权益任务状态 |
@@ -83,6 +83,6 @@ Node 测试15项通过；原生 WXML 编译、开发者工具和真机仍未验�
 
 ## 发布包与提现重试
 
-发布环境使用 Node 22，配置 MINIAPP_API_BASE_URL（正式 HTTPS 网关）、MINIAPP_PAYMENT_APP_KEY（公开的支付应用标识）、MINIAPP_APP_ID（微信小程序 AppID），运行 `npm run build:release`。缺少配置或格式不合法时构建失败。将命令输出的新目录导入微信开发者工具，核验合法域名和真机登录后再发布。源码 config.js 仍保持关闭。不要在客户端注入商户密钥或 AppSecret。
+发布环境使用 Node 22，配置 MINIAPP_API_BASE_URL（正式 HTTPS 网关）、MINIAPP_APP_ID（微信小程序 AppID），运行 `npm run build:release`。缺少配置或格式不合法时构建失败。将命令输出的新目录导入微信开发者工具，核验合法域名和真机登录后再发布。源码 config.js 仍保持关闭。不要在客户端注入商户密钥或 AppSecret。
 
 提现请求必须携带 requestNo。同一会员重试复用原号，返回原提现单。请求号按会员保存在本机，网络异常后先核对提现记录，收款信息不写入重试缓存。

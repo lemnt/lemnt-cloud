@@ -66,4 +66,30 @@ public class DesensitizedUtil {
         }
         return phone.replaceAll("(\\d{3})\\d{4}(\\d{4})", "$1****$2");
     }
+
+    /** 管理端固定长度掩码，短号码、非标准号码也不原样暴露。 */
+    public static String contact(String value) {
+        if (StringUtils.isBlank(value)) return value;
+        if (value.length() < 7) return "****";
+        return value.substring(0, 2) + "****" + value.substring(value.length() - 3);
+    }
+
+    /** 只显示姓名首字。 */
+    public static String person(String value) {
+        if (StringUtils.isBlank(value)) return value;
+        int end = value.offsetByCodePoints(0, 1);
+        return end == value.length() ? "**" : value.substring(0, end) + "**";
+    }
+
+    /** 邮箱仅展示首字母和域名。 */
+    public static String email(String value) {
+        if (StringUtils.isBlank(value)) return value;
+        int at = value.lastIndexOf('@');
+        return at < 2 ? "****" : value.substring(0, 1) + "****" + value.substring(at);
+    }
+
+    /** 固定长度，不泄露密钥或详细地址长度。 */
+    public static String hidden(String value) {
+        return StringUtils.isBlank(value) ? value : "********";
+    }
 }

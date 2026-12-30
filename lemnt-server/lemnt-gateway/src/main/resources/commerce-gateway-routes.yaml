@@ -251,9 +251,8 @@ spring:
                     _genkey_0: DELETE
                 - name: Path
                   args:
-                    _genkey_0: /trade/admin/pay-apps/{id}
-                    _genkey_1: /trade/admin/pay-channels/{id}
-                    _genkey_2: /trade/admin/recharge-packages/{id}
+                    _genkey_0: /trade/admin/pay-channels/{id}
+                    _genkey_1: /trade/admin/recharge-packages/{id}
             - id: commerce-pay-get
               uri: lb://lemnt-pay
               order: -8
@@ -264,37 +263,34 @@ spring:
                     _genkey_1: HEAD
                 - name: Path
                   args:
-                    _genkey_0: /trade/admin/pay-apps
-                    _genkey_1: /trade/admin/pay-apps/{id}
-                    _genkey_2: /trade/admin/pay-channels
-                    _genkey_3: /trade/admin/pay-channels/by-app/{appId}
-                    _genkey_4: /trade/admin/pay-channels/{id}
-                    _genkey_5: /trade/admin/pay-notify-tasks
-                    _genkey_6: /trade/admin/pay-notify-tasks/{id}
-                    _genkey_7: /trade/admin/payment-channels
-                    _genkey_8: /trade/admin/payment-refunds
-                    _genkey_9: /trade/admin/payment-refunds/{no}
-                    _genkey_10: /trade/admin/payments
-                    _genkey_11: /trade/admin/payments/summary
-                    _genkey_12: /trade/admin/payments/{no}
-                    _genkey_13: /trade/admin/recharge-packages
-                    _genkey_14: /trade/admin/recharge-packages/{id}
-                    _genkey_15: /trade/admin/wallet-recharges
-                    _genkey_16: /trade/admin/wallet-recharges/summary
-                    _genkey_17: /trade/admin/wallet-recharges/{rechargeNo}
-                    _genkey_18: /trade/admin/wallet-transfers
-                    _genkey_19: /trade/admin/wallet-transfers/{transferNo}
-                    _genkey_20: /trade/admin/wallets
-                    _genkey_21: /trade/admin/wallets/{memberId}
-                    _genkey_22: /trade/admin/wallets/{memberId}/transactions
-                    _genkey_23: /trade/app/orders/{orderNo}/payment
-                    _genkey_24: /trade/app/payment-channels
-                    _genkey_25: /trade/app/recharge-packages
-                    _genkey_26: /trade/app/wallet
-                    _genkey_27: /trade/app/wallet/recharges
-                    _genkey_28: /trade/app/wallet/transactions
-                    _genkey_29: /trade/app/wallet/transfers
-                    _genkey_30: /trade/admin/payments/trend
+                    _genkey_0: /trade/admin/pay-channels
+                    _genkey_1: /trade/admin/pay-channels/{id}
+                    _genkey_2: /trade/admin/pay-notify-tasks
+                    _genkey_3: /trade/admin/pay-notify-tasks/{id}
+                    _genkey_4: /trade/admin/payment-channels
+                    _genkey_5: /trade/admin/payment-refunds
+                    _genkey_6: /trade/admin/payment-refunds/{no}
+                    _genkey_7: /trade/admin/payments
+                    _genkey_8: /trade/admin/payments/summary
+                    _genkey_9: /trade/admin/payments/{no}
+                    _genkey_10: /trade/admin/recharge-packages
+                    _genkey_11: /trade/admin/recharge-packages/{id}
+                    _genkey_12: /trade/admin/wallet-recharges
+                    _genkey_13: /trade/admin/wallet-recharges/summary
+                    _genkey_14: /trade/admin/wallet-recharges/{rechargeNo}
+                    _genkey_15: /trade/admin/wallet-transfers
+                    _genkey_16: /trade/admin/wallet-transfers/{transferNo}
+                    _genkey_17: /trade/admin/wallets
+                    _genkey_18: /trade/admin/wallets/{memberId}
+                    _genkey_19: /trade/admin/wallets/{memberId}/transactions
+                    _genkey_20: /trade/app/orders/{orderNo}/payment
+                    _genkey_21: /trade/app/payment-channels
+                    _genkey_22: /trade/app/recharge-packages
+                    _genkey_23: /trade/app/wallet
+                    _genkey_24: /trade/app/wallet/recharges
+                    _genkey_25: /trade/app/wallet/transactions
+                    _genkey_26: /trade/app/wallet/transfers
+                    _genkey_27: /trade/admin/payments/trend
             - id: commerce-pay-options
               uri: lb://lemnt-pay
               order: -8
@@ -304,46 +300,42 @@ spring:
                     _genkey_0: OPTIONS
                 - name: Path
                   args:
-                    _genkey_0: /trade/admin/pay-apps
-                    _genkey_1: /trade/admin/pay-apps/{id}
-                    _genkey_2: /trade/admin/pay-apps/{id}/status
-                    _genkey_3: /trade/admin/pay-channels
-                    _genkey_4: /trade/admin/pay-channels/by-app/{appId}
-                    _genkey_5: /trade/admin/pay-channels/{id}
-                    _genkey_6: /trade/admin/pay-notify-tasks
-                    _genkey_7: /trade/admin/pay-notify-tasks/{id}
-                    _genkey_8: /trade/admin/pay-notify-tasks/{id}/retry
-                    _genkey_9: /trade/admin/payment-channels
-                    _genkey_10: /trade/admin/payment-refunds
-                    _genkey_11: /trade/admin/payment-refunds/{no}
-                    _genkey_12: /trade/admin/payments
-                    _genkey_13: /trade/admin/payments/summary
-                    _genkey_14: /trade/admin/payments/{no}
-                    _genkey_15: /trade/admin/recharge-packages
-                    _genkey_16: /trade/admin/recharge-packages/{id}
-                    _genkey_17: /trade/admin/wallet-recharges
-                    _genkey_18: /trade/admin/wallet-recharges/summary
-                    _genkey_19: /trade/admin/wallet-recharges/{rechargeNo}
-                    _genkey_20: /trade/admin/wallet-recharges/{rechargeNo}/confirm
-                    _genkey_21: /trade/admin/wallet-recharges/{rechargeNo}/refund
-                    _genkey_22: /trade/admin/wallet-transfers
-                    _genkey_23: /trade/admin/wallet-transfers/{transferNo}
-                    _genkey_24: /trade/admin/wallets
-                    _genkey_25: /trade/admin/wallets/{memberId}
-                    _genkey_26: /trade/admin/wallets/{memberId}/adjust
-                    _genkey_27: /trade/admin/wallets/{memberId}/transactions
-                    _genkey_28: /trade/app/orders/{orderNo}/payment
-                    _genkey_29: /trade/app/payment-channels
-                    _genkey_30: /trade/app/payments/{paymentNo}/sandbox-pay
-                    _genkey_31: /trade/app/recharge-packages
-                    _genkey_32: /trade/app/wallet
-                    _genkey_33: /trade/app/wallet/recharges
-                    _genkey_34: /trade/app/wallet/transactions
-                    _genkey_35: /trade/app/wallet/transfers
-                    _genkey_36: /trade/payment/notify/{appKey}/{channel}
-                    _genkey_37: /trade/admin/payments/trend
-                    _genkey_38: /trade/payment/notify/{appKey}/{channel}/refund
-                    _genkey_39: /trade/app/wallet/recharges/{rechargeNo}/payment
+                    _genkey_0: /trade/admin/pay-channels
+                    _genkey_1: /trade/admin/pay-channels/{id}
+                    _genkey_2: /trade/admin/pay-notify-tasks
+                    _genkey_3: /trade/admin/pay-notify-tasks/{id}
+                    _genkey_4: /trade/admin/pay-notify-tasks/{id}/retry
+                    _genkey_5: /trade/admin/payment-channels
+                    _genkey_6: /trade/admin/payment-refunds
+                    _genkey_7: /trade/admin/payment-refunds/{no}
+                    _genkey_8: /trade/admin/payments
+                    _genkey_9: /trade/admin/payments/summary
+                    _genkey_10: /trade/admin/payments/{no}
+                    _genkey_11: /trade/admin/recharge-packages
+                    _genkey_12: /trade/admin/recharge-packages/{id}
+                    _genkey_13: /trade/admin/wallet-recharges
+                    _genkey_14: /trade/admin/wallet-recharges/summary
+                    _genkey_15: /trade/admin/wallet-recharges/{rechargeNo}
+                    _genkey_16: /trade/admin/wallet-recharges/{rechargeNo}/confirm
+                    _genkey_17: /trade/admin/wallet-recharges/{rechargeNo}/refund
+                    _genkey_18: /trade/admin/wallet-transfers
+                    _genkey_19: /trade/admin/wallet-transfers/{transferNo}
+                    _genkey_20: /trade/admin/wallets
+                    _genkey_21: /trade/admin/wallets/{memberId}
+                    _genkey_22: /trade/admin/wallets/{memberId}/adjust
+                    _genkey_23: /trade/admin/wallets/{memberId}/transactions
+                    _genkey_24: /trade/app/orders/{orderNo}/payment
+                    _genkey_25: /trade/app/payment-channels
+                    _genkey_26: /trade/app/payments/{paymentNo}/sandbox-pay
+                    _genkey_27: /trade/app/recharge-packages
+                    _genkey_28: /trade/app/wallet
+                    _genkey_29: /trade/app/wallet/recharges
+                    _genkey_30: /trade/app/wallet/transactions
+                    _genkey_31: /trade/app/wallet/transfers
+                    _genkey_32: /trade/payment/notify/{channel}
+                    _genkey_33: /trade/admin/payments/trend
+                    _genkey_34: /trade/payment/notify/{channel}/refund
+                    _genkey_35: /trade/app/wallet/recharges/{rechargeNo}/payment
             - id: commerce-pay-post
               uri: lb://lemnt-pay
               order: -8
@@ -353,20 +345,19 @@ spring:
                     _genkey_0: POST
                 - name: Path
                   args:
-                    _genkey_0: /trade/admin/pay-apps
-                    _genkey_1: /trade/admin/pay-channels
-                    _genkey_2: /trade/admin/pay-notify-tasks/{id}/retry
-                    _genkey_3: /trade/admin/recharge-packages
-                    _genkey_4: /trade/admin/wallet-recharges/{rechargeNo}/confirm
-                    _genkey_5: /trade/admin/wallet-recharges/{rechargeNo}/refund
-                    _genkey_6: /trade/admin/wallets/{memberId}/adjust
-                    _genkey_7: /trade/app/orders/{orderNo}/payment
-                    _genkey_8: /trade/app/payments/{paymentNo}/sandbox-pay
-                    _genkey_9: /trade/app/wallet/recharges
-                    _genkey_10: /trade/app/wallet/transfers
-                    _genkey_11: /trade/payment/notify/{appKey}/{channel}
-                    _genkey_12: /trade/payment/notify/{appKey}/{channel}/refund
-                    _genkey_13: /trade/app/wallet/recharges/{rechargeNo}/payment
+                    _genkey_0: /trade/admin/pay-channels
+                    _genkey_1: /trade/admin/pay-notify-tasks/{id}/retry
+                    _genkey_2: /trade/admin/recharge-packages
+                    _genkey_3: /trade/admin/wallet-recharges/{rechargeNo}/confirm
+                    _genkey_4: /trade/admin/wallet-recharges/{rechargeNo}/refund
+                    _genkey_5: /trade/admin/wallets/{memberId}/adjust
+                    _genkey_6: /trade/app/orders/{orderNo}/payment
+                    _genkey_7: /trade/app/payments/{paymentNo}/sandbox-pay
+                    _genkey_8: /trade/app/wallet/recharges
+                    _genkey_9: /trade/app/wallet/transfers
+                    _genkey_10: /trade/payment/notify/{channel}
+                    _genkey_11: /trade/payment/notify/{channel}/refund
+                    _genkey_12: /trade/app/wallet/recharges/{rechargeNo}/payment
             - id: commerce-pay-put
               uri: lb://lemnt-pay
               order: -8
@@ -376,10 +367,8 @@ spring:
                     _genkey_0: PUT
                 - name: Path
                   args:
-                    _genkey_0: /trade/admin/pay-apps/{id}
-                    _genkey_1: /trade/admin/pay-apps/{id}/status
-                    _genkey_2: /trade/admin/pay-channels/{id}
-                    _genkey_3: /trade/admin/recharge-packages/{id}
+                    _genkey_0: /trade/admin/pay-channels/{id}
+                    _genkey_1: /trade/admin/recharge-packages/{id}
             - id: commerce-product-delete
               uri: lb://lemnt-product
               order: -8

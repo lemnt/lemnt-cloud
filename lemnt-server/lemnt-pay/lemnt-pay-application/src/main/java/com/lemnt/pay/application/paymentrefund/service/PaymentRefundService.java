@@ -199,7 +199,7 @@ public class PaymentRefundService {
             }
             tasks.enqueueForDelivery(PayNotifyType.REFUND, updated.refundNo(), updated.orderNo());
         }
-        tasks.enqueueAppRefund(updated);
+        tasks.enqueueBusinessRefund(updated);
         return updated;
     }
 

@@ -21,9 +21,22 @@ public class PayChannelConfigDO extends BaseDO {
     private Long id;
 
     /**
-     * 所属应用编号。
+     * 渠道别名。
      */
-    private Long appId;
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String alias;
+
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String iconUrl;
+
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String customFields;
+
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String orderNotifyUrl;
+
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String refundNotifyUrl;
 
     /**
      * 渠道编码，创建后不可修改。

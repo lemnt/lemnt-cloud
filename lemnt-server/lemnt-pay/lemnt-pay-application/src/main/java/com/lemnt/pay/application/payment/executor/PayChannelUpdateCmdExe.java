@@ -2,6 +2,7 @@ package com.lemnt.pay.application.payment.executor;
 
 import com.lemnt.pay.application.payment.cmd.PayChannelUpdateCmd;
 import com.lemnt.pay.application.payment.support.PayConfigRules;
+import com.lemnt.pay.application.payment.support.ChannelDefinitions;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 修改支付渠道配置，所属应用与渠道编码保持不变。
+ * 修改支付渠道配置，渠道编码保持不变。
  */
 @Component
 @RequiredArgsConstructor
@@ -26,15 +27,16 @@ public class PayChannelUpdateCmdExe {
             throw new IllegalArgumentException("渠道配置不存在");
         }
         PayConfigRules.status(cmd.status());
-        // 渠道配置含密钥：留空表示保留原值，只有显式传入才替换。
-        String config =
-                cmd.config() == null || cmd.config().isBlank()
-                        ? existing.config()
-                        : PayConfigRules.config(cmd.config());
+        String custom = ChannelDefinitions.validate(existing.code(), cmd.customFields(), existing.customFields());
+        String config = PayConfigRules.config(existing.code(), cmd.config(), existing.config(), cmd.status(), custom);
         var value =
                 new PayChannelConfig(
                         existing.id(),
-                        existing.appId(),
+                        PayConfigRules.optional(cmd.alias(), 64, "渠道别名"),
+                        PayConfigRules.url(cmd.iconUrl(), "渠道图标", 500),
+                        custom,
+                        PayConfigRules.url(cmd.orderNotifyUrl(), "支付业务通知地址"),
+                        PayConfigRules.url(cmd.refundNotifyUrl(), "退款业务通知地址"),
                         existing.code(),
                         cmd.status(),
                         PayConfigRules.feeRate(cmd.feeRate()),

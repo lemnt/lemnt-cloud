@@ -26,7 +26,7 @@ public class WalletOrderPaymentService {
 
     /** 只从本人订单取原金额，钱包流水以支付单号幂等。 */
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
-    public PaymentRecord pay(String orderNo, Long memberId, String appKey) {
+    public PaymentRecord pay(String orderNo, Long memberId) {
         lock.lock(orderNo);
         var order = orders.findByOrderNo(orderNo);
         if (order == null || !memberId.equals(order.memberId())) {
@@ -35,16 +35,14 @@ public class WalletOrderPaymentService {
         String channel = PaymentChannel.WALLET.name();
         var existing = records.findByOrderNoAndChannel(orderNo, channel);
         if (existing != null && "SUCCESS".equals(existing.status())) {
-            if (!appKey.equals(existing.appKey())) throw new IllegalStateException("钱包支付单已绑定其他应用");
             return existing;
         }
         if (!"PENDING_PAYMENT".equals(order.status())) {
             throw new IllegalStateException("订单不允许使用钱包支付");
         }
-        var payment = payments.execute(orderNo, channel, appKey);
-        if (!appKey.equals(payment.appKey())
-                || (!"WAITING".equals(payment.status()) && !"SUCCESS".equals(payment.status()))) {
-            throw new IllegalStateException("钱包支付单的应用或状态不一致");
+        var payment = payments.execute(orderNo, channel);
+        if (!"WAITING".equals(payment.status()) && !"SUCCESS".equals(payment.status())) {
+            throw new IllegalStateException("钱包支付单的状态不一致");
         }
         wallet.debit(
                 memberId, WalletBizType.PAYMENT, payment.paymentNo(), payment.amount(), "订单余额支付");

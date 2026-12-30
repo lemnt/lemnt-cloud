@@ -11,6 +11,7 @@
         lease_until=#{until}, last_execute_time=#{now}, update_time=#{now}
         WHERE id=#{id} AND status IN ('PENDING','FAILED') AND notify_times=#{expectedTimes}
         AND execute_version=#{version} AND notify_times &lt; max_notify_times
+        AND (next_notify_time IS NULL OR next_notify_time &lt;= #{now})
         AND (lease_until IS NULL OR lease_until &lt;= #{now})
     </update>
     <update id="finishSuccess">

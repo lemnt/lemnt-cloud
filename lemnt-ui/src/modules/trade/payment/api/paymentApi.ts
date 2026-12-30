@@ -165,12 +165,3 @@ export async function getRefund(no: string) {
       .data,
   );
 }
-/** 支持渠道只展示实际返回的编码和名称，不制造启用或已接通状态。 */
-export async function getChannels() {
-  return array((await request<unknown>({ url: '/trade/admin/payment-channels' })).data).map(
-    (raw) => {
-      const row = record(raw);
-      return { code: text(row.code), name: text(row.name) };
-    },
-  );
-}

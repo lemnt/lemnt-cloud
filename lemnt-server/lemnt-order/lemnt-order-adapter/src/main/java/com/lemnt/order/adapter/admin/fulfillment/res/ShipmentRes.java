@@ -1,5 +1,6 @@
 package com.lemnt.order.adapter.admin.fulfillment.res;
 
+import com.lemnt.common.sensitive.utils.DesensitizedUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
@@ -19,4 +20,11 @@ public record ShipmentRes(
         @Schema(description = "收件详细地址") String address,
         @Schema(description = "发货时间，数据库时间") LocalDateTime shippedAt,
         @Schema(description = "收货时间，未收货为空") LocalDateTime receivedAt)
-        implements Serializable {}
+        implements Serializable {
+    /** 管理端仅输出脱敏信息，原始履约和结算资料保留在业务层。 */
+    public ShipmentRes {
+        recipientName = DesensitizedUtil.person(recipientName);
+        phone = DesensitizedUtil.contact(phone);
+        address = DesensitizedUtil.hidden(address);
+    }
+}

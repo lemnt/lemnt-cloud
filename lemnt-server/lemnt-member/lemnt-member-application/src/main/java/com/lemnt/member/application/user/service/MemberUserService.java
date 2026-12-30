@@ -130,6 +130,10 @@ public class MemberUserService {
         if (mark != null && mark.length() > 255) throw new ServiceException("会员备注不能超过255字", 400);
         var old = lock(id);
         String name = MemberRules.text(nickname, 80);
+        // 后台编辑时脱敏占位符代表沿用锁定行的原值，不能将掩码写回。
+        if (email != null && email.contains("****")) email = old.email();
+        if (realName != null && realName.contains("**")) realName = old.name();
+        if (mobile != null && mobile.contains("****")) mobile = null;
         String mail = MemberRules.optional(email, 254);
         String image = MemberRules.optional(avatar, 500);
         String phone = mobile == null ? old.mobile() : MemberRules.mobile(mobile);

@@ -26,7 +26,6 @@ public class PayChannelPageQueryExe {
         var page =
                 channels.page(
                         new PayChannelFilter(
-                                qry.appId(),
                                 PayConfigRules.optional(qry.code(), 32, "渠道编码"),
                                 qry.status(),
                                 qry.pageNum(),

@@ -1,5 +1,6 @@
 package com.lemnt.member.adapter.admin.user.res;
 
+import com.lemnt.common.sensitive.utils.DesensitizedUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
@@ -34,4 +35,12 @@ public record MemberUserPageRes(
         @Schema(description = "当前标签名称") List<String> tagNames,
         @Schema(description = "当前等级名称，未知可空") String levelName,
         @Schema(description = "当前分组名称，未知可空") String groupName)
-        implements Serializable {}
+        implements Serializable {
+    /** 管理端仅输出脱敏信息，原始履约和结算资料保留在业务层。 */
+    public MemberUserPageRes {
+        mobile = DesensitizedUtil.contact(mobile);
+        name = DesensitizedUtil.person(name);
+        email = DesensitizedUtil.email(email);
+        loginIp = DesensitizedUtil.hidden(loginIp);
+    }
+}

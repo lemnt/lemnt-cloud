@@ -21,14 +21,14 @@ public interface PayChannelConfigGateway {
     PayChannelConfig find(Long id);
 
     /**
-     * 查询应用下全部渠道，供选择使用。
+     * 查询全部渠道，供选择使用。
      */
-    List<PayChannelConfig> listByAppId(Long appId);
+    List<PayChannelConfig> listAll();
 
     /**
-     * 同一应用下渠道编码是否已被其他配置占用。
+     * 渠道编码是否已被其他配置占用。
      */
-    boolean exists(Long appId, String code, Long excludeId);
+    boolean exists(String code, Long excludeId);
 
     /**
      * 新增渠道配置，由数据库分配主键。
@@ -44,9 +44,4 @@ public interface PayChannelConfigGateway {
      * 逻辑删除。
      */
     boolean delete(Long id);
-
-    /**
-     * 应用是否仍存在渠道配置，便于删除应用前校验引用。
-     */
-    boolean channelReferenced(Long appId);
 }

@@ -1,17 +1,17 @@
+import type { ChannelDefinition } from '../api/payConfigApi';
 import { Tag } from 'antd';
 import { AdminDetailSection } from '@/shared/components/AdminDetailSection';
 import type { PayChannelConfig } from '../api/payConfigApi';
 
 interface PayChannelConfigDetailsProps {
   value: PayChannelConfig;
-  appOptions: { value: string; label: string }[];
-  channelOptions: { value: string; label: string }[];
+  definition?: ChannelDefinition;
 }
 
 export function PayChannelConfigDetails({
   value,
-  appOptions,
-  channelOptions,
+
+  definition,
 }: PayChannelConfigDetailsProps) {
   return (
     <>
@@ -19,16 +19,26 @@ export function PayChannelConfigDetails({
         title="渠道信息"
         items={[
           {
-            key: 'app',
-            label: '所属应用',
-            children:
-              appOptions.find((option) => option.value === value.appId)?.label ?? value.appId,
+            key: 'icon',
+            label: '渠道图标',
+            children: (
+              <img
+                alt="渠道图标"
+                width={40}
+                height={40}
+                src={value.iconUrl || definition?.defaultIcon}
+              />
+            ),
+          },
+          {
+            key: 'alias',
+            label: '渠道别名',
+            children: value.alias,
           },
           {
             key: 'code',
             label: '渠道编码',
-            children:
-              channelOptions.find((option) => option.value === value.code)?.label ?? value.code,
+            children: definition?.name ?? value.code,
           },
           {
             key: 'status',
@@ -52,10 +62,25 @@ export function PayChannelConfigDetails({
             label: '配置状态',
             children: (
               <Tag color={value.configConfigured ? 'green' : 'warning'}>
-                {value.configConfigured ? '渠道配置已设置' : '渠道配置尚未设置'}
+                {definition?.fields.length === 0 && !value.customFields.length
+                  ? '无需密钥'
+                  : value.configConfigured
+                    ? '渠道配置已设置'
+                    : '渠道配置尚未设置'}
               </Tag>
             ),
           },
+          {
+            key: 'orderNotifyUrl',
+            label: '支付业务通知地址',
+            children: value.orderNotifyUrl,
+          },
+          { key: 'refundNotifyUrl', label: '退款业务通知地址', children: value.refundNotifyUrl },
+          ...[...(definition?.fields ?? []), ...value.customFields].map(({ key, label }) => ({
+            key,
+            label,
+            children: value.parameters[key] ?? '未配置',
+          })),
           {
             key: 'notice',
             label: '安全说明',

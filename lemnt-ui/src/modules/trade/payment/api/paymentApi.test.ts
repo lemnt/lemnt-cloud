@@ -83,13 +83,6 @@ it('支付退单按售后单和支付单筛选，状态不跨用支付单枚举�
   mockedRequest.mockResolvedValueOnce({ data: { ...refund, status: 'CLOSED' } });
   await expect(api.getRefund('PR1')).rejects.toThrow('状态');
 });
-it('支持渠道只保留目录字段，不添加已启用或已接通状态', async () => {
-  mockedRequest.mockResolvedValue({
-    data: [{ code: 'ALIPAY', name: '支付宝', ...{ enabled: true, merchantKey: 'ignored' } }],
-  });
-  expect(await api.getChannels()).toEqual([{ code: 'ALIPAY', name: '支付宝' }]);
-  expect(mockedRequest).toHaveBeenCalledWith({ url: '/trade/admin/payment-channels' });
-});
 it('到账趋势使用指定日期且保留账务精度', async () => {
   const params = { from: '2026-11-01', to: '2026-11-02' };
   const days = [

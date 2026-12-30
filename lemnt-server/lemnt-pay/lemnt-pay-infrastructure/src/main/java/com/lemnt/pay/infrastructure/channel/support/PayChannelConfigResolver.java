@@ -1,38 +1,30 @@
 package com.lemnt.pay.infrastructure.channel.support;
 
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
-import com.lemnt.pay.domain.channel.model.PayApp;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 按支付单归属解析渠道配置：应用启停、渠道启停与唯一性由同一处判定。
+ * 按渠道编码解析配置：渠道启停与唯一性由同一处判定。
  */
 @Component
 @RequiredArgsConstructor
 public class PayChannelConfigResolver {
-    private final PayAppGateway apps;
     private final PayChannelConfigGateway configs;
 
     /**
-     * 匹配应用下唯一启用的渠道配置；应用或配置缺失、重复时返回空。
+     * 匹配唯一启用的渠道配置；应用或配置缺失、重复时返回空。
      *
-     * @param appKey  支付应用标识
      * @param channel 渠道编码
      * @return 渠道配置，无法唯一确定时为 null
      */
-    public PayChannelConfig resolve(String appKey, String channel) {
-        if (appKey == null || appKey.isBlank() || channel == null || channel.isBlank()) {
-            return null;
-        }
-        PayApp app = apps.findByAppKey(appKey);
-        if (app == null || !Integer.valueOf(0).equals(app.status())) {
+    public PayChannelConfig resolve(String channel) {
+        if (channel == null || channel.isBlank()) {
             return null;
         }
         var matching =
-                configs.listByAppId(app.id()).stream()
+                configs.listAll().stream()
                         .filter(
                                 config ->
                                         channel.equals(config.code())

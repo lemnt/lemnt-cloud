@@ -27,14 +27,6 @@ public class TradePaymentCreateCmdExe {
      */
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public PaymentRecord execute(String orderNo, String channel) {
-        return execute(orderNo, channel, null);
-    }
-
-    /**
-     * 小程序支付创建时绑定支付应用，回调按应用解析渠道密钥。
-     */
-    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
-    public PaymentRecord execute(String orderNo, String channel, String appKey) {
         if (orderNo == null || orderNo.isBlank() || channel == null || channel.isBlank()) {
             throw new IllegalArgumentException("订单号和支付渠道不能为空");
         }
@@ -92,7 +84,6 @@ public class TradePaymentCreateCmdExe {
                 order.orderNo(),
                 order.memberId(),
                 normalizedChannel,
-                appKey,
                 order.totalAmount());
     }
 

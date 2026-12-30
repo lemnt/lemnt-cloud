@@ -5,10 +5,8 @@ import com.lemnt.pay.application.payment.cmd.PaymentPrepayCmd;
 import com.lemnt.pay.application.payment.dto.PaymentPrepayDTO;
 import com.lemnt.pay.application.payment.service.PaymentAttemptService;
 import com.lemnt.pay.application.payment.service.WalletOrderPaymentService;
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.gateway.PaymentChannelGateway;
-import com.lemnt.pay.domain.channel.model.PayApp;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
 import com.lemnt.pay.domain.channel.model.PaymentChannel;
 import com.lemnt.pay.domain.order.gateway.OrderPaymentGateway;
@@ -28,7 +26,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class PaymentPrepayCmdExe {
     private final OrderPaymentGateway orders;
-    private final PayAppGateway apps;
     private final PayChannelConfigGateway channels;
     private final TradePaymentCreateCmdExe payments;
     private final PaymentChannelGateway channelGateway;
@@ -41,9 +38,6 @@ public class PaymentPrepayCmdExe {
         require(
                 cmd.orderNo() != null && !cmd.orderNo().isBlank() && cmd.orderNo().length() <= 40,
                 "订单编号不合法");
-        require(
-                cmd.appKey() != null && !cmd.appKey().isBlank() && cmd.appKey().length() <= 64,
-                "支付应用不能为空");
         String channel = channel(cmd.channel());
         boolean walletChannel = PaymentChannel.WALLET.name().equals(channel);
         require(!PaymentChannel.ALIPAY.name().equals(channel), "暂不支持该支付渠道");
@@ -53,10 +47,8 @@ public class PaymentPrepayCmdExe {
         }
         require(walletChannel || "PENDING_PAYMENT".equals(order.status()), "只有待支付订单可以发起支付");
         require(order.totalAmount() != null && order.totalAmount().signum() > 0, "订单无需支付");
-        PayApp app = apps.findByAppKey(cmd.appKey());
-        require(app != null && Integer.valueOf(0).equals(app.status()), "支付应用不存在或已停用");
         PayChannelConfig config =
-                channels.listByAppId(app.id()).stream()
+                channels.listAll().stream()
                         .filter(
                                 value ->
                                         channel.equals(value.code())
@@ -64,7 +56,7 @@ public class PaymentPrepayCmdExe {
                         .findFirst()
                         .orElseThrow(() -> new ServiceException("支付渠道未启用", 400));
         if (walletChannel) {
-            var payment = wallet.pay(order.orderNo(), cmd.memberId(), app.appKey());
+            var payment = wallet.pay(order.orderNo(), cmd.memberId());
             return new PaymentPrepayDTO(
                     payment.paymentNo(),
                     order.orderNo(),
@@ -74,8 +66,7 @@ public class PaymentPrepayCmdExe {
                     Map.of());
         }
         require(channelGateway.supports(channel), "暂不支持该支付渠道");
-        PaymentRecord payment = payments.execute(order.orderNo(), channel, app.appKey());
-        require(payment.appKey() == null || app.appKey().equals(payment.appKey()), "支付单已绑定其他应用");
+        PaymentRecord payment = payments.execute(order.orderNo(), channel);
         require("WAITING".equals(payment.status()), "支付单已关闭或已支付");
         PaymentPrepay prepay =
                 PaymentChannel.WECHAT.name().equals(channel)

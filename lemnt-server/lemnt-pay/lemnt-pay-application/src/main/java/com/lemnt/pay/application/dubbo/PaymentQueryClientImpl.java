@@ -96,7 +96,6 @@ public class PaymentQueryClientImpl implements PaymentQueryClient {
                         value.paymentNo(),
                         value.orderNo(),
                         value.channel(),
-                        value.appKey(),
                         value.channelTradeNo(),
                         value.amount(),
                         value.status());

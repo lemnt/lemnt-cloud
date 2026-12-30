@@ -16,6 +16,10 @@ function decodeChannels(value) {
     seen.add(item.code);
     return {
       code: item.code,
+      ...(typeof item.iconUrl === 'string' &&
+      /^(https?:[/][/]|data:image[/]png;base64,)/i.test(item.iconUrl)
+        ? { iconUrl: item.iconUrl }
+        : {}),
       name: typeof item.name === 'string' && item.name.trim() ? item.name : CHANNELS[item.code],
     };
   });

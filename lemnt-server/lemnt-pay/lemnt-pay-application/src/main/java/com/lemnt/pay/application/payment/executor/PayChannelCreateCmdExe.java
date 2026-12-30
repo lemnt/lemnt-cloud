@@ -4,11 +4,12 @@ import com.lemnt.pay.application.payment.cmd.PayChannelCreateCmd;
 import com.lemnt.pay.application.payment.converter.PayConfigDTOConverter;
 import com.lemnt.pay.application.payment.dto.PayChannelConfigDTO;
 import com.lemnt.pay.application.payment.support.PayConfigRules;
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
+import com.lemnt.pay.application.payment.support.ChannelDefinitions;
 import com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway;
 import com.lemnt.pay.domain.channel.model.PayChannelConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -17,31 +18,33 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @RequiredArgsConstructor
 public class PayChannelCreateCmdExe {
-    private final PayAppGateway apps;
     private final PayChannelConfigGateway channels;
+    @Value("${payment.sandbox.enabled:false}")
+    private boolean sandbox;
 
     @Transactional(rollbackFor = Exception.class)
     public PayChannelConfigDTO execute(PayChannelCreateCmd cmd) {
-        if (cmd == null || cmd.appId() == null || cmd.appId() <= 0) {
-            throw new IllegalArgumentException("所属应用不合法");
-        }
-        if (apps.find(cmd.appId()) == null) {
-            throw new IllegalArgumentException("支付应用不存在");
-        }
+        if (cmd == null) throw new IllegalArgumentException("渠道参数不能为空");
         String code = PayConfigRules.channelCode(cmd.code());
+        if (!ChannelDefinitions.selectable(code, sandbox)) throw new IllegalArgumentException("当前环境不支持该渠道");
         PayConfigRules.status(cmd.status());
-        if (channels.exists(cmd.appId(), code, null)) {
-            throw new IllegalStateException("该应用下渠道编码已存在");
+        String custom = ChannelDefinitions.validate(code, cmd.customFields(), null);
+        if (channels.exists(code, null)) {
+            throw new IllegalStateException("渠道编码已存在");
         }
         var value =
                 new PayChannelConfig(
                         null,
-                        cmd.appId(),
+                        PayConfigRules.optional(cmd.alias(), 64, "渠道别名"),
+                        PayConfigRules.url(cmd.iconUrl(), "渠道图标", 500),
+                        custom,
+                        PayConfigRules.url(cmd.orderNotifyUrl(), "支付业务通知地址"),
+                        PayConfigRules.url(cmd.refundNotifyUrl(), "退款业务通知地址"),
                         code,
                         cmd.status(),
                         PayConfigRules.feeRate(cmd.feeRate()),
                         PayConfigRules.optional(cmd.remark(), 255, "备注"),
-                        PayConfigRules.config(cmd.config()),
+                        PayConfigRules.config(code, cmd.config(), null, cmd.status(), custom),
                         null);
         return PayConfigDTOConverter.payChannel(channels.insert(value));
     }

@@ -3,7 +3,6 @@ package com.lemnt.pay.infrastructure.paymentrefund.gateway;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lemnt.common.domain.model.PageResult;
-import com.lemnt.pay.domain.channel.gateway.PayAppGateway;
 import com.lemnt.pay.domain.payment.gateway.TradePaymentGateway;
 import com.lemnt.pay.domain.paymentrefund.gateway.PaymentRefundGateway;
 import com.lemnt.pay.domain.paymentrefund.model.PaymentRefund;
@@ -26,8 +25,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
     private final PaymentRefundMapper mapper;
+    private final com.lemnt.pay.domain.channel.gateway.PayChannelConfigGateway channels;
     private final TradePaymentGateway payments;
-    private final PayAppGateway apps;
 
     @Override
     public PaymentRefundTotal total(String orderNo) {
@@ -93,12 +92,11 @@ public class PaymentRefundGatewayImpl implements PaymentRefundGateway {
     @Override
     public void save(PaymentRefund refund) {
         var payment = payments.findByPaymentNo(refund.paymentNo());
-        var app =
-                payment == null || payment.appKey() == null
-                        ? null
-                        : apps.findByAppKey(payment.appKey());
+        var config = channels.listAll().stream()
+                .filter(channel -> channel.code().equals(payment.channel()))
+                .findFirst().orElse(null);
         var row = PaymentRefundConverter.toDO(refund);
-        row.setNotifyUrl(app == null ? null : app.refundNotifyUrl());
+        row.setNotifyUrl(config == null ? null : config.refundNotifyUrl());
         mapper.insert(row);
     }
 

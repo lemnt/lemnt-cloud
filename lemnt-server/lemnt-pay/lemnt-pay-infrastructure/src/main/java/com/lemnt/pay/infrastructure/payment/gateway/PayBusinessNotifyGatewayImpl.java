@@ -2,7 +2,7 @@ package com.lemnt.pay.infrastructure.payment.gateway;
 
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.core.utils.JsonUtils;
-import com.lemnt.pay.domain.payment.gateway.PayAppNotifyGateway;
+import com.lemnt.pay.domain.payment.gateway.PayBusinessNotifyGateway;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -18,19 +18,19 @@ import java.util.stream.Collectors;
 
 /** 只向部署时授权的接收端发送支付结果。 */
 @Component
-public class PayAppNotifyGatewayImpl implements PayAppNotifyGateway {
+public class PayBusinessNotifyGatewayImpl implements PayBusinessNotifyGateway {
     private static final int TIMEOUT_MILLIS = 5000;
     private static final int MAX_RESPONSE_BYTES = 4096;
     private final Set<String> allowedOrigins;
 
-    public PayAppNotifyGatewayImpl(
+    public PayBusinessNotifyGatewayImpl(
             @Value("${payment.app-notify.allowed-origins:}") String configuredOrigins) {
         allowedOrigins =
                 Arrays.stream(configuredOrigins.split(","))
                         .map(String::trim)
                         .filter(value -> !value.isEmpty())
                         .map(URI::create)
-                        .map(PayAppNotifyGatewayImpl::origin)
+                        .map(PayBusinessNotifyGatewayImpl::origin)
                         .collect(Collectors.toUnmodifiableSet());
     }
 

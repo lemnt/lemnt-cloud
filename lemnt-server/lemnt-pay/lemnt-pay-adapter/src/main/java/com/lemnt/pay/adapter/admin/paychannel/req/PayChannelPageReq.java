@@ -3,7 +3,6 @@ package com.lemnt.pay.adapter.admin.paychannel.req;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.io.Serializable;
@@ -13,7 +12,6 @@ import java.io.Serializable;
  */
 @Schema(description = "支付渠道配置分页请求")
 public record PayChannelPageReq(
-        @Schema(description = "所属支付应用编号") @Positive Long appId,
         @Schema(description = "渠道编码，模糊") @Size(max = 32) String code,
         @Schema(description = "状态：0启用、1停用") @Min(0) @Max(1) Integer status,
         @Schema(description = "页码默认1") @Min(1) @Max(1000000) Integer pageNum,

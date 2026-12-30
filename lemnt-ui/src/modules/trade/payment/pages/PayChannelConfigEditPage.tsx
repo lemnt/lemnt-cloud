@@ -27,22 +27,22 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
     can(PREFIX + ':list') &&
     (isEditing ? can(PREFIX + ':query') : !viewOnly && can(PREFIX + ':create'));
   const editable = !viewOnly && (!isEditing || can(PREFIX + ':update'));
-  const canListApps = can('trade:pay-app:list');
+  const definitions = useQuery({ ...api.definitionsQuery, enabled: allowed });
   const detail = useQuery({
     queryKey: [PREFIX, 'detail', id],
-    queryFn: () => api.getPayChannel(id ?? ''),
-    enabled: isEditing && allowed,
+    queryFn: () => api.getPayChannel(id ?? '', definitions.data ?? []),
+    enabled: isEditing && allowed && !!definitions.data,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     gcTime: 0,
   });
-  const apps = useQuery({
-    queryKey: ['trade-pay-app', 'options'],
-    queryFn: () => api.getPayApps({ pageNum: 1, pageSize: 100 }),
-    enabled: allowed && canListApps,
-  });
   const save = useMutation({
-    mutationFn: (values: api.PayChannelValues) => api.savePayChannel(id, values),
+    mutationFn: (values: api.PayChannelValues) =>
+      api.savePayChannel(
+        id,
+        { ...values, code: detail.data?.code ?? values.code },
+        definitions.data ?? [],
+      ),
     // 渠道配置可能含密钥，离开页面后不保留这次提交的变量。
     gcTime: 0,
   });
@@ -54,6 +54,15 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
     </Button>
   );
   if (!allowed) return <Result status="403" title="没有支付渠道配置操作权限" extra={back} />;
+  if (definitions.isError)
+    return (
+      <Alert
+        type="error"
+        title="渠道定义读取失败"
+        action={<Button onClick={() => definitions.refetch()}>重试</Button>}
+      />
+    );
+  if (!definitions.data) return <Spin />;
   if (isEditing && detail.isError)
     return (
       <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
@@ -74,38 +83,23 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
     );
   if (isEditing && !detail.data)
     return <Result status="404" title="渠道配置不存在或已删除" extra={back} />;
-  const appOptions = (canListApps ? (apps.data?.records ?? []) : []).map((row) => ({
-    value: row.id,
-    label: row.name + '（' + row.appKey + '）',
-  }));
-  const appsReady = isEditing || (canListApps && apps.isSuccess);
   if (!editable && detail.data)
     return (
       <AdminEditPage title={title} onBack={() => navigate(listPath)}>
-        <PayChannelConfigForm value={detail.data} appOptions={appOptions} readOnly />
+        <PayChannelConfigForm definitions={definitions.data} value={detail.data} readOnly />
       </AdminEditPage>
     );
   return (
     <AdminEditPage title={title} onBack={() => navigate(listPath)} saving={save.isPending}>
       {guard.dialog}
-      {!isEditing && !canListApps && (
-        <Alert type="warning" title="读取所属应用需要支付应用列表权限，暂不能保存" />
-      )}
-      {!isEditing && canListApps && !apps.isSuccess && (
-        <Alert
-          type={apps.isError ? 'error' : 'info'}
-          title={apps.isError ? '支付应用读取失败，暂不能保存' : '正在读取支付应用…'}
-          action={apps.isError ? <Button onClick={() => apps.refetch()}>重试</Button> : undefined}
-        />
-      )}
       <AdminEditForm<api.PayChannelValues>
-        initialValues={payChannelEditorValues(detail.data)}
+        initialValues={payChannelEditorValues(detail.data, definitions.data)}
         disabled={!editable || save.isPending}
         onValuesChange={guard.markDirty}
         submitter={
           editable
             ? {
-                submitButtonProps: { loading: save.isPending, disabled: !appsReady },
+                submitButtonProps: { loading: save.isPending },
                 resetButtonProps: { disabled: save.isPending },
               }
             : false
@@ -115,7 +109,6 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
             save.isPending ||
             !allowed ||
             !editable ||
-            !appsReady ||
             !can(PREFIX + (isEditing ? ':update' : ':create'))
           )
             return false;
@@ -139,7 +132,11 @@ function PayChannelConfigEditor({ id, viewOnly }: PayChannelConfigEditorProps) {
           return true;
         }}
       >
-        <PayChannelConfigForm value={detail.data} appOptions={appOptions} readOnly={!editable} />
+        <PayChannelConfigForm
+          definitions={definitions.data}
+          value={detail.data}
+          readOnly={!editable}
+        />
       </AdminEditForm>
     </AdminEditPage>
   );

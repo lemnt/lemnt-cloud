@@ -28,10 +28,6 @@ public class PayChannelConfigGatewayImpl implements PayChannelConfigGateway {
                 mapper.selectPage(
                         new Page<PayChannelConfigDO>(filter.pageNum(), filter.pageSize()),
                         Wrappers.<PayChannelConfigDO>lambdaQuery()
-                                .eq(
-                                        filter.appId() != null,
-                                        PayChannelConfigDO::getAppId,
-                                        filter.appId())
                                 .like(
                                         filter.code() != null && !filter.code().isBlank(),
                                         PayChannelConfigDO::getCode,
@@ -52,11 +48,10 @@ public class PayChannelConfigGatewayImpl implements PayChannelConfigGateway {
     }
 
     @Override
-    public List<PayChannelConfig> listByAppId(Long appId) {
+    public List<PayChannelConfig> listAll() {
         return mapper
                 .selectList(
                         Wrappers.<PayChannelConfigDO>lambdaQuery()
-                                .eq(PayChannelConfigDO::getAppId, appId)
                                 .orderByAsc(PayChannelConfigDO::getCode))
                 .stream()
                 .map(PayChannelConfigConverter::toEntity)
@@ -64,10 +59,9 @@ public class PayChannelConfigGatewayImpl implements PayChannelConfigGateway {
     }
 
     @Override
-    public boolean exists(Long appId, String code, Long excludeId) {
+    public boolean exists(String code, Long excludeId) {
         return mapper.selectCount(
                         Wrappers.<PayChannelConfigDO>lambdaQuery()
-                                .eq(PayChannelConfigDO::getAppId, appId)
                                 .eq(PayChannelConfigDO::getCode, code)
                                 .ne(excludeId != null, PayChannelConfigDO::getId, excludeId))
                 > 0;
@@ -88,13 +82,5 @@ public class PayChannelConfigGatewayImpl implements PayChannelConfigGateway {
     @Override
     public boolean delete(Long id) {
         return mapper.deleteById(id) == 1;
-    }
-
-    @Override
-    public boolean channelReferenced(Long appId) {
-        return mapper.selectCount(
-                        Wrappers.<PayChannelConfigDO>lambdaQuery()
-                                .eq(PayChannelConfigDO::getAppId, appId))
-                > 0;
     }
 }

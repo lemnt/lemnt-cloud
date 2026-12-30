@@ -57,7 +57,6 @@ public interface TradePaymentGateway {
             String orderNo,
             Long memberId,
             String channel,
-            String appKey,
             BigDecimal amount);
 
     /**

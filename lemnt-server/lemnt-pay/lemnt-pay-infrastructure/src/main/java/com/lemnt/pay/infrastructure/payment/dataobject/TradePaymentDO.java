@@ -26,7 +26,6 @@ public class TradePaymentDO extends BaseDO {
     private String orderNo;
     private Long memberId;
     private String channel;
-    private String appKey;
 
     /** 支付创建时的应用回调地址。 */
     private String notifyUrl;

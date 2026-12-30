@@ -3,6 +3,8 @@ package com.lemnt.pay.adapter.admin.paychannel.req;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
+import com.lemnt.pay.application.payment.dto.ChannelField;
+import java.util.List;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -11,6 +13,11 @@ import java.math.BigDecimal;
  */
 @Schema(description = "修改支付渠道配置请求")
 public record PayChannelUpdateReq(
+        String alias,
+        String iconUrl,
+        List<ChannelField> customFields,
+        String orderNotifyUrl,
+        String refundNotifyUrl,
         @Schema(description = "状态：0启用、1停用") @NotNull @Min(0) @Max(1) Integer status,
         @Schema(description = "渠道费率百分比，0-100")
                 @DecimalMin("0.00")
@@ -18,5 +25,5 @@ public record PayChannelUpdateReq(
                 @Digits(integer = 3, fraction = 2)
                 BigDecimal feeRate,
         @Schema(description = "备注") @Size(max = 255) String remark,
-        @Schema(description = "渠道配置 JSON 文本，留空保留原值") @Size(max = 4000) String config)
+        @Schema(description = "渠道配置 JSON 文本，留空保留原值") @Size(max = 16000) String config)
         implements Serializable {}

@@ -94,15 +94,14 @@ public class PaymentRecoveryService {
 
     /** 验签后以原应用和支付单核对退款归属，资金事务完成才应答。 */
     public void receiveRefund(
-            String appKey, String channel, PaymentChannelNotification notification) {
+            String channel, PaymentChannelNotification notification) {
         String normalized = channel.toUpperCase(Locale.ROOT);
-        var result = refundChannels.verify(appKey, normalized, notification);
+        var result = refundChannels.verify(normalized, notification);
         var refund = refunds.find(result.refundNo());
         var payment = payments.findByPaymentNo(result.paymentNo());
         if (refund == null
                 || payment == null
                 || !"SUCCESS".equals(payment.status())
-                || !appKey.equals(payment.appKey())
                 || !normalized.equals(payment.channel())
                 || !payment.paymentNo().equals(refund.paymentNo())) {
             throw new IllegalStateException("退款回调与原应用、渠道或支付单不一致");

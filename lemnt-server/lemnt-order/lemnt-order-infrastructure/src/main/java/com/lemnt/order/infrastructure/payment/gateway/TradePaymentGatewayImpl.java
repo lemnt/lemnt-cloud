@@ -34,7 +34,6 @@ public class TradePaymentGatewayImpl implements TradePaymentGateway {
                         v.paymentNo(),
                         v.orderNo(),
                         v.channel(),
-                        v.appKey(),
                         v.channelTradeNo(),
                         v.amount(),
                         v.status(),

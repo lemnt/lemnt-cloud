@@ -2,8 +2,8 @@ package com.lemnt.pay.adapter.admin.paychannel;
 
 import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
-import com.lemnt.pay.adapter.admin.payapp.converter.PayConfigReqConverter;
-import com.lemnt.pay.adapter.admin.payapp.converter.PayConfigResConverter;
+import com.lemnt.pay.adapter.admin.paychannel.converter.PayConfigReqConverter;
+import com.lemnt.pay.adapter.admin.paychannel.converter.PayConfigResConverter;
 import com.lemnt.pay.adapter.admin.paychannel.req.PayChannelCreateReq;
 import com.lemnt.pay.adapter.admin.paychannel.req.PayChannelPageReq;
 import com.lemnt.pay.adapter.admin.paychannel.req.PayChannelUpdateReq;
@@ -15,7 +15,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 /**
  * 支付渠道配置管理接口，不返回渠道配置明文。
@@ -30,7 +29,6 @@ public class PayChannelConfigController {
     private final PayChannelDeleteCmdExe delete;
     private final PayChannelDetailQueryExe detail;
     private final PayChannelPageQueryExe page;
-    private final PayChannelListByAppQueryExe listByApp;
 
     /**
      * 新增支付渠道配置。
@@ -84,16 +82,5 @@ public class PayChannelConfigController {
         return R.page(
                 value.getRecords().stream().map(PayConfigResConverter::payChannel).toList(),
                 value.getTotal());
-    }
-
-    /**
-     * 查询应用下全部渠道配置，供选择使用。
-     */
-    @GetMapping("/by-app/{appId}")
-    @Operation(summary = "应用下渠道配置")
-    @RequiresPermissions("trade:pay-channel:query")
-    public R<List<PayChannelConfigRes>> listByApp(@PathVariable Long appId) {
-        return R.ok(
-                listByApp.execute(appId).stream().map(PayConfigResConverter::payChannel).toList());
     }
 }

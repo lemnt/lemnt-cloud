@@ -39,7 +39,7 @@ public class RechargeService {
 
     /** 锁定本人待支付充值单，用套餐快照的实付金额创建唯一原支付单。 */
     @Transactional(rollbackFor = Exception.class)
-    public PaymentRecord preparePayment(Long memberId, String rechargeNo, String appKey) {
+    public PaymentRecord preparePayment(Long memberId, String rechargeNo) {
         var recharge = locked(rechargeNo);
         if (!recharge.memberId().equals(memberId)) throw new ServiceException("充值单不存在", 400);
         if (!"PENDING".equals(recharge.status())) throw new ServiceException("充值单无需支付", 400);
@@ -49,7 +49,6 @@ public class RechargeService {
                         recharge.rechargeNo(),
                         memberId,
                         "WECHAT",
-                        appKey,
                         recharge.payPrice());
         if (!"WAITING".equals(payment.status())) throw new IllegalStateException("原充值支付单已结束");
         return payment;
@@ -80,7 +79,7 @@ public class RechargeService {
         if ("PENDING".equals(recharge.status()) && "SUCCESS".equals(master.status())) {
             credit(recharge, notice.channel());
         }
-        tasks.enqueueAppPayment(payment);
+        tasks.enqueueBusinessPayment(payment);
         return true;
     }
 
@@ -177,7 +176,7 @@ public class RechargeService {
                 change(recharge, "PAID", recharge.channelCode(), recharge.paidTime(), null);
             }
         }
-        tasks.enqueueAppRefund(updated);
+        tasks.enqueueBusinessRefund(updated);
         return updated;
     }
 

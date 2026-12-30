@@ -1,18 +1,31 @@
 import { request } from '@/api/request';
 
-export interface PayApp {
-  id: string;
-  appKey: string;
+export interface ChannelField {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea' | 'url' | 'number';
+  required: boolean;
+  sensitive: boolean;
+  placeholder?: string;
+  minLength?: number;
+  maxLength?: number;
+}
+export interface ChannelDefinition {
+  code: string;
   name: string;
-  status: 0 | 1;
-  remark: string | null;
+  defaultIcon: string;
+  selectable: boolean;
+  fields: ChannelField[];
+}
+
+export interface PayChannelConfig {
+  iconUrl: string | null;
+  customFields: ChannelField[];
+  id: string;
+  alias: string | null;
   orderNotifyUrl: string | null;
   refundNotifyUrl: string | null;
-  createTime: string | null;
-}
-export interface PayChannelConfig {
-  id: string;
-  appId: string;
+  parameters: Record<string, string>;
   code: string;
   status: 0 | 1;
   feeRate: string | null;
@@ -20,35 +33,23 @@ export interface PayChannelConfig {
   configConfigured: boolean;
   createTime: string | null;
 }
-export interface PayAppFilter {
-  appKey?: string;
-  name?: string;
-  status?: 0 | 1;
-  pageNum: number;
-  pageSize: number;
-}
 export interface PayChannelFilter {
-  appId?: string;
   code?: string;
   status?: 0 | 1;
   pageNum: number;
   pageSize: number;
 }
-export interface PayAppValues {
-  appKey?: string;
-  name: string;
-  status: number;
-  remark?: string | null;
-  orderNotifyUrl?: string | null;
-  refundNotifyUrl?: string | null;
-}
 export interface PayChannelValues {
-  appId?: string;
+  iconUrl?: string | null;
+  customFields?: ChannelField[];
   code?: string;
   status: number;
   feeRate?: string | number | null;
   remark?: string | null;
-  config?: string | null;
+  alias?: string | null;
+  orderNotifyUrl?: string | null;
+  refundNotifyUrl?: string | null;
+  parameters?: Record<string, string>;
 }
 
 function record(v: unknown): Record<string, unknown> {
@@ -93,25 +94,63 @@ function total(v: unknown): number {
   if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0) throw Error('分页总数不合法');
   return v;
 }
-function payApp(raw: unknown): PayApp {
-  const v = record(raw);
-  return {
-    id: idOf(v.id),
-    appKey: text(v.appKey),
-    name: text(v.name),
-    status: statusOf(v.status),
-    remark: optional(v.remark),
-    orderNotifyUrl: optional(v.orderNotifyUrl),
-    refundNotifyUrl: optional(v.refundNotifyUrl),
-    createTime: time(v.createTime),
-  };
+function fields(raw: unknown): ChannelField[] {
+  return array(raw).map((item) => {
+    const v = record(item);
+    if (
+      typeof v.sensitive !== 'boolean' ||
+      typeof v.required !== 'boolean' ||
+      !['text', 'textarea', 'number', 'url'].includes(text(v.type))
+    )
+      throw Error('参数定义无效');
+    return {
+      key: text(v.key),
+      label: text(v.label),
+      type: v.type as ChannelField['type'],
+      sensitive: v.sensitive,
+      required: v.required,
+      placeholder: optional(v.placeholder) ?? undefined,
+      minLength: typeof v.minLength === 'number' ? v.minLength : undefined,
+      maxLength: typeof v.maxLength === 'number' ? v.maxLength : undefined,
+    };
+  });
 }
-function payChannel(raw: unknown): PayChannelConfig {
+
+/** 表单、详情和保存共用服务端下发的定义。 */
+export async function getChannels(): Promise<ChannelDefinition[]> {
+  return array((await request<unknown>({ url: '/trade/admin/payment-channels' })).data).map(
+    (item) => {
+      const v = record(item);
+      return {
+        code: text(v.code),
+        name: text(v.name),
+        defaultIcon: text(v.defaultIcon),
+        selectable: v.selectable === true,
+        fields: fields(v.fields),
+      };
+    },
+  );
+}
+export const definitionsQuery = { queryKey: ['trade-payment', 'channels'], queryFn: getChannels };
+
+function payChannel(raw: unknown, definitions: ChannelDefinition[]): PayChannelConfig {
   const v = record(raw);
+  const customFields = fields(v.customFields ?? []);
+  const parameters = record(v.parameters ?? {});
+  const allowed = [...(definitions.find((d) => d.code === v.code)?.fields ?? []), ...customFields];
   if (typeof v.configConfigured !== 'boolean') throw Error('渠道配置状态不合法');
   return {
     id: idOf(v.id),
-    appId: idOf(v.appId),
+    iconUrl: optional(v.iconUrl),
+    customFields,
+    alias: optional(v.alias),
+    orderNotifyUrl: optional(v.orderNotifyUrl),
+    refundNotifyUrl: optional(v.refundNotifyUrl),
+    parameters: Object.fromEntries(
+      allowed
+        .filter((f) => parameters[f.key] != null)
+        .map((f) => [f.key, f.sensitive ? '********' : text(parameters[f.key])]),
+    ),
     code: text(v.code),
     status: statusOf(v.status),
     feeRate: money(v.feeRate),
@@ -132,118 +171,75 @@ async function confirmed(config: Parameters<typeof request>[0]) {
   return true;
 }
 
-function payAppPayload(v: PayAppValues, create: boolean) {
-  const name = (v.name ?? '').trim();
-  if (!name || name.length > 64) throw Error('应用名不能为空且不超过64字');
-  const body: Record<string, unknown> = {
-    name,
-    status: v.status,
-    remark: textOrNull(v.remark, 255, '备注'),
-    orderNotifyUrl: textOrNull(v.orderNotifyUrl, 255, '支付回调地址'),
-    refundNotifyUrl: textOrNull(v.refundNotifyUrl, 255, '退款回调地址'),
-  };
-  if (create) {
-    const appKey = (v.appKey ?? '').trim();
-    if (!/^[A-Za-z0-9_-]{4,64}$/.test(appKey))
-      throw Error('应用标识须为4-64位字母、数字、下划线或中划线');
-    body.appKey = appKey;
-  }
-  return body;
-}
-
-function payChannelPayload(v: PayChannelValues, create: boolean) {
+function payChannelPayload(v: PayChannelValues, create: boolean, definitions: ChannelDefinition[]) {
   const fee = v.feeRate == null || v.feeRate === '' ? null : Number(v.feeRate);
   if (fee != null && (!Number.isFinite(fee) || fee < 0 || fee > 100))
     throw Error('渠道费率须在0至100之间');
+  const definition = definitions.find((d) => d.code === v.code);
+  if (!definition || (create && !definition.selectable)) throw Error('支付渠道不可用');
+  const customFields = v.customFields ?? [];
+  const patch = Object.fromEntries(
+    [...definition.fields, ...customFields].flatMap(({ key: k, sensitive }) => {
+      const val = v.parameters?.[k]?.trim();
+      return val == null || (sensitive && (!val || val === '********')) ? [] : [[k, val]];
+    }),
+  );
   const body: Record<string, unknown> = {
     status: v.status,
+    iconUrl: textOrNull(v.iconUrl, 500, '渠道图标'),
+    customFields,
     feeRate: fee == null ? null : fee.toFixed(2),
     remark: textOrNull(v.remark, 255, '备注'),
-    config: textOrNull(v.config, 4000, '渠道配置'),
+    alias: textOrNull(v.alias, 64, '渠道别名'),
+    orderNotifyUrl: textOrNull(v.orderNotifyUrl, 255, '支付业务通知地址'),
+    refundNotifyUrl: textOrNull(v.refundNotifyUrl, 255, '退款业务通知地址'),
+    config: Object.keys(patch).length ? JSON.stringify(patch) : null,
   };
   if (create) {
-    body.appId = idOf(v.appId);
     body.code = (v.code ?? '').trim();
     if (!body.code) throw Error('请选择渠道编码');
   }
   return body;
 }
 
-export async function getPayApps(q: PayAppFilter) {
-  const r = await request<unknown>({
-    url: '/trade/admin/pay-apps',
-    params: {
-      appKey: q.appKey?.trim() || undefined,
-      name: q.name?.trim() || undefined,
-      status: q.status ?? undefined,
-      pageNum: q.pageNum,
-      pageSize: q.pageSize,
-    },
-  });
-  return { records: array(r.rows).map(payApp), total: total(r.total) };
-}
-export async function getPayApp(key: string) {
-  return payApp((await request<unknown>({ url: '/trade/admin/pay-apps/' + idOf(key) })).data);
-}
-export async function savePayApp(key: string | null, v: PayAppValues) {
-  if (key)
-    return confirmed({
-      url: '/trade/admin/pay-apps/' + idOf(key),
-      method: 'PUT',
-      data: payAppPayload(v, false),
-    });
-  return idOf(
-    (
-      await request<unknown>({
-        url: '/trade/admin/pay-apps',
-        method: 'POST',
-        data: payAppPayload(v, true),
-      })
-    ).data,
-  );
-}
-export async function updatePayAppStatus(key: string, status: 0 | 1) {
-  return confirmed({
-    url: '/trade/admin/pay-apps/' + idOf(key) + '/status',
-    method: 'PUT',
-    data: { status },
-  });
-}
-export function deletePayApp(key: string) {
-  return confirmed({ url: '/trade/admin/pay-apps/' + idOf(key), method: 'DELETE' });
-}
-
-export async function getPayChannels(q: PayChannelFilter) {
+export async function getPayChannels(q: PayChannelFilter, definitions: ChannelDefinition[]) {
   const r = await request<unknown>({
     url: '/trade/admin/pay-channels',
     params: {
-      appId: q.appId || undefined,
       code: q.code?.trim() || undefined,
       status: q.status ?? undefined,
       pageNum: q.pageNum,
       pageSize: q.pageSize,
     },
   });
-  return { records: array(r.rows).map(payChannel), total: total(r.total) };
+  return {
+    records: array(r.rows).map((row) => payChannel(row, definitions)),
+    total: total(r.total),
+  };
 }
-export async function getPayChannel(key: string) {
+export async function getPayChannel(key: string, definitions: ChannelDefinition[]) {
   return payChannel(
     (await request<unknown>({ url: '/trade/admin/pay-channels/' + idOf(key) })).data,
+    definitions,
   );
 }
-export async function savePayChannel(key: string | null, v: PayChannelValues) {
+export async function savePayChannel(
+  key: string | null,
+  v: PayChannelValues,
+  definitions: ChannelDefinition[],
+) {
   if (key)
     return confirmed({
       url: '/trade/admin/pay-channels/' + idOf(key),
       method: 'PUT',
-      data: payChannelPayload(v, false),
+      data: payChannelPayload(v, false, definitions),
     });
   return idOf(
     (
       await request<unknown>({
         url: '/trade/admin/pay-channels',
         method: 'POST',
-        data: payChannelPayload(v, true),
+        data: payChannelPayload(v, true, definitions),
       })
     ).data,
   );

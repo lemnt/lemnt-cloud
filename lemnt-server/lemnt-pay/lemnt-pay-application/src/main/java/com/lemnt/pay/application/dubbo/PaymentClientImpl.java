@@ -34,7 +34,6 @@ public class PaymentClientImpl implements PaymentClient {
                         new PaymentPrepayCmd(
                                 input.memberId(),
                                 input.orderNo(),
-                                input.appKey(),
                                 input.channel()));
         return new PaymentPrepayResultDTO(
                 result.paymentNo(),

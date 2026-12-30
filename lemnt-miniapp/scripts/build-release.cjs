@@ -17,15 +17,12 @@ function releaseConfig(env) {
     /(^|\.)(localhost|local|test|invalid|example|example\.(org|net|com))$/.test(url.hostname)
   )
     throw Error('MINIAPP_API_BASE_URL 必须为正式 HTTPS 网关域名');
-  const paymentAppKey = env.MINIAPP_PAYMENT_APP_KEY;
-  if (!/^[a-zA-Z0-9_-]{1,64}$/.test(paymentAppKey || ''))
-    throw Error('请配置 MINIAPP_PAYMENT_APP_KEY');
   const appid = env.MINIAPP_APP_ID;
   if (!/^wx[0-9a-f]{16}$/.test(appid || '') || appid === 'wx0000000000000000')
     throw Error('请配置 MINIAPP_APP_ID');
   return {
     appid,
-    config: { apiBaseUrl: url.href.replace(/\/$/, ''), paymentAppKey, memberApiReady: true },
+    config: { apiBaseUrl: url.href.replace(/\/$/, ''), memberApiReady: true },
   };
 }
 
