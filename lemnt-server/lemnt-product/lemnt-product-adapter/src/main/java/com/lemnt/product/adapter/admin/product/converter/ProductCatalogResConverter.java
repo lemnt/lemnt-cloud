@@ -1,7 +1,6 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
 import com.lemnt.product.adapter.admin.product.res.*;
-import com.lemnt.product.adapter.admin.product.res.*;
 import com.lemnt.product.application.product.dto.ProductBrandDTO;
 import com.lemnt.product.application.product.dto.ProductCategoryDTO;
 import com.lemnt.product.application.product.dto.ProductSkuDTO;
@@ -112,7 +111,8 @@ public final class ProductCatalogResConverter {
                         value.virtualSalesCount(),
                         value.specType(),
                         value.giveIntegral(),
-                        value.subCommissionType());
+                        value.subCommissionType(),
+                        value.editVersion());
     }
 
     /**

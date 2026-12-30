@@ -5,9 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.List;
 
-/**
- * 商品SPU响应。
- */
+/** 商品SPU响应。 */
 @Schema(description = "Spu响应")
 public record ProductSpuDetailRes(
         @Schema(description = "编号") Long id,
@@ -28,7 +26,8 @@ public record ProductSpuDetailRes(
         @Schema(description = "虚拟展示销量，历史未知为null") Integer virtualSalesCount,
         @Schema(description = "规格模式：false单规格、true多规格，历史未知为null") Boolean specType,
         @Schema(description = "每个订单行赠送积分，历史未设置为空") Integer giveIntegral,
-        @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType)
+        @Schema(description = "启用 SKU 固定佣金；为空时历史未配置") Boolean subCommissionType,
+        @Schema(description = "商品编辑版本，提交时原样传回") Long editVersion)
         implements Serializable {
     /**
      * 历史快照缺少配送字段，读取时保留未配置状态。
@@ -54,6 +53,7 @@ public record ProductSpuDetailRes(
                 status,
                 skus,
                 List.of(),
+                null,
                 null,
                 null,
                 null,

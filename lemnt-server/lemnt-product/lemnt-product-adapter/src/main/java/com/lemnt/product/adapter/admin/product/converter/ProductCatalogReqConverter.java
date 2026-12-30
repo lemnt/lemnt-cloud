@@ -1,5 +1,6 @@
 package com.lemnt.product.adapter.admin.product.converter;
 
+import com.alibaba.fastjson2.JSON;
 import com.lemnt.product.adapter.admin.product.req.*;
 import com.lemnt.product.application.product.cmd.*;
 import com.lemnt.product.application.product.qry.ProductSpuPageQry;
@@ -11,6 +12,9 @@ import org.jsoup.nodes.Document;
 import org.jsoup.safety.Safelist;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 /** 目录请求转换器。 */
 public final class ProductCatalogReqConverter {
@@ -54,8 +58,11 @@ public final class ProductCatalogReqConverter {
     }
 
     /** 创建。 */
-    public static ProductSpuCreateCmd create(ProductSpuCreateReq req) {
+    public static ProductSpuCreateCmd create(Long operatorId, ProductSpuCreateReq req) {
         return new ProductSpuCreateCmd(
+                operatorId,
+                req.requestNo(),
+                createFingerprint(req),
                 code(req.code(), "SPU"),
                 req.name(),
                 req.categoryId(),
@@ -110,10 +117,22 @@ public final class ProductCatalogReqConverter {
                 req.subCommissionType());
     }
 
+    /** 在生成随机编码前对解析后的完整请求取摘要；同一编号不得替换为其他商品。 */
+    private static String createFingerprint(ProductSpuCreateReq req) {
+        try {
+            return HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(JSON.toJSONBytes(req)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** 更新。 */
     public static ProductSpuUpdateCmd update(Long id, ProductSpuUpdateReq req) {
         return new ProductSpuUpdateCmd(
                 id,
+                req.editVersion(),
+                req.removedSkuIds(),
                 req.name(),
                 req.categoryId(),
                 req.brandId(),

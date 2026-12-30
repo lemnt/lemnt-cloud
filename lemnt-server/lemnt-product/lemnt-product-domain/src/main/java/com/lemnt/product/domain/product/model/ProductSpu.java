@@ -3,9 +3,7 @@ package com.lemnt.product.domain.product.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 目录商品SPU。
- */
+/** 目录商品SPU。 */
 public record ProductSpu(
         Long id,
         String code,
@@ -27,7 +25,8 @@ public record ProductSpu(
         Integer giveIntegral,
         Boolean subCommissionType,
         Integer salesCount,
-        LocalDateTime createTime) {
+        LocalDateTime createTime,
+        Long editVersion) {
     /** 历史写入调用保持原契约，统计元数据只从读取模型获取。 */
     public ProductSpu(
             Long id,
@@ -69,6 +68,7 @@ public record ProductSpu(
                 specType,
                 giveIntegral,
                 subCommissionType,
+                null,
                 null,
                 null);
     }

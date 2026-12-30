@@ -56,8 +56,11 @@ function ids(values) {
 function detail(v, key) {
   obj(v);
   if (id(v.id) !== key) throw Error('商品详情编号不一致');
+  if (v.purchaseEnabled != null && typeof v.purchaseEnabled !== 'boolean')
+    throw Error('商品购买状态不合法');
   const seen = new Set();
   return {
+    purchaseEnabled: v.purchaseEnabled === true,
     id: key,
     name: text(v.name),
     description: v.description == null ? '' : text(v.description),

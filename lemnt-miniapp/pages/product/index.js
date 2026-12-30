@@ -185,6 +185,7 @@ registerPage({
     try {
       const pending = this.flow.pending();
       if (!pending) {
+        if (!this.data.product?.purchaseEnabled) throw Error('商品暂不可购买，请刷新商品信息');
         if (!this.data.selected || this.data.selected.stock < 1) throw Error('请选择有货规格');
         if (
           !/^[1-9]\d{0,2}$/.test(this.data.quantity) ||

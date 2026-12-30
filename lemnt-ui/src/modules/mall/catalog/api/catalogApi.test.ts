@@ -116,8 +116,22 @@ it('创建商品发送规格对象列表，不再发送临时编号映射', asyn
       ],
     },
   });
-  const result = await createSpu(data);
-  expect(mockedRequest).toHaveBeenCalledWith({ url: '/spus', method: 'POST', data });
+  const requestNo = 'draft-1';
+  const result = await createSpu(data, requestNo);
+  await createSpu(data, requestNo);
+  expect(mockedRequest).toHaveBeenCalledWith({
+    url: '/spus',
+    method: 'POST',
+    data: { ...data, requestNo },
+  });
+  expect(mockedRequest.mock.calls.at(-1)).toEqual(mockedRequest.mock.calls.at(-2));
+  const { updateSpu } = await import('./catalogApi');
+  await updateSpu('10', data, '9223372036854775806', ['12']);
+  expect(mockedRequest).toHaveBeenLastCalledWith({
+    url: '/spus/10',
+    method: 'PUT',
+    data: { ...data, editVersion: '9223372036854775806', removedSkuIds: ['12'] },
+  });
   expect(result.data.skus[0].specs[0].specValueName).toBe('红色');
   expect(result.data.subCommissionType).toBe(true);
   expect(result.data.skus[0].firstBrokeragePrice).toBe('3.50');

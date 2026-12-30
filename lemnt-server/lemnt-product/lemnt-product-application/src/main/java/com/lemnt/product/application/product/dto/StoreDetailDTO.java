@@ -3,9 +3,7 @@ package com.lemnt.product.application.product.dto;
 import java.io.Serializable;
 import java.util.List;
 
-/**
- * 门店详情数据传输对象。
- */
+/** 门店详情数据传输对象。 */
 public record StoreDetailDTO(
         Long id,
         String name,
@@ -19,7 +17,8 @@ public record StoreDetailDTO(
         List<String> sliderPicUrls,
         List<Integer> deliveryTypes,
         Long deliveryTemplateId,
-        Long displaySalesCount)
+        Long displaySalesCount,
+        boolean purchaseEnabled)
         implements Serializable {
     /** 兼容旧调用，新增字段保持未知。 */
     public StoreDetailDTO(
@@ -48,7 +47,8 @@ public record StoreDetailDTO(
                 sliderPicUrls,
                 deliveryTypes,
                 deliveryTemplateId,
-                null);
+                null,
+                false);
     }
 
     /** 兼容未携带展示及配送字段的内部调用；未知字段保持null。 */

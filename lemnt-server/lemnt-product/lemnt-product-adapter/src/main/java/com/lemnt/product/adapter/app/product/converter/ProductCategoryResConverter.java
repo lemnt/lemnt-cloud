@@ -91,6 +91,7 @@ public final class ProductCategoryResConverter {
                         v.sliderPicUrls(),
                         v.deliveryTypes(),
                         v.deliveryTemplateId(),
-                        v.displaySalesCount());
+                        v.displaySalesCount(),
+                        v.purchaseEnabled());
     }
 }

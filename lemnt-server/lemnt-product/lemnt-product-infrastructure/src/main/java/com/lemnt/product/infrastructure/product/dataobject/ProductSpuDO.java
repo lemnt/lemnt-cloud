@@ -48,6 +48,7 @@ public class ProductSpuDO implements Serializable {
     private Integer giveIntegral;
     private Boolean subCommissionType;
     private Long browseCount;
+    private Long editVersion;
 
     /** SPU真实创建时间，历史未知保留空值。 */
     private LocalDateTime createTime;

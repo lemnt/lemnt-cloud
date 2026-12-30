@@ -185,15 +185,24 @@ export const SPU_REFERENCE_PERMISSIONS = [
   'product:spec-value:query',
 ] as const;
 
+/** 草稿编号独立于业务编码，也允许本机非 HTTPS 开发环境。 */
+export function createProductDraftNo() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+}
+
 /** 切换页签时保留表单字段，保存时逐页校验并定位错误。 */
 export function SpuEditor({
   value,
   initial,
   onBack,
+  draftRequestNo,
 }: {
   value?: Spu;
   initial: Partial<SpuFormValues>;
   onBack: () => void;
+  draftRequestNo?: string;
 }) {
   const { can } = usePermission();
   const { message, modal } = App.useApp();
@@ -207,6 +216,9 @@ export function SpuEditor({
   const [groups, setGroups] = useState<SpecGroup[]>(() => groupsFromSkus(initial.skus ?? []));
   const drafts = useRef(new Map<string, SkuFormValues>());
   const inFlight = useRef(false);
+  const createRequestNo = useRef<string | null>(null);
+  // 版本与确认移除的 SKU 必须来自同一份原始表单快照。
+  const [baseline] = useState(value);
   const stepAnchor = useRef<HTMLDivElement>(null);
   const mode = Form.useWatch('specType', form) ?? initial.specType ?? 'single';
   const subCommission = Form.useWatch('subCommissionType', form) ?? initial.subCommissionType;
@@ -226,9 +238,23 @@ export function SpuEditor({
     enabled: can('trade:delivery-template:query'),
   });
   const save = useMutation({
-    mutationFn: async (payload: SpuCreateRequest | SpuUpdateRequest) => {
-      if (value) requireWriteSuccess((await updateSpu(value.id, payload)).data);
-      else await createSpu(payload as SpuCreateRequest);
+    mutationFn: async ({
+      payload,
+      removedSkuIds,
+    }: {
+      payload: SpuCreateRequest | SpuUpdateRequest;
+      removedSkuIds: string[];
+    }) => {
+      if (baseline) {
+        if (baseline.editVersion == null)
+          throw new Error('缺少商品编辑版本，请更新服务并重新打开页面');
+        requireWriteSuccess(
+          (await updateSpu(baseline.id, payload, baseline.editVersion, removedSkuIds)).data,
+        );
+      } else {
+        createRequestNo.current ??= draftRequestNo ?? createProductDraftNo();
+        await createSpu(payload as SpuCreateRequest, createRequestNo.current);
+      }
     },
   });
   const guard = useStandaloneEditGuard(save.isPending || uploadBusy);
@@ -326,7 +352,7 @@ export function SpuEditor({
       const values = form.getFieldsValue(true) as SpuFormValues;
       const payload = spuPayload(values, groups, Boolean(value));
       const retained = new Set(values.skus.map((row) => row.id).filter(Boolean));
-      const removed = value?.skus.filter((row) => !retained.has(row.id)) ?? [];
+      const removed = baseline?.skus.filter((row) => !retained.has(row.id)) ?? [];
       if (removed.length) {
         const approved = await modal.confirm({
           title: `确认移除 ${removed.length} 个原有 SKU？`,
@@ -350,7 +376,7 @@ export function SpuEditor({
         });
         if (!approved) return;
       }
-      await save.mutateAsync(payload);
+      await save.mutateAsync({ payload, removedSkuIds: removed.map((row) => row.id) });
       guard.markSaved();
       message.success('商品已保存');
       try {
@@ -360,7 +386,12 @@ export function SpuEditor({
       }
       onBack();
     } catch (reason) {
-      message.error(reason instanceof Error ? reason.message : String(reason));
+      const error = reason instanceof Error ? reason.message : String(reason);
+      message.error(
+        createRequestNo.current
+          ? `${error}；再次保存将复用原创建请求，请勿另开草稿重复提交（请求号：${createRequestNo.current}）`
+          : error,
+      );
     } finally {
       inFlight.current = false;
     }

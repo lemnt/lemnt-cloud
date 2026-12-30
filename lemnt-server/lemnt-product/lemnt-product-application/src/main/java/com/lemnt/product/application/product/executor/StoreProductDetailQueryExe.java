@@ -7,7 +7,9 @@ import com.lemnt.product.application.product.service.ProductBrowseHistoryService
 import com.lemnt.product.application.product.service.ProductCatalogService;
 import com.lemnt.product.domain.product.gateway.ProductSpuGateway;
 import com.lemnt.product.domain.product.model.ProductCatalogValidation;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -85,6 +87,7 @@ public class StoreProductDetailQueryExe {
                 v.sliderPicUrls(),
                 v.deliveryTypes(),
                 v.deliveryTemplateId(),
-                v.virtualSalesCount() == null ? null : (long) sales + v.virtualSalesCount());
+                v.virtualSalesCount() == null ? null : (long) sales + v.virtualSalesCount(),
+                productSpuGateway.purchaseEnabled(id));
     }
 }

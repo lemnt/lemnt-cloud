@@ -131,6 +131,16 @@ export function decodeSku(value: unknown): Sku {
     status: shelfStatus(row.status),
   };
 }
+export function decodeEditVersion(value: unknown): string {
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return String(value);
+  if (
+    typeof value === 'string' &&
+    /^(0|[1-9]\d{0,18})$/.test(value) &&
+    BigInt(value) <= 9223372036854775807n
+  )
+    return value;
+  throw new Error('商品编辑版本不合法');
+}
 export function decodeSpu(value: unknown): Spu {
   const row = record(value);
   const specType = row.specType;
@@ -140,6 +150,7 @@ export function decodeSpu(value: unknown): Spu {
     throw new Error('商品分佣方式不合法');
   return {
     id: decodeId(row.id),
+    ...(row.editVersion == null ? {} : { editVersion: decodeEditVersion(row.editVersion) }),
     code: text(row.code),
     name: text(row.name),
     keyword: optionalText(row.keyword),

@@ -111,6 +111,7 @@ CREATE TABLE IF NOT EXISTS product_spu (
     sub_commission_type BOOLEAN NULL COMMENT '是否采用SKU固定分佣，历史未配置为NULL',
     CONSTRAINT chk_spu_virtual_sales CHECK (virtual_sales_count >= 0),
     CONSTRAINT chk_spu_give_integral CHECK (give_integral >= 0),
+    edit_version BIGINT NOT NULL DEFAULT 0 COMMENT '商品编辑版本，经营变更递增',
     UNIQUE KEY uk_mall_spu_code(code),
     KEY idx_mall_spu_status(status,id),
     CONSTRAINT fk_mall_spu_category FOREIGN KEY(category_id) REFERENCES product_category(id),
@@ -230,3 +231,12 @@ CREATE TABLE IF NOT EXISTS product_stock_adjustment (
     CONSTRAINT chk_product_stock_adjustment_delta CHECK(delta <> 0),
     CONSTRAINT chk_product_stock_adjustment_stock CHECK(expected_stock >= 0 AND resulting_stock >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='人工可用库存调整幂等台账';
+
+CREATE TABLE IF NOT EXISTS product_spu_create_receipt (
+    operator_id BIGINT NOT NULL COMMENT '创建管理员',
+    request_no VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '商品草稿请求编号',
+    fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '原请求摘要',
+    result_json LONGTEXT NULL COMMENT '首次成功的商品回执，与商品同事务提交',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY(operator_id, request_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '商品创建幂等回执';

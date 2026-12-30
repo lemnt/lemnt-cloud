@@ -68,6 +68,7 @@ export interface Sku {
   status: ShelfStatus;
 }
 export interface Spu {
+  editVersion?: string;
   deliveryTypes: number[];
   deliveryTemplateId: string | null;
   id: string;

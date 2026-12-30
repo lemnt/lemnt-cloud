@@ -72,7 +72,8 @@ public final class ProductCatalogConverter {
                         row.getGiveIntegral(),
                         row.getSubCommissionType(),
                         row.getSalesCount(),
-                        row.getCreateTime());
+                        row.getCreateTime(),
+                        row.getEditVersion());
     }
 
     /**

@@ -91,12 +91,25 @@ export async function getSpuList(params: SpuQuery) {
 export async function getSpuDetail(id: string): Promise<Spu> {
   return decodeSpu((await request<unknown>({ url: `/spus/${id}` })).data);
 }
-export async function createSpu(data: SpuCreateRequest) {
-  const result = await request<unknown>({ url: '/spus', method: 'POST', data });
+export async function createSpu(data: SpuCreateRequest, requestNo: string) {
+  const result = await request<unknown>({
+    url: '/spus',
+    method: 'POST',
+    data: { ...data, requestNo },
+  });
   return { ...result, data: decodeSpu(result.data) };
 }
-export function updateSpu(id: string, data: SpuUpdateRequest) {
-  return request<boolean>({ url: `/spus/${id}`, method: 'PUT', data });
+export function updateSpu(
+  id: string,
+  data: SpuUpdateRequest,
+  editVersion: string,
+  removedSkuIds: string[],
+) {
+  return request<boolean>({
+    url: `/spus/${id}`,
+    method: 'PUT',
+    data: { ...data, editVersion, removedSkuIds },
+  });
 }
 export function updateSpuShelf(id: string, onShelf: boolean) {
   return request<boolean>({ url: `/spus/${id}/shelf`, method: 'PUT', data: { onShelf } });

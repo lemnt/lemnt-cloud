@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { initialSpuValues, spuPayload, type SpuFormValues } from './SpuEditor';
+import {
+  createProductDraftNo,
+  initialSpuValues,
+  spuPayload,
+  type SpuFormValues,
+} from './SpuEditor';
 import { cartesianSpecs, reconcileSkus } from '../skuMatrix';
 import type { Spu } from '../types';
 
@@ -166,4 +171,10 @@ it('商品保存保留显示和默认设置，拒绝全隐藏、隐藏默认和�
   expect(() => spuPayload(values, [group], true)).toThrow('一个默认规格');
   const restored = reconcileSkus(cartesianSpecs('multiple', [group]), [skus[1]], [skus[0]]);
   expect(restored.map((row) => row.defaultSelected)).toEqual([false, true]);
+});
+
+it('新增草稿编号与业务编码独立，可用作 URL 中稳定重试键', () => {
+  const a = createProductDraftNo();
+  expect(a).toMatch(/^[a-f0-9]{32}$/);
+  expect(createProductDraftNo()).not.toBe(a);
 });

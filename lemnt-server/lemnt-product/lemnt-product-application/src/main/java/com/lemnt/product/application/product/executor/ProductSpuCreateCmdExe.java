@@ -1,14 +1,18 @@
 package com.lemnt.product.application.product.executor;
 
+import com.lemnt.common.core.exception.ServiceException;
 import com.lemnt.product.application.product.cmd.ProductSpuCreateCmd;
 import com.lemnt.product.application.product.converter.ProductCatalogDTOConverter;
 import com.lemnt.product.application.product.dto.ProductSpuDTO;
 import com.lemnt.product.application.product.service.ProductCatalogService;
 import com.lemnt.product.application.product.service.ProductValidationService;
+import com.lemnt.product.domain.product.gateway.ProductSpuCreateReceiptGateway;
 import com.lemnt.product.domain.product.model.ProductSku;
 import com.lemnt.product.domain.product.model.ProductSkuSpec;
 import com.lemnt.product.domain.product.model.ProductSpu;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +26,7 @@ import java.util.Objects;
 public class ProductSpuCreateCmdExe {
     private final ProductCatalogService catalogService;
     private final ProductValidationService catalogValidationService;
+    private final ProductSpuCreateReceiptGateway receipts;
 
     /**
      * 执行商品SPU创建命令。
@@ -33,6 +38,22 @@ public class ProductSpuCreateCmdExe {
                 || cmd.skus().size() > 100
                 || cmd.skus().stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException("商品参数不合法");
+        }
+        if (cmd.operatorId() == null
+                || cmd.operatorId() <= 0
+                || cmd.requestNo() == null
+                || !cmd.requestNo().matches("[A-Za-z0-9_-]{1,40}")
+                || cmd.fingerprint() == null
+                || !cmd.fingerprint().matches("[a-f0-9]{64}")) {
+            throw new ServiceException("商品创建请求编号不合法", 400);
+        }
+        receipts.createIfAbsent(cmd.operatorId(), cmd.requestNo(), cmd.fingerprint());
+        var receipt = receipts.lock(cmd.operatorId(), cmd.requestNo());
+        if (!cmd.fingerprint().equals(receipt.fingerprint())) {
+            throw new ServiceException("商品创建请求内容已变化，请核验原请求后再新建", 409);
+        }
+        if (receipt.result() != null) {
+            return ProductCatalogDTOConverter.spu(receipt.result());
         }
         var drafts =
                 cmd.skus().stream()
@@ -95,6 +116,9 @@ public class ProductSpuCreateCmdExe {
                         cmd.giveIntegral() == null ? 0 : cmd.giveIntegral(),
                         Boolean.TRUE.equals(cmd.subCommissionType()));
         catalogValidationService.enabledReferences(value.categoryId(), value.brandId());
-        return ProductCatalogDTOConverter.spu(catalogService.createSpu(value));
+        var saved = catalogService.createSpu(value);
+        if (saved == null) throw new IllegalStateException("商品创建回执缺失");
+        receipts.complete(cmd.operatorId(), cmd.requestNo(), saved);
+        return ProductCatalogDTOConverter.spu(saved);
     }
 }
