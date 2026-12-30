@@ -122,7 +122,7 @@ lemnt-server
 ## 交易发布与资金核对
 
 - 先安装新版 lemnt-common，使用 Maven 的 prod 配置构建 lemnt-server。9 个应用均需注入 NACOS_HOST、NACOS_USERNAME 和 NACOS_PASSWORD，默认端口 8848。生产配置与注册只使用 prod 命名空间，必须提供公共及各服务配置，不导入仓库的开发环境快照。禁用 payment.sandbox.enabled。
-- 停止旧订单服务写入并备份。存量库仅执行一次 [提现与结算升级](sql/upgrade/migrate_withdraw_request_and_settlement_retry.sql)，空库使用 lemnt-order/sql/lemnt_order.sql。先升级订单服务，配套发布小程序。旧客户端无 requestNo 的提现申请会被拒绝。
+- 停止旧订单服务写入并备份。按实际库版本和迁移记录检查 [提现与结算升级](sql/upgrade/migrate_withdraw_request_and_settlement_retry.sql) 是否已应用，不得重跑。商城本次一致性修复的商品、会员、营销、订单与支付升级请统一查看 [存量升级顺序与验收](sql/upgrade/README-commerce-audit-20261230.md)。空库使用各服务最终初始化 SQL，不叠加存量迁移。旧客户端无 requestNo 的提现申请会被拒绝。
 - 在 XXL-JOB 配置 orderUnfreeze、orderRecovery、orderEffectRecovery、orderCloseExpired、payRetry、paySyncPayments、paySyncRefunds、payExpirePayments，开启失败通知并确认执行器心跳。建议每分钟调度，避免同任务重叠。佣金失败逐条退避，首次 1 分钟，上限 60 分钟。调度失败时按业务编号核实，禁止直接修改余额和流水。
 - 在能读取同一 MySQL 8 实例中 lemnt_order、lemnt_pay 以及 lemnt_product.product_stock_reservation 的审计机上，用只读账号定期执行 `./ops/reconcile.sh --login-path=lemnt-audit`。部署前以该账号核验三个库所需表的 SELECT 权限（商品库只需上述库存流水表，无需写权限）。全量扫描宜放在低峰期或一致的只读副本。退出码 0 表示无差异，1 表示查询失败，2 表示发现差异。调度器应对所有非零退出告警，标准错误输出包含差异类型和业务编号。超过 10 分钟仍未完成的异步任务需要复查。期初余额需有对应流水。脚本只检查内部账务，外部渠道仍需核对渠道账单。
 - 本地联调若通知地址配置为 127.0.0.1:19191，先运行 `python3 lemnt-pay/tools/pay_notify_receiver.py`。该接收器只用于本机开发。测试钱包时不要批量执行可能访问外部渠道的查单任务。
