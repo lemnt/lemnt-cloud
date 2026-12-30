@@ -766,6 +766,7 @@ spring:
                     _genkey_17: /mall/promotion/articles
                     _genkey_18: /mall/promotion/article-categories
                     _genkey_19: /mall/admin/coupon-issuances
+                    _genkey_20: /mall/promotion/kefu-conversations
             - id: commerce-promotion-put
               uri: lb://lemnt-promotion
               order: -8

@@ -39,6 +39,7 @@ registerPage({
     if (token !== this.ownerToken) {
       this.sequence = (this.sequence || 0) + 1;
       this.ownerToken = token;
+      this.sendIntent = null;
       this.setData({ conversation: null, messages: [], browsingHistory: false, hasOlder: false, content: '', imageMode: false, error: '' });
     }
     this.setData({ loggedIn });
@@ -55,6 +56,7 @@ registerPage({
   onSessionLost() {
     this.sequence = (this.sequence || 0) + 1;
     this.ownerToken = null;
+    this.sendIntent = null;
     this.setData({
       content: '',
       imageMode: false,
@@ -115,9 +117,11 @@ registerPage({
     return runtime.run(this, () => this.load(cursor));
   },
   input(event) {
+    if (event.detail.value !== this.data.content) this.sendIntent = null;
     this.setData({ content: event.detail.value });
   },
   toggleImage(event) {
+    if (event.detail.value !== this.data.imageMode) this.sendIntent = null;
     this.setData({ imageMode: event.detail.value });
   },
   send() {
@@ -128,10 +132,16 @@ registerPage({
       if (imageMode && !safeLink(content).startsWith('https://'))
         throw Error('请输入合法 HTTPS 图片地址');
       const token = runtime.current()?.accessToken;
-      await this.kefu.send(content, imageMode ? 2 : 1);
+      if (!this.sendIntent || this.sendIntent.token !== token || this.sendIntent.content !== content || this.sendIntent.imageMode !== imageMode) {
+        this.sendIntent = { token, content, imageMode, id: 'K-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2) };
+      }
+      const intent = this.sendIntent;
+      await this.kefu.send(content, imageMode ? 2 : 1, intent.id);
       if (token !== runtime.current()?.accessToken) throw Error('会员已切换');
-      if (this.data.content.trim() === content && this.data.imageMode === imageMode)
+      if (this.sendIntent === intent && this.data.content.trim() === content && this.data.imageMode === imageMode) {
+        this.sendIntent = null;
         this.setData({ content: '' });
+      }
       await this.load();
     });
   },

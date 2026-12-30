@@ -84,4 +84,7 @@
         SELECT area_id AS profile_value, COUNT(*) AS member_count
         FROM member_user GROUP BY area_id ORDER BY profile_value
     </select>
+    <select id="contactNicknameIds" resultType="long">
+        SELECT id FROM member_user WHERE LOCATE(#{keyword}, nickname) > 0 ORDER BY id LIMIT 201
+    </select>
 </mapper>

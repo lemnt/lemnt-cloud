@@ -242,6 +242,8 @@ CREATE TABLE IF NOT EXISTS promotion_kefu_message (
     content VARCHAR(2000) NOT NULL COMMENT '内容',
     read_status TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否已读，0否、1是',
     create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    request_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL COMMENT '发送动作编号，NULL为无幂等承诺的旧消息',
+    UNIQUE KEY uk_kefu_message_receipt(conversation_id,sender_type,sender_id,request_id),
     KEY idx_kefu_message_conversation(conversation_id,create_time),
     KEY idx_kefu_message_unread(conversation_id,sender_type,read_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '客服会话消息';

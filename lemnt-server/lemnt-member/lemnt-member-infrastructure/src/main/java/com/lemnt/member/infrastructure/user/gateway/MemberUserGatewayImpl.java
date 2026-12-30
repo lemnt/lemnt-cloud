@@ -249,4 +249,9 @@ public class MemberUserGatewayImpl implements MemberUserGateway {
                         .set(MemberDO::getPassword, password)
                         .eq(MemberDO::getId, memberId));
     }
+
+    @Override
+    public List<Long> contactNicknameIds(String keyword) {
+        return memberUserMapper.contactNicknameIds(keyword);
+    }
 }

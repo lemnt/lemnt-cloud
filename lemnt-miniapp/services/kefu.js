@@ -69,11 +69,12 @@ function createKefuClient({ request, baseUrl, ready = false, getMemberToken }) {
         return value.map(message);
       });
     },
-    send: (content, contentType = 1) => {
+    send: (content, contentType = 1, requestId) => {
+      if (requestId !== undefined && (typeof requestId!=='string' || !/^[A-Za-z0-9_-]{1,64}$/.test(requestId))) throw Error('客服请求编号不合法');
       if (![1, 2].includes(contentType)) throw new Error('消息类型不合法');
       if (typeof content !== 'string' || !content.trim() || content.length > 2000)
         throw new Error('消息不能为空且不超过2000字');
-      return call('/messages', 'POST', { contentType, content: content.trim() }).then((value) =>
+      return call('/messages', 'POST', { contentType, content: content.trim(), ...(requestId ? {requestId} : {}) }).then((value) =>
         id(value, '消息编号'),
       );
     },

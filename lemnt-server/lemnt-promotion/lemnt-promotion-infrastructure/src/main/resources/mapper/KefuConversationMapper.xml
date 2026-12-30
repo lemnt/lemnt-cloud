@@ -13,4 +13,21 @@
     <select id="lockUser" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO" flushCache="true" useCache="false">
         SELECT * FROM promotion_kefu_conversation WHERE user_id = #{userId} FOR UPDATE
     </select>
+    <sql id="inboxWhere">
+        WHERE admin_deleted=0
+        <if test="f.unreadOnly">AND admin_unread_message_count &gt; 0</if>
+        <if test="f.keyword != null">AND (
+            LOCATE(#{f.keyword},last_message_content) &gt; 0
+            OR LOCATE(#{f.keyword},CAST(user_id AS CHAR)) &gt; 0
+            OR LOCATE(#{f.keyword},CAST(id AS CHAR)) &gt; 0
+            <if test="f.nicknameIds != null and f.nicknameIds.size() > 0">OR user_id IN
+            <foreach collection="f.nicknameIds" item="member" open="(" close=")" separator=",">#{member}</foreach>
+            </if>)
+        </if>
+    </sql>
+    <select id="pageVisible" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO">
+        SELECT * FROM promotion_kefu_conversation <include refid="inboxWhere"/>
+        ORDER BY admin_pinned DESC,last_message_time DESC,id DESC LIMIT #{f.limit} OFFSET #{f.offset}
+    </select>
+    <select id="countVisible" resultType="long">SELECT COUNT(*) FROM promotion_kefu_conversation <include refid="inboxWhere"/></select>
 </mapper>

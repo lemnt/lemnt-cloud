@@ -1,6 +1,7 @@
 package com.lemnt.promotion.application.promotion.service;
 
 import com.lemnt.common.core.exception.ServiceException;
+import com.lemnt.common.domain.model.PageResult;
 import com.lemnt.promotion.application.promotion.cmd.AppKefuMessageSendCmd;
 import com.lemnt.promotion.application.promotion.cmd.KefuConversationPinCmd;
 import com.lemnt.promotion.application.promotion.cmd.KefuMessageSendCmd;
@@ -8,18 +9,24 @@ import com.lemnt.promotion.application.promotion.dto.AppKefuConversationDTO;
 import com.lemnt.promotion.application.promotion.dto.KefuConversationDTO;
 import com.lemnt.promotion.application.promotion.dto.KefuMessageDTO;
 import com.lemnt.promotion.application.promotion.qry.AppKefuMessageQry;
+import com.lemnt.promotion.application.promotion.qry.KefuConversationPageQry;
 import com.lemnt.promotion.application.promotion.qry.KefuMessageQry;
 import com.lemnt.promotion.domain.member.gateway.MemberLookupGateway;
+import com.lemnt.promotion.domain.member.model.MemberContactLabel;
 import com.lemnt.promotion.domain.promotion.gateway.KefuConversationGateway;
 import com.lemnt.promotion.domain.promotion.gateway.KefuMessageGateway;
 import com.lemnt.promotion.domain.promotion.model.KefuConversation;
+import com.lemnt.promotion.domain.promotion.model.KefuInboxFilter;
 import com.lemnt.promotion.domain.promotion.model.KefuMessage;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /** 客服会话编排：会员端自动建会话，管理端回复并维护未读数。 */
@@ -44,7 +51,7 @@ public class KefuChatService {
 
     private KefuConversation conversation(Long id) {
         var value = conversations.find(id);
-        require(value != null, "客服会话不存在");
+        require(value != null && !Boolean.TRUE.equals(value.adminDeleted()), "客服会话不存在");
         return value;
     }
 
@@ -120,11 +127,45 @@ public class KefuChatService {
         return history(conversation.id(), qry.beforeTime(), qry.beforeId(), qry.limit());
     }
 
+    // 请求编号只作同一动作重放判定，不是消息 ID 或访问凭据。
+    private void validateRequestId(String requestId) {
+        require(requestId == null || requestId.matches("[A-Za-z0-9_-]{1,64}"), "客服请求编号不合法");
+    }
+
+    private Long existingReceipt(
+            Long conversationId,
+            int senderType,
+            Long senderId,
+            String requestId,
+            Integer contentType,
+            String text) {
+        if (requestId == null) return null; // 旧客户端不提供编号，不能按正文猜测相同动作
+        var previous = messages.lockReceipt(conversationId, senderType, senderId, requestId);
+        if (previous == null) return null;
+        if (!contentType.equals(previous.contentType()) || !text.equals(previous.content())) {
+            throw new ServiceException("同一客服请求编号不能用于不同消息", 409);
+        }
+        return previous.id();
+    }
+
+    @Transactional(
+            isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED,
+            rollbackFor = Exception.class)
     public Long appSend(AppKefuMessageSendCmd cmd) {
         require(cmd != null && cmd.memberId() != null && cmd.memberId() > 0, "会员编号不合法");
+        validateRequestId(cmd.requestId());
         String text = content(cmd.content(), cmd.contentType());
         var conversation = conversations.lockOrCreate(cmd.memberId(), LocalDateTime.now());
         require(conversation != null, "客服会话创建失败");
+        var existing =
+                existingReceipt(
+                        conversation.id(),
+                        USER_TYPE_MEMBER,
+                        cmd.memberId(),
+                        cmd.requestId(),
+                        cmd.contentType(),
+                        text);
+        if (existing != null) return existing;
         var now = LocalDateTime.now();
         var saved =
                 messages.save(
@@ -138,7 +179,8 @@ public class KefuChatService {
                                 cmd.contentType(),
                                 text,
                                 false,
-                                now));
+                                now),
+                        cmd.requestId());
         require(
                 conversations.updateLastMessage(
                         conversation.id(), now, preview(text), cmd.contentType(), true),
@@ -157,12 +199,38 @@ public class KefuChatService {
     }
 
     public List<KefuConversationDTO> adminList() {
-        return conversations.listVisible().stream().map(this::conversationDto).toList();
+        return conversationDtos(conversations.listVisible());
+    }
+
+    @Transactional(
+            readOnly = true,
+            isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public PageResult<KefuConversationDTO> adminPage(KefuConversationPageQry q) {
+        require(
+                q != null
+                        && q.pageNum() != null
+                        && q.pageNum() > 0
+                        && q.pageSize() != null
+                        && q.pageSize() > 0
+                        && q.pageSize() <= 100,
+                "会话分页参数不合法");
+        String keyword = q.keyword() == null || q.keyword().isBlank() ? null : q.keyword().trim();
+        require(keyword == null || keyword.length() <= 80, "关键词最多80字");
+        var ids = keyword == null ? List.<Long>of() : members.contactNicknameIds(keyword);
+        require(ids.size() <= 200, "匹配昵称过多，请缩小关键词范围");
+        var f =
+                new KefuInboxFilter(
+                        q.unreadOnly(),
+                        keyword,
+                        ids,
+                        (long) (q.pageNum() - 1) * q.pageSize(),
+                        q.pageSize());
+        return PageResult.of(conversationDtos(conversations.page(f)), conversations.count(f));
     }
 
     public KefuConversationDTO adminDetail(Long id) {
         require(id != null && id > 0, "客服会话编号不合法");
-        return conversationDto(conversation(id));
+        return conversationDtos(List.of(conversation(id))).get(0);
     }
 
     public List<KefuMessageDTO> adminMessages(KefuMessageQry qry) {
@@ -173,6 +241,9 @@ public class KefuChatService {
         return history(qry.conversationId(), qry.beforeTime(), qry.beforeId(), qry.limit());
     }
 
+    @Transactional(
+            isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED,
+            rollbackFor = Exception.class)
     public Long adminSend(KefuMessageSendCmd cmd) {
         require(
                 cmd != null
@@ -181,8 +252,19 @@ public class KefuChatService {
                         && cmd.senderId() != null
                         && cmd.senderId() > 0,
                 "客服消息参数不合法");
+        validateRequestId(cmd.requestId());
         String text = content(cmd.content(), cmd.contentType());
         var conversation = lock(cmd.conversationId());
+        var existing =
+                existingReceipt(
+                        conversation.id(),
+                        USER_TYPE_ADMIN,
+                        cmd.senderId(),
+                        cmd.requestId(),
+                        cmd.contentType(),
+                        text);
+        if (existing != null) return existing;
+        require(!Boolean.TRUE.equals(conversation.adminDeleted()), "客服会话不存在");
         var now = LocalDateTime.now();
         var saved =
                 messages.save(
@@ -196,7 +278,8 @@ public class KefuChatService {
                                 cmd.contentType(),
                                 text,
                                 false,
-                                now));
+                                now),
+                        cmd.requestId());
         require(
                 conversations.updateLastMessage(
                         conversation.id(), now, preview(text), cmd.contentType(), false),
@@ -224,8 +307,19 @@ public class KefuChatService {
         return true;
     }
 
-    private KefuConversationDTO conversationDto(KefuConversation value) {
-        var member = members.findById(value.userId());
+    private List<KefuConversationDTO> conversationDtos(List<KefuConversation> rows) {
+        var ids = rows.stream().map(KefuConversation::userId).distinct().toList();
+        var labels = new HashMap<Long, MemberContactLabel>();
+        for (int at = 0; at < ids.size(); at += 100) {
+            for (var label :
+                    members.contactLabels(ids.subList(at, Math.min(at + 100, ids.size())))) {
+                labels.put(label.id(), label);
+            }
+        }
+        return rows.stream().map(row -> conversationDto(row, labels.get(row.userId()))).toList();
+    }
+
+    private KefuConversationDTO conversationDto(KefuConversation value, MemberContactLabel member) {
         return new KefuConversationDTO(
                 value.id(),
                 value.userId(),

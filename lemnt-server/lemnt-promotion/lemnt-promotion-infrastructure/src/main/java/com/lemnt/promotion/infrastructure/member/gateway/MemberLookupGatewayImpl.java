@@ -3,14 +3,15 @@ package com.lemnt.promotion.infrastructure.member.gateway;
 import com.lemnt.member.client.MemberUserClient;
 import com.lemnt.member.client.dto.MemberUserDTO;
 import com.lemnt.promotion.domain.member.gateway.MemberLookupGateway;
+import com.lemnt.promotion.domain.member.model.MemberContactLabel;
 import com.lemnt.promotion.domain.member.model.MemberSnapshot;
 
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
 
-/**
- * 会员查询领域网关实现。
- */
+import java.util.List;
+
+/** 会员查询领域网关实现。 */
 @Component
 public class MemberLookupGatewayImpl implements MemberLookupGateway {
     @DubboReference(check = false)
@@ -28,5 +29,17 @@ public class MemberLookupGatewayImpl implements MemberLookupGateway {
                         member.points(),
                         member.nickname(),
                         member.avatar());
+    }
+
+    @Override
+    public List<MemberContactLabel> contactLabels(List<Long> ids) {
+        return memberUserClient.contactLabels(ids).stream()
+                .map(v -> new MemberContactLabel(v.id(), v.nickname(), v.avatar()))
+                .toList();
+    }
+
+    @Override
+    public List<Long> contactNicknameIds(String keyword) {
+        return memberUserClient.contactNicknameIds(keyword);
     }
 }

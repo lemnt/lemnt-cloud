@@ -197,3 +197,13 @@ test('客服历史加载携带完整游标，浏览历史时不被轮询覆盖',
   assert.equal(p.data.browsingHistory, false);
   assert.equal(p.data.messages[0].id, cursor);
 });
+
+test('客服丢响应保留同一动作号，重复同文/改变后改回均为新消息',async()=>{
+  globals(); const p=page('../pages/kefu/index'); const keys=[];
+  p.kefu={send:async (_text,_type,key)=>{keys.push(key);if(keys.length===1) throw Error('lost');},conversation:async()=>null};
+  p.input({detail:{value:'内容'}}); await p.send(); assert.equal(p.data.content,'内容');
+  await p.send(); assert.equal(keys[0],keys[1]); assert.equal(p.data.content,'');
+  p.input({detail:{value:'内容'}});await p.send();assert.notEqual(keys[2],keys[1]);
+  const x=client(createKefuClient,'9223372036854775807'); await x.value.send('合成',1,keys[2]);
+  assert.equal(x.calls[0].data.requestId,keys[2]); assert.throws(()=>x.value.send('合成',1,' '),/编号/);
+});

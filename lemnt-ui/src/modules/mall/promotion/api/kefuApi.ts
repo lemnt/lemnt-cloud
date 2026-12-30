@@ -60,6 +60,42 @@ export async function getConversations() {
   if (!Array.isArray(r.data)) throw Error('客服会话列表不合法');
   return (r.data as unknown[]).map(conversation);
 }
+export async function getConversation(conversationId: string) {
+  const r = await request<unknown>({ url: path + '/' + id(conversationId) });
+  const row = conversation(r.data);
+  if (row.id !== conversationId) throw Error('会话编号不匹配');
+  return row;
+}
+export async function getConversationPage(
+  pageNum: number,
+  pageSize: number,
+  unreadOnly: boolean,
+  keyword: string,
+) {
+  if (
+    !Number.isSafeInteger(pageNum) ||
+    pageNum < 1 ||
+    !Number.isInteger(pageSize) ||
+    pageSize < 1 ||
+    pageSize > 100 ||
+    keyword.length > 80
+  )
+    throw Error('会话检索条件不合法');
+  const r = await request<unknown[]>({
+    url: path,
+    method: 'POST',
+    data: { pageNum, pageSize, unreadOnly, keyword: keyword.trim() || undefined },
+  });
+  if (
+    !Array.isArray(r.rows) ||
+    r.rows.length > pageSize ||
+    typeof r.total !== 'number' ||
+    !Number.isSafeInteger(r.total) ||
+    r.total < r.rows.length
+  )
+    throw Error('会话分页不合法');
+  return { records: r.rows.map(conversation), total: r.total };
+}
 export async function getMessages(conversationId: string, limit = 50, beforeId?: string) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw Error('消息条数不合法');
   const r = await request<unknown>({
@@ -69,13 +105,20 @@ export async function getMessages(conversationId: string, limit = 50, beforeId?:
   if (!Array.isArray(r.data)) throw Error('客服消息列表不合法');
   return (r.data as unknown[]).map(message);
 }
-export async function sendMessage(conversationId: string, content: string, contentType = 1) {
+export async function sendMessage(
+  conversationId: string,
+  content: string,
+  contentType = 1,
+  requestId?: string,
+) {
+  if (requestId !== undefined && !/^[A-Za-z0-9_-]{1,64}$/.test(requestId))
+    throw Error('客服请求编号不合法');
   if (contentType !== 1 && contentType !== 2) throw Error('消息类型不合法');
   if (!content.trim() || content.length > 2000) throw Error('消息不能为空且不超过2000字');
   const r = await request<unknown>({
     url: `${path}/${id(conversationId)}/messages`,
     method: 'POST',
-    data: { contentType, content: content.trim() },
+    data: { contentType, content: content.trim(), ...(requestId ? { requestId } : {}) },
   });
   return id(r.data, '消息编号');
 }

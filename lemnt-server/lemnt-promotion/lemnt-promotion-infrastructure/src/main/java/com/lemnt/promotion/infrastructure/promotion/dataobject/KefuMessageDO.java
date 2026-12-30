@@ -8,9 +8,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/**
- * 客服消息持久化对象。
- */
+/** 客服消息持久化对象。 */
 @Data
 @TableName("promotion_kefu_message")
 public class KefuMessageDO {
@@ -24,6 +22,7 @@ public class KefuMessageDO {
     private Integer receiverType;
     private Integer contentType;
     private String content;
+    private String requestId;
     private Boolean readStatus;
     private LocalDateTime createTime;
 }

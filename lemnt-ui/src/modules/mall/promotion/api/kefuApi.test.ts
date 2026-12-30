@@ -85,3 +85,26 @@ it('客服历史使用精确消息编号，拒绝溢出的游标', async () => {
   expect(mockedRequest.mock.lastCall?.[0].params).toEqual({ limit: 50, beforeId: cursor });
   await expect(api.getMessages('1', 50, '9223372036854775808')).rejects.toThrow('游标');
 });
+
+it('全库检索走 POST body，核对分页及跨页详情的原编号', async () => {
+  mockedRequest.mockResolvedValue({
+    rows: [{ ...conversation, id: '9223372036854775807' }],
+    total: 21,
+  });
+  expect((await api.getConversationPage(2, 20, true, '合成')).records[0].id).toBe(
+    '9223372036854775807',
+  );
+  expect(mockedRequest.mock.lastCall?.[0]).toEqual({
+    url: '/mall/promotion/kefu-conversations',
+    method: 'POST',
+    data: { pageNum: 2, pageSize: 20, unreadOnly: true, keyword: '合成' },
+  });
+  mockedRequest.mockResolvedValue({ data: conversation });
+  await expect(api.getConversation('9')).rejects.toThrow('不匹配');
+  mockedRequest.mockResolvedValue({ rows: [], total: -1 });
+  await expect(api.getConversationPage(1, 20, false, '')).rejects.toThrow('分页');
+  mockedRequest.mockResolvedValue({ data: '9223372036854775807' });
+  await api.sendMessage('8', '回执', 1, 'A_1');
+  expect(mockedRequest.mock.lastCall?.[0].data.requestId).toBe('A_1');
+  await expect(api.sendMessage('8', '回执', 1, '')).rejects.toThrow('编号');
+});
