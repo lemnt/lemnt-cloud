@@ -2,6 +2,7 @@ package com.lemnt.promotion.application.promotion.service;
 
 import com.lemnt.common.core.utils.JsonUtils;
 import com.lemnt.promotion.application.coupon.service.CouponLifecycleService;
+import com.lemnt.promotion.application.coupon.service.GiftObligationService;
 import com.lemnt.promotion.application.promotion.cmd.CombinationRecordCreateCmd;
 import com.lemnt.promotion.client.bo.PromotionLockBo;
 import com.lemnt.promotion.client.dto.PromotionLockDTO;
@@ -32,6 +33,7 @@ import java.util.Set;
 @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
 public class PromotionResourceService {
     private final PromotionOrderGateway orders;
+    private final GiftObligationService giftObligations;
     private final PromotionResourceReceiptGateway receipts;
     private final CouponGateway coupons;
     private final CouponTemplateGateway templates;
@@ -56,6 +58,7 @@ public class PromotionResourceService {
             var coupon = coupons.coupon(plan.memberId(), plan.couponId(), true);
             var now = templates.now();
             if (coupon == null
+                    || giftObligations.recalling(coupon)
                     || coupon.terms() == null
                     || !"AVAILABLE".equals(coupon.status())
                     || now.isBefore(coupon.terms().validFrom())
@@ -107,8 +110,36 @@ public class PromotionResourceService {
             combination.confirm(plan.memberId(), plan.activityId(), plan.orderId(),
                     line.skuId(), line.quantity(), plan.activityPrice());
         }
+        giftObligations.register(plan, false, null);
         action("paid", plan);
         return state(plan);
+    }
+
+    /** Late/repeated delivery may only seed real paid order facts, never new caller supplied gifts. */
+    public void verifyPaidGifts(Long memberId, String no, java.util.Map<Long, Integer> claims) {
+        var plan = plan(no);
+        if (!Objects.equals(memberId, plan.memberId()) || !Objects.equals(claims, plan.giftCounts()))
+            throw new IllegalStateException("赠券请求与原支付订单不一致");
+        reconcilePaidSnapshot(plan, 0L);
+    }
+
+    /** Audit one known order only. Never accepts caller-supplied identities, quantities or terms. */
+    public int reconcileHistoricalGifts(String no, long operator) {
+        if (operator <= 0 || no == null || no.isBlank() || no.length() > 40)
+            throw new IllegalArgumentException("缺少原订单号或核对人");
+        var plan = plan(no.trim());
+        reconcilePaidSnapshot(plan, operator);
+        return plan.giftCounts().values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    private void reconcilePaidSnapshot(PromotionOrderResources plan, long source) {
+        if (!Set.of("PAID", "SHIPPED", "COMPLETED", "REFUNDED").contains(plan.status()))
+            throw new IllegalStateException("原订单并非已支付订单");
+        fence(plan);
+        if (!has("paid", plan.orderNo()) || has("rollback", plan.orderNo()))
+            throw new IllegalStateException("原支付权益尚未核销");
+        // A missing row on a post-PAID replay predates this ledger. Preserve existing LIVE rows.
+        giftObligations.register(plan, false, source);
     }
 
     public void rollback(String no) {
@@ -178,6 +209,8 @@ public class PromotionResourceService {
             if (record == null) throw new IllegalStateException("原订单参团记录缺失");
             combination.leave(record);
         }
+        // Register/cancel the promise atomically; no coupon issuance or external calls on the refund path.
+        giftObligations.register(plan, true, 0L);
         if (receipts.exists(no, afterSaleNo, "AFTER_SALE")) return;
         restore(plan.activityType(), plan.activityId(), skuId, quantity);
         if (full) couponLifecycle.returnUsedCoupon(no);

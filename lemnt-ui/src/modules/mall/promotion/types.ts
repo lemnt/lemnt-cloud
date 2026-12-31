@@ -211,6 +211,7 @@ export interface CombinationActivityFilter {
   lifecycle?: ActivityLifecycle;
 }
 export interface CombinationRecord {
+  refundProgress?: string | null;
   id: string;
   activityId: string;
   combinationPrice: string;

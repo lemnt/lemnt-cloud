@@ -1,16 +1,17 @@
 package com.lemnt.promotion.infrastructure.promotion.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.promotion.domain.promotion.gateway.KefuConversationGateway;
 import com.lemnt.promotion.domain.promotion.model.KefuConversation;
+import com.lemnt.promotion.domain.promotion.model.KefuInboxFilter;
 import com.lemnt.promotion.infrastructure.promotion.converter.KefuConverter;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.KefuConversationDO;
 import com.lemnt.promotion.infrastructure.promotion.mapper.KefuConversationMapper;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -57,7 +58,8 @@ public class KefuConversationGatewayImpl implements KefuConversationGateway {
                         Wrappers.<KefuConversationDO>lambdaQuery()
                                 .eq(KefuConversationDO::getAdminDeleted, false)
                                 .orderByDesc(KefuConversationDO::getAdminPinned)
-                                .orderByDesc(KefuConversationDO::getLastMessageTime))
+                                .orderByDesc(KefuConversationDO::getLastMessageTime)
+                                .orderByDesc(KefuConversationDO::getId))
                 .stream()
                 .map(KefuConverter::model)
                 .toList();
@@ -107,5 +109,15 @@ public class KefuConversationGatewayImpl implements KefuConversationGateway {
                                 .eq(KefuConversationDO::getId, id)
                                 .set(KefuConversationDO::getAdminDeleted, deleted))
                 == 1;
+    }
+
+    @Override
+    public List<KefuConversation> page(KefuInboxFilter f) {
+        return mapper.pageVisible(f).stream().map(KefuConverter::model).toList();
+    }
+
+    @Override
+    public long count(KefuInboxFilter f) {
+        return mapper.countVisible(f);
     }
 }

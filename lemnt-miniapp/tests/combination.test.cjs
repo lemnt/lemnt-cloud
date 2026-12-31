@@ -146,3 +146,18 @@ test('会员从自己的参团记录进详情时保留自己的精确记录号�
   def.open.call({data:{rows:[row]}},{currentTarget:{dataset:{id:row.id}}});
   assert.equal(url,'/pages/combination-records/index?id='+row.id);
 });
+
+test('失败团自己的真实售后进度可见，其他成员和历史无回执不显示退款成功', async () => {
+  const headRecord = { id: '9', activityId: '1', combinationPrice: '5.00', spuId: '2', spuName: '商品',
+    skuId: '3', count: 1, userId: '2', headId: '0', status: 2, userSize: 3, userCount: 1, expireTime: '2026-12-31' };
+  async function read(orderId, refundProgress) {
+    return (await setup({ statusCode: 200, data: { code: 200, data: {
+      headRecord, memberRecords: [], orderId, refundProgress,
+    } } }).client.record('9')).refundProgress;
+  }
+  assert.equal(await read('9223372036854775807', 'WAIT_APPROVAL'), '已申请售后，待商家审核');
+  assert.equal(await read('7', 'WAIT_FUNDS'), '原路退款待确认');
+  assert.equal(await read('7', 'DONE'), '退款及权益返还已确认');
+  assert.equal(await read(null, 'DONE'), '');
+  assert.equal(await read('7', null), '');
+});

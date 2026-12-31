@@ -42,6 +42,7 @@ function render(node: ReactNode) {
     avatar: null,
     headId: '0',
     status: 0,
+    refundProgress: 'WAIT_APPROVAL',
     orderId: id,
     userSize: 4,
     userCount: 2,
@@ -89,7 +90,7 @@ it('拼团记录展示真实会员筛选和成团进度；订单关联遵守权�
   expect(render(<CombinationRecordPage />)).toContain('没有拼团记录列表权限');
   permissions.add('mall:promotion:list');
   let html = render(<CombinationRecordPage />);
-  for (const text of ['会员编号', '2/4 人', '真实会员', id, '拼团商品'])
+  for (const text of ['会员编号', '2/4 人', '真实会员', id, '拼团商品', '待商家审核'])
     expect(html).toContain(text);
   expect(html).not.toContain('href="/trade/order/detail?');
   permissions.add('trade:fulfillment:list');

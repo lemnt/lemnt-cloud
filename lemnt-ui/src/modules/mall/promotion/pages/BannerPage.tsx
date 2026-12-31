@@ -1,3 +1,4 @@
+import { SharedImageUrlInput } from '@/shared/commerceImages/SharedImagePicker';
 import { useAdminListState } from '@/shared/hooks/useAdminListState';
 import { activityStatusTabs } from '../components/activityListPresentation';
 import { LIST_ACTION } from '@/shared/components/listActions';
@@ -328,7 +329,7 @@ export function BannerPage() {
                 >
                   <DiyLinkInput maxLength={500} disabled={save.isPending} />
                 </ProForm.Item>
-                <ProFormText
+                <ProForm.Item
                   name="picUrl"
                   label="图片地址"
                   dependencies={['status']}
@@ -342,7 +343,9 @@ export function BannerPage() {
                           : Promise.reject(Error('请填写有效的 HTTPS 图片地址')),
                     }),
                   ]}
-                />
+                >
+                  <SharedImageUrlInput disabled={save.isPending} />
+                </ProForm.Item>
                 <ProFormSelect
                   name="position"
                   label="位置"

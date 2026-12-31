@@ -15,7 +15,8 @@ public final class AppKefuConverter {
     private AppKefuConverter() {}
 
     public static AppKefuMessageSendCmd send(Long memberId, AppKefuMessageSendReq req) {
-        return new AppKefuMessageSendCmd(memberId, req.content(), req.contentType());
+        return new AppKefuMessageSendCmd(
+                memberId, req.content(), req.contentType(), req.requestId());
     }
 
     public static AppKefuMessageQry messages(

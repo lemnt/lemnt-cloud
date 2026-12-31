@@ -1,6 +1,6 @@
 import { BusinessDetailLink } from '@/shared/components/BusinessDetailLink';
 import { LIST_ACTION } from '@/shared/components/listActions';
-import { useState, useSyncExternalStore } from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 
 import {
   Alert,
@@ -13,6 +13,7 @@ import {
   Empty,
   Input,
   List,
+  Pagination,
   Popconfirm,
   Space,
   Tag,
@@ -22,12 +23,19 @@ import { AdminStateTag } from '@/shared/components/AdminStateTag';
 import styles from './kefuPage.module.css';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { useSession } from '@/stores/userStore';
 import * as api from '../api/kefuApi';
 import { createKefuComposer } from '../kefuComposer';
 import type { KefuConversation } from '../types';
 
 /** 客服工作台：左侧会话，右侧消息与回复。 */
 export function KefuPage() {
+  const viewer = useSession((state) => state.user);
+  // 会话摘要、未发送正文及重试编号不得带入另一身份或权限边界。
+  return <KefuWorkspace key={JSON.stringify([viewer?.user?.userId, viewer?.permissions])} />;
+}
+
+function KefuWorkspace() {
   const { can } = usePermission();
   const { message } = App.useApp();
   const cache = useQueryClient();
@@ -41,16 +49,23 @@ export function KefuPage() {
   const content = selected ? (composition.drafts.get(selected)?.text ?? '') : '';
   const isSending = !!selected && composition.sending.has(selected);
   const isDeleting = !!selected && composition.deleting.has(selected);
+  const [selectedRow, setSelectedRow] = useState<KefuConversation>();
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
+  const scope = useId();
+  const [search, setSearch] = useState({ value: '', revision: 0 });
   const [keyword, setKeyword] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const conversations = useQuery({
-    queryKey: ['kefu', 'conversations'],
-    queryFn: api.getConversations,
+    queryKey: ['kefu', 'conversations', scope, search.revision, unreadOnly, page],
+    gcTime: 0,
+    queryFn: () => api.getConversationPage(page, pageSize, unreadOnly, search.value),
     enabled: can('mall:promotion:list'),
   });
   const queryAllowed = can('mall:promotion:query');
   const messages = useInfiniteQuery({
-    queryKey: ['kefu', 'messages', selected],
+    queryKey: ['kefu', 'messages', selected, scope],
+    gcTime: 0,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => api.getMessages(selected!, 50, pageParam),
     getNextPageParam: (oldestPage) => (oldestPage.length === 50 ? oldestPage[0].id : undefined),
@@ -58,7 +73,8 @@ export function KefuPage() {
   });
   const rows = messages.data?.pages.slice().reverse().flat() ?? [];
   const send = useMutation({
-    mutationFn: ({ id, content }: { id: string; content: string }) => api.sendMessage(id, content),
+    mutationFn: ({ id, content, requestId }: { id: string; content: string; requestId: string }) =>
+      api.sendMessage(id, content, 1, requestId),
   });
   const read = useMutation({ mutationFn: (id: string) => api.readConversation(id) });
   const pin = useMutation({
@@ -66,18 +82,31 @@ export function KefuPage() {
       api.pinConversation(id, pinned),
   });
   const remove = useMutation({ mutationFn: (id: string) => api.deleteConversation(id) });
-  const current = conversations.data?.find((row) => row.id === selected);
-  const visibleConversations = (conversations.data ?? []).filter(
-    (row) =>
-      (!unreadOnly || row.adminUnreadMessageCount > 0) &&
-      (!keyword.trim() ||
-        [row.nickname, row.userId, row.lastMessageContent].some((value) =>
-          value?.toLowerCase().includes(keyword.trim().toLowerCase()),
-        )),
-  );
+  const visibleConversations = conversations.data?.records ?? [];
+  const inPage = visibleConversations.find((row) => row.id === selected);
+  const detail = useQuery({
+    queryKey: ['kefu', 'selected', selected, scope],
+    gcTime: 0,
+    queryFn: () => api.getConversation(selected!),
+    enabled: !!selected && queryAllowed && !inPage && conversations.isSuccess,
+  });
+  const current =
+    inPage ??
+    (queryAllowed ? (detail.isError ? undefined : (detail.data ?? selectedRow)) : selectedRow);
+  const total = conversations.data?.total;
+  // Reconcile only when this exact page's total changes the valid upper bound.
+  const lastPage = total === undefined ? page : Math.max(1, Math.ceil(total / pageSize));
+  if (page > lastPage) setPage(lastPage);
+  function applySearch(value: string) {
+    setKeyword(value);
+    if (search.value === value.trim()) return;
+    setPage(1);
+    setSearch({ value: value.trim(), revision: search.revision + 1 });
+  }
 
   async function open(row: KefuConversation) {
     if (composer.getSnapshot().deleting.has(row.id)) return;
+    setSelectedRow(row);
     setSelected(row.id);
     if (queryAllowed && can('mall:promotion:update') && row.adminUnreadMessageCount > 0) {
       try {
@@ -97,8 +126,8 @@ export function KefuPage() {
     }
     try {
       if (
-        !(await composer.send(conversationId, (id, text) =>
-          send.mutateAsync({ id, content: text }),
+        !(await composer.send(conversationId, (id, text, requestId) =>
+          send.mutateAsync({ id, content: text, requestId }),
         ))
       )
         return;
@@ -109,6 +138,7 @@ export function KefuPage() {
     try {
       await Promise.all([
         cache.invalidateQueries({ queryKey: ['kefu', 'messages', conversationId] }),
+        cache.invalidateQueries({ queryKey: ['kefu', 'selected', conversationId] }),
         cache.invalidateQueries({ queryKey: ['kefu', 'conversations'] }),
       ]);
     } catch {
@@ -128,10 +158,16 @@ export function KefuPage() {
       if (!can('mall:promotion:delete')) return;
       if (!(await composer.remove(row.id, (id) => remove.mutateAsync(id)))) return;
       setSelected((id) => (id === row.id ? undefined : id));
+      setSelectedRow((value) => (value?.id === row.id ? undefined : value));
       // 已经删除的会话立即从缓存移除，避免刷新期间被重新打开。
-      cache.setQueryData<KefuConversation[]>(['kefu', 'conversations'], (rows) =>
-        rows?.filter((entry) => entry.id !== row.id),
+      cache.setQueriesData<{ records: KefuConversation[]; total: number }>(
+        { queryKey: ['kefu', 'conversations'] },
+        (old) =>
+          old?.records.some((r) => r.id === row.id)
+            ? { records: old.records.filter((r) => r.id !== row.id), total: old.total - 1 }
+            : old,
       );
+      cache.removeQueries({ queryKey: ['kefu', 'selected', row.id] });
       cache.removeQueries({ queryKey: ['kefu', 'messages', row.id] });
       await cache.invalidateQueries({ queryKey: ['kefu', 'conversations'] });
     } catch (error) {
@@ -153,6 +189,7 @@ export function KefuPage() {
           key="refresh"
           onClick={() => {
             conversations.refetch();
+            if (selected && queryAllowed && !inPage) detail.refetch();
             if (selected && queryAllowed) messages.refetch();
           }}
           loading={conversations.isFetching || messages.isFetching}
@@ -166,34 +203,39 @@ export function KefuPage() {
       )}
       <div className={styles.layout}>
         <Card
-          title={
-            conversations.isSuccess
-              ? keyword.trim() || unreadOnly
-                ? `会话（${visibleConversations.length}/${conversations.data.length}）`
-                : `会话（${conversations.data.length}）`
-              : '会话'
-          }
+          title={total === undefined ? '会话' : '会话（' + total + '）'}
           className={styles.conversations}
         >
           <Space orientation="vertical" style={{ width: '100%', marginBottom: 12 }}>
             <Input.Search
-              placeholder="搜索会话、会员或消息"
+              placeholder="昵称、编号或最近消息"
+              maxLength={80}
+              onSearch={applySearch}
               value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
+              onChange={(event) => {
+                setKeyword(event.target.value);
+                if (!event.target.value) applySearch('');
+              }}
               allowClear
             />
             <Space>
               <Button
                 type={!unreadOnly ? 'primary' : 'default'}
                 size="small"
-                onClick={() => setUnreadOnly(false)}
+                onClick={() => {
+                  setPage(1);
+                  setUnreadOnly(false);
+                }}
               >
                 全部
               </Button>
               <Button
                 type={unreadOnly ? 'primary' : 'default'}
                 size="small"
-                onClick={() => setUnreadOnly(true)}
+                onClick={() => {
+                  setPage(1);
+                  setUnreadOnly(true);
+                }}
               >
                 未读
               </Button>
@@ -292,11 +334,25 @@ export function KefuPage() {
               </List.Item>
             )}
           />
+          {total !== undefined && total > pageSize && (
+            <Pagination
+              simple
+              size="small"
+              current={page}
+              pageSize={pageSize}
+              total={total}
+              showSizeChanger={false}
+              onChange={setPage}
+            />
+          )}
         </Card>
         <Card
           title={current ? current.nickname || `会员 ${current.userId}` : '请选择会话'}
           className={styles.messages}
         >
+          {selected && !inPage && detail.isError && (
+            <Alert type="error" title="所选会话已不可用，请重新选择" />
+          )}
           {!current && <Empty description="请选择左侧会话" />}
           {current && (
             <>

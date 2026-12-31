@@ -38,6 +38,24 @@ public class CombinationRecordGatewayImpl implements CombinationRecordGateway {
     }
 
     @Override
+    public void enqueueExpired(CombinationRecord row, Long headId) {
+        if (row.userId()!=null && row.userId()>0 && row.orderId()!=null && row.orderId()>0 && row.userCount()>0) {
+            if(mapper.enqueueExpired(row.id(),headId,row.activityId(),row.userId(),row.orderId())!=1)
+                throw new IllegalStateException("未写入失败团售后意向");
+        }
+    }
+
+    @Override
+    public java.util.Map<Long,String> refundStates(java.util.Set<Long> ids) {
+        if (ids.isEmpty()) return java.util.Map.of();
+        return mapper.refundStates(ids).stream().collect(java.util.stream.Collectors.toMap(
+                CombinationRecordMapper.RefundState::recordId, CombinationRecordMapper.RefundState::state));
+    }
+
+    @Override
+    public String refundState(Long recordId, Long memberId) { return mapper.refundState(recordId,memberId); }
+
+    @Override
     public CombinationRecord find(Long id) {
         return CombinationConverter.model(mapper.selectById(id));
     }

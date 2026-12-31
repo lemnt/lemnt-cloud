@@ -16,7 +16,8 @@ public final class KefuConverter {
 
     public static KefuMessageSendCmd send(
             Long conversationId, Long adminId, KefuMessageSendReq req) {
-        return new KefuMessageSendCmd(conversationId, adminId, req.content(), req.contentType());
+        return new KefuMessageSendCmd(
+                conversationId, adminId, req.content(), req.contentType(), req.requestId());
     }
 
     public static KefuMessageQry messages(

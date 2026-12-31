@@ -67,4 +67,6 @@ public interface MemberUserGateway {
 
     /** 更新 member_user 的密码字段，不改变其他会员资料。 */
     void updatePassword(Long memberId, String password);
+
+    List<Long> contactNicknameIds(String keyword);
 }

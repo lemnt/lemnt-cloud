@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.promotion.infrastructure.promotion.mapper.KefuMessageMapper">
+    <select id="lockReceipt" resultType="com.lemnt.promotion.infrastructure.promotion.dataobject.KefuMessageDO" flushCache="true" useCache="false">
+        SELECT id,content_type,content FROM promotion_kefu_message
+        WHERE conversation_id=#{conversationId} AND sender_type=#{senderType}
+          AND sender_id=#{senderId} AND request_id=#{requestId}
+        FOR UPDATE
+    </select>
+</mapper>

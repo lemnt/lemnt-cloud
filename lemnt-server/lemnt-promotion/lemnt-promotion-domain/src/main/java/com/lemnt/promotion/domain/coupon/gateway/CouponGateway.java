@@ -38,11 +38,6 @@ public interface CouponGateway {
     Coupon issued(Long memberId, Long templateId);
 
     /**
-     * 按发放序号检查赠券事实，包含已撤回的持券，避免回调重放补发。
-     */
-    boolean giftIssued(String sourceOrderNo, Long templateId, Long memberId, int giftSequence);
-
-    /**
      * 券包。
      */
     List<Coupon> wallet(Long memberId, int offset, int limit);

@@ -256,31 +256,42 @@ public class CombinationRecordService {
     /**
      * 处理过期团长记录：虚拟成团补齐人数，否则整团失败。
      */
-    public int expire() {
-        var heads = records.expiredHeads(LocalDateTime.now()).stream().sorted(
-                java.util.Comparator.comparing(CombinationRecord::activityId).thenComparing(CombinationRecord::id)).toList();
-        var handled = 0;
-        for (var candidate : heads) {
-            var activity = activities.lockById(candidate.activityId());
-            var head = records.lockById(candidate.id());
-            if (head == null || head.status() != 0 || head.headId() != 0L
-                    || head.expireTime().isAfter(LocalDateTime.now())) continue;
-            // 已冻结的待付席位必须先由支付或关单事件决议；不能过期时虚拟占掉真实席位。
-            if (!records.reservedByHeadId(head.id()).isEmpty()) continue;
-            require(activity != null, "拼团活动不存在，请审核历史团");
-            if (Boolean.TRUE.equals(activity.virtualGroup())) {
-                // 商家配置允许到期自动成团，不创建不存在的用户/订单；成团人数保留真实值。
-                finishGroup(head.id(), true);
-            } else {
-                var expiredAt = LocalDateTime.now();
-                require(records.finish(head.id(), 2, head.userCount(), false, expiredAt), "团长过期同步失败");
-                for (var item : activeMembers(head.id())) {
-                    require(records.finish(item.id(), 2, head.userCount(), false, expiredAt), "团员过期同步失败");
-                }
+    @Transactional(readOnly = true)
+    public List<CombinationRecord> expiredCandidates() {
+        return records.expiredHeads(LocalDateTime.now()).stream()
+                .sorted(java.util.Comparator.comparing(CombinationRecord::activityId).thenComparing(CombinationRecord::id))
+                .toList();
+    }
+
+    /** 每个团单独提交：某团历史数据异常不应回滚其他团的有效退款申请。 */
+    public boolean expireHead(CombinationRecord candidate) {
+        var activity = activities.lockById(candidate.activityId());
+        var head = records.lockById(candidate.id());
+        if (head == null || head.status() != 0 || head.headId() != 0L
+                || head.expireTime().isAfter(LocalDateTime.now())) return false;
+        // 已冻结的待付席位必须先由支付或关单事件决议；不能过期时虚拟占掉真实席位。
+        if (!records.reservedByHeadId(head.id()).isEmpty()) return false;
+        require(activity != null, "拼团活动不存在，请审核历史团");
+        var active = activeMembers(head.id());
+        // 历史计数可能滞后：真实已付款人数已经达标时应结团，绝不进入失败退款。
+        long realCount = java.util.stream.Stream.concat(java.util.stream.Stream.of(head), active.stream())
+                .filter(v -> v.userId() != null && v.userId() > 0 && v.orderId() != null && v.orderId() > 0)
+                .map(CombinationRecord::userId).distinct().count();
+        if (head.userSize() != null && head.userSize() > 0 && realCount >= head.userSize()) {
+            finishGroup(head.id(), false);
+        } else if (Boolean.TRUE.equals(activity.virtualGroup())) {
+            // 商家配置允许到期自动成团，不创建不存在的用户/订单；成团人数保留真实值。
+            finishGroup(head.id(), true);
+        } else {
+            var expiredAt = LocalDateTime.now();
+            require(records.finish(head.id(), 2, head.userCount(), false, expiredAt), "团长过期同步失败");
+            records.enqueueExpired(head,head.id());
+            for (var item : active) {
+                require(records.finish(item.id(), 2, head.userCount(), false, expiredAt), "团员过期同步失败");
+                records.enqueueExpired(item,head.id());
             }
-            handled++;
         }
-        return handled;
+        return true;
     }
 
     @Transactional(readOnly = true)
@@ -302,7 +313,7 @@ public class CombinationRecordService {
                                 qry.spuName() == null || qry.spuName().isBlank() ? null : qry.spuName().strip(),
                                 qry.pageNum(),
                                 qry.pageSize()));
-        return PageResult.of(dtos(page.getRecords()), page.getTotal());
+        return PageResult.of(dtos(page.getRecords(), true), page.getTotal());
     }
 
     @Transactional(readOnly = true)
@@ -321,7 +332,8 @@ public class CombinationRecordService {
         group.add(head);
         group.addAll(members);
         var display = dtos(group);
-        return new CombinationRecordDetailDTO(display.get(0), display.subList(1, display.size()), orderId);
+        return new CombinationRecordDetailDTO(display.get(0), display.subList(1, display.size()), orderId,
+                orderId!=null && value.status()==2 ? records.refundState(value.id(), userId) : null);
     }
 
     /**
@@ -355,15 +367,21 @@ public class CombinationRecordService {
 
     /** 按当前页团长批量查历史政策成团的真实人数，不用标记成团时写入的目标人数。 */
     private List<CombinationRecordDTO> dtos(List<CombinationRecord> values) {
+        return dtos(values, false);
+    }
+
+    private List<CombinationRecordDTO> dtos(List<CombinationRecord> values, boolean includeRefundProgress) {
         var visible = values.stream().filter(v -> v.userId() != null && v.userId() > 0).toList();
         var ids = visible.stream().filter(v -> Boolean.TRUE.equals(v.virtualGroup()) && v.status() == 1)
                 .map(this::headId).collect(java.util.stream.Collectors.toSet());
         var counts = records.policyCounts(ids);
-        return visible.stream().map(v -> dto(v, ids.contains(headId(v)) ? counts.getOrDefault(headId(v), 0)
+        var progress = includeRefundProgress ? records.refundStates(visible.stream().filter(v -> v.status()==2)
+                .map(CombinationRecord::id).collect(java.util.stream.Collectors.toSet())) : java.util.Map.<Long,String>of();
+        return visible.stream().map(v -> dto(v,progress.get(v.id()), ids.contains(headId(v)) ? counts.getOrDefault(headId(v), 0)
                 : v.userCount())).toList();
     }
 
-    private CombinationRecordDTO dto(CombinationRecord value, int realCount) {
+    private CombinationRecordDTO dto(CombinationRecord value, String progress, int realCount) {
         return new CombinationRecordDTO(
                 value.id(),
                 value.activityId(),
@@ -384,7 +402,7 @@ public class CombinationRecordService {
                 value.virtualGroup(),
                 value.expireTime(),
                 value.startTime(),
-                value.endTime());
+                value.endTime(), progress);
     }
 
     /**

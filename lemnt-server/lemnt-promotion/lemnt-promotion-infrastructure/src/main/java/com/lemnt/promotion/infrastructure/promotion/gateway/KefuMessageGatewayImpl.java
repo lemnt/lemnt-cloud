@@ -1,15 +1,15 @@
 package com.lemnt.promotion.infrastructure.promotion.gateway;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.lemnt.promotion.domain.promotion.gateway.KefuMessageGateway;
 import com.lemnt.promotion.domain.promotion.model.KefuMessage;
 import com.lemnt.promotion.infrastructure.promotion.converter.KefuConverter;
 import com.lemnt.promotion.infrastructure.promotion.dataobject.KefuMessageDO;
 import com.lemnt.promotion.infrastructure.promotion.mapper.KefuMessageMapper;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.stereotype.Component;
-
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,8 +21,9 @@ public class KefuMessageGatewayImpl implements KefuMessageGateway {
     private final KefuMessageMapper mapper;
 
     @Override
-    public KefuMessage save(KefuMessage value) {
+    public KefuMessage save(KefuMessage value, String requestId) {
         var row = KefuConverter.row(value);
+        row.setRequestId(requestId);
         mapper.insert(row);
         return KefuConverter.model(row);
     }
@@ -81,5 +82,12 @@ public class KefuMessageGatewayImpl implements KefuMessageGateway {
                         .eq(KefuMessageDO::getConversationId, conversationId)
                         .ne(KefuMessageDO::getSenderType, readerType)
                         .eq(KefuMessageDO::getReadStatus, false));
+    }
+
+    @Override
+    public KefuMessage lockReceipt(
+            Long conversationId, int senderType, Long senderId, String requestId) {
+        return KefuConverter.model(
+                mapper.lockReceipt(conversationId, senderType, senderId, requestId));
     }
 }

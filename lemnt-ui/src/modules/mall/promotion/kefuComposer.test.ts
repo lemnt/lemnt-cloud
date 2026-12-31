@@ -40,8 +40,8 @@ it('发送绑定点击时的会话和文本，同一会话同步防重复，另�
   expect(await composer.send(A, send)).toBe(false);
   const secondRequest = composer.send(B, send);
   expect(send.mock.calls).toEqual([
-    [A, '甲的回复'],
-    [B, '乙的回复'],
+    [A, '甲的回复', expect.any(String)],
+    [B, '乙的回复', expect.any(String)],
   ]);
   expect(composer.getSnapshot().sending).toEqual(new Set([A, B]));
 
@@ -67,7 +67,7 @@ it('请求尚未返回时的新草稿不会被成功响应清空，修改后改�
   composer.setDraft(A, '旧草稿');
   request.resolve();
   expect(await pending).toBe(true);
-  expect(send).toHaveBeenCalledWith(A, '旧草稿');
+  expect(send).toHaveBeenCalledWith(A, '旧草稿', expect.any(String));
   expect(composer.getSnapshot().drafts.get(A)?.text).toBe('旧草稿');
   expect(composer.getSnapshot().drafts.get(B)?.text).toBe('切换后输入的草稿');
 });
@@ -140,4 +140,25 @@ it('删除失败保留目标草稿；每次发布的快照保持不可变', asyn
   listener.mockClear();
   composer.setDraft(B, '其他草稿');
   expect(listener).not.toHaveBeenCalled();
+});
+
+it('响应丢失重试复用 requestId，再次发送同文生成新动作号', async () => {
+  const c = createKefuComposer();
+  const keys: string[] = [];
+  c.setDraft(A, 'same');
+  await expect(
+    c.send(A, async (_id, _text, key) => {
+      keys.push(key);
+      throw Error('lost');
+    }),
+  ).rejects.toThrow('lost');
+  const record = async (_id: string, _text: string, key: string) => {
+    keys.push(key);
+  };
+  await c.send(A, record);
+  c.setDraft(A, 'same');
+  await c.send(A, record);
+  expect(keys[0]).toMatch(/^[a-f0-9]{32}$/);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
 });

@@ -162,6 +162,21 @@ CREATE TABLE IF NOT EXISTS promotion_combination_record (
     CONSTRAINT chk_combination_record_count CHECK(count>0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '拼团参与记录';
 
+CREATE TABLE IF NOT EXISTS promotion_failed_group_refund_task (
+    record_id BIGINT NOT NULL PRIMARY KEY,
+    head_id BIGINT NOT NULL, activity_id BIGINT NOT NULL, member_id BIGINT NOT NULL, order_id BIGINT NOT NULL,
+    state VARCHAR(24) NOT NULL DEFAULT 'PENDING',
+    lease_token CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    next_attempt_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    failure_count INT NOT NULL DEFAULT 0, last_result VARCHAR(48) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uk_failed_group_original_order (order_id),
+    KEY idx_failed_group_due (state,next_attempt_at,record_id),
+    CONSTRAINT chk_failed_group_identity CHECK (record_id>0 AND head_id>0 AND activity_id>0 AND member_id>0 AND order_id>0),
+    CONSTRAINT chk_failed_group_phase CHECK (state IN ('PENDING','LEASED','WAITING','REVIEW','DONE') AND failure_count>=0 AND ((state='LEASED')=(lease_token IS NOT NULL)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '真实拼团过期失败后的售后意向及投递回执';
+
 CREATE TABLE IF NOT EXISTS promotion_bargain_activity (
     id BIGINT NOT NULL PRIMARY KEY COMMENT '主键编号',
     name VARCHAR(100) NOT NULL COMMENT '名称',
@@ -242,6 +257,8 @@ CREATE TABLE IF NOT EXISTS promotion_kefu_message (
     content VARCHAR(2000) NOT NULL COMMENT '内容',
     read_status TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否已读，0否、1是',
     create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    request_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL COMMENT '发送动作编号，NULL为无幂等承诺的旧消息',
+    UNIQUE KEY uk_kefu_message_receipt(conversation_id,sender_type,sender_id,request_id),
     KEY idx_kefu_message_conversation(conversation_id,create_time),
     KEY idx_kefu_message_unread(conversation_id,sender_type,read_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '客服会话消息';
@@ -338,6 +355,26 @@ CREATE TABLE IF NOT EXISTS promotion_coupon (
     gift_sequence INT NULL COMMENT '同一订单、模板和会员下的赠券发放序号，从1开始',
     UNIQUE KEY uk_mall_coupon_gift (source_order_no, template_id, member_id, gift_sequence)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '会员持券及领取时规则快照';
+
+CREATE TABLE IF NOT EXISTS promotion_gift_receipt (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    order_no VARCHAR(40) NOT NULL, member_id BIGINT NOT NULL, template_id BIGINT NOT NULL,
+    gift_sequence INT NOT NULL, refund_scope VARCHAR(8) NOT NULL DEFAULT 'NONE',
+    state VARCHAR(12) NOT NULL DEFAULT 'PENDING', reason VARCHAR(32) NULL, coupon_id BIGINT NULL,
+    attempts INT NOT NULL DEFAULT 0, next_attempt_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decision VARCHAR(8) NULL, decision_operator BIGINT NULL, decision_note VARCHAR(240) NULL,
+    historical_operator BIGINT NULL COMMENT '登记来源：空=付款时、0=旧回调、正数=后台核对人',
+    operator_id BIGINT NULL, create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_gift_obligation(order_no,template_id,member_id,gift_sequence),
+    KEY idx_gift_work(state,next_attempt_at,id),
+    CONSTRAINT chk_gift_decision CHECK((decision IS NULL AND decision_operator IS NULL AND decision_note IS NULL)
+        OR (decision IS NOT NULL AND decision IN ('KEEP','WAIVE') AND decision_operator IS NOT NULL AND decision_note IS NOT NULL)),
+    CONSTRAINT chk_gift_ordinal CHECK(gift_sequence BETWEEN 1 AND 100),
+    CONSTRAINT chk_gift_scope CHECK(refund_scope IN ('NONE','PARTIAL','FULL')),
+    CONSTRAINT chk_gift_state CHECK(state IN ('PENDING','ISSUED','REVIEW','CANCELLED','REVOKED')),
+    CONSTRAINT chk_gift_delivered CHECK(state NOT IN ('ISSUED','REVOKED') OR coupon_id IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT '支付赠券逐张义务、签发及售后回收处理记录';
 
 CREATE TABLE IF NOT EXISTS promotion_coupon_admin_issue (
     operator_id BIGINT NOT NULL COMMENT '后台操作员编号',

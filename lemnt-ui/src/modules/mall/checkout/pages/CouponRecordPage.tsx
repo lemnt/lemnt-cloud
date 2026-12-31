@@ -1,4 +1,5 @@
-import { Result } from 'antd';
+import { Result, Tabs } from 'antd';
+import GiftReceiptsPanel from './GiftReceiptsPanel';
 import { AdminListPage } from '@/shared/components/AdminListPage';
 import { usePermission } from '@/shared/hooks/usePermission';
 import CouponRecordsPanel from './CouponRecordsPanel';
@@ -9,7 +10,12 @@ export default function CouponRecordPage() {
   if (!can('mall:coupon:list')) return <Result status="403" title="没有优惠券查询权限" />;
   return (
     <AdminListPage title="会员优惠券">
-      <CouponRecordsPanel />
+      <Tabs
+        items={[
+          { key: 'issued', label: '会员持券', children: <CouponRecordsPanel /> },
+          { key: 'gifts', label: '活动赠券补偿', children: <GiftReceiptsPanel /> },
+        ]}
+      />
     </AdminListPage>
   );
 }

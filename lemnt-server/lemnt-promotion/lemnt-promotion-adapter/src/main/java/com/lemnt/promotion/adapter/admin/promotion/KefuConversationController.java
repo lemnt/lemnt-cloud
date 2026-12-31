@@ -4,6 +4,7 @@ import com.lemnt.common.core.domain.R;
 import com.lemnt.common.security.annotation.RequiresPermissions;
 import com.lemnt.common.security.utils.SecurityUtils;
 import com.lemnt.promotion.adapter.admin.promotion.converter.KefuConverter;
+import com.lemnt.promotion.adapter.admin.promotion.req.KefuConversationPageReq;
 import com.lemnt.promotion.adapter.admin.promotion.req.KefuConversationPinReq;
 import com.lemnt.promotion.adapter.admin.promotion.req.KefuMessageSendReq;
 import com.lemnt.promotion.adapter.admin.promotion.res.KefuConversationRes;
@@ -16,9 +17,15 @@ import com.lemnt.promotion.application.promotion.executor.KefuConversationPinCmd
 import com.lemnt.promotion.application.promotion.executor.KefuMessageListQueryExe;
 import com.lemnt.promotion.application.promotion.executor.KefuMessageSendCmdExe;
 import com.lemnt.promotion.application.promotion.executor.KefuReadCmdExe;
+import com.lemnt.promotion.application.promotion.qry.KefuConversationPageQry;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,9 +37,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import lombok.RequiredArgsConstructor;
-
-import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -106,5 +110,18 @@ public class KefuConversationController {
     @RequiresPermissions("mall:promotion:delete")
     public R<Boolean> delete(@PathVariable Long id) {
         return R.ok(delete.execute(id));
+    }
+
+    @PostMapping
+    @Operation(summary = "客服收件箱分页检索，关键词仅通过请求体传输")
+    @RequiresPermissions("mall:promotion:list")
+    public R<KefuConversationRes> page(@Valid @RequestBody KefuConversationPageReq req) {
+        var result =
+                list.page(
+                        new KefuConversationPageQry(
+                                req.pageNum(), req.pageSize(), req.unreadOnly(), req.keyword()));
+        return R.page(
+                result.getRecords().stream().map(KefuConverter::conversation).toList(),
+                result.getTotal());
     }
 }

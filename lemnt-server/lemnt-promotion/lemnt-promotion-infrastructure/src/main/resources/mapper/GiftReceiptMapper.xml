@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.promotion.infrastructure.coupon.mapper.GiftReceiptMapper">
+    <sql id="cols">r.id,r.order_no,r.member_id,r.template_id,r.gift_sequence,r.refund_scope</sql>
+    <sql id="tail">r.reason,r.coupon_id,r.attempts,r.operator_id,r.decision,r.decision_operator,r.decision_note,r.historical_operator,r.update_time</sql>
+    <sql id="viewState">CASE WHEN r.state='ISSUED' AND c.deleted=TRUE THEN 'REVOKED' ELSE r.state END</sql>
+    <insert id="register">
+        INSERT INTO promotion_gift_receipt(order_no,member_id,template_id,gift_sequence,historical_operator) VALUES
+        <foreach collection="sequence" item="s" separator=",">(#{orderNo},#{memberId},#{templateId},#{s},#{historicalOperator})</foreach>
+        ON DUPLICATE KEY UPDATE id=promotion_gift_receipt.id
+    </insert>
+    <update id="markRefund">
+        UPDATE promotion_gift_receipt SET refund_scope=#{scope},
+        state=CASE WHEN state IN ('CANCELLED','REVOKED') THEN state ELSE 'PENDING' END,
+        reason=NULL,next_attempt_at=CURRENT_TIMESTAMP
+        WHERE order_no=#{orderNo} AND member_id=#{memberId} AND
+        (refund_scope='NONE' OR (refund_scope='PARTIAL' AND #{scope}='FULL'))
+    </update>
+    <select id="hasRefund" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM promotion_resource_action WHERE order_no=#{no} AND action='AFTER_SALE')
+    </select>
+    <select id="recalling" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM promotion_gift_receipt WHERE order_no=#{no} AND template_id=#{template}
+        AND member_id=#{member} AND gift_sequence=#{sequence} AND refund_scope='FULL')
+    </select>
+    <update id="decide">
+        UPDATE promotion_gift_receipt SET decision=#{choice},decision_operator=#{operator},decision_note=#{note}
+        WHERE id=#{id} AND state='REVIEW' AND (refund_scope='PARTIAL' OR (refund_scope='NONE' AND historical_operator IS NOT NULL))
+          AND decision IS NULL AND coupon_id IS NULL
+    </update>
+    <select id="get" resultType="com.lemnt.promotion.domain.coupon.model.GiftReceipt">
+        SELECT <include refid="cols"/>,r.state,<include refid="tail"/> FROM promotion_gift_receipt r WHERE id=#{id}
+    </select>
+    <select id="lock" resultType="com.lemnt.promotion.domain.coupon.model.GiftReceipt" flushCache="true" useCache="false">
+        SELECT <include refid="cols"/>,r.state,<include refid="tail"/> FROM promotion_gift_receipt r WHERE id=#{id} FOR UPDATE
+    </select>
+    <select id="issued" resultType="com.lemnt.promotion.domain.coupon.model.GiftReceipt$Fact" flushCache="true" useCache="false">
+        SELECT id,deleted,status FROM promotion_coupon WHERE source_order_no=#{orderNo} AND template_id=#{templateId}
+          AND member_id=#{memberId} AND gift_sequence=#{giftSequence} FOR UPDATE
+    </select>
+    <update id="finish">
+        UPDATE promotion_gift_receipt SET state=#{state},reason=#{reason},coupon_id=#{couponId},
+        attempts=attempts+1,operator_id=COALESCE(#{operatorId},operator_id) WHERE id=#{id}
+    </update>
+    <update id="defer">
+        UPDATE promotion_gift_receipt SET next_attempt_at=TIMESTAMPADD(MINUTE,LEAST(60,1+attempts*2),CURRENT_TIMESTAMP),
+            state=CASE WHEN attempts>=7 THEN 'REVIEW' ELSE 'PENDING' END, attempts=attempts+1,reason='TECHNICAL'
+         WHERE id=#{id} AND state='PENDING' AND attempts=#{expectedAttempts} AND next_attempt_at&lt;=CURRENT_TIMESTAMP
+    </update>
+    <select id="due" resultType="long">
+        SELECT id FROM promotion_gift_receipt WHERE state='PENDING' AND next_attempt_at&lt;=CURRENT_TIMESTAMP
+        <if test="orderNo != null">AND order_no=#{orderNo}</if> ORDER BY next_attempt_at,id LIMIT #{limit}
+    </select>
+    <sql id="view">
+        FROM promotion_gift_receipt r LEFT JOIN promotion_coupon c ON c.id=r.coupon_id
+        <where><if test="orderNo != null">AND r.order_no=#{orderNo}</if>
+          <if test="state != null">AND <include refid="viewState"/>=#{state}</if></where>
+    </sql>
+    <select id="list" resultType="com.lemnt.promotion.domain.coupon.model.GiftReceipt">
+        SELECT <include refid="cols"/>,<include refid="viewState"/> AS state,<include refid="tail"/>
+        <include refid="view"/> ORDER BY r.id DESC LIMIT #{offset},#{limit}
+    </select>
+    <select id="count" resultType="long">SELECT COUNT(*) <include refid="view"/></select>
+</mapper>

@@ -23,7 +23,9 @@
 2. **详情与隔离**：`GET /trade/admin/orders/{orderNo}`（`trade:fulfillment:query`）与 `GET /trade/app/orders/{orderNo}`（仅本人）补 `confirmedPaymentChannel`、`paymentBookedAt`；不返回外部原始回调或渠道流水。未改系统权限，不增加管理端接口到小程序。统一了保存、新查询、加锁、按核销码及超时扫描中五份重复的订单表头映射，避免不同读路径遗漏快照。
 3. **成团再履约**：`ShipmentController.ship` 与 `PickUpOrderController.verify` 在真正变更物流或核销前走 `CombinationFulfillmentGuard`。订单库先查本单 `order_activity`；非拼团不调用营销，拼团须本地付款参与已绑定、原会员一致，再以 memberId/activityId/orderId/recordId 将原始事实交给营销只读 RPC `PromotionLockClient.combinationFulfillable`。营销用真人原参与行与同活动团长成功状态的单条存在查询，不看当前活动开关。进行中、失败、冻结、未知、虚拟占位和 RPC 异常均不写入。已发货的同参数回执在该检查之前返回，不因营销离线而重复发货。成团状态不替代订单已付、原配送方式、店员与售后校验。详情和待办列表仍是订单状态视图，并非批量远端查询成团结果。
 
-## 剩余 P0：失败团的自动售后（没有自动打款）
+## PR #21 时的剩余 P0：失败团的自动售后（历史设计）
+
+> 后续已实现，实际接口、状态和部署约束以 [失败团售后升级说明](../../lemnt-server/sql/upgrade/README-failed-group-refund.md) 为准，不将下面旧提案当作实际契约。
 
 营销 `CombinationRecordService.expire` 对真实未成团的成员落失败结论；本轮新增保护只避免误发货，不会给买家退钱。现有 `AfterSaleService.create` 要求明确 orderItemId/quantity、完整原价分摊、非冲突的处理中售后。**不能直接让营销调原渠道退款**：同单可以有已退行、在途售后、非现金优惠和多 SKU，不可把团长单号、商品现价或“订单总额”当作每一位成员的可退现金。
 

@@ -1,0 +1,14 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 8px;
+  max-height: 52vh;
+  overflow: auto;
+}
+.thumb {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  height: 90px;
+  margin-bottom: 6px;
+}

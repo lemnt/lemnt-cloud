@@ -1,3 +1,4 @@
+import { SharedImagePicker } from '@/shared/commerceImages/SharedImagePicker';
 import { useRef, useState } from 'react';
 import { PictureOutlined } from '@ant-design/icons';
 import { App, Button, Image, Input, Space } from 'antd';
@@ -83,6 +84,9 @@ export function CatalogImageInput({
             </Button>
           </Space.Compact>
         </>
+      )}
+      {!compact && (
+        <SharedImagePicker disabled={disabled || uploading} onSelect={(v) => onChange?.(v)} />
       )}
       <input
         ref={chooser}

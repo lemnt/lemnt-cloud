@@ -2,6 +2,8 @@
 
 参考 [CRMEB Java 3.1 官方源码](https://github.com/crmeb/crmeb_java/tree/31bb30dd240dc1168c7eeef065edf36b9700022e)，实际读取 `backend/sql/Crmeb_v3.1.sql`、管理端及前台 Controller、Service、Mapper。CRMEB v8 的演示界面仅作为此前 UI 参考，不代表这份后端 DDL。LEMNT 对照基线为本地 `cf4b25fc8bd49c6fb8a8dd8b599a9c42d4fedd71`，已包含 PR #20 及上一轮对标；截至本次审查此前远程 master 为 `3cf573a8`。
 
+> 这是 PR #21 的历史对标报告。后续四项闭环已在 [补齐专项](crmeb-closure-20261231.md) 实现，以下原尚未实现条目仅记录当时的基线和决策。
+
 ## 数据库设计的结论
 
 实际盘点 104 张 LEMNT 初始化表（system 17、member 14、product 12、order 20、pay 11、promotion 30），CRMEB 有 107 个建表定义（含其 Quartz、微信等表）。**表数不是完整性或冗余的判断标准。** CRMEB Java 共享业务库，LEMNT 按真实数据所有者分库。保留库存台账、消费和支付事实、优惠历史快照、售后和退款执行的独立状态、会员资产流水、跨域幂等回执。将它们合为一个表会破坏权责、事务重试及历史审计。

@@ -94,6 +94,7 @@ function record(raw: unknown): CombinationRecord {
     avatar: v.avatar == null ? null : text(v.avatar),
     headId: v.headId === 0 || v.headId === '0' ? '0' : combinationId(v.headId),
     status: recordStatus(v.status),
+    refundProgress: v.refundProgress == null ? null : text(v.refundProgress),
     orderId: v.orderId == null ? null : combinationId(v.orderId),
     userSize: integer(v.userSize),
     userCount: integer(v.userCount),

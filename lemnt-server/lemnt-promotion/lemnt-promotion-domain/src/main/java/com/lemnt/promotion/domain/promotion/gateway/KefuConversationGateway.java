@@ -1,6 +1,7 @@
 package com.lemnt.promotion.domain.promotion.gateway;
 
 import com.lemnt.promotion.domain.promotion.model.KefuConversation;
+import com.lemnt.promotion.domain.promotion.model.KefuInboxFilter;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,4 +29,8 @@ public interface KefuConversationGateway {
     boolean setPinned(Long id, boolean pinned);
 
     boolean setAdminDeleted(Long id, boolean deleted);
+
+    List<KefuConversation> page(KefuInboxFilter f);
+
+    long count(KefuInboxFilter f);
 }

@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig } from 'axios';
 
-const READ_ONLY_CONTACT_SEARCH = new Set([
+const READ_ONLY_SEARCH = new Set([
+  '/mall/promotion/kefu-conversations',
   '/trade/admin/orders/contact-search',
   '/trade/admin/orders/contact-search/status-counts',
   '/trade/admin/orders/contact-search/summary',
@@ -15,7 +16,7 @@ export async function reserveSubmission(config: AxiosRequestConfig<unknown>, tok
   // 文件上传由页面控制提交，不将 FormData 序列化成空对象而误判重复。
   if (
     !['POST', 'PUT'].includes(method ?? '') ||
-    (method === 'POST' && READ_ONLY_CONTACT_SEARCH.has(config.url ?? '')) ||
+    (method === 'POST' && READ_ONLY_SEARCH.has(config.url ?? '')) ||
     config.data instanceof FormData ||
     !globalThis.crypto?.subtle
   )

@@ -15,6 +15,7 @@ export function createKefuComposer() {
     sending: new Set(),
     deleting: new Set(),
   };
+  const receipts = new WeakMap<KefuDraft, string>();
   const listeners = new Set<() => void>();
 
   function publish(next: KefuComposerState) {
@@ -32,14 +33,21 @@ export function createKefuComposer() {
 
   async function send(
     id: string,
-    sendMessage: (id: string, content: string) => Promise<unknown>,
+    sendMessage: (id: string, content: string, requestId: string) => Promise<unknown>,
   ): Promise<boolean> {
     const draft = state.drafts.get(id);
     if (!draft?.text.trim() || state.sending.has(id) || state.deleting.has(id)) return false;
     // 在请求启动前同步占用会话，避免两次点击发生在 React 更新按钮之前。
     publish({ ...state, sending: new Set([...state.sending, id]) });
     try {
-      await sendMessage(id, draft.text);
+      let requestId = receipts.get(draft);
+      if (!requestId) {
+        requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+          b.toString(16).padStart(2, '0'),
+        ).join('');
+        receipts.set(draft, requestId);
+      }
+      await sendMessage(id, draft.text, requestId);
       // 用快照身份而非文字比较，发送过程中即使把文字改回原样也是新草稿。
       if (state.drafts.get(id) === draft) setDraft(id, '');
       return true;

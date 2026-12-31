@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lemnt.system.infrastructure.file.mapper.SharedImageMapper">
+    <!-- 同一登记不复活归档，也不覆盖首位登记者或素材元数据。 -->
+    <insert id="stage">
+        INSERT INTO sys_commerce_image(owner_id,display_name,bucket,object_key,object_url,media_type,byte_size)
+        VALUES(#{ownerId},#{name},#{bucket},#{key},#{url},#{type},#{size})
+        ON DUPLICATE KEY UPDATE id=id
+    </insert>
+    <sql id="filter">
+        FROM sys_commerce_image WHERE scope='COMMERCE'
+        <choose>
+            <when test="archive">AND state='ARCHIVED' AND owner_id=#{viewer}</when>
+            <otherwise>AND state='ACTIVE'</otherwise>
+        </choose>
+        <if test="word != null and word != ''">AND LOCATE(#{word},display_name)>0</if>
+    </sql>
+    <select id="search" resultType="com.lemnt.system.infrastructure.file.dataobject.SharedImageDO">
+        SELECT id,owner_id,display_name,bucket,object_key,object_url,media_type,byte_size,state,created_at
+        <include refid="filter"/> ORDER BY id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="countSearch" resultType="long">SELECT COUNT(*) <include refid="filter"/></select>
+</mapper>
